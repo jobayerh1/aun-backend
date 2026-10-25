@@ -312,7 +312,7 @@
 [/accordion-item]
 [accordion-item title="Can I use it in a bright room?"]
 
-<p>The A32 Pro is made for dark rooms — turn the lights off and you get a clear, enjoyable picture. If you need daytime or lights-on viewing, consider a brighter model like the A45 Pro or U002 Pro.</p>
+<p>The A32 Pro is made for dark rooms — turn the lights off and you get a clear, enjoyable picture. If you need daytime or lights-on viewing, consider a brighter model like the U002 Pro or U001 Pro.</p>
 
 [/accordion-item]
 [accordion-item title="Can I watch YouTube or Netflix directly?"]
@@ -322,7 +322,7 @@
 [/accordion-item]
 [accordion-item title="Will dust affect it?"]
 
-<p>The A32 Pro uses standard ventilation without a dedicated dust filter, so a little care goes a long way: keep it covered when not in use and gently clean the vents now and then. For built-in dust protection, the A45 Pro has a washable dust filter and the U002 Pro has a fully sealed dust-proof engine.</p>
+<p>The A32 Pro uses standard ventilation without a dedicated dust filter, so a little care goes a long way: keep it covered when not in use and gently clean the vents now and then. For built-in dust protection, the U001 Pro, A005 and A004 Pro have a washable dust filter and the U002 Pro has a fully sealed dust-proof engine.</p>
 
 [/accordion-item]
 [accordion-item title="Will it work with the power supply in my country?"]

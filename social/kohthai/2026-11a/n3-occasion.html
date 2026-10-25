@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Noto+Serif+Bengali:wght@600;800&family=Hind+Siliguri:wght@500;600&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--choc:#4a2f17;--brown:#654321;--tan:#a08565;--gold:#c79a3e;--cream:#faf6f0}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--cream)}
+.l{position:absolute;inset:0;opacity:0}
+.brand{position:absolute;left:60px;top:80px;z-index:9;display:flex;align-items:center;gap:14px;background:rgba(250,246,240,.94);padding:10px 30px 10px 12px;border-radius:60px}
+.brand img{width:72px;height:72px}.brand span{font:500 28px 'Jost';letter-spacing:.42em;color:var(--brown)}
+.bn{font-family:'Noto Serif Bengali',serif}
+.q{position:absolute;left:70px;right:70px;top:430px;font:800 118px/1.15 'Noto Serif Bengali';color:var(--choc)}
+.thumbs{position:absolute;left:70px;right:70px;top:900px;display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.thumbs div{height:420px;border-radius:30px;overflow:hidden;background:#fff;box-shadow:0 10px 30px rgba(60,40,20,.12)}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.card{position:absolute;inset:0}
+.card .num{position:absolute;left:70px;top:250px;font:600 150px 'Cormorant Garamond';color:rgba(255,255,255,.55)}
+.card .occ{position:absolute;left:70px;top:420px;font:500 30px 'Jost';letter-spacing:.32em;text-transform:uppercase;color:rgba(255,255,255,.85)}
+.card .h{position:absolute;left:70px;right:70px;top:480px;font:800 96px/1.15 'Noto Serif Bengali';color:#fff}
+.card .ph{position:absolute;left:110px;right:110px;top:760px;height:760px;border-radius:40px;overflow:hidden;background:#fff;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.card .ph img{width:100%;height:100%;object-fit:cover}
+.card .tip{position:absolute;left:70px;right:70px;top:1580px;font:600 44px/1.35 'Hind Siliguri';color:#fff;text-align:center}
+.end .h{position:absolute;left:70px;right:70px;top:560px;text-align:center;font:800 100px/1.2 'Noto Serif Bengali';color:var(--choc)}
+.end .s{position:absolute;left:70px;right:70px;top:900px;text-align:center;font:500 42px/1.4 'Hind Siliguri';color:var(--brown)}
+.end .u{position:absolute;left:0;right:0;top:1120px;text-align:center}
+.end .u span{display:inline-block;padding:26px 60px;border-radius:60px;background:var(--brown);color:#fff;font:500 34px 'Jost';letter-spacing:.2em}
+.end .g{position:absolute;left:0;right:0;top:1260px;text-align:center;font:500 32px 'Hind Siliguri';color:var(--tan)}
+</style></head><body>
+<div class="brand" id="brand"><img src="assets/logo.png"><span>KOHTHAI</span></div>
+
+<div class="l" id="s0">
+  <div class="q" id="q">কোন অনুষ্ঠানে<br>কোন ব্যাগ?</div>
+  <div class="thumbs">
+    <div id="t0"><img src="assets/var-evening-6.jpg"></div>
+    <div id="t1"><img src="assets/handbag-00.jpg" style="object-fit:contain"></div>
+    <div id="t2"><img src="assets/crossbody-00.jpg"></div>
+    <div id="t3"><img src="assets/woven-00.jpg"></div>
+  </div>
+</div>
+
+<div class="l card" id="c0" style="background:#8a3b4f">
+  <div class="num">01</div><div class="occ">Dawat · Wedding</div><div class="h">দাওয়াত আর বিয়েতে<br>— ক্লাচ</div>
+  <div class="ph"><img id="i0" src="assets/var-evening-6.jpg"></div>
+  <div class="tip">ছোট আর ঝলমলে — ফোন, লিপস্টিক আর কার্ড হলেই চলে</div>
+</div>
+<div class="l card" id="c1" style="background:#2f2a26">
+  <div class="num">02</div><div class="occ">Office</div><div class="h">অফিসে<br>— হ্যান্ডব্যাগ</div>
+  <div class="ph"><img id="i1" src="assets/handbag-00.jpg" style="object-fit:contain"></div>
+  <div class="tip">শেপ ধরে রাখে, ট্যাবলেট আর ফাইলের জায়গা থাকে</div>
+</div>
+<div class="l card" id="c2" style="background:#6b7f6a">
+  <div class="num">03</div><div class="occ">Campus · Shopping</div><div class="h">ক্যাম্পাস আর শপিংয়ে<br>— ক্রসবডি</div>
+  <div class="ph"><img id="i2" src="assets/crossbody-00.jpg"></div>
+  <div class="tip">দুই হাত ফ্রি, ব্যাগ থাকে শরীরের কাছে — ভিড়েও নিশ্চিন্ত</div>
+</div>
+<div class="l card" id="c3" style="background:#8a6a4a">
+  <div class="num">04</div><div class="occ">Everyday</div><div class="h">রোজকার কাজে<br>— শোল্ডার ব্যাগ</div>
+  <div class="ph"><img id="i3" src="assets/woven-00.jpg"></div>
+  <div class="tip">রোজের সব জিনিস, সারাদিন কাঁধে আরামে</div>
+</div>
+
+<div class="l end" id="e">
+  <div class="h">আপনার কোনটা<br>সবচেয়ে বেশি লাগে?</div>
+  <div class="s">কমেন্টে লিখুন ১, ২, ৩ না ৪ 👇</div>
+  <div class="u"><span>KOHTHAIBD.COM</span></div>
+  <div class="g">পুরো গাইড: How to Choose a Ladies Bag</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id), cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), oc=t=>1-Math.pow(1-t,3), seg=(t,a,b)=>cl((t-a)/(b-a));
+const W=[[0,2.6],[2.6,5.1],[5.1,7.6],[7.6,10.1],[10.1,12.6],[12.6,15.6]];
+window.__DURATION=15.6;
+window.__render=function(t){
+  const ids=['s0','c0','c1','c2','c3','e'];
+  ids.forEach((id,i)=>{const [a,b]=W[i]; const o=i===0?1-seg(t,b-0.25,b):Math.min(seg(t,a,a+0.3),i===5?1:1-seg(t,b-0.25,b)); $(id).style.opacity=(t>=a-0.01&&t<b+0.01)||i===5&&t>=a?o:0;
+    if(i>=1&&i<=4){const k=oc(seg(t,a,a+0.55)); $(id).style.transform=`translateX(${(1-k)*140}px)`; $('i'+(i-1)).style.transform=`scale(${1.08-0.08*seg(t,a,b)})`;}});
+  const q=oc(seg(t,0.1,0.6)); $('q').style.opacity=q; $('q').style.transform=`translateY(${(1-q)*50}px)`;
+  [0,1,2,3].forEach(i=>{const k=oc(seg(t,0.6+i*0.25,1.0+i*0.25)); $('t'+i).style.opacity=k; $('t'+i).style.transform=`scale(${0.8+0.2*k})`;});
+  $('brand').style.opacity=t<2.6||t>=12.6?1:0;
+};
+window.__render(0);
+</script>
+</body></html>

@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>AUN posts late Oct 2026</title>
+<style>
+  :root { --blue: #0188fe; --cyan: #00c6ff; --gold: #ffd34d; --muted: #b9cbe0; --red: #ff6b6b; --green: #3ddc97; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1350px; overflow: hidden; background: #050c1a; }
+  body { font-family: 'Nirmala UI', 'Segoe UI', sans-serif; color: #fff; position: relative; }
+  .abs { position: absolute; }
+  .slide { position: absolute; inset: 0; display: none; background: radial-gradient(80% 50% at 50% 30%, #0f2a52 0%, #071328 60%, #050c1a 100%); }
+  .slide.on { display: block; }
+  .dots { inset: 0; opacity: .16; background-image: radial-gradient(rgba(255,255,255,.4) 1.2px, transparent 1.4px); background-size: 30px 30px;
+          -webkit-mask-image: linear-gradient(180deg, #000, transparent 55%); }
+  .logo { top: 54px; left: 60px; height: 56px; }
+  .pager { top: 62px; right: 60px; font-family: 'Segoe UI'; font-weight: 700; font-size: 26px; color: var(--muted); padding: 8px 18px; border: 2px solid rgba(255,255,255,.2); border-radius: 999px; }
+  .center { left: 60px; right: 60px; text-align: center; }
+  .gold { color: var(--gold); } .blue { color: #4fb3ff; }
+  .eyebrow { font-size: 34px; font-weight: 700; color: #4da8ff; }
+  h1 { font-size: 88px; line-height: 1.18; font-weight: 700; }
+  h2 { font-size: 62px; line-height: 1.2; font-weight: 700; }
+  .card { background: rgba(255,255,255,.06); border: 1.5px solid rgba(255,255,255,.13); border-radius: 26px; }
+  .swipe { font-size: 34px; font-weight: 700; padding: 16px 40px; border-radius: 999px; background: var(--blue); display: inline-block; box-shadow: 0 14px 40px rgba(1,136,254,.5); }
+  .btn { font-family: 'Segoe UI'; font-size: 44px; font-weight: 700; padding: 20px 58px; border-radius: 999px; background: linear-gradient(135deg, var(--blue), var(--cyan)); display: inline-block; box-shadow: 0 16px 44px rgba(1,136,254,.55); }
+
+  /* myth vs fact */
+  .mf { left: 70px; right: 70px; }
+  .tagM, .tagF { display: inline-block; font-size: 32px; font-weight: 700; padding: 8px 24px; border-radius: 999px; }
+  .tagM { background: rgba(255,107,107,.15); color: var(--red); border: 2px solid rgba(255,107,107,.6); }
+  .tagF { background: rgba(61,220,151,.13); color: var(--green); border: 2px solid rgba(61,220,151,.6); }
+  .myth { font-size: 60px; font-weight: 700; line-height: 1.25; margin-top: 22px; color: #ffd0d0; text-decoration: line-through; text-decoration-color: rgba(255,107,107,.8); text-decoration-thickness: 5px; }
+  .fact { font-size: 44px; line-height: 1.45; margin-top: 22px; }
+  .fact b { color: var(--gold); }
+  .num { font-family: 'Segoe UI'; font-size: 160px; font-weight: 800; color: rgba(79,179,255,.18); right: 70px; top: 120px; }
+
+  /* this or that */
+  .tot { left: 70px; right: 70px; top: 330px; display: flex; flex-direction: column; gap: 22px; }
+  .pair { display: grid; grid-template-columns: 1fr 120px 1fr; align-items: center; }
+  .opt { font-size: 50px; font-weight: 700; text-align: center; padding: 30px 10px; border-radius: 24px; }
+  .opt.l { background: linear-gradient(135deg, rgba(1,136,254,.35), rgba(1,136,254,.12)); border: 2px solid rgba(79,179,255,.6); }
+  .opt.r { background: linear-gradient(135deg, rgba(255,188,0,.30), rgba(255,188,0,.10)); border: 2px solid rgba(255,211,77,.6); }
+  .vs { font-family: 'Segoe UI'; font-size: 40px; font-weight: 800; text-align: center; color: var(--muted); }
+
+  /* app slides */
+  .phone { left: 50%; transform: translateX(-50%); top: 300px; width: 470px; border-radius: 42px; overflow: hidden;
+           box-shadow: 0 0 0 10px #1a2333, 0 0 0 12px #3a4a63, 0 40px 80px rgba(0,0,0,.6), 0 0 120px rgba(1,136,254,.35); }
+  .phone img { width: 100%; display: block; }
+  .appPts { left: 70px; right: 70px; top: 290px; display: flex; flex-direction: column; gap: 22px; }
+  .pt { display: grid; grid-template-columns: 90px 1fr; gap: 24px; align-items: center; padding: 24px 28px; }
+  .pt .ic { width: 90px; height: 90px; border-radius: 22px; background: rgba(1,136,254,.18); border: 2px solid rgba(79,179,255,.55); display: grid; place-items: center; font-size: 46px; }
+  .pt h3 { font-size: 42px; font-weight: 700; } .pt p { font-size: 30px; color: var(--muted); margin-top: 4px; }
+
+  /* winter tips */
+  .tips { left: 70px; right: 70px; top: 380px; display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .tip { padding: 30px 28px; }
+  .tip .e { font-size: 64px; } .tip h3 { font-size: 42px; font-weight: 700; margin-top: 10px; } .tip p { font-size: 30px; color: var(--muted); margin-top: 8px; line-height: 1.4; }
+</style>
+</head>
+<body>
+
+<!-- ===== Fri Oct 23: myth vs fact carousel (6 slides) ===== -->
+<div class="slide" id="m0"><div class="abs dots"></div><img class="abs logo" src="assets/aun-logo-white.png"><div class="abs pager">১/৬</div>
+  <div class="abs center" style="top:300px"><div class="eyebrow">কেনার আগে জেনে নিন</div>
+    <h1 style="margin-top:20px">প্রজেক্টর নিয়ে<br><span class="gold">৪টি ভুল ধারণা</span></h1>
+    <div style="font-size:44px;color:var(--muted);margin-top:40px">আপনি কয়টা বিশ্বাস করতেন? 🤔</div>
+    <div class="swipe" style="margin-top:70px">সোয়াইপ করুন →</div></div>
+</div>
+<div class="slide" id="m1"><div class="abs dots"></div><img class="abs logo" src="assets/aun-logo-white.png"><div class="abs pager">২/৬</div><div class="abs num">01</div>
+  <div class="abs mf" style="top:330px"><span class="tagM">✗ ভুল ধারণা</span><div class="myth">প্রজেক্টর শুধু ঘুটঘুটে অন্ধকারে চলে</div>
+    <div style="margin-top:70px"><span class="tagF">✓ আসল তথ্য</span><div class="fact">অন্ধকার বা <b>আবছা ঘরে ছবি সবচেয়ে সুন্দর</b> — দিনে শুধু পর্দাটা টেনে দিলেই চলে। ঘর পুরো রোদে ভরা থাকলে তবেই ছবি ফ্যাকাশে লাগে।</div></div></div>
+  <div class="abs card" style="left:70px;right:70px;top:920px;height:330px;overflow:hidden;padding:0;background:url(assets/real/A004-Pro_low-light.jpg) center 40%/cover"><div class="abs" style="left:18px;bottom:16px;font-size:26px;font-weight:700;background:rgba(0,0,0,.65);padding:6px 16px;border-radius:10px">আসল ছবি · আবছা আলোয় · AUN A004 Pro</div></div>
+</div>
+<div class="slide" id="m2"><div class="abs dots"></div><img class="abs logo" src="assets/aun-logo-white.png"><div class="abs pager">৩/৬</div><div class="abs num">02</div>
+  <div class="abs mf" style="top:330px"><span class="tagM">✗ ভুল ধারণা</span><div class="myth">বড় স্ক্রিনের জন্য বড় রুম লাগে</div>
+    <div style="margin-top:70px"><span class="tagF">✓ আসল তথ্য</span><div class="fact">শর্ট থ্রো প্রজেক্টরে ছোট রুমেও বড় পর্দা — যেমন <b>AUN A005 মাত্র ৮ ফুট দূর থেকে ১০০ ইঞ্চি</b> দেয়।</div></div></div>
+  <img class="abs" src="assets/a005-front.png" style="left:50%;transform:translateX(-50%);top:880px;height:380px;filter:drop-shadow(0 30px 40px rgba(0,0,0,.6))">
+</div>
+<div class="slide" id="m3"><div class="abs dots"></div><img class="abs logo" src="assets/aun-logo-white.png"><div class="abs pager">৪/৬</div><div class="abs num">03</div>
+  <div class="abs mf" style="top:330px"><span class="tagM">✗ ভুল ধারণা</span><div class="myth">ধুলোয় প্রজেক্টর তাড়াতাড়ি নষ্ট হয়</div>
+    <div style="margin-top:70px"><span class="tagF">✓ আসল তথ্য</span><div class="fact">ঠিক ডিজাইন হলে না। <b>AUN U002 Pro-এর অপটিক্যাল ইঞ্জিন সম্পূর্ণ সিলড</b>, আর A005-এ আছে <b>খুলে ধোয়া যায় এমন ডাস্ট ফিল্টার</b>।</div></div></div>
+  <img class="abs" src="assets/u002-pro-front.png" style="left:50%;transform:translateX(-50%);top:960px;height:320px;filter:drop-shadow(0 30px 40px rgba(0,0,0,.6))">
+</div>
+<div class="slide" id="m4"><div class="abs dots"></div><img class="abs logo" src="assets/aun-logo-white.png"><div class="abs pager">৫/৬</div><div class="abs num">04</div>
+  <div class="abs mf" style="top:330px"><span class="tagM">✗ ভুল ধারণা</span><div class="myth">নষ্ট হলে সার্ভিস পাওয়া যায় না</div>
+    <div style="margin-top:70px"><span class="tagF">✓ আসল তথ্য</span><div class="fact">AUN-এ <b>১ বছরের অফিসিয়াল ওয়ারেন্টি</b>, লোকাল সার্ভিস সেন্টার, আর <b>AUN Care অ্যাপ</b> থেকেই রিপেয়ার বা স্পেয়ার পার্টস রিকোয়েস্ট।</div></div></div>
+  <div class="abs phone" style="top:900px;width:300px"><img src="assets/app-02-your-warranty.png"></div>
+</div>
+<div class="slide" id="m5"><div class="abs dots"></div><img class="abs logo" src="assets/aun-logo-white.png"><div class="abs pager">৬/৬</div>
+  <div class="abs center" style="top:340px"><h2>আর কোনো প্রশ্ন আছে?<br><span class="gold">কমেন্টে লিখুন</span> 👇</h2>
+    <div style="font-size:40px;color:var(--muted);margin-top:30px">আমাদের টিম উত্তর দেবে — কোনো প্রশ্নই ছোট না</div>
+    <div class="btn" style="margin-top:80px">aun-projector.com.bd</div>
+    <div style="font-size:34px;color:var(--muted);margin-top:30px;font-family:'Segoe UI'">09638-078888</div></div>
+</div>
+
+<!-- ===== Sun Oct 25: this or that ===== -->
+<div class="slide" id="t0"><div class="abs dots"></div><img class="abs logo" src="assets/aun-logo-white.png">
+  <div class="abs center" style="top:150px"><div class="eyebrow">মুভি নাইট এডিশন 🍿</div><h2 style="margin-top:10px">আপনি কোন দলে?</h2></div>
+  <div class="abs tot">
+    <div class="pair"><div class="opt l">Netflix</div><div class="vs">VS</div><div class="opt r">YouTube</div></div>
+    <div class="pair"><div class="opt l">পপকর্ন 🍿</div><div class="vs">VS</div><div class="opt r">চানাচুর 🥜</div></div>
+    <div class="pair"><div class="opt l">সোফা 🛋️</div><div class="vs">VS</div><div class="opt r">বিছানা 🛏️</div></div>
+    <div class="pair"><div class="opt l">অ্যাকশন 💥</div><div class="vs">VS</div><div class="opt r">রোমান্টিক 💕</div></div>
+  </div>
+  <div class="abs center" style="top:1130px;font-size:40px;font-weight:700">কমেন্টে আপনার ৪টি উত্তর লিখুন 👇</div>
+  <div class="abs center" style="top:1200px;font-size:30px;color:var(--muted)">যেমন: Netflix, চানাচুর, বিছানা, অ্যাকশন</div>
+</div>
+
+<!-- ===== Tue Oct 27: AUN Care app carousel (4 slides) ===== -->
+<div class="slide" id="a0"><div class="abs dots"></div><img class="abs logo" src="assets/aun-logo-white.png"><div class="abs pager">১/৪</div>
+  <div class="abs center" style="top:150px"><div class="eyebrow">AUN Care অ্যাপ</div><h2 style="margin-top:10px">কেনার পরেও আমরা <span class="gold">পাশে আছি</span></h2></div>
+  <div class="abs phone" style="top:390px;width:430px"><img src="assets/app-01-everything-after-you-buy.png"></div>
+</div>
+<div class="slide" id="a1"><div class="abs dots"></div><img class="abs logo" src="assets/aun-logo-white.png"><div class="abs pager">২/৪</div>
+  <div class="abs center" style="top:150px"><h2>ওয়ারেন্টি <span class="gold">সবসময় পকেটে</span></h2><div style="font-size:36px;color:var(--muted);margin-top:10px">কত দিন বাকি — এক নজরে দেখুন</div></div>
+  <div class="abs phone" style="top:390px;width:430px"><img src="assets/app-02-your-warranty.png"></div>
+</div>
+<div class="slide" id="a2"><div class="abs dots"></div><img class="abs logo" src="assets/aun-logo-white.png"><div class="abs pager">৩/৪</div>
+  <div class="abs center" style="top:150px"><h2>রিপেয়ার ও পার্টস <span class="gold">দরজা পর্যন্ত ট্র্যাক</span></h2><div style="font-size:36px;color:var(--muted);margin-top:10px">অ্যাপ থেকেই রিকোয়েস্ট — প্রতিটি ধাপ দেখুন</div></div>
+  <div class="abs phone" style="top:390px;width:430px"><img src="assets/app-03-parts-and-repairs.png"></div>
+</div>
+<div class="slide" id="a3"><div class="abs dots"></div><img class="abs logo" src="assets/aun-logo-white.png"><div class="abs pager">৪/৪</div>
+  <div class="abs center" style="top:150px"><h2>সবই <span class="gold">এক অ্যাপে</span></h2></div>
+  <div class="abs appPts">
+    <div class="pt card"><div class="ic">🛡️</div><div><h3>ওয়ারেন্টি স্ট্যাটাস</h3><p>কত দিন বাকি, সব তথ্য এক জায়গায়</p></div></div>
+    <div class="pt card"><div class="ic">🔧</div><div><h3>রিপেয়ার বুকিং</h3><p>পিকআপ থেকে ফেরত পর্যন্ত ট্র্যাকিং</p></div></div>
+    <div class="pt card"><div class="ic">📦</div><div><h3>স্পেয়ার পার্টস</h3><p>অনলাইন পেমেন্ট বা ক্যাশ অন ডেলিভারি</p></div></div>
+    <div class="pt card"><div class="ic">💬</div><div><h3>সাপোর্ট টিকিট</h3><p>ছবি সহ প্রশ্ন — উত্তর অ্যাপেই</p></div></div>
+  </div>
+  <div class="abs center" style="top:1110px;font-size:36px;font-weight:700">ফ্রি ডাউনলোড 👇<br><span class="gold" style="font-family:'Segoe UI';font-size:42px;white-space:nowrap">aun-projector.com.bd/aun-care-app</span></div>
+</div>
+
+<!-- ===== Thu Oct 29: winter movie night tips ===== -->
+<div class="slide" id="w0"><div class="abs dots"></div><img class="abs logo" src="assets/aun-logo-white.png">
+  <div class="abs center" style="top:150px"><div class="eyebrow">শীত আসছে ❄️</div><h2 style="margin-top:10px">পারফেক্ট <span class="gold">মুভি নাইট</span> সেটআপ</h2></div>
+  <div class="abs tips">
+    <div class="tip card"><div class="e">🌑</div><h3>আলো কমান</h3><p>পর্দা টেনে, লাইট নিভিয়ে দিন — ছবি হবে আরও ঝকঝকে</p></div>
+    <div class="tip card"><div class="e">⬜</div><h3>সাদা দেয়াল</h3><p>সমান সাদা দেয়াল বা প্রজেক্টর স্ক্রিনে রং সবচেয়ে সঠিক</p></div>
+    <div class="tip card"><div class="e">🔊</div><h3>সাউন্ড বাড়ান</h3><p>ব্লুটুথ স্পিকার জুড়ে দিন — সিনেমা হলের অনুভূতি</p></div>
+    <div class="tip card"><div class="e">🧣</div><h3>কম্বল রেডি</h3><p>গরম চা আর কম্বল — বাকিটা বড় পর্দার কাজ 😄</p></div>
+  </div>
+  <div class="abs center" style="top:1170px;font-size:38px;font-weight:700">আপনার মুভি নাইটে আর কী লাগে? কমেন্টে বলুন 👇</div>
+</div>
+
+<!-- ===== Sat Oct 31: #MyAUNSetup ===== -->
+<div class="slide" id="u0"><div class="abs dots"></div><img class="abs logo" src="assets/aun-logo-white.png">
+  <div class="abs center" style="top:150px"><div class="eyebrow">আপনার পালা 📸</div><h2 style="margin-top:10px">আপনার <span class="gold">AUN সেটআপ</span> দেখান!</h2></div>
+  <div class="abs card" style="left:70px;right:70px;top:380px;height:540px;overflow:hidden;padding:0;background:url(assets/reviews/rv-gaming-room.jpg) center 55%/cover"></div><div class="abs" style="left:84px;top:394px;font-size:26px;font-weight:700;background:rgba(0,0,0,.6);padding:6px 16px;border-radius:10px">একজন গ্রাহকের সেটআপ 💙</div>
+  <div class="abs center" style="top:960px;font-size:40px;line-height:1.45">আপনার প্রজেক্টর সেটআপের ছবি <b class="gold">কমেন্টে দিন</b><br>সেরা ছবিগুলো আমরা পেজে ফিচার করবো ✨</div>
+  <div class="abs center" style="top:1150px"><span class="btn" style="font-size:44px">#MyAUNSetup</span></div>
+</div>
+
+
+<!-- ===== Wed Oct 28: 1st Test vs West Indies (Mirpur) ===== -->
+<div class="slide" id="c0"><div class="abs dots"></div><img class="abs logo" src="assets/aun-logo-white.png">
+  <div class="abs center" style="top:150px"><div class="eyebrow">আজ থেকে মিরপুরে 🏏</div><h2 style="margin-top:10px">বাংলাদেশ <span style="display:inline-block;width:66px;height:40px;background:#006a4e;border-radius:4px;position:relative;vertical-align:middle;margin:0 6px 8px"><span style="position:absolute;left:26px;top:8px;width:24px;height:24px;border-radius:50%;background:#f42a41"></span></span> vs ওয়েস্ট ইন্ডিজ<br><span class="gold">প্রথম টেস্ট</span></h2></div>
+  <div class="abs" style="left:110px;right:110px;top:440px;height:470px;border-radius:18px;overflow:hidden;box-shadow:0 0 0 3px rgba(190,225,255,.55),0 0 90px rgba(1,136,254,.5);
+       background:radial-gradient(ellipse 70% 85% at 50% 55%, #3f9a3a 0%, #2f7f2c 55%, #1f5e1d 100%)">
+    <div class="abs" style="left:0;right:0;top:0;bottom:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 60px,transparent 60px 120px)"></div>
+    <div class="abs" style="left:50%;top:50%;width:520px;height:520px;transform:translate(-50%,-46%);border-radius:50%;border:4px solid rgba(255,255,255,.35)"></div>
+    <div class="abs" style="left:50%;top:50%;width:92px;height:300px;transform:translate(-50%,-50%);background:linear-gradient(180deg,#d8c08a,#c9ab6c);border-radius:4px;box-shadow:0 0 0 3px rgba(255,255,255,.4)"></div>
+    <div class="abs" style="left:50%;top:50%;width:92px;height:4px;transform:translate(-50%,-128px);background:#fff"></div>
+    <div class="abs" style="left:50%;top:50%;width:92px;height:4px;transform:translate(-50%,124px);background:#fff"></div>
+    <div class="abs" style="left:50%;top:50%;transform:translate(130px,-60px);font-size:64px">🏏</div>
+  </div>
+  <div class="abs center" style="top:950px;font-size:46px;font-weight:700;line-height:1.4">প্রথম ইনিংসে বাংলাদেশ কত রান করবে?<br><span class="gold">কমেন্টে আপনার আন্দাজ লিখুন 👇</span></div>
+  <div class="abs center" style="top:1170px;font-size:34px;color:var(--muted)">টেস্টের ৫ দিন — বড় পর্দায় দেখার মজাই আলাদা</div>
+</div>
+
+<script>
+  const id = new URLSearchParams(location.search).get('s') || 'm0';
+  document.getElementById(id).classList.add('on');
+</script>
+</body>
+</html>

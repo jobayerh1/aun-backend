@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><title>AUN Nov stills</title>
+<style>
+  :root { --blue: #0188fe; --cyan: #00c6ff; --gold: #ffd34d; --muted: #b9cbe0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: var(--H); overflow: hidden; background: #050c1a; }
+  body { font-family: 'Nirmala UI', 'Segoe UI', sans-serif; color: #fff; position: relative; }
+  .abs { position: absolute; } .center { left: 60px; right: 60px; text-align: center; } .gold { color: var(--gold); }
+  .slide { position: absolute; inset: 0; display: none; background: radial-gradient(80% 50% at 50% 30%, #0f2a52 0%, #071328 60%, #050c1a 100%); }
+  .slide.on { display: block; }
+  .logo { top: 54px; left: 60px; height: 56px; z-index: 5; }
+  .photo { left: 0; right: 0; top: 0; background-size: cover; background-position: center; }
+  .photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,12,26,.55) 0%, rgba(5,12,26,0) 22%, rgba(5,12,26,0) 62%, #050c1a 100%); }
+  .real { font-size: 26px; font-weight: 700; background: rgba(0,0,0,.6); padding: 6px 16px; border-radius: 10px; z-index: 4; }
+  .eyebrow { font-size: 40px; font-weight: 700; color: #4fb3ff; }
+  h1 { font-size: 86px; line-height: 1.2; font-weight: 700; }
+  h2 { font-size: 64px; line-height: 1.22; font-weight: 700; }
+  .sub { font-size: 38px; color: #dbe8f7; line-height: 1.45; }
+  .flag { display: inline-block; width: 60px; height: 36px; background: #006a4e; border-radius: 4px; position: relative; vertical-align: middle; margin: 0 6px 6px; }
+  .flag::after { content: ''; position: absolute; left: 22px; top: 7px; width: 22px; height: 22px; border-radius: 50%; background: #f42a41; }
+  .coupon { display: inline-flex; align-items: center; gap: 18px; padding: 14px 34px; border-radius: 20px; border: 4px dashed rgba(255,211,77,.95); background: rgba(255,188,0,.12); font-size: 40px; font-weight: 700; }
+  .coupon b { font-family: 'Segoe UI'; font-size: 62px; letter-spacing: 4px; color: var(--gold); }
+  .tagp { display: inline-block; font-size: 38px; font-weight: 700; color: #071633; background: linear-gradient(90deg,#ffd34d,#ffbc00); padding: 8px 26px; border-radius: 12px; }
+  .btn { display: inline-block; font-family: 'Segoe UI'; font-size: 44px; font-weight: 700; padding: 18px 54px; border-radius: 999px; background: linear-gradient(135deg, var(--blue), var(--cyan)); box-shadow: 0 16px 44px rgba(1,136,254,.55); }
+  .grid { left: 60px; right: 60px; top: 470px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .card { position: relative; height: 290px; border-radius: 22px; background: rgba(255,255,255,.06); border: 1.5px solid rgba(255,255,255,.15); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 16px; }
+  .card img { height: 160px; max-width: 90%; object-fit: contain; filter: drop-shadow(0 14px 16px rgba(0,0,0,.5)); }
+  .card .nm { font-family: 'Segoe UI'; font-weight: 700; font-size: 32px; margin-top: 8px; }
+  .card .n { position: absolute; top: 12px; left: 12px; width: 52px; height: 52px; border-radius: 50%; background: var(--gold); color: #071633; display: grid; place-items: center; font-size: 32px; font-weight: 700; }
+</style></head>
+<body>
+
+<!-- Thu Nov 5, 9 AM — 2nd Test Sylhet + U002 Pro 200" real photo -->
+<div class="slide" id="c5">
+  <div class="abs photo" style="height:860px;background-image:url(assets/AUN-U002-Projector_200inch-Screen-3.jpg)"></div>
+  <img class="abs logo" src="assets/aun-logo-white.png">
+  <div class="abs real" style="right:40px;top:790px">আসল ছবি · AUN U002 Pro · ২০০ ইঞ্চি ডেমো</div>
+  <div class="abs center" style="top:900px"><div class="eyebrow">🏏 আজ থেকে সিলেটে দ্বিতীয় টেস্ট</div>
+    <h1 style="margin-top:12px;font-size:72px;white-space:nowrap">বাংলাদেশ <span class="flag"></span> vs ওয়েস্ট ইন্ডিজ</h1>
+    <div class="sub" style="margin-top:16px">খেলা হোক <b class="gold">২০০ ইঞ্চি পর্দায়</b> — পুরো পরিবার একসাথে 🙌</div></div>
+</div>
+
+<!-- Sun Nov 8 — 11.11 wishlist teaser -->
+<div class="slide" id="w8">
+  <img class="abs logo" src="assets/aun-logo-white.png">
+  <div class="abs center" style="top:150px"><div class="tagp">🎁 ১১.১১ আসছে</div>
+    <h2 style="margin-top:22px">আপনার উইশলিস্টে<br>কোন <span class="gold">AUN প্রজেক্টর?</span></h2></div>
+  <div class="abs grid" id="grid8"></div>
+  <div class="abs center" style="top:1110px"><div style="font-size:42px;font-weight:700">কমেন্টে শুধু নম্বরটা লিখুন 👇</div>
+    <div class="sub" style="margin-top:10px">১১ নভেম্বর আসছে বড় সারপ্রাইজ — চোখ রাখুন! 👀</div></div>
+</div>
+
+<!-- Thu Nov 12 — offer running + U001 Pro 200" real photo -->
+<div class="slide" id="o12">
+  <div class="abs photo" style="height:780px;background-image:url(assets/AUN-U001-Projector_200inch-Screen-2.jpg)"></div>
+  <img class="abs logo" src="assets/aun-logo-white.png">
+  <div class="abs real" style="right:40px;top:710px">আসল ছবি · AUN U001 Pro · ২০০ ইঞ্চি ডেমো</div>
+  <div class="abs center" style="top:790px"><div class="tagp">🎉 ১১.১১ অফার চলছে</div>
+    <h1 style="margin-top:18px">সব প্রজেক্টরে <span class="gold">১০% ছাড়</span></h1>
+    <div style="margin-top:22px"><span class="coupon">কুপন <b>AUN1111</b></span></div>
+    <div class="sub" style="margin-top:20px">অফার চলবে <b class="gold">১৩ নভেম্বর</b> পর্যন্ত · aun-projector.com.bd</div></div>
+</div>
+
+<!-- Sun Nov 15 — customer setup feature -->
+<div class="slide" id="f15">
+  <div class="abs photo" style="height:860px;background-image:url(assets/rv-kingfisher.jpg);background-position:center 45%"></div>
+  <img class="abs logo" src="assets/aun-logo-white.png">
+  <div class="abs real" style="right:40px;top:790px">একজন গ্রাহকের তোলা ছবি · AUN A005</div>
+  <div class="abs center" style="top:900px"><div class="eyebrow">#MyAUNSetup 💙</div>
+    <h2 style="margin-top:12px">আমাদের গ্রাহকের ঘরে<br><span class="gold">ঝকঝকে বড় পর্দা</span></h2>
+    <div class="sub" style="margin-top:16px">আপনার সেটআপের ছবিও কমেন্টে দিন — ফিচার করবো আমাদের পেজে ✨</div></div>
+</div>
+
+<!-- Fri Nov 13 12:05 AM — STORY 1080x1920 -->
+<div class="slide" id="st13">
+  <img class="abs logo" src="assets/aun-logo-white.png" style="left:50%;transform:translateX(-50%);top:150px;height:70px">
+  <div class="abs center" style="top:420px"><div class="tagp" style="font-size:48px">⏰ আজই শেষ দিন</div>
+    <div style="font-family:'Segoe UI';font-size:90px;font-weight:800;color:var(--gold);margin-top:50px">11.11</div>
+    <div style="font-size:120px;font-weight:700;line-height:1.15">সব প্রজেক্টরে<br><span class="gold">১০% ছাড়</span></div>
+    <div style="margin-top:50px"><span class="coupon" style="font-size:48px">কুপন <b style="font-size:84px">AUN1111</b></span></div>
+    <div class="sub" style="margin-top:40px;font-size:46px">আজ রাত ১২টা পর্যন্ত</div>
+    <div style="margin-top:50px"><span class="btn" style="font-size:52px">aun-projector.com.bd</span></div></div>
+</div>
+
+<script>
+  const q = new URLSearchParams(location.search), id = q.get('s') || 'c5';
+  document.documentElement.style.setProperty('--H', id === 'st13' ? '1920px' : '1350px');
+  document.getElementById(id).classList.add('on');
+  const M = [['a32-pro-front', 'A32 Pro'], ['a005-front', 'A005'], ['a004-pro-front', 'A004 Pro'], ['a45-pro-front', 'A45 Pro'], ['u002-pro-front', 'U002 Pro'], ['u001-pro-front', 'U001 Pro']];
+  const bn = n => String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+  document.getElementById('grid8').innerHTML = M.map(([f, n], i) => `<div class="card"><span class="n">${bn(i + 1)}</span><img src="assets/${f}.png"><div class="nm">${n}</div></div>`).join('');
+</script>
+</body></html>

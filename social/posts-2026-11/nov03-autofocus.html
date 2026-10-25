@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><title>Nov 3 autofocus</title><link rel="stylesheet" href="aunkit.css"></head>
+<body>
+<div class="abs" id="bg"></div>
+<div id="stage"></div>
+<div id="end"></div>
+<div class="abs" id="ribbon"></div>
+<img class="abs" id="logo" src="assets/aun-logo-white.png">
+<div class="abs" id="credit">ফুটেজ: Gadget Insider Bangla রিভিউ</div>
+<script>
+const CFG = {
+  bpm: 120.07,
+  segs: [
+    { src: 'clips/af1-glow.mp4', in: 0, beats: 4, layout: 'win', zoom: [1.0, 1.07],
+      hook: '<div class="title">হাত না লাগিয়েই<br><span class="gold">পারফেক্ট ছবি</span> 🎯</div>' },
+    { src: 'clips/af2-tof.mp4', in: 0, beats: 4, layout: 'fill', pos: '44% 50%', kick: 'TOF লেজার সেন্সর', title: 'দূরত্ব মেপে নেয় নিজেই' },
+    { src: 'clips/af3-lens.mp4', in: 0, beats: 4, layout: 'fill', pos: '58% 50%', title: 'লেন্স ফোকাস হয়<br>অটোমেটিক' },
+    { src: 'clips/af4-focus.mp4', in: 0, beats: 8, layout: 'win', zoom: [1.0, 1.04], kick: 'অটো ফোকাস',
+      title: 'কয়েক সেকেন্ডেই<br><span class="gold">ঝকঝকে ছবি</span>', hook: '<div class="sub">এভাবে চলে ফোকাস 👇</div>' },
+    { src: 'clips/af5-keystone.mp4', in: 0, beats: 8, layout: 'win', zoom: [1.0, 1.03], kick: 'অটো কি-স্টোন',
+      title: 'বাঁকা ছবি<br><span class="gold">নিজেই সোজা</span>', hook: '<div class="sub">প্রজেক্টর একটু বাঁকা রাখলেও 👇</div>' },
+  ],
+  end: { beats: 8, html: `
+    <img src="assets/u002-pro-front.png" data-in="0">
+    <div class="name" data-in="1">AUN U002 <span>Pro</span></div>
+    <div class="feat" data-in="2">TOF লেজার অটো ফোকাস · অটো কি-স্টোন<br>সিলড ডাস্ট-প্রুফ ইঞ্জিন</div>
+    <div class="btn" data-in="3">aun-projector.com.bd</div>
+    <div class="fine" data-in="4">১ বছরের অফিসিয়াল ওয়ারেন্টি</div>` }
+};
+</script>
+<script src="aunkit.js"></script>
+</body></html>

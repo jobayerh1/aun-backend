@@ -1,9 +1,41 @@
 <?php
 /**
  * Plugin Name: Kohthai Campaign Notice Bar
- * Description: Scheduled campaign notices via shortcodes. Context-aware top bars, global sale detection, live countdowns, Flatsome badge integration, pre-installed campaign templates, and stock awareness. Kohthai brand colours.
- * Version: 2.0.0
+ * Description: Scheduled campaign notices via shortcodes. Context-aware top bars, global sale detection, live countdowns, a campaign popup banner, Flatsome badge integration, pre-installed campaign templates, and stock awareness. Kohthai brand colours.
+ * Version: 2.1.0
  * Author: Smart Living Bangladesh
+ *
+ * v2.1.0: Brought up to the AUN Campaign Notice Bar v1.10.0 engine (was v1.8.3).
+ *         Merged with a real three-way merge, not a re-port: the v1.8.3 base was
+ *         reconstructed exactly, so every Kohthai adaptation below (bag copy, brown
+ *         palette, hidden Bangla fields, the kept shortcodes/option key) carried over
+ *         untouched, and only AUN's two releases were applied on top.
+ *
+ *         FROM AUN v1.10.0
+ *           - CAMPAIGN POPUP BANNER, built in (Settings -> Kohthai Campaign Bar ->
+ *             Campaign Popup Banner). Follows the campaign's own on/off switch and
+ *             start/end time. Opens after N seconds, X% scrolled, or on exit intent on
+ *             computers; never while typing, over another open window, in a background
+ *             tab, or before the image has loaded; once per visit; N quiet days after a
+ *             close; never again for that campaign once tapped, copied or ordered; never
+ *             on cart/checkout/account/order pages or on the page it links to. One-tap
+ *             coupon copy, live countdown, bottom sheet with swipe-to-close on phones,
+ *             a separate phone image, admin preview, and shown/tapped/copied/closed
+ *             counts per campaign. OFF until you switch it on.
+ *           - FIX: WP Rocket's "Delay JavaScript execution" was holding back the top
+ *             bar's own script until the visitor's first tap or scroll, so the countdown
+ *             stood still, a closed notice came back, and a scheduled one stayed hidden.
+ *         FROM AUN v1.9.0
+ *           - A scheduled campaign now OUTRANKS the automatic "Flash Sale Active!"
+ *             message. Before, one discounted bag with a sale end date replaced your
+ *             campaign on every page but its own. New setting "When both are running";
+ *             default is the campaign. A bag on sale still shows its own notice on its
+ *             own page.
+ *           - An empty message box no longer blanks the bar when the other option has
+ *             something to say.
+ *
+ *         KOHTHAI ADAPTATIONS to the new popup: brown palette, bag wording, and its
+ *         Bangla image/label fields hidden by bn_available() like the rest.
  *
  * v2.0.0: REBUILT on the AUN Campaign Notice Bar v1.8.3 engine.
  *
@@ -48,7 +80,7 @@
  *         aun-campaign-bar.php is what keeps the NEXT port a rename rather than a
  *         rewrite. Install TranslatePress and the fields come back on their own.
  *
- *         Everything below this line is the AUN v1.8.3 engine, unchanged except for
+ *         Everything below this line is the AUN v1.10.0 engine, unchanged except for
  *         naming, colours and copy. Its own history follows.
  *
  * ---------------------------------------------------------------------------
@@ -56,6 +88,27 @@
  * ---------------------------------------------------------------------------
  * Author: Smart Living Bangladesh
  *
+ * v1.10.0: • CAMPAIGN POPUP BANNER, built in. Replaces the hand-pasted Flatsome [lightbox auto_open] code that had
+ *           to be added and removed by hand for every campaign. It follows the campaign's own switch and start/end
+ *           time, and behaves like the popups on the big shops: opens after N seconds, X% scrolled or on exit intent
+ *           (computers); never while typing, over another open window, in a background tab or before the image has
+ *           loaded; once per visit; N days of quiet after a close; never again for that campaign once tapped, the
+ *           code is copied or an order is placed; never on cart/checkout/account/order pages or the page it links to.
+ *           One-tap coupon copy, live countdown, bottom sheet with swipe-to-close on phones, separate phone and
+ *           বাংলা artwork, admin preview, and shown / tapped / copied / closed counts per campaign.
+ *         • FIX: WP Rocket's "Delay JavaScript execution" was holding back the top bar's timer until the visitor's
+ *           first tap or scroll (live HTML: type="text/rocketlazyloadscript"). The exclusion pattern 'kt-cb-top'
+ *           never appeared inside that script, so it never matched. Until that first interaction the countdown
+ *           stood still, a closed notice came back, and a scheduled one stayed hidden. The marker is now in the script.
+ * v1.9.0: • CAMPAIGN NOW OUTRANKS THE SALE MAGNET (behaviour change). Previously, if ANY product had a
+ *           scheduled sale with an end date, the automatic "Flash Sale Active!" message replaced a
+ *           global campaign on EVERY page except the discounted product's own — one discounted
+ *           accessory silently killed a site-wide campaign you had deliberately scheduled.
+ *           New "When both are running" setting; default 'campaign', set to 'sale' for the old order.
+ *           A product on sale still always wins on its own page: most specific wins where it is
+ *           specific, broadest wins everywhere else.
+ *         • Either side is skipped when its own message box is empty, so an unfilled field can no
+ *           longer blank the bar while the other option had something to say.
  * v1.8.3: • Three new templates built around the live timer: "Countdown campaign", "Final hours push",
  *           and "Flash sale + countdown" (the last counts to the WooCommerce sale end date).
  *         • FIX: the product-page campaign message did not support {countdown} — a template using the
@@ -337,7 +390,7 @@ class Kohthai_Campaign_Notice_Bar {
     }
 
     public static function defaults() {
-        return [
+        return array_merge(KT_CB_Popup::defaults(), [
             'enabled'                       => '1',
             'message'                       => '🎉 Eid Festival Offer — Use code <strong>EIDSTYLE10</strong>',
             'message_bn'                    => '',
@@ -347,6 +400,7 @@ class Kohthai_Campaign_Notice_Bar {
             'end'                           => '',
             'timezone'                      => 'Asia/Dhaka',
             'hide_empty_topbar'             => 'mobile',  // off | mobile | always
+            'notice_priority'               => 'campaign', // campaign | sale
             'allow_dismiss'                 => '1',   // let visitors close the notice
             'dismiss_days'                  => '3',   // ...and stay closed this long
 
@@ -359,7 +413,7 @@ class Kohthai_Campaign_Notice_Bar {
             'smart_sale_top_message_bn'     => '',
             'smart_sale_global_top_message' => '🔥 <strong style="color:#fff;">Flash Sale Active!</strong> We have special discounts running right now. <a href="/shop/" style="color:#a08565; text-decoration:underline; font-weight:700;">Shop the Sale →</a>',
             'smart_sale_global_top_message_bn' => '',
-        ];
+        ]);
     }
 
     /* ------------------------------------------------------------- Campaign templates */
@@ -484,7 +538,7 @@ class Kohthai_Campaign_Notice_Bar {
         $from_form = !empty($input['_form']);
 
         // Checkboxes: absent means off, but only on a real form submission.
-        foreach (['enabled', 'smart_sale_enabled', 'allow_dismiss'] as $key) {
+        foreach (['enabled', 'smart_sale_enabled', 'allow_dismiss', 'popup_enabled', 'popup_countdown', 'popup_exit'] as $key) {
             if (isset($input[$key])) {
                 $out[$key] = ($input[$key] === '1') ? '1' : '0';
             } elseif ($from_form) {
@@ -505,6 +559,10 @@ class Kohthai_Campaign_Notice_Bar {
             }
         }
 
+        if (isset($input['notice_priority'])) {
+            $out['notice_priority'] = ($input['notice_priority'] === 'sale') ? 'sale' : 'campaign';
+        }
+
         if (isset($input['hide_empty_topbar'])) {
             $out['hide_empty_topbar'] = self::hide_mode($input['hide_empty_topbar']);
         }
@@ -520,6 +578,9 @@ class Kohthai_Campaign_Notice_Bar {
                 $out[$key] = wp_kses_post($input[$key]);
             }
         }
+
+        // The popup banner's own fields (same rule: absent means leave alone).
+        $out = KT_CB_Popup::sanitize($input, $out);
 
         return $out;
     }
@@ -676,8 +737,13 @@ class Kohthai_Campaign_Notice_Bar {
         // outranks the campaign, and that surprises people.
         $override = '';
         if ($state['key'] === 'live' && $opts['smart_sale_enabled'] === '1' && self::any_scheduled_sale_active()) {
-            $override = 'A scheduled product sale is also running, and on the shop and home pages the '
-                      . '<strong>Global Sale</strong> message takes priority over this campaign.';
+            $override = ($opts['notice_priority'] === 'sale')
+                ? 'A scheduled product sale is also running, and with the current priority the '
+                  . '<strong>Global Sale</strong> message <strong>replaces this campaign everywhere</strong> '
+                  . 'except the discounted product&rsquo;s own page. Switch the priority below if that is not what you want.'
+                : 'A scheduled product sale is also running. This campaign takes priority, so the '
+                  . '<strong>Global Sale</strong> message is held back until the campaign ends. The discounted '
+                  . 'product&rsquo;s own page still shows its specific sale notice.';
         }
 
         echo '<div style="background:' . esc_attr($bg) . ';border:1px solid ' . esc_attr($border) . ';'
@@ -702,6 +768,9 @@ class Kohthai_Campaign_Notice_Bar {
         }
         if ($override !== '') {
             echo '<p style="margin:10px 0 0;color:#9a6700;">⚠️ ' . wp_kses_post($override) . '</p>';
+        }
+        if (in_array($state['key'], ['live', 'scheduled'], true)) {
+            echo '<p style="margin:10px 0 0;color:#444;">🪧 ' . esc_html(KT_CB_Popup::status_line($opts)) . '</p>';
         }
 
         echo '</div>';
@@ -734,7 +803,7 @@ class Kohthai_Campaign_Notice_Bar {
      * key when it is actually present in the POST (isset), so a hidden field is
      * left alone rather than blanked.
      */
-    private static function bn_available() {
+    public static function bn_available() {
         return class_exists('TRP_Translate_Press')
             || (isset($GLOBALS['TRP_LANGUAGE']) && is_string($GLOBALS['TRP_LANGUAGE']) && $GLOBALS['TRP_LANGUAGE'] !== '');
     }
@@ -915,6 +984,23 @@ class Kohthai_Campaign_Notice_Bar {
                     </tr>
 
                     <tr>
+                        <th scope="row">When both are running</th>
+                        <td>
+                            <?php $np = $opts['notice_priority']; ?>
+                            <select name="<?php echo esc_attr(self::OPTION_KEY); ?>[notice_priority]" style="min-width:340px;">
+                                <option value="campaign" <?php selected($np, 'campaign'); ?>>Show the campaign (recommended)</option>
+                                <option value="sale"     <?php selected($np, 'sale'); ?>>Show the &ldquo;Flash Sale Active!&rdquo; message</option>
+                            </select>
+                            <p class="description">Which message wins the top bar when a global campaign <em>and</em> a scheduled
+                               product sale are both live.</p>
+                            <p class="description">A product on sale <strong>always</strong> shows its own specific notice on its own
+                               page &mdash; this only decides what appears everywhere else. Keeping the campaign first means one
+                               discounted item cannot quietly replace a campaign you scheduled; the sale message then acts as a
+                               fallback that fills the bar when no campaign is running.</p>
+                        </td>
+                    </tr>
+
+                    <tr>
                         <th scope="row">Let visitors close it</th>
                         <td>
                             <label>
@@ -953,6 +1039,8 @@ class Kohthai_Campaign_Notice_Bar {
                                (filter <code>kt_cb_topbar_selector</code>).</p>
                         </td>
                     </tr>
+
+                    <?php KT_CB_Popup::settings_rows($opts); ?>
                 </table>
 
                 <?php submit_button('Save Changes'); ?>
@@ -1438,7 +1526,10 @@ class Kohthai_Campaign_Notice_Bar {
      content passes through wpautop, which can slip a <p> or <br> in between and
      would silently break a sibling walk. */
   var el = document.getElementById(<?php echo wp_json_encode($id); ?>);
-  if(!el) return;
+  /* The class test is also WP Rocket's marker: 'kt-cb-top' must appear INSIDE this script
+     for rocket_delay_js_exclusions to match it. Without it the script was held back until the
+     visitor's first tap or scroll, so the countdown stood still and a closed notice came back. */
+  if(!el || (' ' + el.className + ' ').indexOf(' kt-cb-top ') < 0) return;
 
   var start = parseInt(el.getAttribute('data-start')||'0',10),
       end   = parseInt(el.getAttribute('data-end')||'0',10),
@@ -1550,12 +1641,15 @@ class Kohthai_Campaign_Notice_Bar {
 
   var x = el.querySelector('.kt-cb-x');
   if(x){
-    x.addEventListener('click', function(){
+    /* isRocket: see the popup script. Without it WP Rocket parks this listener until
+       its delayed scripts load, so the first tap on the x did nothing. */
+    x.addEventListener('click', function(e){
+      if(e && e.stopPropagation){ e.stopPropagation(); }
       remember();
       el.hidden = true;
       clearTimeout(cdTimer);
       syncBar();
-    });
+    }, { isRocket: true });
   }
 
   tick();
@@ -1670,11 +1764,35 @@ class Kohthai_Campaign_Notice_Bar {
                 }
                 $end_date_formatted = $end_ts ? wp_date('j M Y', $end_ts) : '';
 
-            } elseif ($opts['smart_sale_enabled'] === '1' && self::any_scheduled_sale_active()) {
-                // Customer is on shop/home, and at least one buyable product is on sale
-                $show_sale_global = true;
-            } elseif (self::is_active()) {
-                $show_global = true;
+            } else {
+                /*
+                 * Neither is page-specific, so this is the real decision: a campaign
+                 * you deliberately scheduled versus the automatic "some product is on
+                 * sale" magnet.
+                 *
+                 * Default is campaign-first. Previously the magnet won, which meant a
+                 * single discounted accessory silently replaced a site-wide campaign
+                 * on every page — the deliberate message losing to the automatic one.
+                 * The magnet is a fallback that fills the bar when you have nothing
+                 * else to say, not an override.
+                 *
+                 * Either side is skipped when its message box is empty, so an unfilled
+                 * field never blanks the bar while the other option had something.
+                 */
+                $campaign_ok = self::is_active()
+                    && trim((string) self::pick($opts, 'message')) !== '';
+
+                $magnet_ok = $opts['smart_sale_enabled'] === '1'
+                    && self::any_scheduled_sale_active()
+                    && trim((string) self::pick($opts, 'smart_sale_global_top_message')) !== '';
+
+                if ($opts['notice_priority'] === 'sale') {
+                    if ($magnet_ok)        { $show_sale_global = true; }
+                    elseif ($campaign_ok)  { $show_global = true; }
+                } else {
+                    if ($campaign_ok)      { $show_global = true; }
+                    elseif ($magnet_ok)    { $show_sale_global = true; }
+                }
             }
         }
 
@@ -1807,7 +1925,1119 @@ class Kohthai_Campaign_Notice_Bar {
     }
 }
 
+/* =====================================================================================
+ * CAMPAIGN POPUP BANNER (1.10.0)
+ *
+ * A banner that opens over the page while the global campaign is live. It shares the
+ * campaign's switch and its start/end time (window_ts()), so there is one schedule to
+ * manage, not two.
+ *
+ * Every "should it show?" decision that depends on the VISITOR is made in the browser,
+ * never on the server: WP Rocket serves one cached copy of each page to everybody, so a
+ * server-side "this person already saw it" would be baked into the cache for the next
+ * visitor. The server only decides things that are the same for everyone on a URL (is
+ * this the checkout, is this the Bangla page, is the popup switched on).
+ *
+ * The browser then behaves like the popups on the big shops:
+ *   - waits: N seconds, or X% scrolled, or the mouse heading for the tabs (computers)
+ *   - never interrupts: not while typing, not over another open window (cart drawer,
+ *     image zoom, language prompt, Google sign-in), not in a background tab, and not
+ *     before the image has fully loaded, so it never appears half-drawn
+ *   - never nags: once per visit; N days of quiet after a close; never again for this
+ *     campaign once they tap it, copy the code or place an order
+ *   - never on cart / checkout / account / order pages, nor on the page it links to
+ * ===================================================================================== */
+class KT_CB_Popup {
+    const STATS       = 'kt_cb_popup_stats';
+    const PREVIEW_ARG = 'kt_cb_popup_preview';
+    const BP          = 849;   // phones + tablets below this (Flatsome's "medium" breakpoint)
+
+    private static $printed = false;
+
+    public static function init() {
+        add_action('wp_footer', [__CLASS__, 'render'], 50);
+        add_action('wp_ajax_kt_cb_pop_stat', [__CLASS__, 'ajax_stat']);
+        add_action('wp_ajax_nopriv_kt_cb_pop_stat', [__CLASS__, 'ajax_stat']);
+        add_action('admin_enqueue_scripts', [__CLASS__, 'admin_assets']);
+    }
+
+    public static function defaults() {
+        return [
+            'popup_enabled'    => '0',   // off until an image is chosen and it is switched on
+            'popup_image'      => 0,
+            'popup_image_m'    => 0,     // optional taller artwork for phones
+            'popup_image_bn'   => 0,
+            'popup_image_m_bn' => 0,
+            'popup_link'       => '',
+            'popup_code'       => '',
+            'popup_button'     => 'Shop now',
+            'popup_button_bn'  => 'এখনই কিনুন',
+            'popup_countdown'  => '1',
+            'popup_width'      => '560',
+            'popup_delay'      => '8',
+            'popup_scroll'     => '40',
+            'popup_exit'       => '1',
+            'popup_pageview'   => '1',
+            'popup_snooze'     => '3',
+            'popup_devices'    => 'all', // all | desktop | mobile
+            'popup_exclude'    => '',
+        ];
+    }
+
+    /* ------------------------------------------------------------------ settings */
+
+    /** Called from Kohthai_Campaign_Notice_Bar::sanitize_options(). Absent = leave alone. */
+    public static function sanitize($input, $out) {
+        foreach (['popup_image', 'popup_image_m', 'popup_image_bn', 'popup_image_m_bn'] as $k) {
+            if (isset($input[$k])) {
+                $id = absint($input[$k]);
+                $out[$k] = ($id && wp_attachment_is_image($id)) ? $id : 0;
+            }
+        }
+        if (isset($input['popup_link'])) {
+            $out['popup_link'] = self::clean_link($input['popup_link']);
+        }
+        if (isset($input['popup_code'])) {
+            // Coupon codes have no spaces; a stray one would make the copied code fail.
+            $out['popup_code'] = substr(preg_replace('/\s+/', '', sanitize_text_field($input['popup_code'])), 0, 40);
+        }
+        foreach (['popup_button', 'popup_button_bn'] as $k) {
+            if (isset($input[$k])) {
+                $out[$k] = self::cut(sanitize_text_field($input[$k]), 60);
+            }
+        }
+        $ints = [
+            'popup_width'    => [320, 900],
+            'popup_delay'    => [0, 300],
+            'popup_scroll'   => [0, 100],
+            'popup_pageview' => [1, 5],
+            'popup_snooze'   => [1, 90],
+        ];
+        foreach ($ints as $k => $range) {
+            if (isset($input[$k])) {
+                $out[$k] = (string) max($range[0], min($range[1], intval($input[$k])));
+            }
+        }
+        if (isset($input['popup_devices'])) {
+            $out['popup_devices'] = in_array($input['popup_devices'], ['all', 'desktop', 'mobile'], true) ? $input['popup_devices'] : 'all';
+        }
+        if (isset($input['popup_exclude'])) {
+            $lines = [];
+            foreach (preg_split('/\r\n|\r|\n/', (string) $input['popup_exclude']) as $line) {
+                $line = trim(sanitize_text_field($line));
+                if ($line === '') continue;
+                // A pasted full address becomes its path, which is what gets matched.
+                if (strpos($line, '://') !== false) {
+                    $p = wp_parse_url($line, PHP_URL_PATH);
+                    $line = is_string($p) && $p !== '' ? $p : '';
+                }
+                if ($line !== '') $lines[] = $line;
+            }
+            $out['popup_exclude'] = implode("\n", array_slice(array_unique($lines), 0, 30));
+        }
+        return $out;
+    }
+
+    private static function cut($s, $n) {
+        return function_exists('mb_substr') ? mb_substr($s, 0, $n) : substr($s, 0, $n);
+    }
+
+    /** A path on this site ("/shop/") stays relative; anything else must be http(s). */
+    private static function clean_link($v) {
+        $v = trim((string) $v);
+        if ($v === '') return '';
+        if ($v[0] === '/' && (!isset($v[1]) || $v[1] !== '/')) {
+            $clean = esc_url_raw(home_url($v));
+            return $clean !== '' ? wp_make_link_relative($clean) : '';
+        }
+        return esc_url_raw($v, ['http', 'https']);
+    }
+
+    /**
+     * Identity of THIS campaign's popup. Closing or using one campaign must never
+     * silence the next, so any change to the dates, artwork, link or code is a new
+     * signature — and everyone sees the new one.
+     */
+    public static function signature($opts) {
+        $w = Kohthai_Campaign_Notice_Bar::window_ts();
+        return substr(md5(implode('|', [
+            $w['start'], $w['end'],
+            (int) $opts['popup_image'], (int) $opts['popup_image_m'],
+            (int) $opts['popup_image_bn'], (int) $opts['popup_image_m_bn'],
+            (string) $opts['popup_link'], (string) $opts['popup_code'],
+        ])), 0, 12);
+    }
+
+    /* ------------------------------------------------------------------ server-side gate */
+
+    public static function is_preview() {
+        return isset($_GET[self::PREVIEW_ARG]) && current_user_can('manage_options');
+    }
+
+    /** Pages where a popup would get in the way. Same answer for every visitor on the URL. */
+    public static function excluded_here($opts) {
+        if (function_exists('is_cart') && (is_cart() || is_checkout() || is_account_page())) return true;
+        if (function_exists('is_wc_endpoint_url') && is_wc_endpoint_url()) return true;
+        if (is_feed() || is_embed() || is_customize_preview()) return true;
+        // Page builders' editing canvases.
+        if (isset($_GET['uxb_iframe']) || isset($_GET['elementor-preview'])) return true;
+
+        $path = strtolower((string) wp_parse_url(isset($_SERVER['REQUEST_URI']) ? (string) $_SERVER['REQUEST_URI'] : '', PHP_URL_PATH));
+        foreach (preg_split('/\n/', (string) $opts['popup_exclude']) as $frag) {
+            $frag = strtolower(trim($frag));
+            if ($frag !== '' && strpos($path, $frag) !== false) return true;
+        }
+        return false;
+    }
+
+    /**
+     * The artwork for this visitor's language and screen. Language beats device: on
+     * the Bangla site a Bangla main image is a better phone fallback than an English
+     * phone image.
+     */
+    private static function image_for($opts, $bn, $phone) {
+        if ($phone) {
+            $order = $bn ? ['popup_image_m_bn', 'popup_image_bn', 'popup_image_m', 'popup_image'] : ['popup_image_m', 'popup_image'];
+        } else {
+            $order = $bn ? ['popup_image_bn', 'popup_image'] : ['popup_image'];
+        }
+        foreach ($order as $k) {
+            $id = (int) $opts[$k];
+            if ($id && wp_attachment_is_image($id)) return $id;
+        }
+        return 0;
+    }
+
+    /* ------------------------------------------------------------------ front end */
+
+    public static function render() {
+        if (is_admin() || wp_doing_ajax() || (defined('REST_REQUEST') && REST_REQUEST)) return;
+        if (self::$printed) return;
+        self::$printed = true;
+
+        // An order just went through: never offer this campaign to them again.
+        if (function_exists('is_order_received_page') && is_order_received_page()) {
+            self::mark_converted();
+            return;
+        }
+
+        $preview = self::is_preview();
+        $opts    = Kohthai_Campaign_Notice_Bar::get_options();
+        $w       = Kohthai_Campaign_Notice_Bar::window_ts();
+
+        if (!$preview) {
+            if ($opts['popup_enabled'] !== '1' || $opts['enabled'] !== '1') return;
+            // Ended: print nothing. Not yet started: print it, and the browser opens it
+            // only once the start time has passed — the page may sit in WP Rocket's cache
+            // across that moment.
+            if ($w['end'] && time() >= $w['end']) return;
+            if (self::excluded_here($opts)) return;
+        }
+
+        $bn  = Kohthai_Campaign_Notice_Bar::is_bn();
+        $id  = self::image_for($opts, $bn, false);
+        $idm = self::image_for($opts, $bn, true);
+        if (!$id) return;
+
+        echo self::style();
+        echo self::markup($opts, $w, $bn, $id, $idm, $preview);
+        echo self::script();
+    }
+
+    private static function mark_converted() {
+        $opts = Kohthai_Campaign_Notice_Bar::get_options();
+        if ($opts['popup_enabled'] !== '1' || $opts['enabled'] !== '1') return;
+        echo '<script data-no-optimize="1" data-no-minify="1" data-cfasync="false">/* kt-cb-pop */'
+           . 'try{localStorage.setItem(' . wp_json_encode('ktCbPopDone:' . self::signature($opts)) . ',"1");}catch(e){}</script>' . "\n";
+    }
+
+    private static function strings($bn) {
+        return $bn ? [
+            'label'    => 'বিশেষ অফার',
+            'close'    => 'বন্ধ করুন',
+            'ends'     => 'অফার শেষ হতে বাকি',
+            'codeL'    => 'আপনার কোড',
+            'copy'     => 'কপি',
+            'copied'   => 'কপি হয়েছে',
+            'hint'     => 'চেকআউটে এই কোডটি ব্যবহার করুন',
+            'hintDone' => 'কপি হয়েছে — চেকআউটে পেস্ট করুন',
+            'copyFail' => 'কোডটি কপি করতে চেপে ধরুন',
+            'preview'  => 'প্রিভিউ — শুধু আপনি দেখছেন',
+        ] : [
+            'label'    => 'Special offer',
+            'close'    => 'Close',
+            'ends'     => 'Offer ends in',
+            'codeL'    => 'Your code',
+            'copy'     => 'Copy',
+            'copied'   => 'Copied',
+            'hint'     => 'Use this code at checkout',
+            'hintDone' => 'Copied — paste it at checkout',
+            'copyFail' => 'Press and hold the code to copy it',
+            'preview'  => 'Preview — only you can see this',
+        ];
+    }
+
+    /** width / height of an attachment, for fitting the card to short screens. */
+    private static function ratio($id) {
+        $src = wp_get_attachment_image_src($id, 'full');
+        return ($src && $src[1] > 0 && $src[2] > 0) ? round($src[1] / $src[2], 4) : 0;
+    }
+
+    private static function markup($opts, $w, $bn, $id, $idm, $preview) {
+        $t      = self::strings($bn);
+        $sig    = self::signature($opts);
+        $width  = (int) $opts['popup_width'];
+        $link   = (string) $opts['popup_link'];
+        $code   = (string) $opts['popup_code'];
+        $button = trim((string) ($bn && trim((string) $opts['popup_button_bn']) !== '' ? $opts['popup_button_bn'] : $opts['popup_button']));
+        $cd     = $opts['popup_countdown'] === '1' && $w['end'] && $w['end'] > time();
+
+        $cfg = [
+            'start'   => (int) $w['start'],
+            'end'     => (int) $w['end'],
+            'sig'     => $sig,
+            'delay'   => (int) $opts['popup_delay'],
+            'scroll'  => (int) $opts['popup_scroll'],
+            'exit'    => $opts['popup_exit'] === '1' ? 1 : 0,
+            'pv'      => (int) $opts['popup_pageview'],
+            'snooze'  => (int) $opts['popup_snooze'],
+            'dev'     => $opts['popup_devices'],
+            'bp'      => self::BP,
+            'w'       => $width,
+            'ar'      => self::ratio($id),
+            'arM'     => self::ratio($idm),
+            'link'    => $link,
+            'bn'      => $bn ? 1 : 0,
+            'preview' => $preview ? 1 : 0,
+            'ajax'    => admin_url('admin-ajax.php'),
+            't'       => ['copy' => $t['copy'], 'copied' => $t['copied'], 'hint' => $t['hint'], 'hintDone' => $t['hintDone'], 'copyFail' => $t['copyFail']],
+        ];
+
+        // ---- the picture: real URLs held back in data-* until the browser decides to load
+        $src    = wp_get_attachment_image_src($id, 'full');
+        $srcset = (string) wp_get_attachment_image_srcset($id, 'full');
+        $alt    = trim((string) get_post_meta($id, '_wp_attachment_image_alt', true));
+        if ($alt === '') { $alt = $t['label']; }
+
+        $pic = '<picture>';
+        if ($idm && $idm !== $id) {
+            $m    = wp_get_attachment_image_src($idm, 'full');
+            $mset = (string) wp_get_attachment_image_srcset($idm, 'full');
+            $pic .= '<source media="(max-width: ' . self::BP . 'px)" data-srcset="' . esc_attr($mset !== '' ? $mset : $m[0]) . '" sizes="100vw"'
+                  . ' width="' . (int) $m[1] . '" height="' . (int) $m[2] . '">';
+        }
+        $pic .= '<img class="kt-pop__img skip-lazy no-lazyload" data-no-lazy="1" decoding="async" alt="' . esc_attr($alt) . '"'
+              . ' width="' . (int) $src[1] . '" height="' . (int) $src[2] . '"'
+              . ' data-src="' . esc_url($src[0]) . '"'
+              . ($srcset !== '' ? ' data-srcset="' . esc_attr($srcset) . '" data-sizes="(max-width: ' . self::BP . 'px) 100vw, ' . $width . 'px"' : '')
+              . '></picture>';
+
+        $media = $link !== ''
+            ? '<a class="kt-pop__media" href="' . esc_url($link) . '" data-kt-pop-go>' . $pic . '</a>'
+            : '<div class="kt-pop__media">' . $pic . '</div>';
+
+        // ---- the strip under the banner
+        $foot = '';
+        if ($cd) {
+            $foot .= '<div class="kt-pop__cd"><span class="kt-pop__dot" aria-hidden="true"></span>'
+                   . esc_html($t['ends']) . ' <b>&nbsp;</b></div>';
+        }
+        if ($code !== '') {
+            $foot .= '<div class="kt-pop__code">'
+                   . '<span class="kt-pop__code-txt"><span class="kt-pop__code-l">' . esc_html($t['codeL']) . '</span>'
+                   . '<span class="kt-pop__code-v">' . esc_html($code) . '</span></span>'
+                   . '<button type="button" class="kt-pop__copy" data-code="' . esc_attr($code) . '">'
+                   . '<svg class="kt-pop__ic-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg>'
+                   . '<svg class="kt-pop__ic-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+                   . '<span class="kt-pop__copy-t">' . esc_html($t['copy']) . '</span></button>'
+                   . '</div>'
+                   . '<p class="kt-pop__hint" aria-live="polite">' . esc_html($t['hint']) . '</p>';
+        }
+        if ($link !== '' && $button !== '') {
+            $foot .= '<a class="kt-pop__cta" href="' . esc_url($link) . '" data-kt-pop-go>' . esc_html($button)
+                   . '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>';
+        }
+
+        $html  = '<div id="kt-cb-pop" class="kt-pop' . ($foot === '' ? ' kt-pop--bare' : '') . '" hidden'
+               . ' data-cfg="' . esc_attr(wp_json_encode($cfg)) . '" style="--kt-pop-w:' . $width . 'px">';
+        $html .= '<div class="kt-pop__bg" data-kt-pop-close></div>';
+        $html .= '<div class="kt-pop__card" role="dialog" aria-modal="true" aria-label="' . esc_attr($t['label']) . '" tabindex="-1">';
+        $html .= '<span class="kt-pop__grab" aria-hidden="true"></span>';
+        if ($preview) {
+            $html .= '<span class="kt-pop__tag">' . esc_html($t['preview']) . '</span>';
+        }
+        $html .= '<button type="button" class="kt-pop__x" data-kt-pop-close aria-label="' . esc_attr($t['close']) . '">'
+               . '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+        $html .= $media;
+        if ($foot !== '') {
+            $html .= '<div class="kt-pop__foot">' . $foot . '</div>';
+        }
+        $html .= '</div></div>' . "\n";
+        return $html;
+    }
+
+    private static function style() {
+        return <<<'CSS'
+<style id="kt-cb-pop-css" data-no-optimize="1" data-no-minify="1">
+.kt-pop[hidden]{display:none!important}
+.kt-pop{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:24px;-webkit-tap-highlight-color:transparent;font-family:inherit;color:#4a3b31}
+.kt-pop *{box-sizing:border-box}
+.kt-pop__bg{position:absolute;inset:0;background:rgba(32,22,13,.6);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);opacity:0;transition:opacity .3s ease}
+.kt-pop__card{position:relative;width:100%;max-width:var(--kt-pop-w,560px);max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px);overflow:auto;overscroll-behavior:contain;background:#fff;border-radius:20px;box-shadow:0 32px 80px -24px rgba(40,25,10,.55),0 0 0 1px rgba(15,23,42,.06);opacity:0;transform:translateY(18px) scale(.965);transition:transform .42s cubic-bezier(.2,.9,.3,1.1),opacity .25s ease;outline:none;scrollbar-width:none}
+.kt-pop__card::-webkit-scrollbar{display:none}
+.kt-pop.is-open .kt-pop__bg{opacity:1}
+.kt-pop.is-open .kt-pop__card{opacity:1;transform:none}
+.kt-pop__media{display:block;margin:0 auto;line-height:0;border-radius:20px 20px 0 0;overflow:hidden}
+.kt-pop--bare .kt-pop__media{border-radius:20px}
+.kt-pop__media img{display:block;width:100%;height:auto;max-width:100%;margin:0}
+a.kt-pop__media img{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+a.kt-pop__media:hover img{transform:scale(1.015)}
+.kt-pop .kt-pop__x{position:absolute;top:12px;right:12px;z-index:3;width:38px;height:38px;min-height:0;margin:0;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.94);color:#4a3b31;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 14px rgba(2,12,27,.28);transition:transform .15s ease,background .15s ease;line-height:1;text-transform:none;letter-spacing:0}
+.kt-pop .kt-pop__x:hover{background:#fff;transform:rotate(90deg)}
+.kt-pop__x svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+.kt-pop__foot{display:flex;flex-direction:column;gap:12px;padding:18px 20px 20px;line-height:1.35}
+.kt-pop__cd{align-self:center;display:inline-flex;align-items:center;gap:6px;padding:6px 14px 6px 12px;border-radius:999px;background:#f4ece2;color:#6b5440;font-size:13px;font-weight:600}
+.kt-pop__cd b{font-variant-numeric:tabular-nums;font-feature-settings:"tnum";color:#654321;font-weight:800;letter-spacing:.02em}
+.kt-pop__dot{width:8px;height:8px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 0 rgba(239,68,68,.55);animation:ktPopPulse 1.8s ease-out infinite;margin-right:2px}
+@keyframes ktPopPulse{0%{box-shadow:0 0 0 0 rgba(239,68,68,.55)}100%{box-shadow:0 0 0 9px rgba(239,68,68,0)}}
+.kt-pop__code{display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;border:2px dashed #c9b49c;border-radius:14px;background:#fdfaf7}
+.kt-pop__code-txt{display:flex;flex-direction:column;min-width:0;flex:1}
+.kt-pop__code-l{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#75695c;line-height:1.3}
+.kt-pop__code-v{font-size:21px;font-weight:800;letter-spacing:.08em;color:#4a3b31;line-height:1.2;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
+.kt-pop .kt-pop__copy{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;min-height:44px;margin:0;padding:0 18px;border:0;border-radius:11px;background:#654321;color:#fff;font-family:inherit;font-size:14px;font-weight:700;line-height:1;letter-spacing:0;text-transform:none;cursor:pointer;box-shadow:0 6px 16px -8px rgba(101,67,33,.8);transition:background .15s ease,transform .1s ease}
+.kt-pop .kt-pop__copy:hover{background:#4a3b31}
+.kt-pop .kt-pop__copy:active{transform:scale(.96)}
+.kt-pop__copy svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.kt-pop.is-copied .kt-pop__copy{background:#2f6b42;box-shadow:0 6px 16px -8px rgba(47,107,66,.8)}
+.kt-pop__ic-ok,.kt-pop.is-copied .kt-pop__ic-copy{display:none}
+.kt-pop.is-copied .kt-pop__ic-ok{display:block;stroke-width:2.6}
+.kt-pop.is-copied .kt-pop__code{border-color:#9cc5a6;background:#f1f7f2}
+.kt-pop__hint{margin:-4px 0 0;padding:0;text-align:center;font-size:12.5px;color:#75695c}
+.kt-pop.is-copied .kt-pop__hint{color:#2f6b42;font-weight:600}
+.kt-pop .kt-pop__cta{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;margin:0;padding:0 20px;border-radius:13px;background:linear-gradient(135deg,#654321,#7a5634);color:#fff;font-size:16px;font-weight:800;letter-spacing:.01em;text-decoration:none;box-shadow:0 10px 24px -10px rgba(101,67,33,.75);transition:transform .15s ease,box-shadow .15s ease}
+.kt-pop .kt-pop__cta:hover{color:#fff;transform:translateY(-1px);box-shadow:0 14px 28px -10px rgba(101,67,33,.7)}
+.kt-pop__cta svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s ease}
+.kt-pop__cta:hover svg{transform:translateX(3px)}
+.kt-pop a:focus-visible,.kt-pop button:focus-visible{outline:3px solid #654321;outline-offset:3px}
+.kt-pop__tag{position:absolute;top:14px;left:14px;z-index:3;padding:5px 10px;border-radius:999px;background:#4a3b31;color:#fff;font-size:11.5px;font-weight:700;letter-spacing:.02em;pointer-events:none}
+.kt-pop__grab{display:none}
+html.kt-pop-lock{overflow:hidden!important;scrollbar-gutter:stable;overscroll-behavior:none}
+@media (max-width:849px){
+.kt-pop{align-items:flex-end;padding:0}
+.kt-pop__card{max-width:100%!important;border-radius:22px 22px 0 0;max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px);opacity:1;transform:translateY(105%);transition:transform .45s cubic-bezier(.2,.9,.25,1);padding-bottom:env(safe-area-inset-bottom)}
+.kt-pop__media{border-radius:22px 22px 0 0}
+.kt-pop--bare .kt-pop__media{border-radius:22px 22px 0 0}
+.kt-pop__grab{display:block;position:absolute;top:8px;left:50%;z-index:3;width:42px;height:5px;margin-left:-21px;border-radius:3px;background:rgba(255,255,255,.9);box-shadow:0 1px 5px rgba(0,0,0,.3)}
+.kt-pop .kt-pop__x{top:14px;right:12px}
+.kt-pop__foot{padding:16px 16px 18px}
+}
+@media (prefers-reduced-motion:reduce){.kt-pop__bg,.kt-pop__card,.kt-pop__media img,.kt-pop__x{transition:none!important}.kt-pop__dot{animation:none}}
+</style>
+CSS;
+    }
+
+    private static function script() {
+        return <<<'JS'
+<script data-no-optimize="1" data-no-minify="1" data-cfasync="false">
+(function(){
+  /* kt-cb-pop: everything here decides for THIS visitor, in their browser. The page
+     itself is the same cached copy for everyone. */
+  var root = document.getElementById('kt-cb-pop');
+  if(!root || root.getAttribute('data-ready')) return;
+  root.setAttribute('data-ready', '1');
+  var C;
+  try{ C = JSON.parse(root.getAttribute('data-cfg') || '{}'); }catch(e){ return; }
+  var T = C.t || {};
+  /* fixed positioning must not be trapped inside a transformed theme wrapper */
+  if(root.parentNode !== document.body && document.body){ document.body.appendChild(root); }
+
+  var card  = root.querySelector('.kt-pop__card'),
+      media = root.querySelector('.kt-pop__media'),
+      foot  = root.querySelector('.kt-pop__foot'),
+      img   = root.querySelector('.kt-pop__img');
+  function NOW(){ return Date.now(); }
+  var t0 = NOW();
+
+  /* WP Rocket's "Delay JavaScript execution" REPLACES addEventListener: until its
+     delayed scripts have loaded (which waits for the visitor's first tap or key), any
+     listener for a click, key, touch or mouse event is parked instead of attached.
+     The popup's close button, Esc, Copy, swipe and exit intent then did nothing until
+     a second later — longer on a slow phone. Rocket attaches a listener at once when
+     its options carry isRocket:true; browsers ignore the unknown key, so this is
+     harmless anywhere else. */
+  function on(el, type, fn, opts){ opts = opts || {}; opts.isRocket = true; el.addEventListener(type, fn, opts); }
+  function off(el, type, fn, opts){ opts = opts || {}; opts.isRocket = true; el.removeEventListener(type, fn, opts); }
+  /* Rocket also holds back the page's first click and replays it later. Our own
+     controls keep their clicks to themselves, so a link opens at once and nothing
+     runs twice. */
+  function own(e){ if(e && e.stopPropagation){ e.stopPropagation(); } }
+
+  function get(k){ try{ return window.localStorage.getItem(k); }catch(e){ return null; } }
+  function put(k, v){ try{ window.localStorage.setItem(k, v); }catch(e){} }
+  var K_DONE = 'ktCbPopDone:' + C.sig, K_SNOOZE = 'ktCbPopSnooze:' + C.sig, K_SESS = 'ktCbPopSess';
+
+  function mm(q){ return !!(window.matchMedia && window.matchMedia(q).matches); }
+  function isPhone(){ return mm('(max-width: ' + C.bp + 'px)'); }
+  function reduced(){ return mm('(prefers-reduced-motion: reduce)'); }
+
+  /* A visit = activity with no gap over 30 minutes, shared by all of this visitor's tabs. */
+  function session(){
+    var s = null;
+    try{ s = JSON.parse(get(K_SESS) || 'null'); }catch(e){}
+    if(!s || typeof s !== 'object' || !s.last || NOW() - s.last > 1800000){ s = { pv: 0, seen: {} }; }
+    if(!s.seen || typeof s.seen !== 'object'){ s.seen = {}; }
+    return s;
+  }
+  function saveSession(s){ s.last = NOW(); put(K_SESS, JSON.stringify(s)); }
+
+  var sent = {};
+  function stat(ev){
+    if(C.preview || sent[ev]) return;
+    sent[ev] = 1;
+    try{
+      if(C.ajax && navigator.sendBeacon){
+        var fd = new FormData();
+        fd.append('action', 'kt_cb_pop_stat'); fd.append('ev', ev); fd.append('sig', C.sig);
+        navigator.sendBeacon(C.ajax, fd);
+      }
+    }catch(e){}
+    try{ if(window.dataLayer && window.dataLayer.push){ window.dataLayer.push({ event: 'kohthai_campaign_popup', popup_action: ev, popup_campaign: C.sig }); } }catch(e){}
+  }
+
+  function inWindow(){ var s = NOW() / 1000; return (!C.start || s >= C.start) && (!C.end || s < C.end); }
+  function norm(p){ p = (p || '/').replace(/^\/bn(?=\/|$)/i, '').replace(/\/+$/, '').toLowerCase(); return p || '/'; }
+  /* Advertising a page to someone who is already on it is noise. */
+  function onLandingPage(){
+    if(!C.link) return false;
+    var a = document.createElement('a'); a.href = C.link;
+    if(a.hostname && a.hostname !== location.hostname) return false;
+    var p = a.pathname.charAt(0) === '/' ? a.pathname : '/' + a.pathname;
+    return norm(p) === norm(location.pathname);
+  }
+
+  function eligible(){
+    if(C.preview) return true;
+    if(!inWindow()) return false;
+    if(C.dev === 'desktop' && isPhone()) return false;
+    if(C.dev === 'mobile' && !isPhone()) return false;
+    if(get(K_DONE)) return false;
+    var until = parseInt(get(K_SNOOZE) || '0', 10);
+    if(until && NOW() < until) return false;
+    if(session().seen[C.sig]) return false;
+    if(onLandingPage()) return false;
+    return true;
+  }
+
+  /* ---- the image: fetched quietly after the page has loaded; the popup only ever
+     opens on a fully loaded banner, never a half-drawn one ---- */
+  var imgState = 0, imgWait = [];          /* 0 idle, 1 loading, 2 ready, 3 failed */
+  function settle(ok){
+    if(imgState > 1) return;
+    imgState = ok ? 2 : 3;
+    var q = imgWait; imgWait = [];
+    for(var i = 0; i < q.length; i++){ q[i](ok); }
+  }
+  function loadImage(){
+    if(imgState) return;
+    if(!img){ imgState = 2; return; }
+    imgState = 1;
+    var pic = img.parentNode;
+    if(pic && pic.tagName === 'PICTURE'){
+      var ss = pic.getElementsByTagName('source');
+      for(var i = 0; i < ss.length; i++){ var v = ss[i].getAttribute('data-srcset'); if(v){ ss[i].setAttribute('srcset', v); } }
+    }
+    var sz = img.getAttribute('data-sizes'), set = img.getAttribute('data-srcset');
+    if(sz){ img.setAttribute('sizes', sz); }
+    if(set){ img.setAttribute('srcset', set); }
+    img.onload  = function(){ settle(true); };
+    img.onerror = function(){ settle(false); };
+    img.setAttribute('src', img.getAttribute('data-src'));
+    if(img.complete && img.naturalWidth){ settle(true); }
+    setTimeout(function(){ settle(!!(img.complete && img.naturalWidth)); }, 20000);
+  }
+  function whenImage(cb){
+    if(imgState > 1){ cb(imgState === 2); return; }
+    imgWait.push(cb);
+    loadImage();
+  }
+
+  /* ---- waiting for the right moment ---- */
+  var fired = false, retries = 0, delayT = 0, opened = false;
+
+  function typing(){
+    var a = document.activeElement;
+    if(!a || a === document.body || root.contains(a)) return false;
+    if(a.isContentEditable) return true;
+    if(a.tagName === 'TEXTAREA' || a.tagName === 'SELECT') return true;
+    if(a.tagName === 'INPUT'){
+      return ['button','submit','reset','checkbox','radio','image','range','color','file','hidden'].indexOf((a.type || 'text').toLowerCase()) < 0;
+    }
+    return false;
+  }
+  /* Cart drawer / menu (Flatsome), image zoom, TranslatePress language prompt,
+     Google sign-in, or any other open dialog. */
+  function otherWindowOpen(){
+    var list = document.querySelectorAll('.mfp-wrap, .pswp--open, #trp_ald_modal_container, #credential_picker_container, #credential_picker_iframe, [aria-modal="true"]');
+    for(var i = 0; i < list.length; i++){
+      var el = list[i];
+      if(el === root || root.contains(el)) continue;
+      if(el.getClientRects().length && window.getComputedStyle(el).visibility !== 'hidden'){ return true; }
+    }
+    return false;
+  }
+  function busy(){ return !C.preview && (typing() || otherWindowOpen()); }
+
+  function trigger(){
+    if(fired) return;
+    fired = true;
+    clearTimeout(delayT);
+    off(window, 'scroll', onScroll, { passive: true });
+    off(document, 'mouseout', onLeave);
+    attempt();
+  }
+  function attempt(){
+    if(opened) return;
+    if(document.visibilityState === 'hidden'){
+      var again = function(){
+        if(document.visibilityState !== 'visible') return;
+        off(document, 'visibilitychange', again);
+        setTimeout(attempt, 1200);   /* let them settle back in first */
+      };
+      on(document, 'visibilitychange', again);
+      return;
+    }
+    if(busy()){
+      if(++retries <= 40){ setTimeout(attempt, 3000); }   /* keep waiting, up to 2 minutes */
+      return;
+    }
+    whenImage(function(ok){
+      if(!ok || !eligible()) return;
+      if(busy()){ if(++retries <= 40){ setTimeout(attempt, 3000); } return; }
+      open();
+    });
+  }
+  function onScroll(){
+    var de = document.documentElement,
+        max = Math.max(de.scrollHeight, document.body ? document.body.scrollHeight : 0) - window.innerHeight;
+    if(max < 200) return;
+    if((window.pageYOffset || de.scrollTop || 0) / max * 100 >= C.scroll && NOW() - t0 >= 2500){ trigger(); }
+  }
+  /* Computers: the pointer leaving through the top of the window, towards the tabs,
+     the address bar or the close button. */
+  function onLeave(e){
+    if(e.relatedTarget || e.toElement) return;
+    if(e.clientY > 10 || NOW() - t0 < 3000) return;
+    trigger();
+  }
+
+  /* ---- open / close ---- */
+  var lastFocus = null, cdT = 0;
+
+  function fit(){
+    var phone = isPhone(), ar = phone ? (C.arM || C.ar) : C.ar;
+    card.style.maxWidth = '';
+    if(media){ media.style.maxWidth = ''; }
+    if(!ar || !media) return;
+    var footH = foot ? foot.offsetHeight : 0,
+        room  = window.innerHeight - (phone ? 16 : 48) - footH,
+        w     = Math.floor(room * ar);
+    /* On a short screen the banner shrinks to fit rather than being cut off. */
+    if(phone){
+      if(w < window.innerWidth){ media.style.maxWidth = Math.max(220, w) + 'px'; }
+    } else {
+      card.style.maxWidth = Math.max(340, Math.min(C.w, window.innerWidth - 48, w)) + 'px';
+    }
+  }
+  function lock(on){
+    var de = document.documentElement;
+    if(on){ de.classList.add('kt-pop-lock'); } else { de.classList.remove('kt-pop-lock'); }
+  }
+  function focusables(){
+    var list = card.querySelectorAll('a[href], button:not([disabled])'), out = [];
+    for(var i = 0; i < list.length; i++){ if(list[i].getClientRects().length){ out.push(list[i]); } }
+    return out;
+  }
+  function onKey(e){
+    if(e.key === 'Escape' || e.key === 'Esc' || e.keyCode === 27){ e.preventDefault(); own(e); close('closed'); return; }
+    if(e.key !== 'Tab' && e.keyCode !== 9) return;
+    own(e);
+    var f = focusables();
+    if(!f.length){ e.preventDefault(); card.focus(); return; }
+    var first = f[0], last = f[f.length - 1], a = document.activeElement;
+    if(e.shiftKey && (a === first || a === card || !card.contains(a))){ e.preventDefault(); last.focus(); }
+    else if(!e.shiftKey && (a === last || !card.contains(a))){ e.preventDefault(); first.focus(); }
+  }
+  function open(){
+    if(opened) return;
+    opened = true;
+    if(!C.preview){ var s = session(); s.seen[C.sig] = 1; saveSession(s); }
+    lastFocus = document.activeElement;
+    lock(true);
+    root.hidden = false;
+    fit();
+    root.getBoundingClientRect();          /* commit the closed state, so the entrance animates */
+    root.classList.add('is-open');
+    setTimeout(function(){ try{ card.focus({ preventScroll: true }); }catch(e){ card.focus(); } }, 60);
+    on(document, 'keydown', onKey, { capture: true });
+    on(window, 'resize', fit);
+    tick();
+    stat('view');
+  }
+  function close(why){
+    if(!opened) return;
+    opened = false;
+    if(!C.preview && why === 'closed'){
+      put(K_SNOOZE, String(NOW() + C.snooze * 86400000));
+      stat('close');
+    }
+    root.classList.remove('is-open');
+    off(document, 'keydown', onKey, { capture: true });
+    off(window, 'resize', fit);
+    clearTimeout(cdT);
+    setTimeout(function(){
+      root.hidden = true;
+      lock(false);
+      card.style.transform = '';
+      if(lastFocus && lastFocus.focus && document.documentElement.contains(lastFocus)){
+        try{ lastFocus.focus({ preventScroll: true }); }catch(e){}
+      }
+    }, reduced() ? 0 : 340);
+  }
+
+  /* ---- countdown: from an absolute deadline, so a cached page is still right ---- */
+  var BN = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'], cdEl = root.querySelector('.kt-pop__cd b');
+  function pad(n){ return n < 10 ? '0' + n : '' + n; }
+  function clock(left){
+    var d = Math.floor(left / 86400),
+        txt = pad(Math.floor(left % 86400 / 3600)) + ':' + pad(Math.floor(left % 3600 / 60)) + ':' + pad(left % 60);
+    if(d > 0){ txt = d + (C.bn ? ' দিন ' : 'd ') + txt; }
+    return C.bn ? txt.replace(/[0-9]/g, function(x){ return BN[+x]; }) : txt;
+  }
+  function tick(){
+    clearTimeout(cdT);
+    if(!cdEl || !C.end) return;
+    var left = Math.max(0, C.end - Math.floor(NOW() / 1000));
+    cdEl.textContent = clock(left);
+    if(left <= 0 && !C.preview){ close('expired'); return; }
+    if(opened && left > 0){ cdT = setTimeout(tick, 1000); }
+  }
+
+  /* ---- copy the code ---- */
+  var copyBtn = root.querySelector('.kt-pop__copy'),
+      copyTxt = root.querySelector('.kt-pop__copy-t'),
+      hint    = root.querySelector('.kt-pop__hint'), copyT = 0;
+  function legacyCopy(text){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none;';
+    card.appendChild(ta); ta.select();
+    var ok = false;
+    try{ ok = document.execCommand('copy'); }catch(e){}
+    card.removeChild(ta);
+    try{ copyBtn.focus({ preventScroll: true }); }catch(e){}
+    return ok;
+  }
+  function copied(ok){
+    clearTimeout(copyT);
+    if(ok){
+      root.classList.add('is-copied');
+      if(copyTxt){ copyTxt.textContent = T.copied; }
+      if(hint){ hint.textContent = T.hintDone; }
+      if(!C.preview){ put(K_DONE, '1'); }   /* they have what they came for */
+      stat('copy');
+      copyT = setTimeout(function(){
+        root.classList.remove('is-copied');
+        if(copyTxt){ copyTxt.textContent = T.copy; }
+      }, 2600);
+    } else {
+      if(hint){ hint.textContent = T.copyFail; }
+      var v = root.querySelector('.kt-pop__code-v');
+      if(v && window.getSelection && document.createRange){
+        var r = document.createRange(); r.selectNodeContents(v);
+        var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      }
+    }
+  }
+  if(copyBtn){
+    var copying = false;
+    on(copyBtn, 'click', function(e){
+      own(e);
+      if(copying) return;                  /* one tap, one copy */
+      copying = true;
+      setTimeout(function(){ copying = false; }, 1000);
+      var code = copyBtn.getAttribute('data-code') || '', done = false;
+      function finish(ok){ if(done) return; done = true; copied(ok); }
+      if(navigator.clipboard && window.isSecureContext){
+        /* The clipboard API can sit unanswered (an unfocused document, a permission
+           prompt that never shows). A tap must always visibly do something, so fall
+           back to the old copy route if it has not answered in time. */
+        var guard = setTimeout(function(){ finish(legacyCopy(code)); }, 800);
+        navigator.clipboard.writeText(code).then(
+          function(){ clearTimeout(guard); finish(true); },
+          function(){ clearTimeout(guard); finish(legacyCopy(code)); }
+        );
+      } else {
+        finish(legacyCopy(code));
+      }
+    });
+  }
+
+  /* ---- tapping through counts as "used": never offer this campaign again ---- */
+  var go = root.querySelectorAll('[data-kt-pop-go]');
+  for(var g = 0; g < go.length; g++){
+    on(go[g], 'click', function(e){ own(e); if(!C.preview){ put(K_DONE, '1'); } stat('click'); });
+  }
+  var closers = root.querySelectorAll('[data-kt-pop-close]');
+  for(var c = 0; c < closers.length; c++){
+    on(closers[c], 'click', function(e){ e.preventDefault(); own(e); close('closed'); });
+  }
+
+  /* ---- phones: swipe the sheet down to dismiss ---- */
+  var sy = null, dy = 0;
+  on(card, 'touchstart', function(e){
+    if(!isPhone() || card.scrollTop > 0 || e.touches.length !== 1){ sy = null; return; }
+    sy = e.touches[0].clientY; dy = 0;
+  }, { passive: true });
+  on(card, 'touchmove', function(e){
+    if(sy === null) return;
+    dy = e.touches[0].clientY - sy;
+    if(dy > 0){ card.style.transition = 'none'; card.style.transform = 'translateY(' + dy + 'px)'; }
+  }, { passive: true });
+  on(card, 'touchend', function(){
+    if(sy === null) return;
+    sy = null;
+    card.style.transition = '';
+    card.style.transform = '';
+    if(dy > 90){ close('closed'); }
+    dy = 0;
+  }, { passive: true });
+
+  /* ---- go ---- */
+  if(!C.preview){
+    var s0 = session();
+    s0.pv = (s0.pv || 0) + 1;
+    saveSession(s0);
+    if(s0.pv < C.pv) return;               /* "start from their 2nd page" */
+  }
+  if(!eligible()) return;
+
+  function warm(){
+    if(imgState) return;
+    if(window.requestIdleCallback){ window.requestIdleCallback(loadImage, { timeout: 4000 }); }
+    else { setTimeout(loadImage, 1500); }
+  }
+  /* Rocket also reports document.readyState as "loading" until its own scripts are
+     in, so a fallback timer makes sure the banner is fetched either way. */
+  if(document.readyState === 'complete'){ warm(); } else { on(window, 'load', warm, { once: true }); }
+  setTimeout(warm, 4000);
+
+  if(C.preview){ setTimeout(trigger, 500); return; }
+  delayT = setTimeout(trigger, Math.max(0, C.delay) * 1000);
+  if(C.scroll > 0){ on(window, 'scroll', onScroll, { passive: true }); }
+  if(C.exit && mm('(hover: hover) and (pointer: fine)')){ on(document, 'mouseout', onLeave); }
+})();
+</script>
+JS;
+    }
+
+    /* ------------------------------------------------------------------ stats */
+
+    /** One beacon per event per page view. Counts are approximate by nature. */
+    public static function ajax_stat() {
+        $ev  = isset($_POST['ev']) ? sanitize_key(wp_unslash($_POST['ev'])) : '';
+        $sig = isset($_POST['sig']) ? sanitize_key(wp_unslash($_POST['sig'])) : '';
+        if (!in_array($ev, ['view', 'click', 'copy', 'close'], true) || $sig === '') {
+            wp_send_json_error(null, 400);
+        }
+        $ua = isset($_SERVER['HTTP_USER_AGENT']) ? (string) $_SERVER['HTTP_USER_AGENT'] : '';
+        if ($ua === '' || preg_match('/bot|crawl|spider|slurp|headless|lighthouse/i', $ua)) {
+            wp_send_json_success();
+        }
+        $opts = Kohthai_Campaign_Notice_Bar::get_options();
+        // Only the campaign that is on screen now: a stale tab or a made-up signature
+        // cannot grow the option.
+        if ($opts['popup_enabled'] !== '1' || !hash_equals(self::signature($opts), $sig)) {
+            wp_send_json_success();
+        }
+        $all = get_option(self::STATS, []);
+        if (!is_array($all)) { $all = []; }
+        if (!isset($all[$sig]) || !is_array($all[$sig])) {
+            $all[$sig] = ['view' => 0, 'click' => 0, 'copy' => 0, 'close' => 0, 'since' => time()];
+        }
+        $all[$sig][$ev] = (int) ($all[$sig][$ev] ?? 0) + 1;
+        if (count($all) > 6) {
+            uasort($all, function ($a, $b) { return (int) ($b['since'] ?? 0) - (int) ($a['since'] ?? 0); });
+            $all = array_slice($all, 0, 6, true);
+        }
+        update_option(self::STATS, $all, false);
+        wp_send_json_success();
+    }
+
+    public static function stats_for($sig) {
+        $all = get_option(self::STATS, []);
+        return (is_array($all) && isset($all[$sig]) && is_array($all[$sig])) ? $all[$sig] : null;
+    }
+
+    /* ------------------------------------------------------------------ admin */
+
+    public static function admin_assets($hook) {
+        if ($hook === 'settings_page_kohthai-campaign-notice-bar') {
+            wp_enqueue_media();
+        }
+    }
+
+    /** One line for the status card at the top of the settings page. */
+    public static function status_line($opts) {
+        if ($opts['popup_enabled'] !== '1') {
+            return 'Popup banner: off.';
+        }
+        if (!(int) $opts['popup_image']) {
+            return 'Popup banner: switched on, but no banner image is chosen yet, so nothing shows.';
+        }
+        $when = ['after ' . (int) $opts['popup_delay'] . ' seconds'];
+        if ((int) $opts['popup_scroll'] > 0) { $when[] = 'at ' . (int) $opts['popup_scroll'] . '% scrolled'; }
+        if ($opts['popup_exit'] === '1')     { $when[] = 'when leaving (computers)'; }
+        return 'Popup banner: on. Opens ' . implode(', or ', $when) . ', whichever comes first.';
+    }
+
+    /**
+     * The old way of doing this was a Flatsome [lightbox auto_open] in the theme's
+     * footer scripts. Left in place, visitors would get two popups.
+     */
+    private static function lightbox_warning() {
+        $mods = get_theme_mods();
+        if (!is_array($mods)) return;
+        foreach ($mods as $val) {
+            if (is_string($val) && stripos($val, '[lightbox') !== false && stripos($val, 'auto_open') !== false) {
+                echo '<div style="margin:12px 0 0;padding:10px 14px;border:1px solid #fde68a;border-left:4px solid #d97706;border-radius:6px;background:#fffbeb;color:#78350f;font-weight:normal;">'
+                   . '⚠️ <strong>The old Flatsome popup is still in place.</strong> Flatsome &rarr; Advanced &rarr; Global Settings &rarr; '
+                   . '<em>Footer Scripts</em> contains a <code>[lightbox auto_open=&hellip;]</code> code. Delete it when you switch this '
+                   . 'popup on, or visitors will get two popups.</div>';
+                return;
+            }
+        }
+    }
+
+    private static function media_field($opts, $key, $label, $desc) {
+        $name = Kohthai_Campaign_Notice_Bar::OPTION_KEY . '[' . $key . ']';
+        $id   = (int) $opts[$key];
+        $src  = $id ? wp_get_attachment_image_src($id, 'medium') : false;
+        $full = $id ? wp_get_attachment_image_src($id, 'full') : false;
+        echo '<div class="kt-pop-media" style="display:flex;gap:14px;align-items:flex-start;margin:0 0 14px;">';
+        echo '<div style="width:96px;height:96px;flex:0 0 96px;border:1px dashed #c3c4c7;border-radius:8px;background:#f6f7f7 center/contain no-repeat;overflow:hidden;display:flex;align-items:center;justify-content:center;">'
+           . '<img alt="" style="max-width:100%;max-height:100%;' . ($src ? '' : 'display:none;') . '" ' . ($src ? 'src="' . esc_url($src[0]) . '"' : '') . '>'
+           . '<span class="kt-pop-none" style="color:#a7aaad;font-size:12px;' . ($src ? 'display:none;' : '') . '">none</span></div>';
+        echo '<div><strong>' . $label . '</strong>'
+           . ' <span class="kt-pop-dims" style="color:#646970;">' . ($full ? esc_html((int) $full[1] . ' × ' . (int) $full[2] . ' px') : '') . '</span><br>'
+           . '<input type="hidden" name="' . esc_attr($name) . '" value="' . $id . '">'
+           . '<span style="display:flex;align-items:center;gap:12px;margin-top:6px;">'
+           . '<button type="button" class="button kt-pop-choose">Choose image</button>'
+           . '<button type="button" class="button-link kt-pop-remove" style="color:#b32d2e;' . ($id ? '' : 'display:none;') . '">Remove</button>'
+           . '</span>'
+           . '<p class="description" style="margin-top:6px;">' . $desc . '</p></div>';
+        echo '</div>';
+    }
+
+    /** The popup's rows inside the settings form table. */
+    public static function settings_rows($opts) {
+        $n   = function ($k) { return esc_attr(Kohthai_Campaign_Notice_Bar::OPTION_KEY . '[' . $k . ']'); };
+        $sig = self::signature($opts);
+        $st  = self::stats_for($sig);
+        $has_bn = (int) $opts['popup_image_bn'] || (int) $opts['popup_image_m_bn'];
+        ?>
+        <tr><th colspan="2" style="padding-top:40px;">
+            <h2 style="margin:0;color:#654321;">🪧 Campaign Popup Banner</h2>
+            <p style="font-weight:normal;margin-top:5px;color:#555;max-width:820px;">A banner that opens over the page while the
+               <strong>global campaign above is live</strong> &mdash; it uses the same switch and the same start and end time, so
+               there is nothing extra to schedule. It waits for the right moment, appears at most once per visit, and leaves
+               people alone once they have closed it or used it.</p>
+            <?php self::lightbox_warning(); ?>
+        </th></tr>
+
+        <tr>
+            <th scope="row">Popup banner</th>
+            <td>
+                <label><input type="checkbox" name="<?php echo $n('popup_enabled'); ?>" value="1" <?php checked($opts['popup_enabled'], '1'); ?> />
+                    Show the popup while the campaign is live</label>
+                <?php if ($st): ?>
+                    <?php $v = max(1, (int) $st['view']); ?>
+                    <p style="margin:8px 0 0;padding:8px 12px;background:#fdfaf7;border:1px solid #efe7dd;border-radius:6px;display:inline-block;">
+                        📊 <strong>This campaign so far:</strong>
+                        <?php echo esc_html(number_format_i18n((int) $st['view'])); ?> shown &middot;
+                        <?php echo esc_html(number_format_i18n((int) $st['click'])); ?> tapped through
+                        (<?php echo esc_html(number_format_i18n(100 * (int) $st['click'] / $v, 1)); ?>%) &middot;
+                        <?php echo esc_html(number_format_i18n((int) $st['copy'])); ?> copied the code &middot;
+                        <?php echo esc_html(number_format_i18n((int) $st['close'])); ?> closed it
+                    </p>
+                <?php endif; ?>
+            </td>
+        </tr>
+
+        <tr>
+            <th scope="row">Banner image</th>
+            <td>
+                <?php self::media_field($opts, 'popup_image', 'Main image', 'Square works best, e.g. 1080 &times; 1080. Used on computers, and on phones too unless you add a phone image.'); ?>
+                <?php self::media_field($opts, 'popup_image_m', 'Phone image <span style="font-weight:normal;color:#646970;">(optional)</span>', 'A taller version for phones, e.g. 1080 &times; 1350 (4:5). Leave empty to reuse the main image.'); ?>
+                <?php if (Kohthai_Campaign_Notice_Bar::bn_available() || $has_bn): ?>
+                <details <?php echo $has_bn ? 'open' : ''; ?> style="margin-top:4px;">
+                    <summary style="cursor:pointer;font-weight:600;color:#4a3b31;">বাংলা images
+                        <span style="font-weight:normal;color:<?php echo $has_bn ? '#4a3b31' : '#646970'; ?>;"><?php echo $has_bn ? '&#10003; set' : '&mdash; not set, the images above will be reused'; ?></span></summary>
+                    <div style="margin-top:12px;">
+                        <?php self::media_field($opts, 'popup_image_bn', 'Main image (বাংলা)', 'Shown when the visitor reads the site in বাংলা.'); ?>
+                        <?php self::media_field($opts, 'popup_image_m_bn', 'Phone image (বাংলা)', 'Optional.'); ?>
+                    </div>
+                </details>
+                <?php endif; ?>
+            </td>
+        </tr>
+
+        <tr>
+            <th scope="row">Tapping it opens</th>
+            <td>
+                <input type="text" class="regular-text" name="<?php echo $n('popup_link'); ?>" value="<?php echo esc_attr($opts['popup_link']); ?>" placeholder="/shop/" />
+                <p class="description">A page on your site, e.g. <code>/shop/</code> or a category page, or a full address. Leave empty and the banner is a picture only.
+                   (The popup never shows on the page it links to.)</p>
+            </td>
+        </tr>
+
+        <tr>
+            <th scope="row">Coupon code</th>
+            <td>
+                <input type="text" class="regular-text" name="<?php echo $n('popup_code'); ?>" value="<?php echo esc_attr($opts['popup_code']); ?>" placeholder="WELCOME5" style="font-weight:700;letter-spacing:.05em;" />
+                <p class="description">Shown under the banner with a one-tap <strong>Copy</strong> button. Leave empty to hide it.</p>
+            </td>
+        </tr>
+
+        <tr>
+            <th scope="row">Button</th>
+            <td>
+                <input type="text" name="<?php echo $n('popup_button'); ?>" value="<?php echo esc_attr($opts['popup_button']); ?>" placeholder="Shop now" style="width:200px;" />
+                <?php if (Kohthai_Campaign_Notice_Bar::bn_available()): ?>
+                <span style="margin:0 6px 0 12px;color:#4a3b31;font-weight:600;">বাংলা</span>
+                <input type="text" name="<?php echo $n('popup_button_bn'); ?>" value="<?php echo esc_attr($opts['popup_button_bn']); ?>" placeholder="এখনই কিনুন" style="width:200px;" />
+                <?php endif; ?>
+                <p class="description">Goes to the link above. Leave the text empty for no button; the banner itself stays tappable.</p>
+            </td>
+        </tr>
+
+        <tr>
+            <th scope="row">Countdown</th>
+            <td>
+                <label><input type="checkbox" name="<?php echo $n('popup_countdown'); ?>" value="1" <?php checked($opts['popup_countdown'], '1'); ?> />
+                    Show &ldquo;Offer ends in 2d 04:11:09&rdquo;, counting to the campaign&rsquo;s <strong>End date</strong></label>
+                <p class="description">Hidden automatically when the campaign has no end date.<?php if (Kohthai_Campaign_Notice_Bar::bn_available()): ?> Bangla numerals on the বাংলা site.<?php endif; ?></p>
+            </td>
+        </tr>
+
+        <tr>
+            <th scope="row">When it opens</th>
+            <td style="line-height:2.3;">
+                After <input type="number" min="0" max="300" class="small-text" name="<?php echo $n('popup_delay'); ?>" value="<?php echo esc_attr((int) $opts['popup_delay']); ?>" /> seconds on the page,<br>
+                or sooner once they scroll <input type="number" min="0" max="100" class="small-text" name="<?php echo $n('popup_scroll'); ?>" value="<?php echo esc_attr((int) $opts['popup_scroll']); ?>" />% of the way down <span style="color:#646970;">(0 = off)</span>,<br>
+                <label><input type="checkbox" name="<?php echo $n('popup_exit'); ?>" value="1" <?php checked($opts['popup_exit'], '1'); ?> />
+                    or when the mouse heads for the tabs to leave <span style="color:#646970;">(computers only)</span></label><br>
+                Starting from their
+                <select name="<?php echo $n('popup_pageview'); ?>">
+                    <?php foreach ([1 => 'first', 2 => 'second', 3 => 'third', 4 => 'fourth', 5 => 'fifth'] as $pv => $word): ?>
+                        <option value="<?php echo (int) $pv; ?>" <?php selected((int) $opts['popup_pageview'], $pv); ?>><?php echo esc_html($word); ?></option>
+                    <?php endforeach; ?>
+                </select> page of a visit.
+                <p class="description" style="line-height:1.5;">Whichever comes first. It also waits politely: never while someone is typing in a form, never on top
+                   of another open window (cart drawer, image zoom, Google sign-in), never in a background tab, and
+                   only once the image has fully loaded &mdash; so it never appears half-drawn.</p>
+            </td>
+        </tr>
+
+        <tr>
+            <th scope="row">How often</th>
+            <td>
+                After they close it, keep it away for
+                <input type="number" min="1" max="90" class="small-text" name="<?php echo $n('popup_snooze'); ?>" value="<?php echo esc_attr((int) $opts['popup_snooze']); ?>" /> days.
+                <ul style="margin:8px 0 0 18px;list-style:disc;color:#646970;">
+                    <li>At most once per visit.</li>
+                    <li>Never again for this campaign once they tap the banner or button, copy the code, or place an order.</li>
+                    <li>Never on the cart, checkout, My Account or order pages &mdash; nothing gets in the way of a purchase.</li>
+                    <li>Change the image, link, code or dates and it counts as a new campaign, so everyone sees the new one.</li>
+                </ul>
+            </td>
+        </tr>
+
+        <tr>
+            <th scope="row">Show on</th>
+            <td>
+                <select name="<?php echo $n('popup_devices'); ?>">
+                    <option value="all" <?php selected($opts['popup_devices'], 'all'); ?>>Phones and computers</option>
+                    <option value="desktop" <?php selected($opts['popup_devices'], 'desktop'); ?>>Computers only</option>
+                    <option value="mobile" <?php selected($opts['popup_devices'], 'mobile'); ?>>Phones and tablets only</option>
+                </select>
+            </td>
+        </tr>
+
+        <tr>
+            <th scope="row">Width on computers</th>
+            <td>
+                <input type="number" min="320" max="900" class="small-text" name="<?php echo $n('popup_width'); ?>" value="<?php echo esc_attr((int) $opts['popup_width']); ?>" /> px
+                <p class="description">On phones it slides up from the bottom, full width, and can be swiped away. On short screens it shrinks to fit, so the banner is never cut off.</p>
+            </td>
+        </tr>
+
+        <tr>
+            <th scope="row">Never on pages containing</th>
+            <td>
+                <textarea name="<?php echo $n('popup_exclude'); ?>" rows="3" class="large-text code" style="max-width:420px;" placeholder="/returns_refund/&#10;/our-story/"><?php echo esc_textarea($opts['popup_exclude']); ?></textarea>
+                <p class="description">One per line. Any page whose address contains it is skipped.<?php if (Kohthai_Campaign_Notice_Bar::bn_available()): ?> The বাংলা <code>/bn/</code> pages too.<?php endif; ?></p>
+            </td>
+        </tr>
+
+        <tr>
+            <th scope="row">Preview</th>
+            <td>
+                <a class="button" target="_blank" rel="noopener" href="<?php echo esc_url(add_query_arg(self::PREVIEW_ARG, '1', home_url('/'))); ?>">👁 Preview on the site</a>
+                <p class="description">Opens your homepage with the popup showing straight away &mdash; only for you, as a logged-in admin. The
+                   preview ignores the schedule and the &ldquo;once per visit&rdquo; rules. <strong>Save Changes first</strong> to see your latest edits.</p>
+            </td>
+        </tr>
+
+        <script>
+        (function(){
+            /* This runs in the middle of the page, but WordPress loads the media library
+               (wp.media) in the footer, after it. So look for it when the button is
+               pressed, not now — checking now found nothing and left the button dead. */
+            document.querySelectorAll('.kt-pop-media').forEach(function(box){
+                var input = box.querySelector('input[type=hidden]'), img = box.querySelector('img'),
+                    none = box.querySelector('.kt-pop-none'), dims = box.querySelector('.kt-pop-dims'),
+                    choose = box.querySelector('.kt-pop-choose'), remove = box.querySelector('.kt-pop-remove'), frame;
+                choose.addEventListener('click', function(e){
+                    e.preventDefault();
+                    if(!window.wp || !wp.media){ alert('The media library is still loading. Please try again in a moment.'); return; }
+                    if(!frame){
+                        frame = wp.media({ title: 'Choose the popup banner', library: { type: 'image' }, button: { text: 'Use this image' }, multiple: false });
+                        frame.on('select', function(){
+                            var a = frame.state().get('selection').first().toJSON();
+                            var s = (a.sizes && (a.sizes.medium || a.sizes.thumbnail)) || a;
+                            input.value = a.id;
+                            img.src = s.url; img.style.display = ''; none.style.display = 'none';
+                            remove.style.display = '';
+                            dims.textContent = (a.width && a.height) ? a.width + ' × ' + a.height + ' px' : '';
+                        });
+                    }
+                    frame.open();
+                });
+                remove.addEventListener('click', function(e){
+                    e.preventDefault();
+                    input.value = '0';
+                    img.removeAttribute('src'); img.style.display = 'none'; none.style.display = '';
+                    remove.style.display = 'none'; dims.textContent = '';
+                });
+            });
+        })();
+        </script>
+        <?php
+    }
+}
+
 Kohthai_Campaign_Notice_Bar::init();
+KT_CB_Popup::init();
 
 /**
  * The boundary timer must not be deferred or delayed: it runs during parse so the
@@ -1816,11 +3046,24 @@ Kohthai_Campaign_Notice_Bar::init();
  */
 add_filter('rocket_delay_js_exclusions', function ($excluded) {
     $excluded[] = 'kt-cb-top';
+    $excluded[] = 'kt-cb-pop';   // the popup's timer must start with the page, not on first tap
     return $excluded;
 });
 add_filter('rocket_excluded_inline_js_content', function ($excluded) {
     $excluded[] = 'kt-cb-top';
+    $excluded[] = 'kt-cb-pop';
     return $excluded;
+});
+/* Remove Unused CSS would see .is-open / .kt-pop-lock as unused: they only exist once the
+   popup opens. Keep the popup's stylesheet whole. */
+add_filter('rocket_rucss_inline_content_exclusions', function ($excluded) {
+    $excluded[] = '.kt-pop';
+    return (array) $excluded;
+});
+add_filter('rocket_rucss_safelist', function ($safelist) {
+    $safelist[] = '.kt-pop';
+    $safelist[] = '.kt-pop-lock';
+    return (array) $safelist;
 });
 
 register_activation_hook(__FILE__, function () {

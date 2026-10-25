@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><title>Nov 13 last day</title><link rel="stylesheet" href="aunkit.css">
+<style>.hook { top: 330px !important; } #credit { top: 172px; }</style></head>
+<body>
+<div class="abs" id="bg"></div>
+<div id="stage"></div>
+<div id="end"></div>
+<div class="abs" id="ribbon"></div>
+<img class="abs" id="logo" src="assets/aun-logo-white.png">
+<div class="abs" id="credit">ফুটেজ: AUN U002 Pro · Gadget Insider Bangla রিভিউ</div>
+<script>
+const CFG = {
+  bpm: 114.97,
+  ribbon: '🎉 ১১.১১ অফার · কুপন AUN1111',
+  segs: [
+    { src: 'clips/lw1-glow.mp4', in: 0, beats: 4, layout: 'win', zoom: [1.0, 1.08],
+      hook: '<div class="title" style="font-size:96px">আজই <span class="gold">শেষ দিন</span> ⏰</div>',
+      title: 'সব প্রজেক্টরে <span class="gold">১০% ছাড়</span>' },
+    { src: 'clips/lw2-harbour.mp4', in: 0, beats: 4, layout: 'win', kick: 'U002 Pro', title: '২০০ ইঞ্চি পর্যন্ত<br>বিশাল পর্দা' },
+    { src: 'clips/lw3-toucan.mp4', in: 0, beats: 4, layout: 'win', title: 'ঝকঝকে <span class="gold">Full HD</span> রং' },
+    { src: 'clips/lw4-dance.mp4', in: 0, beats: 6, layout: 'win', title: 'পরিবার-বন্ধুদের সাথে<br>বড় পর্দার আড্ডা' },
+    { src: 'clips/lw5-waterfall.mp4', in: 0, beats: 4, layout: 'win', kick: 'শেষ সুযোগ', title: 'অফার শেষ <span class="gold">আজ রাত ১২টায়</span>' },
+  ],
+  end: { beats: 10, html: `
+    <div class="offer-eyebrow" data-in="0">11.11</div>
+    <div class="offer-big" data-in="0.5">সব প্রজেক্টরে<br><span class="pct">১০% ছাড়</span></div>
+    <div class="coupon" data-in="2">কুপন <b>AUN1111</b></div>
+    <div class="deadline" data-in="3">⏰ আজই শেষ দিন — রাত ১২টা পর্যন্ত</div>
+    <div class="btn" data-in="4">aun-projector.com.bd</div>` }
+};
+</script>
+<script src="aunkit.js"></script>
+</body></html>

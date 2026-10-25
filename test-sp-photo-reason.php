@@ -44,7 +44,7 @@ foreach ( (array) $wpdb->get_results( "SHOW COLUMNS FROM $t_req" ) as $c ) { $co
 ok( in_array( 'photo_reason', $cols, true ),  'requests.photo_reason exists' );
 ok( in_array( 'photo_note', $cols, true ),    'requests.photo_note exists' );
 ok( in_array( 'photo_item_id', $cols, true ), 'requests.photo_item_id exists' );
-ok( '12' === (string) get_option( 'aun_sp_db_version' ), 'db version is 12' );
+ok( (int) get_option( 'aun_sp_db_version' ) >= 12, 'db version is 12 or later (' . get_option( 'aun_sp_db_version' ) . ')' );
 
 /* ── a request with two parts, so "which one?" is a real question ── */
 $ref = 'SP-TEST' . wp_rand( 1000, 9999 );

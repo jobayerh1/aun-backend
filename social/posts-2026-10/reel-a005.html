@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>A005 8ft 100in reel</title>
+<style>
+  :root { --blue: #0188fe; --cyan: #00c6ff; --gold: #ffd34d; --muted: #b9cbe0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #040a16; }
+  body { font-family: 'Nirmala UI', 'Segoe UI', sans-serif; color: #fff; position: relative; }
+  .abs { position: absolute; }
+  .bg { inset: 0; background: radial-gradient(90% 50% at 50% 32%, #0f2a52 0%, #071328 55%, #040a16 100%); }
+  .dots { inset: 0; opacity: .16; background-image: radial-gradient(rgba(255,255,255,.45) 1.2px, transparent 1.4px); background-size: 30px 30px;
+          -webkit-mask-image: linear-gradient(180deg, #000 10%, transparent 70%); }
+  .logo { left: 50%; top: 110px; height: 60px; transform: translateX(-50%); }
+  .layer { inset: 0; opacity: 0; }
+  .center { left: 60px; right: 60px; text-align: center; }
+  .gold { color: var(--gold); }
+  .glow { text-shadow: 0 0 40px rgba(255,211,77,.45); }
+
+  /* hook */
+  #hook .l1 { top: 520px; font-size: 92px; font-weight: 700; }
+  #hook .l2 { top: 660px; font-size: 190px; font-weight: 700; line-height: 1.1; white-space: nowrap; }
+  #hook .l3 { top: 930px; font-size: 54px; font-weight: 700; color: var(--muted); }
+
+  /* demo */
+  .wall { left: 70px; right: 70px; top: 300px; height: 520px; border-radius: 26px; background: linear-gradient(180deg, #0e1c33, #0a1527);
+          box-shadow: inset 0 0 0 2px rgba(255,255,255,.06); overflow: hidden; }
+  .scr { left: 50%; top: 50%; border-radius: 10px; transform: translate(-50%, -50%); overflow: hidden;
+         box-shadow: 0 0 0 3px rgba(190,225,255,.6), 0 0 70px rgba(1,136,254,.6); }
+  .scene { inset: 0; background:
+      radial-gradient(30% 22% at 72% 30%, #ffe7a8 0%, rgba(255,200,120,.0) 70%),
+      linear-gradient(180deg, #ff9d5c 0%, #f7686b 34%, #8a4fb0 58%, #2a2a6e 72%, #12183a 100%); }
+  .mtn1 { left: -10%; right: -10%; bottom: 0; height: 46%; background: #1b2350; clip-path: polygon(0 100%, 0 55%, 18% 20%, 33% 50%, 52% 8%, 70% 46%, 86% 22%, 100% 48%, 100% 100%); }
+  .mtn2 { left: -10%; right: -10%; bottom: 0; height: 30%; background: #0d1230; clip-path: polygon(0 100%, 0 60%, 22% 30%, 40% 62%, 61% 25%, 80% 58%, 100% 35%, 100% 100%); }
+  .sizeTag { left: 50%; transform: translateX(-50%); top: 840px; font-size: 68px; font-weight: 700; white-space: nowrap; }
+  .sizeTag small { font-size: 40px; color: var(--muted); font-weight: 400; }
+  /* top-down plan */
+  .plan { left: 70px; right: 70px; top: 960px; height: 300px; border-radius: 22px; background: rgba(255,255,255,.04); border: 1.5px solid rgba(255,255,255,.1); }
+  .planWall { left: 40px; right: 40px; top: 30px; height: 10px; border-radius: 5px; background: #8fb7e6; }
+  .planLbl { left: 50px; top: 46px; font-size: 26px; color: var(--muted); }
+  .beamTop { left: 0; top: 0; width: 940px; height: 300px; }
+  .projIcon { width: 120px; height: 72px; transform: translate(-50%, -50%); }
+  .tape { width: 6px; }
+  .distTag { font-size: 44px; font-weight: 700; color: var(--gold); white-space: nowrap; transform: translateY(-50%); }
+
+  /* chart */
+  #chart .title { top: 330px; font-size: 70px; font-weight: 700; }
+  .rows { left: 90px; right: 90px; top: 500px; display: flex; flex-direction: column; gap: 26px; }
+  .row { display: grid; grid-template-columns: 220px 1fr 190px; align-items: center; gap: 24px; padding: 22px 28px; border-radius: 22px;
+         background: rgba(255,255,255,.06); border: 1.5px solid rgba(255,255,255,.12); opacity: 0; }
+  .row.hl { background: rgba(255,211,77,.12); border-color: rgba(255,211,77,.7); }
+  .row .d { font-size: 50px; font-weight: 700; }
+  .row .bar { height: 30px; border-radius: 999px; background: linear-gradient(90deg, var(--blue), var(--cyan)); box-shadow: 0 0 18px rgba(0,198,255,.45); }
+  .row .s { font-family: 'Segoe UI'; font-size: 60px; font-weight: 800; color: var(--gold); text-align: right; }
+
+  /* product */
+  #prod .eyebrow { top: 300px; font-size: 44px; font-weight: 700; color: #4fb3ff; }
+  #prod .name { top: 365px; font-family: 'Segoe UI'; font-size: 120px; font-weight: 800; }
+  #prod .name span { color: var(--blue); }
+  #prod img { left: 50%; top: 520px; width: 470px; transform: translateX(-50%); filter: drop-shadow(0 40px 50px rgba(0,0,0,.6)); }
+  .chips { left: 60px; right: 60px; top: 1130px; display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; }
+  .chip { font-size: 38px; font-weight: 700; padding: 14px 28px; border-radius: 999px; background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.22); opacity: 0; }
+
+  /* cta */
+  #cta .q { top: 420px; font-size: 96px; font-weight: 700; line-height: 1.2; }
+  #cta .sub { top: 720px; font-size: 48px; color: var(--muted); }
+  .btn { left: 50%; top: 900px; transform: translateX(-50%); font-family: 'Segoe UI'; font-size: 56px; font-weight: 700; padding: 26px 70px; border-radius: 999px;
+         background: linear-gradient(135deg, var(--blue), var(--cyan)); box-shadow: 0 18px 50px rgba(1,136,254,.55); white-space: nowrap; }
+  #cta .tr { top: 1100px; font-size: 40px; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="abs bg"></div><div class="abs dots"></div>
+<img class="abs logo" src="assets/aun-logo-white.png">
+
+<div class="abs layer" id="hook">
+  <div class="abs center l1">মাত্র <span class="gold">৮ ফুট</span> দূর থেকে</div>
+  <div class="abs center l2 gold glow">১০০ ইঞ্চি?!</div>
+  <div class="abs center l3">ছোট রুমেও বিশাল পর্দা 👇</div>
+</div>
+
+<div class="abs layer" id="demo">
+  <div class="abs wall"><div class="abs scr" id="scr"><div class="abs scene" style="background:url(assets/AUN-A005-Projector_light-off.webp) 82% 22%/162% auto no-repeat"></div></div></div>
+  <div class="abs sizeTag" id="sizeTag"></div>
+  <div class="abs plan">
+    <svg class="abs beamTop" viewBox="0 0 940 300"><polygon id="beamPoly" fill="url(#bg1)" opacity=".85"/>
+      <defs><linearGradient id="bg1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#dff1ff" stop-opacity=".9"/><stop offset="1" stop-color="#4fb3ff" stop-opacity=".15"/></linearGradient></defs></svg>
+    <div class="abs planWall"></div><div class="abs planLbl">দেয়াল</div>
+    <div class="abs tape" id="tape" style="background:repeating-linear-gradient(180deg,#ffd34d 0 14px,transparent 14px 24px)"></div>
+    <div class="abs distTag" id="distTag"></div>
+    <img class="abs projIcon" id="projIcon" src="assets/a005-front.png" style="object-fit:contain">
+  </div>
+</div>
+
+<div class="abs layer" id="chart">
+  <div class="abs center title">দূরত্ব → <span class="gold">স্ক্রিন সাইজ</span></div>
+  <div class="abs rows" id="rows"></div>
+  <div class="abs center" style="top:1180px;font-size:32px;color:var(--muted)">AUN A005 · থ্রো রেশিও ১.১:১ · ১৬:৯ কোনাকুনি মাপ</div>
+</div>
+
+<div class="abs layer" id="real">
+  <div class="abs center" style="top:320px;font-size:46px;font-weight:700;color:#4fb3ff">আসল প্রজেকশন ছবি 📸</div>
+  <div class="abs" id="realPhoto" style="left:40px;right:40px;top:410px;height:560px;border-radius:24px;overflow:hidden;box-shadow:0 0 0 3px rgba(190,225,255,.4),0 30px 60px rgba(0,0,0,.6)">
+    <div class="abs" id="realImg" style="inset:0;background:url(assets/AUN-A005-Projector_light-off.webp) center/cover"></div></div>
+  <div class="abs center" style="top:1010px;font-size:38px;font-weight:700;white-space:nowrap">লাইট অফ করে, সাধারণ ঘরে — <span class="gold">কোনো এডিট নয়</span></div>
+</div>
+
+<div class="abs layer" id="prod">
+  <div class="abs center eyebrow">শর্ট থ্রো প্রজেক্টর</div>
+  <div class="abs center name">AUN <span>A005</span></div>
+  <div class="abs center" id="price" style="top:930px;font-size:90px;font-weight:700;line-height:1.15"><span class="gold">মাত্র ৳৯,৯৯০</span><br><span style="font-size:40px;color:var(--muted)">★ ৪.৮১ · ৩১টি রিভিউ</span></div>
+  <img class="abs" src="assets/a005-front.png">
+  <div class="abs chips" id="chips"><div class="chip">নেটিভ 1080p</div><div class="chip">অটো ফোকাস + কি-স্টোন</div><div class="chip">YouTube · Netflix</div><div class="chip">মাত্র ০.৯ কেজি</div></div>
+</div>
+
+<div class="abs layer" id="cta">
+  <div class="abs center q">আপনার রুম<br>কত ফুট? <span class="gold">📏</span></div>
+  <div class="abs center sub">কমেন্টে লিখুন — আমরা বলে দেবো কত বড় স্ক্রিন হবে</div>
+  <div class="abs btn">aun-projector.com.bd</div>
+  <div class="abs center tr"><span class="gold">✓</span> অফিসিয়াল ওয়ারেন্টি &nbsp; <span class="gold">✓</span> সারাদেশে ডেলিভারি</div>
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const bn = n => String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+  const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const eo = x => 1 - Math.pow(1 - cl(x), 3);                 // ease-out
+  const eio = x => { x = cl(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+  const back = x => { x = cl(x); const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+  // fade a layer in over [a, a+d] and out over [b-d, b]
+  const win = (t, a, b, d = .3) => cl((t - a) / d) * cl((b - t) / d);
+  const inch = ft => Math.round(ft * 0.3048 / 1.1 / 0.8716 / 0.0254);   // A005 1.1:1, 16:9 diagonal
+
+  const ROWS = [[4, 50], [6, 75], [8, 100], [10, 125]];
+  $('rows').innerHTML = ROWS.map(([f, s]) => `<div class="row${f === 8 ? ' hl' : ''}"><div class="d">${bn(f)} ফুট</div>
+    <div><div class="bar" style="width:${s / 125 * 100}%"></div></div><div class="s">${s}"</div></div>`).join('');
+
+  // cue sheet (seconds) — music.py uses the same numbers
+  const T = { hookOut: 2.4, demoIn: 2.3, beam: 3.0, grow0: 3.3, grow1: 7.8, demoOut: 8.9, chartIn: 9.0, rows: [9.5, 10.0, 10.5, 11.0],
+              chartOut: 12.9, realIn: 13.0, realOut: 15.4, prodIn: 15.5, price: 16.0, chips: [16.6, 16.95, 17.3, 17.65], prodOut: 18.9, ctaIn: 19.0, END: 22.0 };
+  window.__DURATION = T.END;
+
+  window.__render = t => {
+    // hook: words punch in on the first beats
+    const h = $('hook'); h.style.opacity = win(t, 0, T.hookOut, .2);
+    h.querySelector('.l1').style.transform = `translateY(${(1 - eo(t / .35)) * 60}px)`; h.querySelector('.l1').style.opacity = cl(t / .2);
+    const p2 = back((t - .35) / .45); h.querySelector('.l2').style.transform = `scale(${.4 + .6 * p2})`; h.querySelector('.l2').style.opacity = cl((t - .35) / .15);
+    h.querySelector('.l3').style.opacity = cl((t - 1.1) / .3);
+    const shake = t > .7 && t < .95 ? Math.sin(t * 120) * 8 : 0; h.style.transform = `translateX(${shake}px)`;
+
+    // demo: projector backs away from the wall 4 ft → 10 ft, screen grows 50" → 125"
+    const d = $('demo'); d.style.opacity = win(t, T.demoIn, T.demoOut, .3);
+    const g = eio((t - T.grow0) / (T.grow1 - T.grow0));
+    // hold at 8 ft for a beat: ease to 8 by 70% of the move, then on to 10
+    const ft = g < .7 ? 4 + 4 * eio(g / .7) : 8 + 2 * eio((g - .7) / .3);
+    const inches = inch(ft);
+    const on = cl((t - T.beam) / .35);
+    const scrW = 300 + (880 - 300) * (inches - 50) / (125 - 50), scrH = scrW * 9 / 16;
+    Object.assign($('scr').style, { width: scrW + 'px', height: scrH + 'px', opacity: on < 1 ? [0, .7, .2, .9, .5, 1][Math.floor(on * 5.99)] : 1 });
+    $('sizeTag').innerHTML = t < T.beam ? '' : `<span class="gold">${bn(inches)}"</span> <small>ইঞ্চি স্ক্রিন</small>`;
+    $('sizeTag').style.transform = `translateX(-50%) scale(${Math.abs(ft - 8) < .05 ? 1.15 : 1})`;
+    // plan view: wall at y=35, 1 ft = 22 px
+    const py = 35 + ft * 22, cx = 470;
+    Object.assign($('projIcon').style, { left: cx + 'px', top: py + 'px' });
+    Object.assign($('tape').style, { left: (cx + 92) + 'px', top: '40px', height: (py - 40) + 'px' });
+    Object.assign($('distTag').style, { left: (cx + 112) + 'px', top: (40 + (py - 40) / 2) + 'px' });
+    $('distTag').textContent = bn(Math.round(ft * 10) / 10 % 1 === 0 ? Math.round(ft) : (Math.round(ft * 2) / 2)) + ' ফুট';
+    const half = (scrW / 880) * 420;
+    $('beamPoly').setAttribute('points', `${cx - 14},${py - 20} ${cx + 14},${py - 20} ${cx + half},40 ${cx - half},40`);
+    $('beamPoly').style.opacity = on * .85;
+
+    // chart rows pop on the beat
+    $('chart').style.opacity = win(t, T.chartIn, T.chartOut, .3);
+    [...document.querySelectorAll('.row')].forEach((r, i) => {
+      const p = back((t - T.rows[i]) / .4);
+      r.style.opacity = cl((t - T.rows[i]) / .15); r.style.transform = `translateX(${(1 - p) * -80}px)`;
+    });
+
+    // real photo: slow push-in
+    $('real').style.opacity = win(t, T.realIn, T.realOut, .3);
+    $('realImg').style.transform = `scale(${1.04 + .08 * cl((t - T.realIn) / 2.4)})`;
+    // product + chips
+    const pr = back((t - T.price) / .45); $('price').style.opacity = cl((t - T.price) / .15); $('price').style.transform = `scale(${.6 + .4 * pr})`;
+    $('prod').style.opacity = win(t, T.prodIn, T.prodOut, .3);
+    $('prod').querySelector('img').style.transform = `translateX(-50%) translateY(${(1 - eo((t - T.prodIn) / .6)) * 80}px) scale(${1 + .03 * Math.sin(t * 2)})`;
+    [...document.querySelectorAll('.chip')].forEach((c, i) => {
+      const p = back((t - T.chips[i]) / .35); c.style.opacity = cl((t - T.chips[i]) / .12); c.style.transform = `scale(${.6 + .4 * p})`;
+    });
+
+    // call to action
+    $('cta').style.opacity = cl((t - T.ctaIn) / .3);
+    const pulse = t > 20 ? 1 + .05 * Math.max(0, Math.sin((t - 20) * Math.PI * 2)) : 1;
+    $('cta').querySelector('.btn').style.transform = `translateX(-50%) scale(${pulse})`;
+  };
+  window.__render(0);
+</script>
+</body>
+</html>

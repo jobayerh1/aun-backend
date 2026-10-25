@@ -6,7 +6,7 @@
  *              (Specifications / Screen Size Calculator / Warranty), the designed homepage and footer,
  *              store contact details, and one-click builders for the products (Tools → AUN Product Import)
  *              and the pages and menus (Tools → AUN Site Setup).
- * Version:     1.11.1
+ * Version:     1.15.0
  * Author:      AUN
  * Requires PHP: 7.4
  * License:     GPLv2 or later
@@ -14,7 +14,7 @@
 
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-define( 'AUNSTORE_CORE_VERSION', '1.11.1' );
+define( 'AUNSTORE_CORE_VERSION', '1.15.0' );
 define( 'AUNSTORE_CORE_DIR', plugin_dir_path( __FILE__ ) );
 
 // Store details + shared styles (other modules use aunstore_projectors_url()).
@@ -57,6 +57,8 @@ require_once AUNSTORE_CORE_DIR . 'includes/product-tabs.php';
 // The designed homepage ([aunstore_home]) and site footer.
 require_once AUNSTORE_CORE_DIR . 'includes/design/home.php';
 require_once AUNSTORE_CORE_DIR . 'includes/design/pages.php';
+require_once AUNSTORE_CORE_DIR . 'includes/design/shop.php';
+require_once AUNSTORE_CORE_DIR . 'includes/official-data.php';
 require_once AUNSTORE_CORE_DIR . 'includes/design/footer.php';
 
 if ( is_admin() ) {

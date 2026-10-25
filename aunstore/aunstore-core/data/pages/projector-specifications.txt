@@ -1,0 +1,8 @@
+[aunp_hero eyebrow="Official specifications" icon="fa-table-list" title="AUN projector" accent="specifications" sub="Every AUN projector on sale today, side by side &mdash; the specifications published by AUN, the manufacturer." btn="Find my projector" btn_url="/projector-finder/" btn_icon="fa-wand-magic-sparkles" btn2="Browse projectors" btn2_url="/product-category/projectors/" btn2_icon="fa-film" chips="Current models only|From the manufacturer|Updated with every change"]
+
+[aunp_section tone="white"]
+[aunp_head eyebrow="All current models" icon="fa-table-columns" title="Specifications at a glance" sub="Tap a model for its full page, photos and price. Older and discontinued AUN models are not listed &mdash; ask us if you need one."]
+[aunstore_spec_table]
+[/aunp_section]
+
+[aunp_help]

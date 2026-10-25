@@ -54,6 +54,10 @@ function aunstore_home_css() {
 .aunx-hshot small{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#8fb8e6}
 .aunx-hshot b{display:block;font-size:24px;font-weight:800;color:#fff;letter-spacing:-.02em;line-height:1.15;margin:3px 0 8px}
 .aunx-hshot-sp{display:flex;flex-wrap:wrap;gap:6px}
+.aunx-hshot-price{display:flex;align-items:baseline;gap:7px;margin:-3px 0 8px;font-size:15px;font-weight:800;color:#fff}
+.aunx-hshot-price ins{text-decoration:none}
+.aunx-hshot-price del{font-size:12px;font-weight:600;color:#7f93ae}
+.aunx-hshot-price .screen-reader-text{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .aunx-hshot-sp span{font-size:12px;font-weight:700;color:#d6e4f5;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);white-space:nowrap}
 .aunx-hshot-go{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);color:#fff;font-size:14px;transition:background .2s ease,transform .2s ease}
 .aunx a.aunx-hshot:hover .aunx-hshot-go{background:var(--bl);border-color:var(--bl);transform:translateX(3px)}

@@ -30,6 +30,7 @@ function aunstore_detail_fields() {
 		'instagram' => array( 'Instagram URL', '', '' ),
 		'tiktok'    => array( 'TikTok URL', '', '' ),
 		'home_videos' => array( 'Homepage videos', '', 'YouTube Shorts links (or video ids), one per line. They play in "Watch it in action" on the homepage; the section stays hidden while this is empty.' ),
+		'payment_logos' => array( 'Payment logos', 'visa, mastercard, amex, jcb, unionpay, applepay, googlepay', 'Shown in the footer. Comma-separated, any of: visa, mastercard, amex, jcb, unionpay, discover, diners, applepay, googlepay, paypal, alipay, wechatpay, klarna, afterpay. Empty = none.' ),
 		'footer_style' => array( 'Footer', 'designed', 'Designed = the AUN footer with icons. Flatsome widgets = the footer built in Appearance → Widgets.' ),
 	);
 }
@@ -149,6 +150,96 @@ function aunstore_details_page() {
 	<?php
 }
 
+/* ── Contact links: never printed as text ───────────────────────────────
+ * Spam bots read a page's HTML for e-mail addresses and phone numbers. So every contact link on the site is built
+ * here: the visible label is generic ("Email us"), the address or number travels encoded (reversed, base64) in a
+ * data attribute, and a tiny script decodes it only when a person clicks — it then opens the mail app, WhatsApp or
+ * the dialler, and shows the address/number in place so it can be copied. Without the script the link simply
+ * opens the Contact page.
+ */
+
+/** [ link target, what a person may see after clicking ] for email | whatsapp | phone, or null if not set. */
+function aunstore_contact_target( $type ) {
+	$v = aunstore_detail( $type );
+	if ( '' === $v ) return null;
+	switch ( $type ) {
+		case 'email':
+			return array( 'mailto:' . $v, $v );
+		case 'whatsapp':
+			return array( 'https://wa.me/' . $v, '+' . $v );
+		case 'phone':
+			return array( 'tel:' . preg_replace( '/[^\d+]/', '', $v ), $v );
+	}
+	return null;
+}
+
+/**
+ * @param string $type email | whatsapp | phone
+ * @param array  $args label, class, before, after (trusted HTML around the label), tag (element for the label),
+ *                     reveal (show the real value after the click)
+ */
+function aunstore_contact_link( $type, $args = array() ) {
+	$t = aunstore_contact_target( $type );
+	if ( ! $t ) return '';
+	$labels = array( 'email' => 'Email us', 'whatsapp' => 'Chat on WhatsApp', 'phone' => 'Call us' );
+	$a      = wp_parse_args( $args, array( 'label' => $labels[ $type ], 'class' => '', 'before' => '', 'after' => '', 'tag' => 'span', 'reveal' => true ) );
+	$enc    = function ( $str ) {
+		return base64_encode( strrev( $str ) );
+	};
+	$tag     = in_array( $a['tag'], array( 'span', 'b', 'strong' ), true ) ? $a['tag'] : 'span';
+	$contact = get_page_by_path( 'contact-us' );
+	$back    = ( $contact && 'publish' === $contact->post_status ) ? get_permalink( $contact ) : home_url( '/' );
+	return '<a href="' . esc_url( $back ) . '" class="' . esc_attr( trim( 'aun-cl ' . $a['class'] ) ) . '" data-cl="' . esc_attr( $enc( $t[0] ) ) . '"'
+		. ( $a['reveal'] ? ' data-cv="' . esc_attr( $enc( $t[1] ) ) . '"' : '' ) . ' rel="nofollow">'
+		. $a['before'] . '<' . $tag . ' class="aun-cl-t">' . esc_html( $a['label'] ) . '</' . $tag . '>' . $a['after'] . '</a>';
+}
+
+// The decoder. Tiny, on every front-end page; kept out of WP Rocket's delay/minify (a delayed listener would make
+// the first click do nothing) and it stops the click from reaching Rocket's own first-interaction handler.
+add_action( 'wp_footer', function () {
+	if ( is_admin() ) return;
+	echo '<script id="aun-cl-js" nowprocket data-no-optimize="1" data-no-minify="1" data-cfasync="false">/* aun-cl */(function(){if(window.__aunCl)return;window.__aunCl=1;'
+		. 'function d(s){try{return atob(s).split("").reverse().join("")}catch(e){return ""}}'
+		. 'document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest("a[data-cl]"):null;if(!a)return;'
+		. 'var h=d(a.getAttribute("data-cl"));if(!h)return;e.preventDefault();e.stopPropagation();'
+		. 'var v=a.getAttribute("data-cv"),t=a.querySelector(".aun-cl-t");if(v&&t&&!a.getAttribute("data-shown")){t.textContent=d(v);a.setAttribute("data-shown","1")}'
+		. 'if(h.indexOf("https://")===0){window.open(h,"_blank","noopener")}else{window.location.href=h}},{capture:true,isRocket:true})})();</script>' . "\n";
+}, 999 );
+add_filter( 'rocket_delay_js_exclusions', function ( $list ) {
+	$list[] = 'aun-cl';
+	return $list;
+} );
+
+/**
+ * Footer payment marks from Store Details → Payment logos. The marks are the full-colour card-scheme artwork from
+ * activemerchant/payment_icons (MIT, © Shopify — assets/pay/LICENSE-payment-icons.txt), bundled in the plugin.
+ */
+function aunstore_payment_logos() {
+	$known = array(
+		'visa'       => array( 'Visa', 'visa' ),
+		'mastercard' => array( 'Mastercard', 'master' ),
+		'amex'       => array( 'American Express', 'american_express' ),
+		'jcb'        => array( 'JCB', 'jcb' ),
+		'unionpay'   => array( 'UnionPay', 'unionpay' ),
+		'discover'   => array( 'Discover', 'discover' ),
+		'diners'     => array( 'Diners Club', 'diners_club' ),
+		'applepay'   => array( 'Apple Pay', 'apple_pay' ),
+		'googlepay'  => array( 'Google Pay', 'google_pay' ),
+		'paypal'     => array( 'PayPal', 'paypal' ),
+		'alipay'     => array( 'Alipay', 'alipay' ),
+		'wechatpay'  => array( 'WeChat Pay', 'wechatpay' ),
+		'klarna'     => array( 'Klarna', 'klarna' ),
+		'afterpay'   => array( 'Afterpay', 'afterpay' ),
+	);
+	$out = '';
+	foreach ( array_filter( array_map( 'trim', explode( ',', strtolower( aunstore_detail( 'payment_logos' ) ) ) ) ) as $k ) {
+		$k = str_replace( array( ' ', '-', '_' ), '', $k );
+		if ( empty( $known[ $k ] ) || ! is_readable( AUNSTORE_CORE_DIR . 'assets/pay/' . $known[ $k ][1] . '.svg' ) ) continue;
+		$out .= '<li><img src="' . esc_url( plugins_url( 'assets/pay/' . $known[ $k ][1] . '.svg', AUNSTORE_CORE_DIR . 'aunstore-core.php' ) ) . '" alt="' . esc_attr( $known[ $k ][0] ) . '" title="' . esc_attr( $known[ $k ][0] ) . '" width="46" height="29" loading="lazy" decoding="async"></li>';
+	}
+	return $out ? '<ul class="aunf-cards" aria-label="Accepted payment methods">' . $out . '</ul>' : '';
+}
+
 /* ── Shortcodes ──────────────────────────────────────────────────────── */
 
 add_shortcode( 'aunstore_info', function ( $atts ) {
@@ -158,11 +249,9 @@ add_shortcode( 'aunstore_info', function ( $atts ) {
 	$link = '1' === (string) $a['link'];
 	switch ( $a['key'] ) {
 		case 'email':
-			return $link ? '<a href="mailto:' . esc_attr( $val ) . '">' . esc_html( $val ) . '</a>' : esc_html( $val );
 		case 'phone':
-			return $link ? '<a href="tel:' . esc_attr( preg_replace( '/[^\d+]/', '', $val ) ) . '">' . esc_html( $val ) . '</a>' : esc_html( $val );
 		case 'whatsapp':
-			return $link ? '<a href="https://wa.me/' . esc_attr( $val ) . '" target="_blank" rel="noopener">+' . esc_html( $val ) . '</a>' : '+' . esc_html( $val );
+			return aunstore_contact_link( $a['key'] ); // never the plain address or number (spam)
 		case 'address':
 			return nl2br( esc_html( $val ) );
 		default:
@@ -183,31 +272,18 @@ add_shortcode( 'aunstore_link', function ( $atts ) {
 } );
 
 add_shortcode( 'aunstore_contact_cards', function () {
-	$cards = array();
-	if ( $v = aunstore_detail( 'whatsapp' ) ) {
-		$cards[] = array( 'fa-brands fa-whatsapp', 'WhatsApp', '+' . $v, 'https://wa.me/' . $v, '#16a34a' );
-	}
-	if ( $v = aunstore_detail( 'email' ) ) {
-		$cards[] = array( 'fa-solid fa-envelope', 'Email', $v, 'mailto:' . $v, '#0188fe' );
-	}
-	if ( $v = aunstore_detail( 'phone' ) ) {
-		$cards[] = array( 'fa-solid fa-phone', 'Phone', $v, 'tel:' . preg_replace( '/[^\d+]/', '', $v ), '#0188fe' );
+	$out = '';
+	foreach ( array( 'whatsapp' => array( 'fa-brands fa-whatsapp', 'WhatsApp', 'Chat with us', '#16a34a' ), 'email' => array( 'fa-solid fa-envelope', 'Email', 'Write to us', '#0188fe' ), 'phone' => array( 'fa-solid fa-phone', 'Phone', 'Call us', '#0188fe' ) ) as $type => $c ) {
+		$out .= aunstore_contact_link( $type, array(
+			'class'  => 'aunstore-cc',
+			'label'  => $c[2],
+			'before' => '<span class="aunstore-cc-icon" style="color:' . esc_attr( $c[3] ) . '"><i class="' . esc_attr( $c[0] ) . '" aria-hidden="true"></i></span><span class="aunstore-cc-label">' . esc_html( $c[1] ) . '</span>',
+		) );
 	}
 	if ( $v = aunstore_detail( 'hours' ) ) {
-		$cards[] = array( 'fa-solid fa-clock', 'Support hours', $v, '', '#b45309' );
+		$out .= '<div class="aunstore-cc"><span class="aunstore-cc-icon" style="color:#b45309"><i class="fa-solid fa-clock" aria-hidden="true"></i></span><span class="aunstore-cc-label">Support hours</span><span class="aunstore-cc-value">' . esc_html( $v ) . '</span></div>';
 	}
-	if ( ! $cards ) return '';
-
-	$out = '<div class="aunstore-contact-cards">';
-	foreach ( $cards as $c ) {
-		$inner = '<span class="aunstore-cc-icon" style="color:' . esc_attr( $c[4] ) . '"><i class="' . esc_attr( $c[0] ) . '" aria-hidden="true"></i></span>'
-			. '<span class="aunstore-cc-label">' . esc_html( $c[1] ) . '</span>'
-			. '<span class="aunstore-cc-value">' . esc_html( $c[2] ) . '</span>';
-		$out .= $c[3]
-			? '<a class="aunstore-cc" href="' . esc_url( $c[3] ) . '"' . ( 0 === strpos( $c[3], 'https://' ) ? ' target="_blank" rel="noopener"' : '' ) . '>' . $inner . '</a>'
-			: '<div class="aunstore-cc">' . $inner . '</div>';
-	}
-	return $out . '</div>';
+	return $out ? '<div class="aunstore-contact-cards">' . $out . '</div>' : '';
 } );
 
 /**
@@ -225,9 +301,9 @@ add_shortcode( 'aunstore_help_panel', function () {
 	};
 
 	$left = '';
-	if ( $v = aunstore_detail( 'whatsapp' ) ) $left .= $row( 'https://wa.me/' . $v, 'fa-brands fa-whatsapp', '#25D366', 'WhatsApp Chat', '#166534', true, 'is-wa' );
-	if ( $v = aunstore_detail( 'email' ) )    $left .= $row( 'mailto:' . $v, 'fa-solid fa-envelope', '#0188fe', $v, '#0f172a' );
-	if ( $v = aunstore_detail( 'phone' ) )    $left .= $row( 'tel:' . preg_replace( '/[^\d+]/', '', $v ), 'fa-solid fa-phone', '#475569', $v, '#334155' );
+	foreach ( array( 'whatsapp' => array( 'fa-brands fa-whatsapp', '#25D366', 'WhatsApp Chat', '#166534', 'is-wa' ), 'email' => array( 'fa-solid fa-envelope', '#0188fe', 'Email us', '#0f172a', '' ), 'phone' => array( 'fa-solid fa-phone', '#475569', 'Call us', '#334155', '' ) ) as $type => $c ) {
+		$left .= aunstore_contact_link( $type, array( 'class' => trim( 'aunstore-hp-link ' . $c[4] ), 'label' => $c[2], 'before' => '<i class="' . esc_attr( $c[0] ) . '" style="font-size:19px;color:' . esc_attr( $c[1] ) . ';width:22px;text-align:center;"></i> ' ) );
+	}
 	if ( '' === $left && ( $u = $page( 'contact-us' ) ) ) $left .= $row( $u, 'fa-solid fa-headset', '#0188fe', 'Contact Us', '#0f172a' );
 	$hours = aunstore_detail( 'hours' );
 
@@ -251,9 +327,9 @@ add_shortcode( 'aunstore_help_panel', function () {
 /** Compact icon list for dark areas such as the footer. */
 add_shortcode( 'aunstore_contact_list', function () {
 	$rows = array();
-	if ( $v = aunstore_detail( 'email' ) )    $rows[] = array( 'fa-solid fa-envelope', '<a href="mailto:' . esc_attr( $v ) . '">' . esc_html( $v ) . '</a>' );
-	if ( $v = aunstore_detail( 'whatsapp' ) ) $rows[] = array( 'fa-brands fa-whatsapp', '<a href="https://wa.me/' . esc_attr( $v ) . '" target="_blank" rel="noopener">+' . esc_html( $v ) . '</a>' );
-	if ( $v = aunstore_detail( 'phone' ) )    $rows[] = array( 'fa-solid fa-phone', '<a href="tel:' . esc_attr( preg_replace( '/[^\d+]/', '', $v ) ) . '">' . esc_html( $v ) . '</a>' );
+	foreach ( array( 'email' => 'fa-solid fa-envelope', 'whatsapp' => 'fa-brands fa-whatsapp', 'phone' => 'fa-solid fa-phone' ) as $type => $icon ) {
+		if ( $l = aunstore_contact_link( $type ) ) $rows[] = array( $icon, $l );
+	}
 	if ( $v = aunstore_detail( 'hours' ) )    $rows[] = array( 'fa-solid fa-clock', esc_html( $v ) );
 	if ( $v = aunstore_detail( 'address' ) )  $rows[] = array( 'fa-solid fa-location-dot', nl2br( esc_html( $v ) ) );
 	if ( ! $rows ) return '';

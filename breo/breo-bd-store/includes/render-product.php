@@ -411,7 +411,7 @@ function breo_bd_product_card( $p ) {
 	$name = $d ? $d['short_name'] : $p->get_name();
 	$sub  = $d ? $d['tagline'] : '';
 	$h    = '<article class="breo-pcard" data-reveal>';
-	$h   .= '<a class="breo-pcard__img" href="' . esc_url( $p->get_permalink() ) . '" tabindex="-1" aria-hidden="true">' . $img . '</a>';
+	$h   .= '<a class="breo-pcard__img" href="' . esc_url( $p->get_permalink() ) . '" tabindex="-1" aria-hidden="true">' . $img . apply_filters( 'breo_bd_card_badge', '', $p ) . '</a>';
 	$h   .= '<div class="breo-pcard__body">';
 	$h   .= '<h3 class="breo-pcard__name"><a href="' . esc_url( $p->get_permalink() ) . '">' . esc_html( $name ) . '</a></h3>';
 	if ( $sub ) {

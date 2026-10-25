@@ -128,7 +128,8 @@ MODELS = [
              ("Will dust affect it?",
               "Its optical engine is fully sealed and dust-proof, so dust cannot reach the picture-critical optics. No dust spots, no filter cleaning — maintenance-free by design."),
          ]),
-    dict(key="a45-pro", throw=1.33, max_screen=150, finder_brightness=400, order=3, model="A45 Pro", bd_id=8522, page="A45 Pro Product Page.txt",
+    dict(retired=True, key="a45-pro",  # discontinued by the factory 2026-10-22: not built any more
+          throw=1.33, max_screen=150, finder_brightness=400, order=3, model="A45 Pro", bd_id=8522, page="A45 Pro Product Page.txt",
          specs="a45 pro product specification tab.txt", sku="APB-A45-PRO-GRY",
          name="AUN A45 Pro Full HD Genuine Android TV Home Cinema Projector", slug="aun-a45-pro-projector",
          cats=["Home Theater Projector"], power="AC 100 – 240 V", lumens=870,
@@ -194,11 +195,11 @@ MODELS = [
              ("Is it really portable?",
               "Yes — at just 0.58 kg and barely bigger than your palm, the A32 Pro fits in any bag. Take it to a friend's house, on holiday or to the office, plug it into any socket (AC 100 – 240 V), and project a 17&Prime; to 100&Prime; picture from as little as 0.5 m away."),
              ("Can I use it in a bright room?",
-              "The A32 Pro is made for dark rooms — turn the lights off and you get a clear, enjoyable picture. If you need daytime or lights-on viewing, consider a brighter model like the A45 Pro or U002 Pro."),
+              "The A32 Pro is made for dark rooms — turn the lights off and you get a clear, enjoyable picture. If you need daytime or lights-on viewing, consider a brighter model like the U002 Pro or U001 Pro."),
              ("Can I watch YouTube or Netflix directly?",
               "Yes — it runs Android 13 with YouTube, Netflix and other apps, plus Wi-Fi screen mirroring (AirPlay &amp; Miracast) from your phone, tablet or laptop." + APPS_NOTE),
              ("Will dust affect it?",
-              "The A32 Pro uses standard ventilation without a dedicated dust filter, so a little care goes a long way: keep it covered when not in use and gently clean the vents now and then. For built-in dust protection, the A45 Pro has a washable dust filter and the U002 Pro has a fully sealed dust-proof engine."),
+              "The A32 Pro uses standard ventilation without a dedicated dust filter, so a little care goes a long way: keep it covered when not in use and gently clean the vents now and then. For built-in dust protection, the U001 Pro, A005 and A004 Pro have a washable dust filter and the U002 Pro has a fully sealed dust-proof engine."),
          ]),
 ]
 
@@ -357,6 +358,8 @@ def build_short(m, bd):
 
 
 for m in MODELS:
+    if m.get("retired"):
+        continue  # discontinued models are not built
     bd = bd_product(m["bd_id"])
     page, specs, short = build_page(m), build_specs(m), build_short(m, bd)
     for label, text in (("page", page), ("specs", specs), ("short", short)):

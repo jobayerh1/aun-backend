@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Noto+Serif+Bengali:wght@600;800&family=Hind+Siliguri:wght@500;600&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--choc:#4a2f17;--brown:#654321;--tan:#a08565;--gold:#c79a3e;--sun:#FFBC00;--cream:#faf6f0;--red:#9e1b22}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--cream)}
+.layer{position:absolute;inset:0;opacity:0}
+.ph{position:absolute;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;transform-origin:50% 50%}
+.bn{font-family:'Noto Serif Bengali',serif}
+.lbl{font-family:'Jost',sans-serif;letter-spacing:.32em;text-transform:uppercase;color:var(--tan)}
+.cap{position:absolute;left:70px;right:70px}
+.chip{position:absolute;display:flex;align-items:center;gap:14px;padding:14px 30px 14px 16px;border-radius:50px;background:#fff;font-family:'Jost';font-size:34px;color:var(--brown);box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.dot{width:38px;height:38px;border-radius:50%}
+.brand{position:absolute;left:60px;top:80px;display:flex;align-items:center;gap:14px;z-index:9;background:rgba(250,246,240,.92);padding:10px 30px 10px 12px;border-radius:60px}
+.brand img{width:72px;height:72px}.brand span{font-family:'Jost';letter-spacing:.42em;font-size:28px;color:var(--brown);font-weight:500}
+</style></head><body>
+<div class="brand" id="brand"><img src="assets/logo.png"><span>KOHTHAI</span></div>
+
+<!-- S1 hook: festive red -->
+<div class="layer" id="s1">
+  <div class="ph" style="left:0;right:0;top:0;height:1300px"><img id="s1i" src="assets/tassel-00.jpg"></div>
+  <div class="cap" style="top:1360px">
+    <div class="bn" id="s1a" style="font-size:88px;font-weight:800;color:var(--choc);line-height:1.2">রোজের ব্যাগে একটু ভিন্নতা</div>
+    <div class="lbl" id="s1b" style="font-size:30px;margin-top:26px">Vintage Tassel Messenger Bag</div>
+  </div>
+</div>
+
+<!-- S2 colours -->
+<div class="layer" id="s2">
+  <div class="cap" style="top:220px"><div class="bn" id="s2t" style="font-size:88px;font-weight:800;color:var(--choc)">দুই রঙে</div></div>
+  <div class="ph" id="c0" style="left:70px;width:940px;top:420px;height:940px;border-radius:30px"><img src="assets/tassel-00.jpg"></div>
+  <div class="ph" id="c1" style="left:70px;width:940px;top:420px;height:940px;border-radius:30px"><img src="assets/tassel-02.jpg"></div>
+  <div class="chip" id="k0" style="left:70px;top:1430px"><span class="dot" style="background:#c9a19c"></span>Pink</div>
+  <div class="chip" id="k1" style="left:300px;top:1430px"><span class="dot" style="background:#7d9273"></span>Green</div>
+</div>
+
+<!-- S3 inside -->
+<div class="layer" id="s3">
+  <div class="ph" style="left:0;right:0;top:0;height:1340px"><img id="s3i" src="assets/tassel-12c.jpg" style="object-position:50% 50%"></div>
+  <div class="cap" style="top:1400px">
+    <div class="bn" id="s3a" style="font-size:84px;font-weight:800;color:var(--choc);line-height:1.2">ফোন, ওয়ালেট, মেকআপ<br>সব আঁটে এক ব্যাগে</div>
+  </div>
+</div>
+
+<!-- S4 two ways -->
+<div class="layer" id="s4">
+  <div class="ph" style="left:0;right:0;top:0;height:1340px"><img id="s4i" src="assets/rv-tassel-green.jpg" style="object-position:50% 45%">
+    <div style="position:absolute;left:40px;top:200px;padding:14px 28px;border-radius:40px;background:rgba(74,47,23,.9);color:#fff;font:500 26px Jost;letter-spacing:.2em">REAL CUSTOMER PHOTO</div></div>
+  <div class="cap" style="top:1400px">
+    <div class="bn" id="s4a" style="font-size:84px;font-weight:800;color:var(--choc);line-height:1.2">কাস্টমারের তোলা ছবি —<br>ছবিতে যেমন, হাতেও তেমন</div>
+  </div>
+</div>
+
+<!-- S5 size + CTA -->
+<div class="layer" id="s5" style="background:#efe6da">
+  <div class="ph" style="left:190px;width:700px;top:300px;height:700px;border-radius:50%;background:#fff"><img id="s5i" src="assets/tassel-02.jpg"></div>
+  <div style="position:absolute;left:0;right:0;top:1060px;text-align:center">
+    <div class="lbl" style="font-size:30px">Size</div>
+    <div class="bn" id="s5a" style="font-size:96px;font-weight:800;color:var(--choc);margin-top:6px">২৭ × ১৯ × ৭ সেমি</div>
+    <div id="s5b" style="margin-top:70px">
+      <div style="font-family:'Cormorant Garamond';font-style:italic;font-size:62px;color:var(--brown)">Bags that define you</div>
+      <div style="display:inline-block;margin-top:40px;padding:26px 60px;border-radius:60px;background:var(--brown);color:#fff;font-family:'Jost';letter-spacing:.22em;font-size:36px">KOHTHAIBD.COM</div>
+      <div style="font-family:'Hind Siliguri';font-size:38px;color:var(--brown);margin-top:34px">ক্যাশ অন ডেলিভারি · সারা বাংলাদেশে</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const io=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2, oc=t=>1-Math.pow(1-t,3);
+const seg=(t,a,b)=>cl((t-a)/(b-a));
+// scene windows (s) — on a 120 BPM grid (beat = 0.5 s)
+const S=[[0,3],[3,6.5],[6.5,9],[9,11.5],[11.5,15]];
+window.__DURATION=15;
+function vis(id,t,[a,b],fade=.35){const o=Math.min(seg(t,a,a+fade),1-seg(t,b-fade,b));$(id).style.opacity=(a===0?Math.min(1,1-seg(t,b-fade,b)):o);}
+function rise(id,t,a,d=.5,dist=60){const k=oc(seg(t,a,a+d));$(id).style.opacity=k;$(id).style.transform=`translateY(${(1-k)*dist}px)`;}
+window.__render=function(t){
+  S.forEach((w,i)=>vis('s'+(i+1),t,w));
+  // S1
+  $('s1i').style.transform=`scale(${1.18-0.12*io(seg(t,0,3))})`;
+  rise('s1a',t,0.35);rise('s1b',t,0.85);
+  // S2: colours swap every beat-pair
+  rise('s2t',t,3.15);
+  ['c0','c1'].forEach((c,i)=>{const a=3.3+i*1.5;const k=oc(seg(t,a,a+.45));$(c).style.opacity=i===0?k:k;$(c).style.transform=`translateX(${(1-k)*120}px) scale(${1.04-0.04*k})`;$(c).style.zIndex=i+1;});
+  ['k0','k1'].forEach((c,i)=>{const a=3.4+i*1.5;const k=oc(seg(t,a,a+.4));$(c).style.opacity=k;$(c).style.transform=`scale(${0.7+0.3*k})`;});
+  // S3
+  $('s3i').style.transform=`scale(${1.05+0.08*seg(t,6.5,9)})`;rise('s3a',t,6.85);
+  // S4
+  $('s4i').style.transform=`scale(${1.12-0.08*seg(t,9,11.5)})`;rise('s4a',t,9.35);
+  // S5
+  $('s5i').style.transform=`scale(${0.85+0.15*oc(seg(t,11.5,12.2))})`;rise('s5a',t,11.9);rise('s5b',t,12.6,.6);
+  $('brand').style.opacity=t>11.4?1-seg(t,11.4,11.7)+seg(t,13.5,14):1;
+};
+window.__render(0);
+</script>
+</body></html>

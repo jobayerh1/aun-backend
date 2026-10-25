@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Noto+Serif+Bengali:wght@600;800&family=Hind+Siliguri:wght@500;600&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--choc:#4a2f17;--brown:#654321;--tan:#a08565;--gold:#c79a3e;--sun:#FFBC00;--cream:#faf6f0;--sand:#efe6da}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1350px;overflow:hidden;background:var(--cream)}
+.slide{position:absolute;inset:0;display:none;font-family:'Hind Siliguri',sans-serif;color:var(--choc)}
+.brand{position:absolute;display:flex;align-items:center;gap:14px}
+.brand img{width:64px;height:64px}
+.brand span{font:500 24px 'Jost';letter-spacing:.42em;color:var(--brown)}
+.lbl{font:500 22px 'Jost';letter-spacing:.32em;text-transform:uppercase;color:var(--tan)}
+.chip{display:inline-flex;align-items:center;gap:10px;padding:9px 20px 9px 12px;border:1.5px solid #d9c9b4;border-radius:40px;font:500 23px 'Jost';color:var(--brown);background:#fff;margin:0 8px 10px 0}
+.dot{width:24px;height:24px;border-radius:50%;border:1px solid rgba(0,0,0,.15)}
+/* polaroid */
+.pol{position:absolute;left:150px;top:150px;width:640px;padding:28px 28px 120px;background:#fff;box-shadow:0 26px 60px rgba(60,40,20,.25);transform:rotate(-4deg)}
+.pol img{width:584px;height:700px;object-fit:cover;display:block}
+.pol .hand{position:absolute;left:40px;bottom:30px;text-align:left;font:600 50px 'Caveat';color:#5b4636}
+.tape{position:absolute;width:190px;height:52px;background:rgba(232,214,180,.8);left:375px;top:128px;transform:rotate(3deg);z-index:2}
+.quote{position:absolute;right:40px;top:600px;width:390px;background:var(--brown);color:#fff;border-radius:28px;padding:34px 34px;box-shadow:0 16px 40px rgba(60,40,20,.25);transform:rotate(2deg)}
+.quote .st{color:var(--sun);font-size:36px;letter-spacing:5px}
+.quote .q{font:italic 600 40px/1.2 'Cormorant Garamond';margin-top:8px}
+.quote .w{font:500 21px 'Jost';letter-spacing:.14em;margin-top:14px;color:#e9d5b8}
+/* wishlist */
+.grid{position:absolute;left:56px;right:56px;top:300px;display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.grid .c{position:relative;height:430px;background:#fff;border-radius:26px;overflow:hidden;box-shadow:0 10px 28px rgba(60,40,20,.10)}
+.grid .c img{width:100%;height:100%;object-fit:cover}
+.grid .n{position:absolute;left:18px;top:16px;width:72px;height:72px;border-radius:50%;background:var(--brown);color:#fff;font:800 40px/72px 'Noto Serif Bengali';text-align:center}
+.grid .nm{position:absolute;left:0;right:0;bottom:0;padding:14px 18px;background:linear-gradient(to top,rgba(255,255,255,.96),rgba(255,255,255,.75));font:500 22px 'Jost';letter-spacing:.06em;color:var(--brown)}
+</style></head><body>
+
+<!-- N2 · customer photo, polaroid layout · Pillow handbag -->
+<section class="slide" id="n2" style="background:var(--sand)">
+  <div class="brand" style="left:56px;top:50px"><img src="assets/logo.png"><span>KOHTHAI</span></div>
+  <div class="lbl" style="position:absolute;right:56px;top:72px">From our customers</div>
+  <div class="tape"></div>
+  <div class="pol"><img src="assets/rv-pillow-red.jpg" style="object-position:50% 50%"><div class="hand">Mousumi's bag 🤎</div></div>
+  <div class="quote"><div class="st">★★★★★</div><div class="q">“The bag looks exactly like how it is shown in the picture.”</div><div class="w">— MOUSUMI · KOHTHAIBD.COM</div></div>
+  <div style="position:absolute;left:56px;right:56px;top:1080px">
+    <div style="font:800 46px/1.25 'Noto Serif Bengali'">ছবিতে যেমন, হাতে ঠিক তেমন</div>
+    <div style="font-size:27px;color:var(--brown);margin-top:6px">Chic Metal Lock Pillow Handbag · সিলভার T-লক, এক হাতেই খোলে · ২৬ × ১৬ × ৯ সেমি</div>
+    <div style="margin-top:14px"><span class="chip"><span class="dot" style="background:#111"></span>Black</span><span class="chip"><span class="dot" style="background:#8a5a34"></span>Brown</span><span class="chip"><span class="dot" style="background:#5a3a26"></span>Coffee</span><span class="chip"><span class="dot" style="background:#9e2a2a"></span>Red</span></div>
+  </div>
+</section>
+
+<!-- N5 · 11.11 wishlist -->
+<section class="slide" id="n5">
+  <div class="brand" style="left:56px;top:50px"><img src="assets/logo.png"><span>KOHTHAI</span></div>
+  <div style="position:absolute;right:56px;top:46px;padding:12px 26px;border-radius:40px;background:var(--sun);font:600 34px 'Jost';color:var(--choc);letter-spacing:.06em">11.11</div>
+  <div style="position:absolute;left:56px;right:56px;top:140px;font:800 62px/1.2 'Noto Serif Bengali'">আপনার উইশলিস্টে কোনটা?</div>
+  <div class="grid">
+    <div class="c"><img src="assets/rodeo-00.jpg" style="object-fit:contain"><div class="n">১</div><div class="nm">RODEO CROSSBODY · BLACK / RED</div></div>
+    <div class="c"><img src="assets/versatile-00.jpg" style="object-fit:contain"><div class="n">২</div><div class="nm">VERSATILE SHOULDER · 3 COLOURS</div></div>
+    <div class="c"><img src="assets/retro-00.jpg" style="object-fit:contain"><div class="n">৩</div><div class="nm">RETRO EMBROIDERED CROSSBODY</div></div>
+    <div class="c"><img src="assets/softpu-02.jpg"><div class="n">৪</div><div class="nm">SOFT PU SHOULDER · 3 COLOURS</div></div>
+  </div>
+  <div style="position:absolute;left:56px;right:56px;top:1210px;text-align:center;font:600 38px 'Hind Siliguri';color:var(--brown)">কমেন্টে নম্বর লিখুন — ১, ২, ৩ না ৪ 👇</div>
+</section>
+
+<!-- N5b · 11.11 offer teaser + wishlist (replaces N5) -->
+<section class="slide" id="n5b">
+  <div style="position:absolute;left:0;right:0;top:0;height:330px;background:var(--choc)"></div>
+  <div class="brand" style="left:56px;top:44px"><img src="assets/logo.png"><span style="color:#f0dcc0">KOHTHAI</span></div>
+  <div style="position:absolute;right:56px;top:40px;padding:12px 26px;border-radius:40px;background:var(--sun);font:600 34px 'Jost';color:var(--choc);letter-spacing:.06em">11.11</div>
+  <div style="position:absolute;left:56px;right:56px;top:128px;font:800 70px/1.15 'Noto Serif Bengali';color:#fff">সব ব্যাগে <span style="color:var(--sun)">১০% ছাড়</span></div>
+  <div style="position:absolute;left:56px;right:56px;top:236px;display:flex;gap:16px;align-items:center;font:500 30px 'Hind Siliguri';color:#f0dcc0">
+    কুপন <span style="padding:8px 22px;border:2px dashed var(--sun);border-radius:12px;font:600 32px 'Jost';letter-spacing:.12em;color:var(--sun)">KOHTHAI1111</span> · ১১–১৩ নভেম্বর
+  </div>
+  <div style="position:absolute;left:56px;right:56px;top:362px;font:800 44px 'Noto Serif Bengali';color:var(--choc)">আপনার উইশলিস্টে কোনটা?</div>
+  <div class="grid" style="top:440px;gap:20px">
+    <div class="c" style="height:360px"><img src="assets/rodeo-00.jpg" style="object-fit:contain"><div class="n">১</div><div class="nm">RODEO CROSSBODY · BLACK / RED</div></div>
+    <div class="c" style="height:360px"><img src="assets/versatile-00.jpg" style="object-fit:contain"><div class="n">২</div><div class="nm">VERSATILE SHOULDER · 3 COLOURS</div></div>
+    <div class="c" style="height:360px"><img src="assets/retro-00.jpg" style="object-fit:contain"><div class="n">৩</div><div class="nm">RETRO EMBROIDERED CROSSBODY</div></div>
+    <div class="c" style="height:360px"><img src="assets/softpu-02.jpg"><div class="n">৪</div><div class="nm">SOFT PU SHOULDER · 3 COLOURS</div></div>
+  </div>
+  <div style="position:absolute;left:56px;right:56px;top:1238px;text-align:center;font:600 36px 'Hind Siliguri';color:var(--brown)">কমেন্টে নম্বর লিখুন — ১, ২, ৩ না ৪ 👇</div>
+</section>
+
+<script>
+const id=new URLSearchParams(location.search).get('p')||'n2';
+document.getElementById(id).style.display='block';
+</script>
+</body></html>

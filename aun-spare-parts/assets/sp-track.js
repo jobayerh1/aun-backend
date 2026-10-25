@@ -26,7 +26,7 @@
 			approved_msg: 'Thank you — your quote is approved. We will start sourcing your parts.',
 			declined_msg: 'Your quote has been declined. Contact us any time if you change your mind.',
 			history: 'Progress history',
-			reply_by: 'Please reply by {date}', days_left: '{n} day(s) left', last_day: 'Last day to reply',
+			reply_by: 'Please decide by {date}', days_left: '{n} day(s) left', last_day: 'Last day to decide',
 			nothing_yet: 'Nothing has been ordered yet — we start only after you approve.',
 			expired_h: 'This quote has expired',
 			expired_sub: 'We did not hear back, so nothing was ordered. Prices may have changed — if you still need the part, ask us for a new quote.',

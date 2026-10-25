@@ -205,6 +205,30 @@ a.aunp-card:hover .aunp-card-go i{transform:translateX(3px)}
 .aunp-tool.is-bare{padding:0;background:none;border:0;box-shadow:none;border-radius:0}
 .aunp-tool{position:relative;z-index:2;max-width:1000px;margin:-44px auto 0;padding:28px;border-radius:30px;background:#fff;border:1px solid #e3eaf3;box-shadow:0 30px 70px rgba(15,35,68,.12)}
 
+/* ── official specification table ([aunstore_spec_table]) ─────────── */
+.aunp-spec-wrap{overflow-x:auto;border:1px solid var(--rule);border-radius:22px;background:#fff;box-shadow:0 12px 34px rgba(15,35,68,.06)}
+.aunx .aunp-spec{width:100%;min-width:780px;margin:0;border:0;border-collapse:separate;border-spacing:0;font-size:14.5px}
+.aunx .aunp-spec th,.aunx .aunp-spec td{padding:13px 16px;border:0;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top;color:#334155;line-height:1.5}
+.aunp-spec thead th{background:#f8fbff;vertical-align:bottom}
+.aunp-spec thead th a{display:flex;flex-direction:column;gap:6px;color:var(--ink);font-size:17px;font-weight:800}
+.aunx .aunp-spec thead th img{width:64px;height:64px;object-fit:contain}
+.aunp-spec thead small{display:block;margin-top:4px;font-size:13px;font-weight:700;color:var(--bl)}
+.aunp-spec thead small del{margin-right:4px;font-weight:500;color:#94a3b8}
+.aunp-spec thead small .screen-reader-text{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.aunx .aunp-spec tbody th{position:sticky;left:0;z-index:1;width:170px;background:#fff;color:var(--ink);font-weight:700;white-space:nowrap}
+.aunx .aunp-spec thead th:first-child{position:sticky;left:0;z-index:2}
+.aunx .aunp-spec tbody tr:nth-child(even)>*{background:#fafcff}
+.aunx .aunp-spec tr:last-child>*{border-bottom:0}
+.aunp-spec .screen-reader-text{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.aunp-spec-date{margin-top:14px!important;text-align:right;font-size:13px;color:#8a9ab0}
+@media (max-width:640px){
+	.aunx .aunp-spec{min-width:620px;font-size:13.5px}
+	.aunx .aunp-spec th,.aunx .aunp-spec td{padding:11px 12px}
+	.aunx .aunp-spec tbody th{width:104px;white-space:normal;box-shadow:6px 0 10px -8px rgba(15,35,68,.25)}
+	.aunp-spec thead th a{font-size:15px}
+	.aunx .aunp-spec thead th img{width:48px;height:48px}
+}
+
 /* ── last updated ─────────────────────────────────────────────────── */
 .aunp-updated{background:var(--soft);padding:22px 0;border-top:1px solid var(--rule)}
 .aunp-updated p{text-align:center;font-size:13px;color:#8a9ab0}

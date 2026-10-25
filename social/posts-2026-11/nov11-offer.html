@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><title>AUN 11.11 offer</title>
+<style>
+  :root { --blue: #0188fe; --cyan: #00c6ff; --gold: #ffd34d; --gold2: #ffbc00; --muted: #b9cbe0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #040a16; }
+  body { font-family: 'Nirmala UI', 'Segoe UI', sans-serif; color: #fff; position: relative; }
+  .abs { position: absolute; } .center { left: 40px; right: 40px; text-align: center; }
+  .gold { color: var(--gold); }
+  #bg { inset: 0; background: radial-gradient(90% 55% at 50% 42%, #10305e 0%, #071328 55%, #040a16 100%); }
+  #rays { left: 50%; top: 42%; width: 2400px; height: 2400px; margin: -1200px 0 0 -1200px; opacity: 0;
+          background: repeating-conic-gradient(from 0deg, rgba(255,211,77,.10) 0deg 6deg, transparent 6deg 18deg); border-radius: 50%; }
+  #flash { inset: 0; background: #fff; opacity: 0; }
+  #logo { left: 50%; top: 96px; height: 62px; transform: translateX(-50%); }
+  .scene { position: absolute; inset: 0; opacity: 0; }
+  .digits { top: 560px; font-family: 'Segoe UI'; font-weight: 800; font-size: 300px; letter-spacing: 6px; display: flex; justify-content: center; }
+  .digits span { display: inline-block; opacity: 0; background: linear-gradient(180deg, #fff7d6, #ffd34d 45%, #ffad00);
+                 -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 40px rgba(255,188,0,.45)); }
+  .tease { top: 980px; font-size: 56px; font-weight: 700; color: #dbe8f7; }
+  .pct { top: 470px; font-weight: 700; font-size: 330px; line-height: 1.1;
+         background: linear-gradient(180deg, #fff7d6 0%, #ffd34d 42%, #ffad00 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+         filter: drop-shadow(0 0 50px rgba(255,188,0,.5)); }
+  .chhar { top: 880px; font-size: 150px; font-weight: 700; }
+  .all { top: 360px; font-size: 64px; font-weight: 700; }
+  .pill { display: inline-block; font-size: 44px; font-weight: 700; padding: 10px 34px; border-radius: 999px; background: rgba(255,255,255,.1); border: 2px solid rgba(255,255,255,.3); }
+  .grid { left: 50px; right: 50px; top: 520px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .card { position: relative; height: 300px; border-radius: 24px; background: rgba(255,255,255,.06); border: 1.5px solid rgba(255,255,255,.15);
+          display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 18px; opacity: 0; }
+  .card img { height: 170px; max-width: 90%; object-fit: contain; filter: drop-shadow(0 16px 18px rgba(0,0,0,.5)); }
+  .card .nm { font-family: 'Segoe UI'; font-weight: 700; font-size: 34px; margin-top: 10px; }
+  .card .tag { position: absolute; top: 14px; right: 14px; font-size: 32px; font-weight: 700; color: #071633; background: var(--gold); border-radius: 10px; padding: 2px 14px; }
+  .dates { top: 560px; font-weight: 700; line-height: 1.15; }
+  .dates .d { font-size: 210px; display: block; background: linear-gradient(180deg, #fff7d6, #ffd34d 45%, #ffad00); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .dates .m { font-size: 110px; display: block; }
+  .three { top: 1050px; }
+  .three span { font-size: 54px; font-weight: 700; color: #071633; background: linear-gradient(90deg, #ffd34d, #ffbc00); padding: 12px 34px; border-radius: 16px; }
+  .ticket { left: 120px; right: 120px; top: 620px; height: 420px; border-radius: 34px; border: 6px dashed rgba(255,211,77,.95);
+            background: rgba(255,188,0,.10); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .ticket .k { font-size: 54px; font-weight: 700; color: #dbe8f7; }
+  .ticket .c { font-family: 'Segoe UI'; font-size: 150px; font-weight: 800; letter-spacing: 8px; color: var(--gold); text-shadow: 0 0 40px rgba(255,211,77,.4); }
+  .how { top: 1110px; font-size: 50px; font-weight: 700; color: #dbe8f7; }
+  .endbig { top: 440px; font-size: 120px; font-weight: 700; line-height: 1.18; }
+  .btn { left: 50%; top: 860px; transform: translateX(-50%); font-size: 66px; font-weight: 700; padding: 26px 74px; border-radius: 999px; white-space: nowrap;
+         background: linear-gradient(135deg, var(--blue), var(--cyan)); box-shadow: 0 0 0 0 rgba(0,198,255,.5), 0 18px 50px rgba(1,136,254,.6); }
+  .url { top: 1060px; font-family: 'Segoe UI'; font-size: 52px; font-weight: 700; }
+  .fine { top: 1150px; font-size: 40px; color: var(--muted); }
+  .conf { width: 18px; height: 30px; border-radius: 4px; }
+</style></head>
+<body>
+<div class="abs" id="bg"></div>
+<div class="abs" id="rays"></div>
+<img class="abs" id="logo" src="assets/aun-logo-white.png">
+
+<div class="scene" id="s1"><div class="abs center digits" id="digits"><span>1</span><span>1</span><span>.</span><span>1</span><span>1</span></div>
+  <div class="abs center tease" id="tease">বছরের সবচেয়ে বড় শপিং দিন…</div></div>
+
+<div class="scene" id="s2"><div class="abs center" style="top:330px"><span class="pill">🎉 11.11 অফার</span></div>
+  <div class="abs center pct" id="pct">১০%</div><div class="abs center chhar" id="chhar">ছাড়!</div>
+  <div class="abs center" style="top:1110px;font-size:56px;font-weight:700;color:#dbe8f7" id="allp">সব AUN প্রজেক্টরে</div></div>
+
+<div class="scene" id="s3"><div class="abs center all">সব মডেলে <span class="gold">১০% ছাড়</span></div><div class="abs grid" id="grid"></div></div>
+
+<div class="scene" id="s4"><div class="abs center" style="top:430px;font-size:60px;font-weight:700;color:#dbe8f7">অফার চলবে</div>
+  <div class="abs center dates" id="dates"><span class="d">১১–১৩</span><span class="m">নভেম্বর</span></div>
+  <div class="abs center three" id="three"><span>⏳ মাত্র ৩ দিন</span></div></div>
+
+<div class="scene" id="s5"><div class="abs center" style="top:470px;font-size:60px;font-weight:700">চেকআউটে দিন এই কোড 👇</div>
+  <div class="abs ticket" id="ticket"><div class="k">কুপন কোড</div><div class="c">AUN1111</div></div>
+  <div class="abs center how" id="how">১০% ছাড় সাথে সাথে 🎁</div></div>
+
+<div class="scene" id="s6"><div class="abs center endbig" id="eb">সব প্রজেক্টরে<br><span class="gold">১০% ছাড়</span></div>
+  <div class="abs btn" id="btn">এখনই অর্ডার করুন</div>
+  <div class="abs center url" id="url">aun-projector.com.bd</div>
+  <div class="abs center fine" id="fine">কুপন AUN1111 · ১১–১৩ নভেম্বর</div></div>
+
+<div class="abs" id="confetti" style="inset:0"></div>
+<div class="abs" id="flash"></div>
+<script>
+  const $ = id => document.getElementById(id);
+  const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), eo = x => 1 - Math.pow(1 - cl(x), 3);
+  const back = x => { x = cl(x); const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+  const B = 60 / 101.11, BAR = 4 * B;            // Funkorama, music cut so the drop lands at t = 1 bar
+  const DROP = BAR;
+  const S = [0, BAR, 2 * BAR, 4 * BAR, 5 * BAR, 6 * BAR, 8 * BAR];   // scene starts
+  window.__DURATION = 8 * BAR;
+  const models = [['a32-pro-front', 'A32 Pro'], ['a005-front', 'A005'], ['a004-pro-front', 'A004 Pro'],
+                  ['a45-pro-front', 'A45 Pro'], ['u002-pro-front', 'U002 Pro'], ['u001-pro-front', 'U001 Pro']];
+  $('grid').innerHTML = models.map(([f, n]) => `<div class="card"><span class="tag">-১০%</span><img src="assets/${f}.png"><div class="nm">${n}</div></div>`).join('');
+  // seeded confetti
+  let seed = 11; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const cols = ['#ffd34d', '#ffbc00', '#0188fe', '#00c6ff', '#ffffff', '#ff6b8a'];
+  const C = [];
+  for (let i = 0; i < 90; i++) {
+    const el = document.createElement('div'); el.className = 'abs conf'; el.style.background = cols[i % cols.length]; $('confetti').appendChild(el);
+    C.push({ el, a: rnd() * Math.PI * 2, v: 900 + rnd() * 1300, spin: (rnd() - .5) * 1400, delay: rnd() * 0.08, sz: .6 + rnd() * .8 });
+  }
+  const sceneOp = (t, i) => cl((t - S[i]) / 0.18) * (i === 5 ? 1 : cl((S[i + 1] - t) / 0.16));
+  window.__render = t => {
+    for (let i = 0; i < 6; i++) $('s' + (i + 1)).style.opacity = t >= S[i] && t < S[i + 1] + 0.01 ? sceneOp(t, i) : 0;
+    // 1: digits land one per beat-ish (5 glyphs inside one bar)
+    [...$('digits').children].forEach((sp, k) => { const tk = k * B * 0.7 + 0.1, p = back((t - tk) / 0.3);
+      sp.style.opacity = cl((t - tk) / 0.08); sp.style.transform = `translateY(${(1 - p) * -120}px) scale(${0.6 + 0.4 * p})`; });
+    $('tease').style.opacity = cl((t - 3 * B) / 0.3);
+    $('digits').style.transform = `scale(${1 + 0.06 * cl(t / BAR)})`;
+    // drop: flash + rays + confetti
+    $('flash').style.opacity = t >= DROP ? 0.85 * Math.max(0, 1 - (t - DROP) / 0.22) : 0;
+    $('rays').style.opacity = t >= DROP && t < S[3] ? 0.9 * eo((t - DROP) / 0.3) : (t >= S[5] ? 0.6 : 0);
+    $('rays').style.transform = `rotate(${t * 14}deg)`;
+    const pp = back((t - DROP) / 0.42); $('pct').style.transform = `scale(${0.3 + 0.7 * pp})`;
+    const pc = back((t - DROP - 2 * B) / 0.36); $('chhar').style.opacity = cl((t - DROP - 2 * B) / 0.1); $('chhar').style.transform = `scale(${0.5 + 0.5 * pc})`;
+    $('allp').style.opacity = cl((t - DROP - 3 * B) / 0.2);
+    C.forEach(c => { const u = t - DROP - c.delay;
+      if (u < 0 || u > 2.6) { c.el.style.display = 'none'; return; }
+      c.el.style.display = 'block';
+      const x = 540 + Math.cos(c.a) * c.v * u * 0.55, y = 820 + Math.sin(c.a) * c.v * u * 0.55 + 900 * u * u;
+      c.el.style.transform = `translate(${x}px,${y}px) rotate(${c.spin * u}deg) scale(${c.sz})`; c.el.style.opacity = cl(2.6 - u); });
+    // 3: cards on the beat
+    [...$('grid').children].forEach((cd, k) => { const tk = S[2] + (k + 1) * B * 0.9, p = back((t - tk) / 0.34);
+      cd.style.opacity = cl((t - tk) / 0.1); cd.style.transform = `translateY(${(1 - p) * 70}px) scale(${0.8 + 0.2 * p})`; });
+    // 4: dates
+    const pd = back((t - S[3] - 0.05) / 0.45); $('dates').style.transform = `scale(${0.5 + 0.5 * pd})`;
+    $('three').style.opacity = cl((t - S[3] - 2 * B) / 0.15); $('three').style.transform = `scale(${0.6 + 0.4 * back((t - S[3] - 2 * B) / 0.35)})`;
+    // 5: coupon stamp
+    const pt = back((t - S[4] - 0.05) / 0.4); $('ticket').style.transform = `scale(${1.6 - 0.6 * pt}) rotate(${(1 - pt) * -8}deg)`;
+    $('ticket').style.opacity = cl((t - S[4]) / 0.12);
+    $('how').style.opacity = cl((t - S[4] - 2 * B) / 0.2);
+    // 6: end card, button pulses on every beat
+    $('eb').style.transform = `scale(${0.7 + 0.3 * back((t - S[5]) / 0.42)})`;
+    $('btn').style.opacity = cl((t - S[5] - B) / 0.12);
+    const pb = (t - S[5] - 2 * B) / B; const pulse = pb > 0 ? 1 + 0.06 * Math.pow(Math.max(0, Math.cos(pb * Math.PI)), 6) : back((t - S[5] - B) / 0.35);
+    $('btn').style.transform = `translateX(-50%) scale(${pulse})`;
+    $('url').style.opacity = cl((t - S[5] - 2 * B) / 0.2); $('fine').style.opacity = cl((t - S[5] - 3 * B) / 0.2);
+  };
+  window.__render(0);
+</script>
+</body></html>

@@ -343,9 +343,9 @@ class AUN_SP_I18N {
 					'jst_declined_msg' => array( 'k' => 'declined_msg', 'en' => 'Your quote has been declined. Contact us any time if you change your mind.', 'bn' => 'আপনার কোটেশন বাতিল করা হয়েছে। মত পরিবর্তন হলে যেকোনো সময় যোগাযোগ করুন।' ),
 					'jst_history'      => array( 'k' => 'history',      'en' => 'Progress history', 'bn' => 'অগ্রগতির ইতিহাস' ),
 					// Quote deadline + the expired/revive flow.
-					'jst_reply_by'     => array( 'k' => 'reply_by',     'en' => 'Please reply by {date}', 'bn' => '{date} তারিখের মধ্যে জানান' ),
+					'jst_reply_by'     => array( 'k' => 'reply_by',     'en' => 'Please decide by {date}', 'bn' => '{date} তারিখের মধ্যে জানান' ),
 					'jst_days_left'    => array( 'k' => 'days_left',    'en' => '{n} day(s) left', 'bn' => 'আর {n} দিন বাকি' ),
-					'jst_last_day'     => array( 'k' => 'last_day',     'en' => 'Last day to reply', 'bn' => 'জানানোর শেষ দিন' ),
+					'jst_last_day'     => array( 'k' => 'last_day',     'en' => 'Last day to decide', 'bn' => 'জানানোর শেষ দিন' ),
 					'jst_nothing_yet'  => array( 'k' => 'nothing_yet',  'en' => 'Nothing has been ordered yet — we start only after you approve.', 'bn' => 'এখনও কিছু অর্ডার করা হয়নি — আপনি অনুমোদন দিলেই আমরা শুরু করব।' ),
 					'jst_expired_h'    => array( 'k' => 'expired_h',    'en' => 'This quote has expired', 'bn' => 'এই কোটেশনের মেয়াদ শেষ হয়েছে' ),
 					'jst_expired_sub'  => array( 'k' => 'expired_sub',  'en' => 'We did not hear back, so nothing was ordered. Prices may have changed — if you still need the part, ask us for a new quote.', 'bn' => 'আপনার উত্তর না পাওয়ায় কিছু অর্ডার করা হয়নি। দাম পরিবর্তন হতে পারে — পার্টটি এখনও প্রয়োজন হলে নতুন কোটেশন চান।' ),

@@ -2013,6 +2013,10 @@ class AUN_SP_Requests {
 		}
 
 		$vars = array( 'ref' => $r->ref, 'model' => $r->model, 'track' => AUN_SP_Messages::track_link( $r->ref ) );
+		// A real way to reach us, available to every template: our SMS come from a
+		// masked sender ID, so "reply to this message" is impossible.
+		$vars['phone']   = AUN_SP_Messages::contact_phone();
+		$vars['contact'] = AUN_SP_Messages::contact_line();
 		// Available to every quote-related template.
 		$vars['expires'] = ! empty( $r->quote_expires_at )
 			? date_i18n( get_option( 'date_format' ), strtotime( (string) $r->quote_expires_at ) )

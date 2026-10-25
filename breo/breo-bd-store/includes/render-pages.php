@@ -200,7 +200,7 @@ function breo_bd_ptile( $p ) {
 	$cat = breo_bd_categories()[ $d['category'] ];
 	return '<a class="breo-ptile" href="' . esc_url( $p->get_permalink() ) . '" style="--accent:' . esc_attr( $d['accent'] ) . '" data-reveal>'
 		. '<span class="breo-ptile__for">For ' . esc_html( strtolower( $cat[1] ) ) . '</span>'
-		. '<span class="breo-ptile__img">' . breo_bd_media( $p, 'tile', array( 'size' => 'woocommerce_single', 'sizes' => '(max-width: 700px) 50vw, 300px' ) ) . '</span>'
+		. '<span class="breo-ptile__img">' . breo_bd_media( $p, 'tile', array( 'size' => 'woocommerce_single', 'sizes' => '(max-width: 700px) 50vw, 300px' ) ) . apply_filters( 'breo_bd_card_badge', '', $p ) . '</span>'
 		. '<span class="breo-ptile__name">' . esc_html( $d['short_name'] ) . '</span>'
 		. '<span class="breo-ptile__sub">' . esc_html( $d['tagline'] ) . '</span>'
 		. '<span class="breo-ptile__price">' . wp_kses_post( breo_bd_price_html( $p ) ) . '</span>'

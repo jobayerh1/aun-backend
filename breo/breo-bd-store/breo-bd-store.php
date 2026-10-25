@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Breo BD Store
  * Description: The Breo Bangladesh storefront: a Breo-style header and mega menu, a full-screen homepage and product pages, policy pages, and a one-click importer for the launch products. All media is self-hosted.
- * Version: 2.18.0
+ * Version: 2.18.1
  * Author: Breo Bangladesh
  * Requires Plugins: woocommerce
  * Requires PHP: 7.4
@@ -11,7 +11,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'BREO_BD_VERSION', '2.18.0' );
+define( 'BREO_BD_VERSION', '2.18.1' );
 define( 'BREO_BD_URL', plugin_dir_url( __FILE__ ) );
 define( 'BREO_BD_DIR', plugin_dir_path( __FILE__ ) );
 

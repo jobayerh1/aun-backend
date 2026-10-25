@@ -544,6 +544,99 @@ t( '  ...with no raw tag', false === strpos( $prod, '{countdown}' ), true );
 // to assert. The Bangla ENGINE is still present and still works -- it is simply
 // never fed on this site. See bn_available() in the plugin.
 
+/* ------------------------------------- N. campaign vs scheduled sale */
+
+echo "\nN. a campaign AND a product sale at the same time\n";
+
+// A real product on a scheduled sale with an end date — the only kind that trips
+// the "Flash Sale Active!" magnet.
+$sale_id = wc_get_products( array( 'limit' => 1, 'return' => 'ids', 'type' => 'simple', 'status' => 'publish' ) );
+$sale_id = $sale_id ? $sale_id[0] : 0;
+if ( ! $sale_id ) {
+	$np = new WC_Product_Simple();
+	$np->set_name( 'Harness Sale Bag' );
+	$np->set_status( 'publish' );
+	$sale_id = $np->save();
+}
+$sp = wc_get_product( $sale_id );
+$sp->set_regular_price( '30000' );
+$sp->set_sale_price( '25000' );
+$sp->set_date_on_sale_from( time() - HOUR_IN_SECONDS );
+$sp->set_date_on_sale_to( time() + 3 * DAY_IN_SECONDS );
+$sp->save();
+Kohthai_Campaign_Notice_Bar::flush_sale_cache();
+
+/** Set a live campaign with smart sales ON, at the given priority. */
+function both_running( $priority ) {
+	$tz  = new DateTimeZone( 'Asia/Dhaka' );
+	$fmt = function ( $off ) use ( $tz ) { $d = new DateTime( '@' . ( time() + $off ) ); $d->setTimezone( $tz ); return $d->format( 'Y-m-d H:i' ); };
+	update_option( Kohthai_Campaign_Notice_Bar::OPTION_KEY, array_merge(
+		Kohthai_Campaign_Notice_Bar::defaults(),
+		array(
+			'enabled'            => '1',
+			'smart_sale_enabled' => '1',
+			'notice_priority'    => $priority,
+			'timezone'           => 'Asia/Dhaka',
+			'start'              => $fmt( -3600 ),
+			'end'                => $fmt( 3 * DAY_IN_SECONDS ),
+			'message'            => 'EID-CAMPAIGN',
+			'smart_sale_global_top_message' => 'FLASH-SALE-MAGNET',
+		)
+	) );
+	Kohthai_Campaign_Notice_Bar::flush_sale_cache();
+}
+
+t( 'the magnet really is triggered by this product',
+	priv( 'any_scheduled_sale_active' ), true );
+
+both_running( 'campaign' );
+$out = do_shortcode( '[kohthai_campaign_notice]' );
+t( 'campaign-first: the campaign shows', false !== strpos( $out, 'EID-CAMPAIGN' ), true );
+t( '  ...and the sale magnet is held back', false === strpos( $out, 'FLASH-SALE-MAGNET' ), true );
+
+both_running( 'sale' );
+$out = do_shortcode( '[kohthai_campaign_notice]' );
+t( 'sale-first: the magnet shows instead', false !== strpos( $out, 'FLASH-SALE-MAGNET' ), true );
+t( '  ...and the campaign is suppressed', false === strpos( $out, 'EID-CAMPAIGN' ), true );
+
+// The magnet must still fill the bar when there is no campaign to show.
+both_running( 'campaign' );
+$o = get_option( Kohthai_Campaign_Notice_Bar::OPTION_KEY );
+$o['enabled'] = '0';
+update_option( Kohthai_Campaign_Notice_Bar::OPTION_KEY, $o );
+Kohthai_Campaign_Notice_Bar::flush_sale_cache();
+t( 'no campaign: the magnet fills the bar',
+	false !== strpos( do_shortcode( '[kohthai_campaign_notice]' ), 'FLASH-SALE-MAGNET' ), true );
+
+// An empty message on the winning side must not blank the bar.
+both_running( 'campaign' );
+$o = get_option( Kohthai_Campaign_Notice_Bar::OPTION_KEY );
+$o['message'] = '';
+$o['message_bn'] = '';
+update_option( Kohthai_Campaign_Notice_Bar::OPTION_KEY, $o );
+Kohthai_Campaign_Notice_Bar::flush_sale_cache();
+t( 'campaign-first with an empty campaign message falls through to the magnet',
+	false !== strpos( do_shortcode( '[kohthai_campaign_notice]' ), 'FLASH-SALE-MAGNET' ), true );
+
+// Whichever way round, something is showing — so the top bar must stay open.
+both_running( 'campaign' );
+t( 'the top bar is not collapsed while either is showing',
+	Kohthai_Campaign_Notice_Bar::top_is_showing(), true );
+
+$d = Kohthai_Campaign_Notice_Bar::defaults();
+t( 'the default is campaign-first', $d['notice_priority'], 'campaign' );
+$sn = Kohthai_Campaign_Notice_Bar::sanitize_options( array( '_form' => '1', 'notice_priority' => 'sale' ) );
+t( "'sale' survives a Save", $sn['notice_priority'], 'sale' );
+$sn = Kohthai_Campaign_Notice_Bar::sanitize_options( array( '_form' => '1', 'notice_priority' => 'nonsense' ) );
+t( 'a junk priority falls back to campaign', $sn['notice_priority'], 'campaign' );
+
+// Tidy up so the sale does not leak into other runs of this file.
+$sp->set_sale_price( '' );
+$sp->set_date_on_sale_to( null );
+$sp->set_date_on_sale_from( null );
+$sp->save();
+Kohthai_Campaign_Notice_Bar::flush_sale_cache();
+
 /* -------------------------------------------------------------- teardown */
 
 delete_option( Kohthai_Campaign_Notice_Bar::OPTION_KEY );

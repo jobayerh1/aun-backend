@@ -349,6 +349,7 @@ class AUN_SP_Admin {
 			update_option( AUN_SP_Messages::OPT_SMS_DECLINED, sanitize_textarea_field( wp_unslash( $_POST['sms_declined'] ?? '' ) ) );
 			update_option( AUN_SP_Messages::OPT_SMS_COUPON, sanitize_textarea_field( wp_unslash( $_POST['sms_coupon'] ?? '' ) ) );
 			update_option( AUN_SP_Messages::OPT_SMS_DONE, sanitize_textarea_field( wp_unslash( $_POST['sms_done'] ?? '' ) ) );
+			update_option( AUN_SP_Messages::OPT_SMS_CONTACT, sanitize_textarea_field( wp_unslash( $_POST['sms_contact'] ?? '' ) ) );
 			update_option( AUN_SP_Messages::OPT_WA_CHASE, sanitize_textarea_field( wp_unslash( $_POST['wa_chase'] ?? '' ) ) );
 			update_option( AUN_SP_Messages::OPT_PAY_INFO, sanitize_textarea_field( wp_unslash( $_POST['pay_info'] ?? '' ) ) );
 
@@ -385,13 +386,31 @@ class AUN_SP_Admin {
 		$smsdec   = AUN_SP_Messages::sms( AUN_SP_Messages::OPT_SMS_DECLINED );
 		$smscoup  = AUN_SP_Messages::sms( AUN_SP_Messages::OPT_SMS_COUPON );
 		$smsdone  = AUN_SP_Messages::sms( AUN_SP_Messages::OPT_SMS_DONE );
+		$smscont  = AUN_SP_Messages::sms( AUN_SP_Messages::OPT_SMS_CONTACT );
 		$wachase  = AUN_SP_Messages::sms( AUN_SP_Messages::OPT_WA_CHASE );
 		$pay      = AUN_SP_Messages::pay_info();
 		$tpls     = AUN_SP_Messages::reject_templates();
 
 		echo '<div class="wrap"><h1>Messages</h1>';
-		echo '<p style="color:#646970;max-width:740px;">Reword any customer message. Placeholders are filled in automatically: <code>{ref}</code> <code>{model}</code> <code>{status}</code> <code>{changes}</code> <code>{track}</code> <code>{reason}</code> <code>{coupon}</code> <code>{parts}</code> <code>{date}</code> <code>{age}</code> <code>{detail}</code> <code>{expires}</code>. You can write these in Bangla if you prefer.</p>';
+		echo '<p style="color:#646970;max-width:740px;">Reword any customer message. Placeholders are filled in automatically: <code>{ref}</code> <code>{model}</code> <code>{status}</code> <code>{changes}</code> <code>{track}</code> <code>{reason}</code> <code>{coupon}</code> <code>{parts}</code> <code>{date}</code> <code>{age}</code> <code>{detail}</code> <code>{expires}</code> <code>{phone}</code> <code>{contact}</code>. You can write these in Bangla if you prefer.</p>';
 		echo $notice;
+		// Our SMS come from a masked sender ID: there is nothing to reply to.
+		$labels = array(
+			AUN_SP_Messages::OPT_SMS_RECEIVED => 'Request received', AUN_SP_Messages::OPT_SMS_STATUS => 'Status update', AUN_SP_Messages::OPT_SMS_PARTS => 'Parts update',
+			AUN_SP_Messages::OPT_SMS_REJECT => 'Rejection', AUN_SP_Messages::OPT_SMS_PHOTO => 'Better-photo request', AUN_SP_Messages::OPT_SMS_QUOTE => 'Quote ready',
+			AUN_SP_Messages::OPT_SMS_APPROVED => 'Quote approved', AUN_SP_Messages::OPT_SMS_PAY => 'Online payment link', AUN_SP_Messages::OPT_SMS_PAID => 'Payment received',
+			AUN_SP_Messages::OPT_SMS_REFUND => 'Refund issued', AUN_SP_Messages::OPT_SMS_REMIND => 'Quote reminder', AUN_SP_Messages::OPT_SMS_REMIND2 => 'Final quote reminder',
+			AUN_SP_Messages::OPT_SMS_EXPIRED => 'Quote expired', AUN_SP_Messages::OPT_SMS_DECLINED => 'Quote declined', AUN_SP_Messages::OPT_SMS_COUPON => 'Goodwill coupon line',
+			AUN_SP_Messages::OPT_SMS_DONE => 'Delivered', AUN_SP_Messages::OPT_SMS_CONTACT => 'Contact line',
+		);
+		$reply_bad = AUN_SP_Messages::asks_for_reply();
+		if ( $reply_bad ) {
+			$names = array_map( function ( $k ) use ( $labels ) { return $labels[ $k ] ?? $k; }, $reply_bad );
+			echo '<div class="notice notice-warning inline"><p><strong>Customers cannot reply to these SMS.</strong> They are sent under your masked sender name, not a phone number, so &ldquo;reply&rdquo; goes nowhere. Please reword: <strong>' . esc_html( implode( ', ', $names ) ) . '</strong>. Use <code>{contact}</code> to give them a number to call or WhatsApp, or <code>{track}</code> to send them to their request page.</p></div>';
+		}
+		if ( '' === AUN_SP_Messages::contact_phone() ) {
+			echo '<div class="notice notice-warning inline"><p><strong>No contact phone set.</strong> <code>{contact}</code> is left out of every message until you add one under <a href="' . esc_url( admin_url( 'admin.php?page=aun-sp-settings' ) ) . '">Settings &rarr; Contact phone</a> &mdash; so the final quote reminder, a rejection and the &ldquo;delivered&rdquo; message give the customer no way to reach you.</p></div>';
+		}
 		echo '<form method="post">';
 		wp_nonce_field( 'aun_sp_messages', 'aun_sp_messages_nonce' );
 
@@ -400,7 +419,8 @@ class AUN_SP_Admin {
 		echo '<tr><th>Request received</th><td><textarea name="sms_received" rows="2" class="large-text">' . esc_textarea( $received ) . '</textarea><p class="description">Sent automatically the moment a customer submits a request &mdash; gives them their reference number + direct link.</p></td></tr>';
 		echo '<tr><th>Status update</th><td><textarea name="sms_status" rows="2" class="large-text">' . esc_textarea( $status ) . '</textarea><p class="description">Sent when you tick &ldquo;Text the customer&rdquo; and the request as a whole moves <em>without</em> any individual part changing. When a part <em>does</em> move, the Parts update below is sent instead &mdash; it names the part, which is what the customer actually wants to know.</p></td></tr>';
 		echo '<tr><th>Parts update</th><td><textarea name="sms_parts" rows="2" class="large-text">' . esc_textarea( $partsu ) . '</textarea><p class="description">Sent whenever you save a change to any part&rsquo;s status &mdash; this is the everyday update. <code>{changes}</code> lists each changed part and its new stage (e.g. <em>LCD screen: Shipped from the factory &mdash; on its way to Bangladesh</em>). <code>{detail}</code> is the same list with the full explanation of each stage &mdash; clearer, but several times longer, so it costs more SMS parts.</p></td></tr>';
-		echo '<tr><th>Delivered &mdash; job finished</th><td><textarea name="sms_done" rows="2" class="large-text">' . esc_textarea( $smsdone ) . '</textarea><p class="description">Sent <strong>once, when every part has been delivered</strong> and the request becomes Completed &mdash; instead of another &ldquo;update on your request&rdquo; progress text. The default carries <strong>no tracking link</strong>, because there is nothing left to track; <code>{phone}</code> is the contact number from Settings, and <code>{track}</code> is still available if you want it.</p></td></tr>';
+		echo '<tr><th>Delivered &mdash; job finished</th><td><textarea name="sms_done" rows="2" class="large-text">' . esc_textarea( $smsdone ) . '</textarea><p class="description">Sent <strong>once, when every part has been delivered</strong> and the request becomes Completed &mdash; instead of another &ldquo;update on your request&rdquo; progress text. The default carries <strong>no tracking link</strong>, because there is nothing left to track; <code>{contact}</code> adds your contact line (below), and <code>{track}</code> is still available if you want it.</p></td></tr>';
+		echo '<tr><th>Contact line</th><td><textarea name="sms_contact" rows="1" class="large-text">' . esc_textarea( $smscont ) . '</textarea><p class="description">What <code>{contact}</code> becomes in the messages above and below. These SMS go out under your <strong>masked sender name</strong>, so the customer <strong>cannot reply</strong> to them &mdash; this line gives them a real number instead. <code>{phone}</code> is the contact phone from Settings; with no phone set, the line is left out entirely. Currently used in: Delivered, Rejection, Final quote reminder.</p></td></tr>';
 		echo '<tr><th>Rejection</th><td><textarea name="sms_reject" rows="2" class="large-text">' . esc_textarea( $reject ) . '</textarea><p class="description"><code>{coupon}</code> becomes your goodwill line when a coupon code is set in Settings.</p></td></tr>';
 		echo '<tr><th>Goodwill coupon line</th><td><textarea name="sms_coupon" rows="2" class="large-text">' . esc_textarea( $smscoup ) . '</textarea><p class="description">This is what <code>{coupon}</code> becomes inside the rejection message above. <code>{code}</code> is the coupon code from Settings; leave that setting empty and no line is added at all.</p></td></tr>';
 		echo '<tr><th>Better-photo request</th><td><textarea name="sms_photo" rows="2" class="large-text">' . esc_textarea( $photo ) . '</textarea><p class="description">Sent when you send a photo back on a request. <code>{reason}</code> becomes the short reason you picked (&ldquo;It shows the wrong part.&rdquo;), and the full explanation waits on the tracking page in the customer&rsquo;s own language. <code>{note}</code> is also available, but beware: your note is free text, and a single Bangla character turns one SMS into three.</p></td></tr>';

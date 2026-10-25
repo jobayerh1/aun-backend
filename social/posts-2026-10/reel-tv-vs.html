@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>TV vs projector reel</title>
+<style>
+  :root { --blue: #0188fe; --cyan: #00c6ff; --gold: #ffd34d; --muted: #b9cbe0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #040a16; }
+  body { font-family: 'Nirmala UI', 'Segoe UI', sans-serif; color: #fff; position: relative; }
+  .abs { position: absolute; }
+  .bg { inset: 0; background: radial-gradient(90% 50% at 50% 32%, #0f2a52 0%, #071328 55%, #040a16 100%); }
+  .logo { left: 50%; top: 110px; height: 60px; transform: translateX(-50%); }
+  .layer { inset: 0; opacity: 0; }
+  .center { left: 60px; right: 60px; text-align: center; }
+  .gold { color: var(--gold); }
+  .wall { left: 40px; right: 40px; top: 300px; height: 760px; border-radius: 26px; background: linear-gradient(180deg, #13223d, #0b1629); overflow: hidden; }
+  .proj { left: 50%; top: 50%; transform: translate(-50%, -50%); border-radius: 8px; overflow: hidden;
+          box-shadow: 0 0 0 3px rgba(190,225,255,.6), 0 0 80px rgba(1,136,254,.6); }
+  .proj .img { inset: 0; background: url(assets/real/a45pro-football-screen.jpg) center/cover; }
+  .tv { border: 6px solid #2b2f38; border-radius: 6px; background: linear-gradient(135deg, #1d2b44, #0e1626); box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+  .tvLbl { font-size: 26px; font-weight: 700; color: #cfe0f5; white-space: nowrap; }
+  .tile { border: 3px dashed rgba(255,211,77,.9); background: rgba(255,211,77,.10); border-radius: 4px; }
+  .lbl { font-size: 60px; font-weight: 700; white-space: nowrap; }
+  .chip { font-size: 40px; font-weight: 700; padding: 14px 30px; border-radius: 999px; background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.22); display: inline-block; }
+  .btn { font-family: 'Segoe UI'; font-size: 56px; font-weight: 700; padding: 26px 70px; border-radius: 999px; background: linear-gradient(135deg, var(--blue), var(--cyan)); box-shadow: 0 18px 50px rgba(1,136,254,.55); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="abs bg"></div>
+<img class="abs logo" src="assets/aun-logo-white.png">
+
+<div class="abs layer" id="hook">
+  <div class="abs center" style="top:470px;font-size:84px;font-weight:700"><span id="h1">৪৩ ইঞ্চি টিভি</span></div>
+  <div class="abs center" style="top:600px;font-size:70px;font-weight:700;color:var(--muted)" id="hvs">VS</div>
+  <div class="abs center" style="top:710px;font-size:110px;font-weight:700" id="h2"><span class="gold">১০০ ইঞ্চি</span> প্রজেক্টর</div>
+  <div class="abs center" style="top:920px;font-size:52px;color:var(--muted)" id="h3">পার্থক্য কতটা? 👀</div>
+</div>
+
+<div class="abs layer" id="cmp">
+  <div class="abs wall" id="wall">
+    <div class="abs proj" id="proj"><div class="abs img"></div></div>
+    <div id="tiles"></div>
+    <div class="abs tv" id="tv"></div>
+    <div class="abs tvLbl" id="tvLbl">৪৩" টিভি</div>
+  </div>
+  <div class="abs center lbl" style="top:1100px" id="cmpLbl"></div>
+  <div class="abs center" style="top:1200px;font-size:34px;color:var(--muted)" id="cmpNote">১৬:৯ পর্দা · ক্ষেত্রফলের হিসাব</div>
+</div>
+
+<div class="abs layer" id="prod">
+  <div class="abs center" style="top:330px;font-size:44px;font-weight:700;color:#4fb3ff">শর্ট থ্রো · ছোট রুমেও</div>
+  <div class="abs center" style="top:395px;font-family:'Segoe UI';font-size:120px;font-weight:800">AUN <span style="color:var(--blue)">A005</span></div>
+  <img class="abs" id="prodImg" src="assets/a005-front.png" style="left:50%;top:560px;width:460px;filter:drop-shadow(0 40px 50px rgba(0,0,0,.6))">
+  <div class="abs center" style="top:1000px;font-size:58px;font-weight:700" id="p1">৮ ফুট দূর থেকেই <span class="gold">১০০ ইঞ্চি</span></div>
+  <div class="abs center" style="top:1095px;font-size:84px;font-weight:700" id="p2"><span class="gold">মাত্র ৳৯,৯৯০</span></div>
+</div>
+
+<div class="abs layer" id="cta">
+  <div class="abs center" style="top:430px;font-size:96px;font-weight:700;line-height:1.2">আপনার টিভি<br>কত ইঞ্চি? <span class="gold">📺</span></div>
+  <div class="abs center" style="top:740px;font-size:48px;color:var(--muted)">কমেন্টে লিখুন — বলে দেবো প্রজেক্টরে<br>কত গুণ বড় পর্দা পাবেন</div>
+  <div class="abs btn" id="btn" style="left:50%;top:960px">aun-projector.com.bd</div>
+  <div class="abs center" style="top:1150px;font-size:40px;font-weight:700"><span class="gold">✓</span> অফিসিয়াল ওয়ারেন্টি &nbsp; <span class="gold">✓</span> সারাদেশে ডেলিভারি</div>
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const bn = n => String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+  const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const eo = x => 1 - Math.pow(1 - cl(x), 3);
+  const back = x => { x = cl(x); const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+  const win = (t, a, b, d = .3) => cl((t - a) / d) * cl((b - t) / d);
+  // cue sheet — music uses the same numbers
+  const T = { h2: .45, hookOut: 2.4, cmpIn: 2.3, beam: 3.0, grow0: 3.2, grow1: 5.2, tiles0: 5.6, cmpOut: 9.4, prodIn: 9.5, p1: 10.1, p2: 10.6, prodOut: 12.9, ctaIn: 13.0, END: 16.0 };
+  window.__DURATION = T.END;
+
+  // geometry inside the wall box (1000 x 760): 100" = 920 px wide
+  const W100 = 920, H100 = W100 * 9 / 16, W43 = W100 * 43 / 100, H43 = H100 * 43 / 100;
+  const wallW = 1000, wallH = 760, cx = wallW / 2, cy = wallH / 2;
+  // tiles: 43" TVs laid inside the 100" frame (2 full columns + partial, 2 full rows + partial)
+  const tiles = [];
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) tiles.push([c, r]);
+  $('tiles').innerHTML = tiles.map((_, i) => `<div class="abs tile" id="tile${i}"></div>`).join('');
+
+  window.__render = t => {
+    const h = $('hook'); h.style.opacity = win(t, 0, T.hookOut, .2);
+    $('h1').style.opacity = cl(t / .2);
+    const p = back((t - T.h2) / .45); $('h2').style.transform = `scale(${.4 + .6 * p})`; $('h2').style.opacity = cl((t - T.h2) / .15);
+    $('hvs').style.opacity = cl((t - .25) / .2); $('h3').style.opacity = cl((t - 1.2) / .3);
+
+    const c = $('cmp'); c.style.opacity = win(t, T.cmpIn, T.cmpOut, .3);
+    // TV centered-bottom of the wall, projector screen grows behind it
+    const tvX = cx - W43 / 2, tvY = cy - H43 / 2;
+    Object.assign($('tv').style, { left: tvX + 'px', top: tvY + 'px', width: W43 + 'px', height: H43 + 'px', opacity: t < T.tiles0 ? 1 : 1 - cl((t - T.tiles0) / .4) });
+    Object.assign($('tvLbl').style, { left: (tvX + 10) + 'px', top: (tvY + H43 + 14) + 'px', opacity: t < T.tiles0 ? 1 : 1 - cl((t - T.tiles0) / .4) });
+    const g = eo((t - T.grow0) / (T.grow1 - T.grow0));
+    const on = cl((t - T.beam) / .3);
+    const pw = W43 + (W100 - W43) * g, ph = pw * 9 / 16;
+    Object.assign($('proj').style, { width: pw + 'px', height: ph + 'px', opacity: on < 1 ? [0, .7, .2, .9, .5, 1][Math.floor(on * 5.99)] : 1 });
+    const inch = Math.round(43 + 57 * g);
+    // tiles appear one by one over the finished 100" screen
+    const fx = cx - W100 / 2, fy = cy - H100 / 2;
+    tiles.forEach(([col, row], i) => {
+      const el = $('tile' + i), x = fx + col * W43, y = fy + row * H43;
+      const w = Math.min(W43, fx + W100 - x), hh = Math.min(H43, fy + H100 - y);
+      const a = cl((t - T.tiles0 - i * .35) / .2);
+      Object.assign(el.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: hh + 'px', opacity: a });
+    });
+    const tilesDone = t > T.tiles0 + 9 * .35;
+    $('cmpLbl').innerHTML = t < T.beam ? '<span style="color:var(--muted)">৪৩ ইঞ্চি টিভি</span>'
+      : !tilesDone ? `<span class="gold">${bn(inch)}"</span> ইঞ্চি পর্দা`
+      : `প্রায় <span class="gold">৫.৪ গুণ</span> বড় পর্দা!`;
+    $('cmpLbl').style.transform = `scale(${tilesDone ? .85 + .15 * back((t - T.tiles0 - 3.15) / .4) : 1})`;
+    $('cmpNote').style.opacity = cl((t - T.tiles0) / .3);
+
+    $('prod').style.opacity = win(t, T.prodIn, T.prodOut, .3);
+    $('prodImg').style.transform = `translateX(-50%) translateY(${(1 - eo((t - T.prodIn) / .6)) * 80}px)`;
+    $('p1').style.opacity = cl((t - T.p1) / .2);
+    const q = back((t - T.p2) / .45); $('p2').style.opacity = cl((t - T.p2) / .15); $('p2').style.transform = `scale(${.6 + .4 * q})`;
+
+    $('cta').style.opacity = cl((t - T.ctaIn) / .3);
+    const pulse = t > 14 ? 1 + .05 * Math.max(0, Math.sin((t - 14) * Math.PI * 2)) : 1;
+    $('btn').style.transform = `translateX(-50%) scale(${pulse})`;
+  };
+  window.__render(0);
+</script>
+</body>
+</html>

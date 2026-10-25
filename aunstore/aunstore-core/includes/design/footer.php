@@ -66,6 +66,10 @@ function aunstore_footer_css() {
 .aunf-bottom{display:flex;align-items:center;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;padding:20px 0 26px;border-top:1px solid var(--line);font-size:13.5px;color:#7f93ae}
 .aunf-bottom strong{color:#c3d1e4}
 .aunf-legal{display:flex!important;flex-wrap:wrap;gap:8px 22px}
+.aunf-pay{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px}
+.aunf-cards{display:flex!important;flex-wrap:wrap;gap:6px;margin:0!important;padding:0!important;list-style:none!important}
+.aunf-cards li{margin:0!important;line-height:0}
+.aunf-cards img{display:block;width:46px;height:29px;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .aunf-legal a:hover{color:#fff}
 .aunf-secure{display:inline-flex;align-items:center;gap:8px}
 .aunf-secure i{color:#34d399}
@@ -85,6 +89,7 @@ function aunstore_footer_css() {
 	.aunf-ico{width:40px;height:40px;font-size:16px}
 	.aunf-bottom{justify-content:center;text-align:center}
 	.aunf-legal{justify-content:center}
+	.aunf-pay{justify-content:center}
 }
 CSS;
 }
@@ -158,6 +163,7 @@ function aunstore_footer_html() {
 		array( $cat( 'office-projector' ), 'fa-briefcase', 'Office & Classroom' ),
 		array( $cat( 'mini-projector' ), 'fa-suitcase-rolling', 'Portable & Mini' ),
 		array( $page( 'projector-finder' ), 'fa-wand-magic-sparkles', '60-Second Smart Finder' ),
+		array( $page( 'projector-specifications' ), 'fa-table-list', 'All Specifications' ),
 	) ) . '</ul></nav>';
 
 	// Support.
@@ -172,9 +178,10 @@ function aunstore_footer_html() {
 
 	// Contact.
 	$rows = '';
-	if ( $v = aunstore_detail( 'email' ) )    $rows .= '<li><i class="fa-solid fa-envelope" aria-hidden="true"></i><span><small>Email</small><a href="mailto:' . esc_attr( $v ) . '">' . esc_html( $v ) . '</a></span></li>';
-	if ( $v = aunstore_detail( 'whatsapp' ) ) $rows .= '<li><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><span><small>WhatsApp</small><a href="https://wa.me/' . esc_attr( $v ) . '" target="_blank" rel="noopener">+' . esc_html( $v ) . '</a></span></li>';
-	if ( $v = aunstore_detail( 'phone' ) )    $rows .= '<li><i class="fa-solid fa-phone" aria-hidden="true"></i><span><small>Phone</small><a href="tel:' . esc_attr( preg_replace( '/[^\d+]/', '', $v ) ) . '">' . esc_html( $v ) . '</a></span></li>';
+	// Contact links never show the address or number in the page (spam): see aunstore_contact_link().
+	foreach ( array( 'email' => array( 'fa-solid fa-envelope', 'Email', 'Send us an email' ), 'whatsapp' => array( 'fa-brands fa-whatsapp', 'WhatsApp', 'Chat with us' ), 'phone' => array( 'fa-solid fa-phone', 'Phone', 'Call us' ) ) as $type => $c ) {
+		if ( $l = aunstore_contact_link( $type, array( 'label' => $c[2] ) ) ) $rows .= '<li><i class="' . $c[0] . '" aria-hidden="true"></i><span><small>' . $c[1] . '</small>' . $l . '</span></li>';
+	}
 	if ( $v = aunstore_detail( 'hours' ) )    $rows .= '<li><i class="fa-solid fa-clock" aria-hidden="true"></i><span><small>Support hours</small><span>' . esc_html( $v ) . '</span></span></li>';
 	if ( $u = $page( 'contact-us' ) )         $rows .= '<li><i class="fa-solid fa-headset" aria-hidden="true"></i><span><small>Need help?</small><a href="' . esc_url( $u ) . '">Contact our team</a></span></li>';
 	$o .= '<div class="aunf-col aunf-col-contact"><h4>Get in touch</h4><ul class="aunf-contact">' . $rows . '</ul></div>';
@@ -187,7 +194,7 @@ function aunstore_footer_html() {
 	}
 	$o .= '<div class="aunf-bottom"><span>&copy; ' . esc_html( wp_date( 'Y' ) ) . ' <strong>' . esc_html( $company ) . '</strong>. All rights reserved.</span>'
 		. ( $legal ? '<ul class="aunf-legal">' . $legal . '</ul>' : '' )
-		. '<span class="aunf-secure"><i class="fa-solid fa-lock" aria-hidden="true"></i> Secure checkout</span></div>';
+		. '<div class="aunf-pay"><span class="aunf-secure"><i class="fa-solid fa-lock" aria-hidden="true"></i> Secure checkout</span>' . aunstore_payment_logos() . '</div></div>';
 
 	return $o . '</div></div>';
 }

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><title>Which AUN projector</title>
+<style>
+  :root { --blue: #0188fe; --cyan: #00c6ff; --gold: #ffd34d; --muted: #b9cbe0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #040a16; }
+  body { font-family: 'Nirmala UI', 'Segoe UI', sans-serif; color: #fff; position: relative; }
+  .abs { position: absolute; } .center { left: 50px; right: 50px; text-align: center; } .gold { color: var(--gold); }
+  #bg { inset: 0; background: radial-gradient(90% 55% at 50% 42%, #0f2a52 0%, #071328 55%, #040a16 100%); }
+  #logo { left: 50%; top: 96px; height: 62px; transform: translateX(-50%); }
+  #q { top: 230px; font-size: 58px; font-weight: 700; }
+  #prog { left: 50%; top: 330px; transform: translateX(-50%); display: flex; gap: 14px; }
+  #prog i { width: 46px; height: 8px; border-radius: 4px; background: rgba(255,255,255,.2); }
+  #prog i.on { background: var(--gold); }
+  .intro { top: 600px; font-size: 104px; font-weight: 700; line-height: 1.25; }
+  .card { position: absolute; left: 60px; right: 60px; top: 410px; height: 980px; border-radius: 40px;
+          background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03)); border: 2px solid rgba(255,255,255,.14);
+          display: flex; flex-direction: column; align-items: center; padding-top: 40px; opacity: 0; }
+  .card .best { font-size: 40px; font-weight: 700; color: #071633; background: var(--gold); padding: 10px 30px; border-radius: 999px; }
+  .card img { height: 330px; max-width: 86%; object-fit: contain; margin-top: 40px; filter: drop-shadow(0 30px 40px rgba(0,0,0,.6)); }
+  .card .nm { font-family: 'Segoe UI'; font-weight: 800; font-size: 104px; margin-top: 20px; }
+  .card .nm span { color: var(--blue); }
+  .card .line { font-size: 54px; font-weight: 700; margin-top: 6px; text-align: center; line-height: 1.3; padding: 0 30px; }
+  .card .facts { margin-top: 30px; display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+  .card .facts span { font-size: 34px; font-weight: 700; padding: 10px 22px; border-radius: 999px; background: rgba(1,136,254,.18); border: 2px solid rgba(79,179,255,.55); }
+  .outro { top: 520px; font-size: 90px; font-weight: 700; line-height: 1.25; }
+  .outro2 { top: 900px; font-size: 50px; color: #dbe8f7; line-height: 1.4; }
+  .btn { left: 50%; top: 1110px; transform: translateX(-50%); font-family: 'Segoe UI'; font-size: 56px; font-weight: 700; padding: 24px 66px; border-radius: 999px; white-space: nowrap;
+         background: linear-gradient(135deg, var(--blue), var(--cyan)); box-shadow: 0 18px 50px rgba(1,136,254,.55); }
+</style></head>
+<body>
+<div class="abs" id="bg"></div>
+<img class="abs" id="logo" src="assets/aun-logo-white.png">
+<div class="abs center" id="q">কোন AUN প্রজেক্টর আপনার জন্য?</div>
+<div class="abs" id="prog"></div>
+<div class="abs center intro" id="intro">আপনার জন্য<br><span class="gold">কোনটা পারফেক্ট?</span> 🤔</div>
+<div id="cards"></div>
+<div class="abs center outro" id="outro">এখনো কনফিউজড? 🙋</div>
+<div class="abs center outro2" id="outro2">কমেন্টে লিখুন <b class="gold">রুমের মাপ</b> আর <b class="gold">বাজেট</b> —<br>আমরা মিলিয়ে দেবো পারফেক্ট মডেল</div>
+<div class="abs btn" id="btn">aun-projector.com.bd</div>
+<script>
+  const $ = id => document.getElementById(id);
+  const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), eo = x => 1 - Math.pow(1 - cl(x), 3);
+  const back = x => { x = cl(x); const c = 1.5; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+  const BAR = 4 * 60 / 95.99;
+  // "Best for" lines + key facts from each live product page (22 Oct 2026); no brightness claims
+  const M = [
+    ['a32-pro-front', 'A32 <span>Pro</span>', 'পোর্টেবল', 'অন্ধকার ঘরে<br>মুভি নাইট', ['HD 720p', 'Android 13', 'হালকা ও পোর্টেবল']],
+    ['a005-front', 'A005', 'ছোট রুম', 'শর্ট থ্রো লেন্স —<br>৮ ফুটে ১০০ ইঞ্চি', ['নেটিভ Full HD', 'অটো ফোকাস', '০.৯ কেজি']],
+    ['a004-pro-front', 'A004 <span>Pro</span>', 'বাজেটে Full HD', 'সহজ আর<br>সাশ্রয়ী Full HD', ['নেটিভ 1080p', 'HDMI · USB · AV']],
+    ['a45-pro-front', 'A45 <span>Pro</span>', 'প্রথম হোম সিনেমা', 'Genuine<br>Android TV', ['Android TV 11', 'নেটিভ Full HD']],
+    ['u002-pro-front', 'U002 <span>Pro</span>', 'ধুলোমুক্ত নিশ্চিন্ত', 'সিলড ডাস্ট-প্রুফ<br>অপটিক্যাল ইঞ্জিন', ['TOF অটো ফোকাস', '4K সাপোর্ট', '২০০ ইঞ্চি পর্যন্ত']],
+    ['u001-pro-front', 'U001 <span>Pro</span>', 'বিশাল পর্দা', '৩০০ ইঞ্চি পর্যন্ত —<br>আমাদের সবচেয়ে উজ্জ্বল', ['Android TV 14', '4K সাপোর্ট']],
+  ];
+  $('cards').innerHTML = M.map(([img, nm, best, line, facts]) => `<div class="card"><div class="best">${best}</div><img src="assets/${img}.png">
+     <div class="nm">${nm}</div><div class="line">${line}</div><div class="facts">${facts.map(f => `<span>${f}</span>`).join('')}</div></div>`).join('');
+  $('prog').innerHTML = M.map(() => '<i></i>').join('');
+  const cards = [...document.querySelectorAll('.card')], bars = [...document.querySelectorAll('#prog i')];
+  const C0 = BAR, END = BAR * (1 + M.length);
+  window.__DURATION = END + 2 * BAR;
+  window.__render = t => {
+    const pi = back(t / 0.5); $('intro').style.opacity = cl(t / 0.15) * cl((C0 - t) / 0.2); $('intro').style.transform = `scale(${0.7 + 0.3 * pi})`;
+    $('q').style.opacity = cl((t - 0.3) / 0.3) * cl((END + 0.2 - t) / 0.2);
+    $('prog').style.opacity = cl((t - C0 + 0.2) / 0.2) * cl((END - t) / 0.2);
+    cards.forEach((c, i) => {
+      const s = C0 + i * BAR, u = t - s;
+      if (u < -0.01 || u > BAR + 0.25) { c.style.opacity = 0; return; }
+      const pin = back(u / 0.45), pout = eo((u - BAR + 0.18) / 0.25);
+      c.style.opacity = cl(u / 0.12) * (1 - pout);
+      c.style.transform = `translateX(${(1 - pin) * 520 - pout * 600}px) rotate(${(1 - pin) * 6}deg)`;
+      const img = c.querySelector('img'); img.style.transform = `translateY(${Math.sin(u * 2.4) * 8}px) scale(${1 + 0.04 * cl(u / BAR)})`;
+      [...c.querySelector('.facts').children].forEach((f, k) => { const q = back((u - 0.5 - k * 0.18) / 0.3); f.style.opacity = cl((u - 0.5 - k * 0.18) / 0.1); f.style.transform = `scale(${0.6 + 0.4 * q})`; });
+      bars[i].className = t >= s ? 'on' : '';
+    });
+    const po = back((t - END) / 0.45); $('outro').style.opacity = cl((t - END) / 0.15); $('outro').style.transform = `scale(${0.7 + 0.3 * po})`;
+    $('outro2').style.opacity = cl((t - END - 0.6) / 0.25);
+    const pb = back((t - END - 1.2) / 0.35); $('btn').style.opacity = cl((t - END - 1.2) / 0.1); $('btn').style.transform = `translateX(-50%) scale(${0.6 + 0.4 * pb})`;
+  };
+  window.__render(0);
+</script>
+</body></html>

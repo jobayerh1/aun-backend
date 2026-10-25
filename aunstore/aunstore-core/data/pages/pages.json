@@ -20,6 +20,12 @@
    "status": "publish"
   },
   {
+   "slug": "projector-specifications",
+   "title": "AUN Projector Specifications",
+   "template": "page-transparent-header-light.php",
+   "status": "publish"
+  },
+  {
    "slug": "warranty",
    "title": "Warranty & Support",
    "template": "page-transparent-header-light.php",

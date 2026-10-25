@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 class AUN_SP_Install {
 
-	const DB_VERSION = '12';
+	const DB_VERSION = '13';
 
 	/** Fully-qualified table name for a given short key. */
 	public static function table( $name ) {
@@ -172,6 +172,20 @@ class AUN_SP_Install {
 				AUN_SP_Messages::OPT_SMS_PHOTO,
 				'AUN: the photo for request {ref} needs to be clearer. Please open the link, take it just like the example shown, and re-upload: {track}'
 			);
+			// 0.49: our SMS come from a MASKED sender ID, so a customer cannot reply.
+			// Messages still on the old default wording get the new one; in a message the
+			// admin rewrote, only the "or reply to this number…" sentence is replaced.
+			AUN_SP_Messages::upgrade_default( AUN_SP_Messages::OPT_SMS_REMIND2,
+				'AUN: last reminder - your spare-parts quote {ref} (Tk {total}) expires on {expires} and your part has not been ordered. Approve here: {track} - or reply to this number if you have a question.' );
+			AUN_SP_Messages::upgrade_default( AUN_SP_Messages::OPT_SMS_RECEIVED,
+				'AUN: thank you! Your spare-parts request {ref} has been received. Save this number and track it any time here: {track}' );
+			AUN_SP_Messages::upgrade_default( AUN_SP_Messages::OPT_SMS_REJECT,
+				'AUN: update on your spare-parts request {ref}. {reason} {coupon}' );
+			AUN_SP_Messages::upgrade_default( AUN_SP_Messages::OPT_SMS_DONE,
+				'AUN: your spare parts for {ref} have been delivered - thank you for staying with AUN. If anything is wrong with the part, contact us within 3 days. {phone}' );
+			foreach ( array_keys( AUN_SP_Messages::sms_defaults() ) as $k ) {
+				AUN_SP_Messages::strip_reply_line( $k );
+			}
 		}
 
 		self::backfill_phones();

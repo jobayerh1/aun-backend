@@ -7,7 +7,12 @@
  * reword them — including writing them in Bangla — without touching code.
  *
  * Placeholders (replaced at send time): {ref} {model} {status} {reason} {coupon}
- * {track} {parts} {date} {age} {changes} {detail} {total} {pay}. Unknown ones are stripped.
+ * {track} {parts} {date} {age} {changes} {detail} {total} {pay} {phone} {contact}.
+ * Unknown ones are stripped.
+ *
+ * ⚠️ OUR SMS GO OUT UNDER A MASKED SENDER ID ("AUN"), NOT A PHONE NUMBER. A customer
+ * cannot reply to them. Never write "reply to this message / number" — give them a
+ * link, or {contact} (a real phone number, see contact_line()).
  *
  * {changes} vs {detail} on a parts update:
  *   {changes} — short:  "LCD screen: Arrived at AUN, Dhaka"
@@ -36,6 +41,7 @@ class AUN_SP_Messages {
 	const OPT_SMS_DECLINED = 'aun_sp_sms_declined';
 	const OPT_SMS_COUPON   = 'aun_sp_sms_coupon';
 	const OPT_SMS_DONE     = 'aun_sp_sms_done';
+	const OPT_SMS_CONTACT  = 'aun_sp_sms_contact';
 	const OPT_WA_CHASE     = 'aun_sp_wa_chase';
 	const OPT_REJECT_TPL   = 'aun_sp_reject_templates';
 	const OPT_PAY_INFO     = 'aun_sp_pay_info';
@@ -43,10 +49,14 @@ class AUN_SP_Messages {
 	/** Default SMS bodies, keyed by option name. */
 	public static function sms_defaults() {
 		return array(
-			self::OPT_SMS_RECEIVED => 'AUN: thank you! Your spare-parts request {ref} has been received. Save this number and track it any time here: {track}',
+			// "Save this number" meant the SP reference — but with a masked sender it
+			// reads as "save the number this came from", and there is none.
+			self::OPT_SMS_RECEIVED => 'AUN: thank you! Your spare-parts request {ref} has been received. Keep this reference and track it any time here: {track}',
 			self::OPT_SMS_STATUS   => 'AUN: your spare-parts request {ref} is now "{status}". Track it: {track}',
 			self::OPT_SMS_PARTS    => 'AUN: update on your spare-parts request {ref} — {changes}. Track it: {track}',
-			self::OPT_SMS_REJECT   => 'AUN: update on your spare-parts request {ref}. {reason} {coupon}',
+			// The reasons offer help ("we can suggest an upgrade"), so the message has to
+			// say how to take it up: {contact}, never "reply".
+			self::OPT_SMS_REJECT   => 'AUN: update on your spare-parts request {ref}. {reason} {coupon} {contact}',
 			self::OPT_SMS_PHOTO    => 'AUN: {ref} needs a new photo. {reason} Re-upload: {track}',
 			// "Nothing is ordered until you approve" is the sentence that stops a quote
 			// going quiet — customers assume asking for the part was the whole job.
@@ -59,7 +69,7 @@ class AUN_SP_Messages {
 			// until they answer. That misunderstanding is the usual reason a quote
 			// goes quiet — the customer thinks asking was enough.
 			self::OPT_SMS_REMIND   => 'AUN: reminder about your spare-parts quote {ref} - Tk {total}. We have NOT ordered your part yet; we start only after you approve. Approve here: {track} (valid until {expires})',
-			self::OPT_SMS_REMIND2  => 'AUN: last reminder - your spare-parts quote {ref} (Tk {total}) expires on {expires} and your part has not been ordered. Approve here: {track} - or reply to this number if you have a question.',
+			self::OPT_SMS_REMIND2  => 'AUN: last reminder - your spare-parts quote {ref} (Tk {total}) expires on {expires} and your part has not been ordered. Approve here: {track} {contact}',
 			self::OPT_SMS_EXPIRED  => 'AUN: your spare-parts quote {ref} has expired as we did not hear back, so nothing was ordered. Still want the part? Tap here and we will re-quote: {track}',
 			// A decline gets a written acknowledgement too — partly courtesy, mostly
 			// because a mis-tap on a phone is otherwise silent and unrecoverable: this
@@ -72,7 +82,11 @@ class AUN_SP_Messages {
 			// The last message of the job. Deliberately carries NO tracking link: there
 			// is nothing left to track, and a "track it" link on a completed request
 			// invites the customer back to a page that can only repeat itself.
-			self::OPT_SMS_DONE     => 'AUN: your spare parts for {ref} have been delivered - thank you for staying with AUN. If anything is wrong with the part, contact us within 3 days. {phone}',
+			self::OPT_SMS_DONE     => 'AUN: your spare parts for {ref} have been delivered - thank you for staying with AUN. If anything is wrong with the part, tell us within 3 days. {contact}',
+			// What {contact} becomes in the messages above: a REAL way to reach us,
+			// because nobody can reply to a masked SMS. {phone} is the contact phone
+			// from Settings; with no phone set the line is left out altogether.
+			self::OPT_SMS_CONTACT  => 'Need help? Call or WhatsApp {phone}.',
 			// Not an SMS: the message pre-written for the "Chase on WhatsApp" button on
 			// a request. It is still text a customer reads, so it belongs here.
 			self::OPT_WA_CHASE     => "Assalamu alaikum {name}, this is AUN. Your spare-parts quote {ref} is Tk {total}. We have not ordered the part yet - we start only once you confirm. Would you like us to go ahead? You can also approve here: {track}",
@@ -122,6 +136,62 @@ class AUN_SP_Messages {
 			return false;
 		}
 		update_option( $key, $d[ $key ] );
+		return true;
+	}
+
+	/** The contact phone from Settings ('' when not set). */
+	public static function contact_phone() {
+		return trim( (string) get_option( 'aun_sp_contact_phone', '' ) );
+	}
+
+	/**
+	 * {contact}: the "how to reach us" line. Empty when no contact phone is set — a
+	 * sentence telling someone to call a number we never give them is worse than none.
+	 */
+	public static function contact_line() {
+		$phone = self::contact_phone();
+		if ( '' === $phone ) {
+			return '';
+		}
+		return self::fill( self::sms( self::OPT_SMS_CONTACT ), array( 'phone' => $phone ) );
+	}
+
+	/**
+	 * Our SMS go out under a masked sender ID, so they cannot be replied to. Finds any
+	 * customer message that still asks for a reply (an older default, or a wording an
+	 * admin wrote) — shown as a warning on the Messages page.
+	 *
+	 * @return string[] option keys whose text asks the customer to reply
+	 */
+	public static function asks_for_reply() {
+		$bad = array();
+		foreach ( array_keys( self::sms_defaults() ) as $k ) {
+			if ( self::OPT_WA_CHASE === $k ) {
+				continue; // sent from our WhatsApp — a reply there does reach us
+			}
+			if ( preg_match( '/\breply\b|\bwrite back\b|\btext us back\b|উত্তর দিন|রিপ্লাই/iu', self::sms( $k ) ) ) {
+				$bad[] = $k;
+			}
+		}
+		return $bad;
+	}
+
+	/**
+	 * Migration: take the "or reply to this number if you have a question" sentence out
+	 * of a message the admin has otherwise customised, putting {contact} in its place.
+	 * Only that exact sentence is touched; the rest of their wording is kept.
+	 */
+	public static function strip_reply_line( $key ) {
+		$saved = get_option( $key, null );
+		if ( ! is_string( $saved ) || false === stripos( $saved, 'reply to this number' ) ) {
+			return false;
+		}
+		$new = preg_replace( '/\s*-?\s*or reply to this number if you have a question\.?/i', ' {contact}', $saved );
+		$new = trim( preg_replace( '/[ \t]{2,}/', ' ', (string) $new ) );
+		if ( $new === $saved ) {
+			return false;
+		}
+		update_option( $key, $new );
 		return true;
 	}
 

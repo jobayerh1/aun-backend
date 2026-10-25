@@ -195,9 +195,10 @@ final class AUNStore_Pages {
 		};
 
 		$btns = '';
-		if ( $wa )    $btns .= '<a class="aunp-help-btn is-wa" href="https://wa.me/' . esc_attr( $wa ) . '" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp us</a>';
-		if ( $email ) $btns .= '<a class="aunp-help-btn" href="mailto:' . esc_attr( $email ) . '"><i class="fa-solid fa-envelope" aria-hidden="true"></i> ' . esc_html( $email ) . '</a>';
-		if ( $phone ) $btns .= '<a class="aunp-help-btn" href="tel:' . esc_attr( preg_replace( '/[^\d+]/', '', $phone ) ) . '"><i class="fa-solid fa-phone" aria-hidden="true"></i> ' . esc_html( $phone ) . '</a>';
+		// Contact links never show the address or number in the page (spam): see aunstore_contact_link().
+		if ( $wa )    $btns .= aunstore_contact_link( 'whatsapp', array( 'class' => 'aunp-help-btn is-wa', 'label' => 'WhatsApp us', 'before' => '<i class="fa-brands fa-whatsapp" aria-hidden="true"></i> ' ) );
+		if ( $email ) $btns .= aunstore_contact_link( 'email', array( 'class' => 'aunp-help-btn', 'label' => 'Email us', 'before' => '<i class="fa-solid fa-envelope" aria-hidden="true"></i> ' ) );
+		if ( $phone ) $btns .= aunstore_contact_link( 'phone', array( 'class' => 'aunp-help-btn', 'label' => 'Call us', 'before' => '<i class="fa-solid fa-phone" aria-hidden="true"></i> ' ) );
 		if ( ! $btns && ( $u = $page( 'contact-us' ) ) ) $btns .= '<a class="aunp-help-btn" href="' . esc_url( $u ) . '"><i class="fa-solid fa-headset" aria-hidden="true"></i> Contact us</a>';
 
 		$links = '';
@@ -375,20 +376,29 @@ final class AUNStore_Pages {
 
 	public static function sc_contact( $atts ) {
 		$a     = shortcode_atts( array( 'eyebrow' => '', 'icon' => '', 'title' => '', 'sub' => '' ), $atts, 'aunp_contact' );
-		$cards = array();
-		if ( $v = aunstore_detail( 'whatsapp' ) ) $cards[] = array( 'fa-brands fa-whatsapp', 'WhatsApp', '+' . $v, 'https://wa.me/' . $v, 'is-wa', 'Usually the fastest way to reach us' );
-		if ( $v = aunstore_detail( 'email' ) )    $cards[] = array( 'fa-solid fa-envelope', 'Email', $v, 'mailto:' . $v, '', 'For orders, warranty claims and videos' );
-		if ( $v = aunstore_detail( 'phone' ) )    $cards[] = array( 'fa-solid fa-phone', 'Phone', $v, 'tel:' . preg_replace( '/[^\d+]/', '', $v ), '', 'During support hours' );
-		if ( ! $cards ) return ''; // hours alone are no way to reach anyone
-		if ( $v = aunstore_detail( 'hours' ) )    $cards[] = array( 'fa-solid fa-clock', 'Support hours', $v, '', 'is-hours', 'We reply as soon as we are back' );
-		$out = ( $a['title'] ? self::sc_head( $a ) : '' ) . '<div class="aunp-channels" style="--n:' . count( $cards ) . '">';
-		foreach ( $cards as $n => $c ) {
-			$tag  = $c[3] ? 'a' : 'div';
-			$out .= '<' . $tag . ' class="aunp-channel ' . $c[4] . '"' . ( $c[3] ? ' href="' . esc_url( $c[3] ) . '"' . ( 0 === strpos( $c[3], 'https://' ) ? ' target="_blank" rel="noopener"' : '' ) : '' ) . ' data-rv style="--d:' . esc_attr( $n * 0.08 ) . 's">'
-				. '<span class="aunp-channel-ico"><i class="' . esc_attr( $c[0] ) . '" aria-hidden="true"></i></span>'
-				. '<small>' . esc_html( $c[1] ) . '</small><b>' . esc_html( $c[2] ) . '</b><span class="aunp-channel-note">' . esc_html( $c[5] ) . '</span></' . $tag . '>';
+		// The address or number is never in the page (spam): each card is a hidden contact link that opens the
+		// app and shows the real value once a person taps it (aunstore_contact_link()).
+		$cards = '';
+		$n     = 0;
+		foreach ( array(
+			'whatsapp' => array( 'fa-brands fa-whatsapp', 'WhatsApp', 'Chat with us', 'is-wa', 'Usually the fastest way to reach us' ),
+			'email'    => array( 'fa-solid fa-envelope', 'Email', 'Write to us', '', 'For orders, warranty claims and videos' ),
+			'phone'    => array( 'fa-solid fa-phone', 'Phone', 'Call us', '', 'During support hours' ),
+		) as $type => $c ) {
+			$link = aunstore_contact_link( $type, array(
+				'class'  => trim( 'aunp-channel ' . $c[3] ),
+				'label'  => $c[2],
+				'tag'    => 'b',
+				'before' => '<span class="aunp-channel-ico"><i class="' . esc_attr( $c[0] ) . '" aria-hidden="true"></i></span><small>' . esc_html( $c[1] ) . '</small>',
+				'after'  => '<span class="aunp-channel-note">' . esc_html( $c[4] ) . '</span>',
+			) );
+			if ( $link ) $cards .= str_replace( '<a href=', '<a data-rv style="--d:' . esc_attr( ( $n++ ) * 0.08 ) . 's" href=', $link );
 		}
-		return $out . '</div>';
+		if ( '' === $cards ) return ''; // hours alone are no way to reach anyone
+		if ( $v = aunstore_detail( 'hours' ) ) {
+			$cards .= '<div class="aunp-channel is-hours" data-rv style="--d:' . esc_attr( $n++ * 0.08 ) . 's"><span class="aunp-channel-ico"><i class="fa-solid fa-clock" aria-hidden="true"></i></span><small>Support hours</small><b>' . esc_html( $v ) . '</b><span class="aunp-channel-note">We reply as soon as we are back</span></div>';
+		}
+		return ( $a['title'] ? self::sc_head( $a ) : '' ) . '<div class="aunp-channels" style="--n:' . $n . '">' . $cards . '</div>';
 	}
 
 	/** A band of its own, outside the .aunx scope, so a tool's own button/list styles are not reset. */

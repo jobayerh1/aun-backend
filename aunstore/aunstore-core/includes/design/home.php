@@ -16,6 +16,7 @@
 
 if ( ! defined( 'ABSPATH' ) ) exit;
 
+require_once __DIR__ . '/hero-banner.php';
 require_once __DIR__ . '/home-css.php';
 require_once __DIR__ . '/home-js.php';
 require_once __DIR__ . '/illustrations.php';
@@ -74,6 +75,7 @@ function aunstore_lineup_models( $with_drafts = false ) {
 		if ( ! $p || ! $p->get_image_id() ) continue;
 		$draft = 'publish' !== $p->get_status();
 		$out[] = array(
+			'id'    => (int) $id,
 			'h'     => aunstore_product_highlights( $p ),
 			'name'  => $p->get_name(),
 			'url'   => $draft ? get_preview_post_link( $id ) : get_permalink( $id ),
@@ -114,7 +116,7 @@ function aunstore_device_views( $key ) {
 /** Which projector took a real projection photo ("U001 Pro"), by the photo's original (BD) id. '' if unknown. */
 function aunstore_shot_model( $attachment_id ) {
 	$src = (int) get_post_meta( $attachment_id, '_aunstore_src_id', true );
-	$by  = array( 7956 => 'U001 Pro', 7957 => 'U001 Pro', 7958 => 'U001 Pro', 7946 => 'U002 Pro', 7947 => 'U002 Pro', 7948 => 'U002 Pro', 7949 => 'U002 Pro', 8247 => 'A45 Pro', 8248 => 'A45 Pro', 8249 => 'A45 Pro', 8250 => 'A45 Pro' );
+	$by  = array( 7956 => 'U001 Pro', 7957 => 'U001 Pro', 7958 => 'U001 Pro', 7946 => 'U002 Pro', 7947 => 'U002 Pro', 7948 => 'U002 Pro', 7949 => 'U002 Pro' ); // A45 Pro photos dropped: model discontinued
 	return $by[ $src ] ?? '';
 }
 
@@ -128,7 +130,7 @@ function aunstore_feature_tile( $attachment_id ) {
 	$tiles = array(
 		8575 => array( 'U001 Pro', 'fa-tv', 'Genuine Android TV, apps included', 'Android TV 14 with Netflix, YouTube and Prime Video preloaded &mdash; no streaming stick, no extra box.', '50% 40%' ),
 		8739 => array( 'U002 Pro', 'fa-crosshairs', 'Sharp and square in seconds', 'TOF laser auto focus and auto keystone: set it down at an angle and the picture straightens and sharpens itself.', '50% 30%' ),
-		8971 => array( 'A45 Pro', 'fa-futbol', 'Match day at 150 inches', 'A Full HD picture up to 150&Prime; from 4.45 m away &mdash; room for the whole team.', '50% 55%' ),
+		5234 => array( 'A004 Pro', 'fa-couch', 'A 150-inch living-room cinema', 'Native Full HD 1080p and a picture up to 150&Prime; from 4.45 m away &mdash; with automatic focus and keystone.', '50% 50%' ),
 		8573 => array( 'U001 Pro', 'fa-gamepad', 'Console-ready', 'HDMI input up to 4K with ARC and CEC &mdash; plug in a console, a streaming stick or a laptop.', '50% 45%' ),
 		8737 => array( 'U002 Pro', 'fa-mobile-screen-button', 'Cast from your phone', 'AirPlay and Miracast over dual-band Wi-Fi &mdash; photos, videos and apps, straight to the big screen.', '50% 50%' ),
 	);
@@ -182,17 +184,24 @@ add_shortcode( 'aunstore_home', function ( $atts ) {
 	$preview   = ! $published && $all && current_user_can( 'edit_products' );
 	$models    = $published ?: ( $preview ? $all : array() );
 
-	// Hero: up to three real projection photos — Movies, Sport, Gaming, in that order — each paired with
-	// the projector that took it (so the card can show that model's real specs and link to it).
 	$by_short = array();
 	foreach ( $all as $m ) $by_short[ $m['h']['short'] ] = $m;
-	$scene_defs = array( array( 'Movies', 'fa-film', 'cinema' ), array( 'Sport', 'fa-futbol', 'sport' ), array( 'Gaming', 'fa-gamepad', 'gaming' ) );
-	$slides     = array();
-	foreach ( array_filter( array_map( 'absint', explode( ',', (string) $a['hero_ids'] ) ) ) as $id ) {
-		if ( count( $slides ) >= count( $scene_defs ) || ! wp_attachment_is_image( $id ) ) continue;
-		$def      = $scene_defs[ count( $slides ) ];
-		$shot_by  = aunstore_shot_model( $id );
-		$slides[] = array( 'id' => $id, 'label' => $def[0], 'icon' => $def[1], 'word' => $def[2], 'by' => $shot_by, 'model' => $by_short[ $shot_by ] ?? null );
+
+	// Hero: built from the live catalogue (design/hero-banner.php) — each published projector brings its own real
+	// projection photos, and the card shows its live name, figures, price and link. Unpublished models drop out.
+	$slides = aunstore_hero_slides( $all );
+	if ( ! $slides ) {
+		// Products that predate the banner setting: the page's own photos, still only for models that are live.
+		$words = aunstore_hero_words();
+		$order = array( 'cinema', 'nature', 'gaming' );
+		foreach ( array_filter( array_map( 'absint', explode( ',', (string) $a['hero_ids'] ) ) ) as $id ) {
+			if ( count( $slides ) >= 3 || ! wp_attachment_is_image( $id ) ) continue;
+			$shot_by = aunstore_shot_model( $id );
+			$m       = $by_short[ $shot_by ] ?? null;
+			if ( $published && ( ! $m || ! $m['live'] ) ) continue;
+			$word     = $order[ count( $slides ) ];
+			$slides[] = array( 'id' => $id, 'label' => $words[ $word ][0], 'icon' => $words[ $word ][1], 'word' => $word, 'by' => $shot_by, 'model' => $m );
+		}
 	}
 	$shop     = aunstore_projectors_url();
 	$finder   = aunstore_page_link( 'projector-finder' );
@@ -261,6 +270,7 @@ add_shortcode( 'aunstore_home', function ( $atts ) {
 							<span class="aunx-hshot-b">
 								<small><i class="fa-solid fa-camera" aria-hidden="true"></i> Real photo<?php echo $sl['by'] ? ' &middot; shot on' : ''; ?></small>
 								<?php if ( $sl['by'] ) : ?><b><?php echo $e( $sl['by'] ); ?></b><?php endif; ?>
+								<?php if ( $m && $m['live'] && $m['price'] ) : ?><span class="aunx-hshot-price"><?php echo wp_kses_post( $m['price'] ); ?></span><?php endif; ?>
 								<?php if ( $m && ( $m['h']['lumens'] || $m['h']['max_screen'] ) ) : ?>
 									<span class="aunx-hshot-sp">
 										<?php if ( $m['h']['lumens'] ) : ?><span><?php echo (int) $m['h']['lumens']; ?> ANSI lumens</span><?php endif; ?>
@@ -384,9 +394,12 @@ add_shortcode( 'aunstore_home', function ( $atts ) {
 // Smart-feature bento: one big picture + four, each a real product-page image with the model it shows.
 $feats = array();
 foreach ( array_filter( array_map( 'absint', explode( ',', (string) $a['feat_ids'] ) ) ) as $id ) {
-	if ( wp_attachment_is_image( $id ) && ( $t = aunstore_feature_tile( $id ) ) ) $feats[] = array( 'id' => $id ) + $t;
+	if ( ! wp_attachment_is_image( $id ) || ! ( $t = aunstore_feature_tile( $id ) ) ) continue;
+	$tm = $by_short[ $t['model'] ] ?? null;
+	if ( ! $tm || ( $published && ! $tm['live'] ) ) continue; // the model was discontinued or taken down: its tile goes too
+	$feats[] = array( 'id' => $id ) + $t;
 }
-if ( count( $feats ) >= 3 ) :
+if ( count( $feats ) >= 2 ) :
 	?>
 <section class="aunx-sec aunx-feats">
 	<div class="aunx-wrap">
