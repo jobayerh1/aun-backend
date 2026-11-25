@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><title>Breo P2 Test cricket</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+  html, body { width: 1080px; height: 1920px; }
+  #bg { inset: 0; background: radial-gradient(90% 60% at 50% 42%, #fbf7f1 0%, var(--cream) 55%, var(--sand) 100%); }
+  #logo { left: 465px; top: 110px; }
+  .scene { position: absolute; inset: 0; opacity: 0; }
+  .board { left: 90px; right: 90px; top: 470px; border-radius: 36px; padding: 50px 50px 56px; color: #fff; text-align: center;
+           background: linear-gradient(160deg, #24483a, #173327); box-shadow: 0 40px 80px rgba(23,51,39,.35); }
+  .board .k { font-size: 40px; color: #bfe0c9; font-weight: 700; }
+  .board .h { font-size: 88px; font-weight: 700; margin-top: 12px; line-height: 1.2; }
+  .board .d { font-size: 46px; color: #e3f1e7; margin-top: 10px; }
+  .days { display: flex; justify-content: center; gap: 18px; margin-top: 44px; }
+  .days span { width: 150px; padding: 18px 0; border-radius: 20px; font-size: 40px; font-weight: 700; background: rgba(255,255,255,.08);
+               border: 2px solid rgba(255,255,255,.18); color: #cfe3d6; }
+  .days span.on { background: #f2c27b; color: #2a1d0a; border-color: #f2c27b; }
+  .ball { width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff6b5a, #b3201a 70%);
+          box-shadow: inset -10px -10px 20px rgba(0,0,0,.25); }
+  .ball::after { content: ''; position: absolute; left: 50%; top: 6px; bottom: 6px; width: 6px; margin-left: -3px; border-left: 3px dashed rgba(255,255,255,.85); border-radius: 50%; }
+  .eq { top: 560px; display: flex; justify-content: center; align-items: baseline; gap: 26px; font-weight: 700; }
+  .eq > div { opacity: 0; text-align: center; }
+  .eq b { display: block; font-size: 200px; line-height: 1; color: var(--ink); }
+  .eq i { display: block; font-style: normal; font-size: 46px; color: var(--muted); margin-top: 10px; }
+  .eq .op { font-size: 120px; color: var(--accent); }
+  .eq .res b { color: var(--accent); }
+  #q { top: 1060px; font-size: 76px; font-weight: 700; line-height: 1.3; }
+  #s3 .big { top: 520px; font-size: 104px; font-weight: 700; line-height: 1.25; }
+  #s3 .small { top: 900px; font-size: 54px; color: var(--muted); line-height: 1.4; }
+  #p2wrap { left: 60px; top: 420px; width: 960px; height: 640px; }
+  #halo { left: 140px; top: 380px; width: 800px; height: 800px; border-radius: 50%; background: radial-gradient(closest-side, rgba(243,154,84,.45), rgba(243,154,84,0)); }
+  #p2wrap img { width: 100%; height: 100%; object-fit: contain; }
+  .ring { width: 90px; height: 90px; margin: -45px 0 0 -45px; border-radius: 50%; border: 6px solid rgba(232,105,44,.8); opacity: 0; }
+  #s4 .t { top: 1090px; font-size: 80px; font-weight: 700; line-height: 1.25; }
+  #s4 .s { top: 1310px; font-size: 48px; color: var(--muted); }
+  .chips { left: 110px; right: 110px; top: 560px; display: flex; flex-direction: column; gap: 34px; }
+  .chip { display: flex; align-items: center; gap: 30px; background: #fff; border-radius: 28px; padding: 34px 40px; opacity: 0;
+          box-shadow: 0 20px 40px rgba(90,60,30,.10); }
+  .chip i { flex: none; width: 96px; height: 96px; border-radius: 50%; background: var(--warm); color: var(--accent); font-style: normal;
+            display: flex; align-items: center; justify-content: center; font-size: 50px; font-weight: 800; }
+  .chip b { font-size: 56px; } .chip span { display: block; font-size: 38px; color: var(--muted); font-weight: 400; margin-top: 6px; }
+  #s6 img { left: 110px; top: 300px; width: 860px; height: 560px; object-fit: contain; }
+  #e1 { top: 880px; font-size: 92px; font-weight: 800; }
+  #e2 { top: 1000px; font-size: 48px; color: var(--muted); }
+  #e3 { top: 1090px; font-size: 92px; }
+  #btn { left: 0; right: 0; top: 1240px; display: flex; justify-content: center; }
+  #btn span { font-size: 58px; font-weight: 700; padding: 24px 70px; border-radius: 999px; color: #fff;
+              background: linear-gradient(135deg, #e8692c, #f39a54); box-shadow: 0 18px 50px rgba(232,105,44,.4); }
+  #e4 { top: 1420px; font-size: 40px; color: var(--muted); }
+</style></head>
+<body>
+<div class="abs" id="bg"></div><img class="abs logo" id="logo" src="assets/breo-logo.svg">
+
+<div class="scene" id="s1"><div class="abs board bn" id="board"><div class="k">🏏 টেস্ট সিরিজ · দ্বিতীয় টেস্ট</div>
+  <div class="h">পাঁচ দিনের খেলা</div><div class="d">সিলেট · ৫–৯ নভেম্বর</div>
+  <div class="days" id="days"><span>দিন ১</span><span>দিন ২</span><span>দিন ৩</span><span>দিন ৪</span><span>দিন ৫</span></div></div>
+  <div class="abs ball" id="ball"></div></div>
+
+<div class="scene" id="s2"><div class="abs center eq bn" id="eq"><div><b>৫</b><i>দিন</i></div><div class="op">×</div><div><b>৬</b><i>ঘণ্টা</i></div><div class="op">=</div><div class="res"><b>৩০</b><i>ঘণ্টা সোফায়</i></div></div>
+  <div class="abs center bn" id="q">আর আপনার ঘাড়-পিঠ? 😩</div></div>
+
+<div class="scene" id="s3"><div class="abs center bn big" id="s3a">প্রতিটা বল দেখুন,<br><span class="acc">পিঠ থাকুক আরামে</span></div>
+  <div class="abs center bn small" id="s3b">সোফায় হেলান দিয়ে পেছনে রাখুন Breo P2</div></div>
+
+<div class="scene" id="s4"><div class="abs" id="halo"></div><div class="abs" id="p2wrap"><img class="cut" src="assets/cut-p2.png"></div>
+  <div class="abs center bn t" id="s4t">ঘাড়ের নিচে বা কোমরের পেছনে</div><div class="abs center bn s" id="s4s">একই পিলো, দুই জায়গায় নিডিং ম্যাসাজ</div></div>
+
+<div class="scene" id="s5"><div class="abs chips bn" id="chips">
+  <div class="chip"><i>৩D</i><div><b>৩D নিডিং হেড</b><span>পিঠের বাঁক মেনে ঘোরে</span></div></div>
+  <div class="chip"><i>°C</i><div><b>৪৫°C পর্যন্ত উষ্ণতা</b><span>শীতের সন্ধ্যায় বাড়তি আরাম</span></div></div>
+  <div class="chip"><i>⚡</i><div><b>তারবিহীন, ~১০০ মিনিট</b><span>এক চার্জে পুরো সেশন</span></div></div></div></div>
+
+<div class="scene" id="s6"><img class="abs cut" id="e0" src="assets/cut-p2-front.png">
+  <div class="abs center" id="e1">Breo P2</div><div class="abs center bn" id="e2">ঘাড় ও কোমরের ম্যাসাজ পিলো · গ্রে</div>
+  <div class="abs center price" id="e3">৳৬,৮৫০</div>
+  <div class="abs bn" id="btn"><span>খেলা দেখুন আরামে · breo.bd</span></div>
+  <div class="abs center bn" id="e4">১ বছরের রিপ্লেসমেন্ট ওয়ারেন্টি · ক্যাশ অন ডেলিভারি</div></div>
+<script src="kit.js"></script>
+<script>
+  const B = 60 / 87.94, BAR = 4 * B;                 // "Sunshine"
+  const S = [0, 1.5 * BAR, 3 * BAR, 4 * BAR, 5.5 * BAR, 7 * BAR, 9 * BAR];
+  window.__DURATION = S[6];
+  window.__render = t => {
+    for (let i = 0; i < 6; i++) $('s' + (i + 1)).style.opacity = win(t, S[i], S[i + 1] + (i === 5 ? 1 : 0), i ? .18 : .01, .16);
+    // 1 scoreboard: board drops in, days light up one per beat, ball rolls across
+    pop($('board'), t, 0, { d: .5, y: -80, s0: .9 });
+    [...$('days').children].forEach((d, k) => d.classList.toggle('on', t > B * (k + 1)));
+    const bx = -160 + 1400 * eio((t - .2) / (1.4 * BAR)); $('ball').style.left = bx + 'px'; $('ball').style.top = '1150px';
+    $('ball').style.transform = `rotate(${bx * 1.2}deg)`;
+    // 2 equation on the beat
+    [...$('eq').children].forEach((d, k) => pop(d, t, S[1] + k * B / 2, { d: .35, y: 50, s0: .6 }));
+    pop($('q'), t, S[1] + 3 * B, { d: .4, y: 30, s0: .9 });
+    // 3
+    pop($('s3a'), t, S[2], { d: .45, y: 50, s0: .9 }); $('s3b').style.opacity = cl((t - S[2] - 2 * B) / .25);
+    // 4 P2 with kneading rings pulsing on every beat
+    const pw = back((t - S[3]) / .5); $('p2wrap').style.transform = `translateY(${(1 - pw) * 120}px) scale(${.85 + .15 * pw})`;
+    const hb = ((t - S[3]) / B) % 1; $('halo').style.transform = `scale(${1 + .08 * Math.pow(1 - hb, 3)})`;   // glow breathes on every beat
+    pop($('s4t'), t, S[3] + .1, { d: .4, y: 40 }); $('s4s').style.opacity = cl((t - S[3] - 2 * B) / .25);
+    // 5 chips on beats
+    [...$('chips').children].forEach((c, k) => pop(c, t, S[4] + k * B, { d: .4, y: 0, x: 140, s0: 1 }));
+    // 6 end card, button pulse
+    pop($('e0'), t, S[5], { d: .5, y: 80, s0: .8 }); pop($('e1'), t, S[5] + B / 2, {}); $('e2').style.opacity = cl((t - S[5] - B) / .2);
+    pop($('e3'), t, S[5] + 1.5 * B, { s0: .7 });
+    const pb = (t - S[5] - 3 * B) / B; $('btn').style.opacity = cl((t - S[5] - 2 * B) / .12);
+    $('btn').style.transform = `scale(${pb > 0 ? 1 + .05 * Math.pow(Math.max(0, Math.cos(pb * Math.PI)), 6) : back((t - S[5] - 2 * B) / .35)})`;
+    $('e4').style.opacity = cl((t - S[5] - 3 * B) / .2);
+  };
+  window.__render(0);
+</script>
+</body></html>

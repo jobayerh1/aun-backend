@@ -1,0 +1,42 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Noto+Serif+Bengali:wght@600;800&family=Hind+Siliguri:wght@500;600&family=Jost:wght@400;500&display=swap');
+:root{--choc:#4a2f17;--brown:#654321;--tan:#a08565;--gold:#c79a3e;--cream:#faf6f0;--sand:#efe6da}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--cream)}
+#stage{position:absolute;inset:0}
+.seg{position:absolute;inset:0;display:none}
+.seg .clip{position:absolute;overflow:hidden;background:#000}
+.seg video{width:100%;height:100%;object-fit:cover;display:block;transform-origin:50% 50%}
+.seg.square .clip{left:0;right:0;top:250px;height:1080px}
+.seg.full .clip{inset:0}
+.seg.full::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1150px;background:linear-gradient(to top,rgba(30,18,8,.92) 45%,rgba(30,18,8,0));pointer-events:none}
+.cap{position:absolute;left:70px;right:70px;z-index:2}
+.seg.square .cap{top:1385px}
+.seg.full .cap{top:1240px;color:#fff}
+.kick{font:500 26px 'Jost';letter-spacing:.3em;text-transform:uppercase;color:var(--tan);margin-bottom:14px}
+.seg.full .kick{color:#e9c98d}
+.title{font:800 82px/1.18 'Noto Serif Bengali';color:var(--choc)}
+.seg.full .title{color:#fff}
+.sub{font:500 38px/1.4 'Hind Siliguri';color:var(--brown);margin-top:14px}
+.seg.full .sub{color:#f3e7d6}
+.chips{display:flex;gap:14px;margin-top:22px;flex-wrap:wrap}
+.chip{display:flex;align-items:center;gap:12px;padding:12px 26px 12px 14px;border-radius:50px;background:#fff;font:500 30px 'Jost';color:var(--brown);box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.chip i{width:34px;height:34px;border-radius:50%;border:1px solid rgba(0,0,0,.15)}
+.brand{position:absolute;left:60px;top:80px;z-index:9;display:flex;align-items:center;gap:14px;background:rgba(250,246,240,.94);padding:10px 30px 10px 12px;border-radius:60px}
+.brand img{width:72px;height:72px}.brand span{font:500 28px 'Jost';letter-spacing:.42em;color:var(--brown)}
+#end{position:absolute;inset:0;z-index:20;display:none;align-items:flex-end;justify-content:center;background:linear-gradient(to top,rgba(250,246,240,.97) 55%,rgba(250,246,240,.55))}
+#end>div{text-align:center;margin-bottom:330px}
+#end .t{font:800 76px/1.2 'Noto Serif Bengali';color:var(--choc)}
+#end .s{font:500 36px 'Hind Siliguri';color:var(--brown);margin-top:16px}
+#end .p{font:600 64px 'Cormorant Garamond';color:var(--brown);margin-top:26px}
+#end .u{display:inline-block;margin-top:30px;padding:24px 60px;border-radius:60px;background:var(--brown);color:#fff;font:500 34px 'Jost';letter-spacing:.22em}
+#end .c{font:500 32px 'Hind Siliguri';color:var(--brown);margin-top:26px}
+
+/* 3:4 portrait clips (e.g. the Woven video) and still photos */
+.seg.tall .clip{left:0;right:0;top:190px;height:1290px}
+.seg.tall .cap{top:1530px}
+.seg .badge{position:absolute;left:60px;top:230px;z-index:3;padding:14px 28px;border-radius:40px;background:rgba(74,47,23,.9);color:#fff;font:500 26px 'Jost';letter-spacing:.2em}
+
+/* 16:9 clips that are too small to crop square (e.g. the 636×360 Tote video): framed card, not stretched */
+.seg.wide .clip{left:40px;right:40px;top:290px;height:700px;border-radius:30px;box-shadow:0 30px 60px -24px rgba(60,40,20,.45)}
+.seg.wide .cap{top:1060px}
+.seg.wide .title{font-size:92px}

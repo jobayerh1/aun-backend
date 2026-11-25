@@ -1,0 +1,92 @@
+WARRANTY REGISTER PAGE: BANGLA FOR THE NEW TEXT (TranslatePress)
+Page: https://aun-projector.com.bd/warranty-register/  (Bangla: /bn/warranty-register/)
+
+Every sentence that was still correct is kept word for word, so its existing
+Bangla translation keeps working. Only the lines below are new. Open the page
+in TranslatePress ("Translate Page"), click each English line and paste its
+Bangla. The form itself is already bilingual; it needs nothing here.
+
+---------------------------------------------------------------- 3 steps (top)
+EN: Type the serial
+BN: সিরিয়াল নম্বর লিখুন
+
+EN: 12 digits from the box sticker
+BN: বক্সের স্টিকারের ১২ সংখ্যা
+
+EN: Add your details
+BN: আপনার তথ্য দিন
+
+EN: Model and shop are filled in for you
+BN: মডেল ও দোকান আমরাই বসিয়ে দিই
+
+EN: Confirm by SMS
+BN: SMS-এ নিশ্চিত করুন
+
+EN: A short code to your mobile
+BN: আপনার মোবাইলে একটি ছোট কোড
+
+---------------------------------------------------------------- form box
+EN: About 2 minutes. No account needed.
+BN: মাত্র ২ মিনিট লাগে। কোনো অ্যাকাউন্ট লাগবে না।
+
+---------------------------------------------------------------- checklist
+EN: Serial number
+BN: সিরিয়াল নম্বর
+
+EN: The 12 digits under the barcode on the silver sticker on top of the box.
+BN: বক্সের উপরের রুপালি স্টিকারে বারকোডের নিচের ১২ সংখ্যা।
+
+EN: Invoice or memo
+BN: ইনভয়েস বা মেমো
+
+EN: A clear photo or PDF of it, and the number printed on it.
+BN: এর একটি স্পষ্ট ছবি বা PDF, এবং এতে ছাপা নম্বরটি।
+
+EN: Your mobile phone
+BN: আপনার মোবাইল ফোন
+
+EN: We send a short code by SMS to confirm the number.
+BN: নম্বরটি নিশ্চিত করতে আমরা SMS-এ একটি ছোট কোড পাঠাই।
+
+EN: No need to know the model or the shop: the serial tells us.
+BN: মডেল বা দোকানের নাম জানার দরকার নেই: সিরিয়াল নম্বর থেকেই আমরা জেনে নিই।
+
+---------------------------------------------------------------- verification process
+EN: Instant Approval
+BN: তাৎক্ষণিক অনুমোদন
+(probably already translated: the same words are used lower on the page)
+
+EN: If the serial is in our records and the purchase date fits, your warranty is active the moment you register.
+BN: সিরিয়াল নম্বরটি আমাদের রেকর্ডে থাকলে এবং কেনার তারিখ মিললে, রেজিস্টার করার সঙ্গে সঙ্গেই আপনার ওয়ারেন্টি চালু হয়ে যায়।
+
+EN: Manual Review
+BN: টিমের যাচাই
+
+EN: If we need to check something, our team reviews your invoice within 24–48 hours and tells you by SMS.
+BN: কিছু যাচাই করার দরকার হলে আমাদের টিম ২৪–৪৮ ঘণ্টার মধ্যে আপনার ইনভয়েস দেখে SMS-এ জানিয়ে দেয়।
+
+---------------------------------------------------------------- FAQ: 3 new answers
+EN: Enter the 12-digit serial number from the box. We fill in your projector model and the shop from our records, so you only add your name, mobile number, the purchase date, the invoice number and a photo of the invoice. We then send a short code to your mobile by SMS to confirm the number. If everything matches, your warranty is active at once and you get an SMS.
+BN: বক্সের ১২ সংখ্যার সিরিয়াল নম্বরটি লিখুন। আপনার প্রজেক্টরের মডেল ও দোকান আমরা আমাদের রেকর্ড থেকে বসিয়ে দেব, তাই আপনাকে শুধু নাম, মোবাইল নম্বর, কেনার তারিখ, ইনভয়েস নম্বর ও ইনভয়েসের একটি ছবি দিতে হবে। এরপর নম্বরটি নিশ্চিত করতে আমরা আপনার মোবাইলে SMS-এ একটি ছোট কোড পাঠাই। সব মিলে গেলে ওয়ারেন্টি সঙ্গে সঙ্গে চালু হবে এবং আপনি একটি SMS পাবেন।
+
+EN: It is on the box, not on the projector: a small silver “AUN Authenticity Check” sticker on the top of the box (the side with the carry handle), near a corner. Use the 12 digits under the barcode, not the shorter “SN” number on the same sticker.
+BN: এটি প্রজেক্টরে নয়, বক্সে থাকে: বক্সের উপরে (যে পাশে হাতল আছে) কোণার কাছে ছোট রুপালি রঙের “AUN Authenticity Check” স্টিকার। বারকোডের নিচের ১২ সংখ্যার নম্বরটি ব্যবহার করুন, একই স্টিকারের ছোট “SN” নম্বরটি নয়।
+
+EN: If the serial is in our records and the purchase date fits, approval is instant and you get an SMS right away (and an email, if you gave one). If we need to check something, such as a serial we have not seen yet, our team confirms within 24–48 hours.
+BN: সিরিয়াল নম্বরটি আমাদের রেকর্ডে থাকলে এবং কেনার তারিখ মিললে সঙ্গে সঙ্গে অনুমোদন হয়ে যায় এবং আপনি তখনই SMS পান (ইমেইল দিলে ইমেইলও)। কিছু যাচাই করার দরকার হলে, যেমন যে সিরিয়াল আমরা এখনো দেখিনি, আমাদের টিম ২৪–৪৮ ঘণ্টার মধ্যে নিশ্চিত করে।
+
+---------------------------------------------------------------- FAQ: 2 new questions
+EN: The form says my projector is already registered. What can I do?
+BN: ফর্মে দেখাচ্ছে আমার প্রজেক্টর আগেই রেজিস্টার করা। এখন কী করব?
+
+EN: If it is registered to your own mobile number, there is nothing to do: you are already covered. If it is registered to someone else, for example because you bought it second-hand, enter your name and mobile number. We then ask the registered owner by SMS to transfer it to you. The warranty does not restart: it still runs from the first purchase date.
+BN: আপনার নিজের মোবাইল নম্বরে রেজিস্টার করা থাকলে কিছুই করতে হবে না: আপনার ওয়ারেন্টি আগে থেকেই চালু। অন্য কারো নামে রেজিস্টার করা থাকলে, যেমন পুরোনো (সেকেন্ড-হ্যান্ড) কিনে থাকলে, আপনার নাম ও মোবাইল নম্বর দিন। তখন আমরা রেজিস্টার করা মালিককে SMS-এ অনুরোধ করব এটি আপনার নামে ট্রান্সফার করতে। ওয়ারেন্টি নতুন করে শুরু হয় না: প্রথম কেনার তারিখ থেকেই চলতে থাকে।
+
+EN: Why do you send a code to my mobile?
+BN: আমার মোবাইলে কোড পাঠান কেন?
+
+EN: To make sure the warranty is saved to the right number. With one wrong digit, your approval and every future service update would go to a stranger. The code usually arrives within a minute, and if you register another projector right after, you will not need a new one.
+BN: ওয়ারেন্টিটি যেন সঠিক নম্বরে সেভ হয়, তা নিশ্চিত করতে। একটি সংখ্যা ভুল হলেই আপনার অনুমোদন আর ভবিষ্যতের সব সার্ভিস আপডেট অচেনা কারো কাছে চলে যেত। কোডটি সাধারণত এক মিনিটের মধ্যেই চলে আসে, আর এরপরই আরেকটি প্রজেক্টর রেজিস্টার করলে নতুন কোড লাগবে না।
+
+----------------------------------------------------------------
+After saving the translations: clear the WP Rocket cache.

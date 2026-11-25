@@ -1,0 +1,255 @@
+THE AUN CARE APP (24 Nov 2026): quotations answered and paid IN THE APP
+========================================================================
+Website  website\slb-repair-tracker.php  (Repair Tracker 2.6.0 = 2.5.2 + a door for the app; the
+         page itself is unchanged)
+Website  Claude session\aun-app-api.zip  (AUN App API 1.117.1)  > Plugins > Add New > Upload >
+         "Replace current with uploaded"
+App      AUN Care 2.7.0 (build 144)  -  needs a build + release (it also carries 2.6.1's changes)
+ERP      nothing new (the round 5 zip above is all the ERP needs)
+
+ 1. Upload BOTH website files (any order: each works without the other), WP Rocket > Clear cache.
+ 2. Nothing to switch on: the app follows Settings > Repair Tracker > "Online payment".
+
+ What the customer gets in the app: the quotation on the repair screen (parts with pictures,
+ price, "Free" under warranty, the technician's note, "Please answer by"), Approve (with a
+ confirm showing the total) or Decline (optional reason); after approving: "Pay Tk X online"
+ (address, then the payment page inside the app) or cash on delivery, the payments made, "Paid
+ in full", "we will refund". A push "Repair quotation ready" when one is sent. The ERP records
+ the answer as "Customer (app)"; the payment is the same WooCommerce order the website makes.
+ Pictures: Claude session\repair-quote-app-previews\
+
+ROUND 5 (24 Nov 2026, after your live test): same two files, updated  -  upload BOTH again
+==========================================================================================
+ERP      Downloads\erp-deploy-2026-11-24-repair-payment.zip (rebuilt: commit e3546db, 18 files)
+Website  website\slb-repair-tracker.php (Repair Tracker 2.5.2)
+
+ 1. Upload + extract the ERP zip, upload the website file, WP Rocket > Clear cache.
+ 2. ERP: Repair > Settings > Status > Add (for repairs with NO spare parts, e.g. service charge only):
+       Name: Repair in Progress      Sort Order: 85      Color: #0EA5E9
+       SMS:  AUN: Dear {customer_name}, we have started repairing your {device_model} {device}. Track https://aun-projector.com.bd/repair-status/?j={job_sheet_no}
+    Keep the words "Repair in Progress" and do NOT put "parts" in the name.
+    Without this status, an approved service-only quotation leaves the status as it is (you set it).
+
+ What changed: a quotation with no spare parts never goes to "Parts Received" any more; the
+ approved card asks "How would you like to pay?" (cash on delivery chosen by default, "nothing to
+ do now"; online is the customer's choice); "No payment now" shown before approving; the
+ "for 01712-345678, type 5678" example on every 4-digit box. Pictures: previews\15, previews\16.
+
+
+ROUND 4 (24 Nov 2026): ONLINE PAYMENT of an approved quotation  -  DEPLOY THIS (it includes round 3)
+====================================================================================================
+ERP      C:\Users\Jobayer Hossain\Downloads\erp-deploy-2026-11-24-repair-payment.zip  (18 files)
+         Everything since the v2 zip (replaces the round3 and parts-needed zips, both deleted).
+Website  website\slb-repair-tracker.php  (Repair Tracker 2.5.1: payment + the confirm-in-the-card page + audit fixes)
+GitHub   jobayerh1/aun-erp, main, commit fdd822b (after the 24 Nov audit). No database change.
+
+ 1. cPanel > Backup: database backup (ERP) + a website backup.
+ 2. ERP folder > Upload the zip > Extract (overwrite) > delete the zip.
+    Delete bootstrap/cache/routes-v7.php if it exists (new API route /api/repair-payment).
+ 3. Website: wp-content/plugins/ > upload slb-repair-tracker.php (overwrite) > WP Rocket > Clear cache.
+ 4. Website: Settings > Repair Tracker: "Online payment" is On (switch it Off any time).
+ 5. Round 3 items, if not done yet: the HOURLY cron for public/repair-quote-cron.php (see below),
+    optional status "Parts to Be Ordered".
+ 6. ERP: Repair > Settings > Quotation messages: two new SMS ("online payment received",
+    "refunded"). Change the wording if you like.
+
+TEST WITH A SMALL AMOUNT (5 minutes)
+ - A test job sheet with your own mobile, a quotation of Tk 10, approve it from the SMS link.
+ - The page shows "Pay ৳ 10 online" > your address is filled in > change it > Continue >
+   WooCommerce payment page (only online methods) > pay.
+ - Check: the tracker says "Paid online ৳ 10 · order #..."; you get the "payment received" SMS;
+   the ERP bell rings; the job sheet box shows the payment and "Deliver to: <new address>";
+   WooCommerce > Orders has "Projector repair - job sheet ..." with the Repair job column.
+ - Refund it in WooCommerce (Orders > the order > Refund > "Refund manually"): the ERP records
+   the refund and the customer gets the refund SMS.
+ - If the payment page refuses because there is no email address on the order, tell me
+   (the spare-parts orders are built the same way, without an email).
+
+HOW IT WORKS
+ - Who: only the owner (same proof as approving). Amount: decided by the website, never the
+   browser = the approved quotation minus what was already paid online.
+ - When: any time after approval, until the job sheet is complete (Delivered): then the button
+   disappears, and an open payment page refuses to take money.
+ - A NEW quotation after paying: the customer pays only the difference; paid more than the new
+   total, or declined it: the ERP box shows "Refund due".
+ - Reference: the order line is "Projector repair - job sheet 2026/0121"; the job sheet number
+   is also in the order's data and in the "Repair job" column of the Orders list.
+ - Unpaid orders are deleted by themselves (10 minutes after a failed/cancelled payment,
+   2 hours if abandoned), so the Orders list only keeps real payments.
+ - Cash on delivery / bank transfer / cheque are never offered for these orders.
+ - The shop's SMS plugin stays quiet for these orders; the customer gets the ERP's SMS.
+ - When you make the repair invoice in the ERP, add the online amount as already paid
+   (the job sheet box reminds you).
+
+
+ROUND 3 (23 Nov 2026, night): calmer pop-up, bell, weekly parts order, cron, tracker 2.4.0
+==========================================================================================
+(Included in ROUND 4 above: upload the round 4 zip and website file instead.)
+Website  website\slb-repair-tracker.php  (now 2.5.0, includes everything of 2.4.0)
+GitHub   jobayerh1/aun-erp, main, commit 4bb54d2. No database change.
+
+ 1. cPanel > Backup: database backup.
+ 2. ERP folder > Upload the zip > Extract (overwrite) > delete the zip.
+    If bootstrap/cache/routes-v7.php exists, delete it.
+ 3. Website: wp-content/plugins/ > upload slb-repair-tracker.php (overwrite) > WP Rocket > Clear cache.
+ 4. cPanel > Cron Jobs > Add New Cron Job (NEEDED: without it no reminder SMS is ever sent,
+    because the existing maintenance cron runs at midnight, inside the 8 pm - 9 am quiet hours):
+       Minute 15   Hour *   Day *   Month *   Weekday *
+       Command:  /opt/alt/php83/usr/bin/php -q /home/bdsmwccr/portal.smartliving.com.bd/public/repair-quote-cron.php >/dev/null 2>&1
+    Hourly is safe: nothing is sent twice, at most one SMS per job sheet per day, never 8 pm - 9 am.
+ 5. OPTIONAL (recommended, because you order parts once a week): Repair > Settings > Status > Add
+       Name: Parts to Be Ordered     Sort Order: 45     Color: #7C3AED
+       SMS:  AUN: Dear {customer_name}, the part for your {device_model} {device} is not in stock. We will order it from the factory with our next parts order. Track https://aun-projector.com.bd/repair-status/?j={job_sheet_no}
+    Then "not in stock" goes there instead of "Parts Requested from Factory", and the Repair
+    dashboard shows "Parts to order" (all parts to request, added up, with the job sheets).
+    After sending the weekly request, change those job sheets to "Parts Requested from Factory".
+
+WHAT CHANGED
+  - Parts needed pop-up: 2 steps (parts / next step). Statuses + SMS text are hidden under
+    "Change statuses or SMS" (the system already picks them). Parts from the list cannot be
+    renamed by mistake. Warranty column only on warranty jobs. Rows are aligned.
+  - Approved quotation = locked. The button becomes "New quotation" and asks first: the
+    customer must approve again. Waiting quotation: "Change quotation".
+  - The quotation SMS link is now ?j=... like your status SMS (plus &sn=serial: the owner's proof,
+    so nobody can answer someone else's quotation by guessing a job number).
+  - The bell (top bar): admins, the job's technician and its creator get a notice when a customer
+    approves / declines on the website or app, or a quotation closes with no answer.
+  - Website: after approval the quotation becomes the "Parts and service" card (prices, total);
+    no second list. Declined: a short card, lines under "See the quotation".
+  - Website: a customer who opens the usual ?j= link confirms INSIDE the quotation card (last 4
+    digits of their mobile, with an example; tap anywhere on the card); then the page jumps to the
+    price with "Approve" ready. (previews-website-confirm-on-phone.png)
+
+
+UPDATE (23 Nov 2026, evening): "PARTS NEEDED" - the stock decides the next step
+==============================================================================
+(Superseded by ROUND 3 above: upload the round3 zip instead of the parts-needed zip.)
+  GitHub: jobayerh1/aun-erp, main, commit cdc1c6e. No database change. Website: nothing new.
+
+ A. cPanel > Backup: database backup (just in case).
+ B. File Manager > the ERP folder > Upload the zip > Extract (overwrite) > delete the zip.
+ C. If bootstrap/cache/routes-v7.php exists, delete it (one new route: the spare-part search).
+ D. Repair > Settings > Status (if not done yet):
+    - add "Quotation Sent – Awaiting Approval" with an EMPTY SMS template;
+    - set Sort Order on EVERY status (an empty one sorts FIRST), in steps of 10 so a new
+      status can go in between later (e.g. 45) without renumbering:
+         10 Received – Inspection Pending          100 Repaired
+         20 Initial Testing in Progress            110 Service Only – No Repair Required
+         30 Issue Identified – Parts Diagnosis     120 Ready for Delivery / Collection
+         40 Quotation Sent – Awaiting Approval     130 Delivered / Collected
+         50 Parts Requested from Factory           140 Repair Deferred – Awaiting Parts
+         60 Parts Awaiting Dispatch                150 Unrepairable – Parts Not Available
+         70 Parts In Transit                       160 Repair Declined – Returned Without Repair
+         80 Parts Received – Repair in Progress    170 Repair Not Authorized – Customer Unresponsive
+         90 Parts Issue – Reorder Required
+    - "Quotation Sent – Awaiting Approval": Color #B45309 (amber = waiting for the customer);
+      SMS template and Email EMPTY on purpose (the quotation sends its own SMS with the price
+      and the approve link; text in Repair > Settings > Quotation messages).
+    - KEEP these words in two status names (the system finds them by name):
+        "Parts Received ... Repair in Progress"  and  "Parts Requested from Factory".
+    - SMS templates, if those two are empty (suggestion, change freely):
+        Repair Declined – Returned Without Repair:
+          AUN: Dear {customer_name}, as you declined the repair quotation, your projector (job
+          {job_sheet_no}) will be returned without repair. Please collect it. Details:
+          https://aun-projector.com.bd/repair-status/?j={job_sheet_no}
+        Repair Not Authorized – Customer Unresponsive:
+          AUN: Dear {customer_name}, we did not get your approval for the repair of job
+          {job_sheet_no}, so the projector will be returned without repair. Please collect it.
+          Details: https://aun-projector.com.bd/repair-status/?j={job_sheet_no}
+ E. Spare parts are found by: category "Spare Parts" + the product's Device Model (or a name
+    that starts with the model, like "A002 Lens"). The job sheet needs its Device Model set.
+
+THE PROCESS NOW
+  1 Received – Inspection Pending > 2 Initial Testing > 3 Issue Identified – Parts Diagnosis
+  At 3 the job sheet box says "Next step". Press PARTS NEEDED, tap the model's parts (or
+  search name/SKU). Each part shows its stock at that branch. Your existing Service Charge
+  product has its own row (High-End / Standard / Free): one tap. Under warranty pick Free.
+    Customer pays NOTHING (warranty, all lines "covered"):
+      no approval. "Save parts & change status": in stock > "Parts Received – Repair in
+      Progress", not in stock > "Parts Requested from Factory". Pre-selected, you can choose
+      another. That status's own SMS goes out (tick box).
+    Customer PAYS something:
+      "Send quotation to the customer" > status "Quotation Sent – Awaiting Approval" > the
+      customer approves on the website. "When the customer approves" = Automatic by stock:
+      the stock is checked AGAIN when they approve (a part may arrive meanwhile).
+      Customer at the counter and agrees? "Customer already approved": recorded at once,
+      no quotation SMS, the repair goes ahead.
+  The parts you pick become the job sheet's parts list (the invoice reads it as before).
+  Stock only moves when the invoice is made, exactly as before.
+  Things got complicated? Change the status by hand as always: nothing automatic overrides it.
+
+TEST (3 minutes, a test job sheet with your own number, status "Issue Identified")
+  - Warranty "Yes": Parts needed > tap a part > total 0 > Save parts & change status.
+  - Warranty "No": Parts needed > tap a part > Send quotation > approve from the SMS link.
+  Pictures: previews\9 to 12 (icons show as boxes only in these pictures).
+
+
+AUN REPAIR MODULE UPGRADE (23 Nov 2026) - v2 after the audit
+============================================================
+
+WHAT IS IN IT
+  ERP      C:\Users\Jobayer Hossain\Downloads\erp-deploy-2026-11-23-repair-upgrade-v2.zip  (38 files)
+           It also contains the job sheet auto-fill (v1-v4 zips): upload ONLY this one.
+  Website  website\slb-repair-tracker.php  (Repair Tracker 2.3.0)
+  previews\  pictures of every new screen
+
+  GitHub: everything is on jobayerh1/aun-erp, branch main (last commit 2713390).
+  Nothing changes the database: no new tables or columns.
+
+DO IT IN THIS ORDER: ERP FIRST, THEN THE WEBSITE.
+
+ERP
+ 1. cPanel > Backup: download a database backup (just in case).
+ 2. File Manager > the ERP folder (the one with app, Modules, public) > Upload the zip > Extract
+    (overwrite). Then delete the zip from the server.
+ 3. If the file bootstrap/cache/routes-v7.php exists, delete it (there are new routes).
+ 4. Repair > Settings > Status: add a status for quotations, for example
+       "Quotation Sent – Awaiting Approval"
+    Leave its SMS template EMPTY: the quotation SMS goes out by itself.
+    Check the SMS templates of "Repair Not Authorized – Customer Unresponsive" and
+    "Repair Declined – Returned Without Repair": the customer gets them when a quotation is
+    declined or closes with no answer. With no SMS template there, the "no answer" SMS from
+    Quotation messages (step 5) is used for no answer.
+ 5. Repair > Settings > Quotation messages (new tab): read the SMS and notes, change the
+    wording or the reminder days if you like, Save. Leave a box empty = the standard text.
+ 6. Reminders: they run with the maintenance SMS cron (public/maintenance-sms-cron.php).
+    cPanel > Cron Jobs: check that it runs at least once between 9 am and 8 pm.
+    If it does not (or you prefer a separate job), add a cron once a day at 10:00 for
+    public/repair-quote-cron.php: copy the maintenance cron line and change only the file name.
+    (No SMS is ever sent between 8 pm and 9 am; running it more often is safe.)
+
+WEBSITE
+ 7. File Manager > wp-content/plugins/ > upload slb-repair-tracker.php (overwrite).
+ 8. WP Rocket > Clear cache.
+
+TEST (5 minutes, with your own phone number on a test job sheet)
+ 9. Job sheet page > Parts needed & quotation > Parts needed > pick parts > Send quotation.
+10. Open the SMS link on the phone > the quotation shows with the prices > Approve.
+11. Back in the ERP: the quote box says "Approved by the customer on the website", the status
+    changed, and Activities shows it.
+
+WHERE THINGS ARE
+  Add Job Sheet          the repair history of the projector under the serial number
+                         (already in for repair / came back N days after a repair / goodwill)
+  Job sheet page         Parts needed & quotation box · Other repairs of this device ·
+                         Activities > Add internal note · job sheet numbers open a pop-up
+  Change status          Internal note (staff only) + "Insert a standard technician comment"
+                         (your 43 comments; to change them, tell me)
+  Repair > Dashboard     the repair desk: what needs doing today
+  Repair > Settings      Quotation messages (all SMS, customer notes, reminder days)
+
+HOW THE QUOTATION WORKS
+  Sent     SMS with the website link (never the ERP). Under warranty, spare parts start as
+           "covered" (free) - untick a line the customer pays for.
+  Answer   on the website (only the owner: SMS link with the serial, last 4 digits or SMS code),
+           or record it yourself: "Customer approved / declined (phone / in person)".
+  Nothing  SMS reminders on day 3, 7, 13; on day 14 it closes as "no answer" and the status
+           chosen for that is set (with its SMS). A new quotation starts again from day 0.
+  Internal notes never reach the website or the app.
+
+WHEN NOTHING HAPPENS BY ITSELF (on purpose)
+  - You changed the job sheet's status by hand after sending: the quotation is "held". No
+    reminders, no automatic close (it would overwrite your status). Record the answer yourself.
+  - The job sheet is complete: the quotation is closed, the website cannot answer it.
+  - Walk-in customer or no mobile number: no SMS at all. Call them, use "Copy the customer's link".
+  The quote box shows a yellow note for each case.

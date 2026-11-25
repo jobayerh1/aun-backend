@@ -56,6 +56,71 @@
         "C:/Users/Jobayer Hossain/wp-local/php.ini"
       ],
       "port": 8100
+    },
+    {
+      "name": "groupbuy",
+      "runtimeExecutable": "C:/Users/Jobayer Hossain/AppData/Local/Microsoft/WinGet/Packages/PHP.PHP.8.2_Microsoft.Winget.Source_8wekyb3d8bbwe/php.exe",
+      "runtimeArgs": [
+        "-c",
+        "C:/Users/Jobayer Hossain/wp-local/php.ini",
+        "-S",
+        "127.0.0.1:8120",
+        "-t",
+        "C:/Users/Jobayer Hossain/wp-local/gb-site",
+        "C:/Users/Jobayer Hossain/wp-local/gb-site/router.php"
+      ],
+      "port": 8120
+    },
+    {
+      "name": "proposal",
+      "runtimeExecutable": "C:/Users/Jobayer Hossain/AppData/Local/Microsoft/WinGet/Packages/PHP.PHP.8.2_Microsoft.Winget.Source_8wekyb3d8bbwe/php.exe",
+      "runtimeArgs": [
+        "-S",
+        "localhost:8931",
+        "-t",
+        "C:/Users/Jobayer Hossain/Downloads/Claude session/personal/proposal"
+      ],
+      "port": 8931
+    },
+    {
+      "name": "pm-bench",
+      "runtimeExecutable": "C:/Users/Jobayer Hossain/AppData/Local/Microsoft/WinGet/Packages/PHP.PHP.8.2_Microsoft.Winget.Source_8wekyb3d8bbwe/php.exe",
+      "runtimeArgs": [
+        "-c",
+        "C:/Users/Jobayer Hossain/wp-local/php.ini",
+        "-S",
+        "127.0.0.1:8140",
+        "-t",
+        "C:/Users/Jobayer Hossain/wp-local/pm-site",
+        "C:/Users/Jobayer Hossain/wp-local/pm-site/router.php"
+      ],
+      "port": 8140
+    },
+    {
+      "name": "inv-erp-stub",
+      "runtimeExecutable": "C:/Users/Jobayer Hossain/AppData/Local/Microsoft/WinGet/Packages/PHP.PHP.8.2_Microsoft.Winget.Source_8wekyb3d8bbwe/php.exe",
+      "runtimeArgs": [
+        "-c",
+        "C:/Users/Jobayer Hossain/wp-local/php.ini",
+        "-S",
+        "127.0.0.1:8091",
+        "C:/Users/Jobayer Hossain/Downloads/aun-erp-repo/tests/aun/invoice_links/server.php"
+      ],
+      "port": 8091
+    },
+    {
+      "name": "inv-wp",
+      "runtimeExecutable": "C:/Users/Jobayer Hossain/AppData/Local/Microsoft/WinGet/Packages/PHP.PHP.8.2_Microsoft.Winget.Source_8wekyb3d8bbwe/php.exe",
+      "runtimeArgs": [
+        "-c",
+        "C:/Users/Jobayer Hossain/wp-local/php.ini",
+        "-S",
+        "127.0.0.1:8092",
+        "-t",
+        "C:/Users/Jobayer Hossain/wp-local/inv-site",
+        "C:/Users/Jobayer Hossain/wp-local/inv-site/router.php"
+      ],
+      "port": 8092
     }
   ]
 }

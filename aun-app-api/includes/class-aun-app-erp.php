@@ -343,7 +343,9 @@ class AUN_App_ERP {
 		}
 		$s = self::settings();
 
-		$cache_key = 'aun_app_erp_rp_' . md5( wp_json_encode( $query ) );
+		// The generation is shared with the website repair tracker: it moves on when a quotation
+		// is answered or a repair payment / refund is recorded, so no screen shows the old answer.
+		$cache_key = 'aun_app_erp_rp_' . md5( wp_json_encode( $query ) . '|' . (int) get_option( 'slb_erp_gen', 0 ) );
 		$cached    = get_transient( $cache_key );
 		if ( is_array( $cached ) ) {
 			return empty( $cached['__miss'] ) ? $cached : false;
@@ -444,6 +446,9 @@ class AUN_App_ERP {
 			'problems'       => $problems,
 			'documents'      => $documents,
 			'activities'     => $activities,
+			// The latest repair quotation (ERP Nov 2026), or null: lines, total, state, the
+			// date to answer by. Shaped for the app: nothing internal leaves the server.
+			'quote'          => class_exists( 'AUN_App_Repair_Quotes' ) ? AUN_App_Repair_Quotes::shape( $d['quote'] ?? null ) : null,
 		);
 
 		set_transient( $cache_key, $row, self::REPAIR_CACHE_TTL );

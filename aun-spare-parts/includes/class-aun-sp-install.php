@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 class AUN_SP_Install {
 
-	const DB_VERSION = '13';
+	const DB_VERSION = '15';
 
 	/** Fully-qualified table name for a given short key. */
 	public static function table( $name ) {
@@ -65,6 +65,12 @@ class AUN_SP_Install {
 			model VARCHAR(191) NOT NULL DEFAULT '',
 			purchase_date DATE NULL,
 			warranty_in TINYINT(1) NOT NULL DEFAULT 0,
+			warranty_check TINYINT(1) NOT NULL DEFAULT 0,
+			serial VARCHAR(64) NOT NULL DEFAULT '',
+			dealer_name VARCHAR(191) NOT NULL DEFAULT '',
+			dealer_date DATE NULL,
+			reg_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
+			memo_url VARCHAR(255) NOT NULL DEFAULT '',
 			customer_name VARCHAR(191) NOT NULL DEFAULT '',
 			phone_current VARCHAR(32) NOT NULL DEFAULT '',
 			address_current TEXT NULL,

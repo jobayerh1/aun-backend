@@ -404,6 +404,7 @@ class AUN_SP_Requests {
 			$parts[] = $wpdb->prepare( 'r.ref LIKE %s', $like );
 			$parts[] = $wpdb->prepare( 'r.customer_name LIKE %s', $like );
 			$parts[] = $wpdb->prepare( 'r.source_order LIKE %s', $like );
+			$parts[] = $wpdb->prepare( 'r.serial LIKE %s', $like );
 			$digits  = preg_replace( '/\D+/', '', $search );
 			if ( strlen( $digits ) >= 9 ) {
 				$parts[] = aun_sp_phone_where( 'r.phone_current', $search );
@@ -504,7 +505,12 @@ class AUN_SP_Requests {
 		foreach ( (array) $rows as $r ) {
 			$url   = admin_url( 'admin.php?page=aun-sp&request=' . (int) $r->id );
 			$age   = $this->age_days( $r->created_at );
-			$wlbl  = $r->warranty_in ? 'In warranty' : 'Out';
+			$wlbl  = ! empty( $r->warranty_check ) ? 'To confirm' : ( $r->warranty_in ? 'In warranty' : 'Out' );
+			if ( ! empty( $r->reg_id ) ) {
+				// Follows the registration, so approving it there updates this list too.
+				$rw   = AUN_SP_Lookup::request_warranty( $r );
+				$wlbl = ! empty( $rw['check'] ) ? 'To confirm' : ( ! empty( $rw['in_warranty'] ) ? 'In warranty' : 'Out' );
+			}
 			echo '<tr>';
 			echo '<td><a href="' . esc_url( $url ) . '"><strong>' . esc_html( $r->ref ) . '</strong></a></td>';
 			echo '<td>' . esc_html( $r->customer_name ) . '</td>';
@@ -672,7 +678,7 @@ class AUN_SP_Requests {
 			$by_item[ (int) $p->item_id ][] = $p->file_url;
 		}
 
-		$warranty = AUN_SP_Lookup::warranty( $r->purchase_date );
+		$warranty = AUN_SP_Lookup::request_warranty( $r );
 		$age_yrs  = $this->age_years( $r->purchase_date );
 		$hard_yrs = (int) get_option( 'aun_sp_hard_source_years', 3 );
 
@@ -688,6 +694,7 @@ class AUN_SP_Requests {
 		// Possible-duplicate flag: other requests from the same phone (customers
 		// sometimes submit twice). Shown so you can reject the duplicate in a click.
 		$this->duplicate_notice( $r );
+		$this->purchase_notice( $r, $warranty );
 
 		// Parts marked "Quoted" but the request never entered the approval flow —
 		// the customer has NO Approve/Decline buttons and never got the quote SMS.
@@ -736,9 +743,27 @@ class AUN_SP_Requests {
 		$this->kv( 'Phone (current)', $phone_html );
 		$this->kv( 'Delivery address', $address_html );
 		$this->kv( 'Model', esc_html( $r->model ) );
-		$this->kv( 'Purchase date', esc_html( $r->purchase_date ) . ( $age_yrs !== null ? ' (' . (int) $age_yrs . ' yrs)' : '' ) );
+		$this->kv( 'Purchase date', '' !== (string) $r->purchase_date
+			? esc_html( $r->purchase_date ) . ( $age_yrs !== null ? ' (' . (int) $age_yrs . ' yrs)' : '' )
+			: 'Not known' );
 		$this->kv( 'Warranty', esc_html( $warranty['label'] ) );
-		$this->kv( 'Source', esc_html( strtoupper( $r->source_type ) ) . ' · order ' . esc_html( $r->source_order ) );
+		$serial = '' !== (string) ( $r->serial ?? '' ) ? (string) $r->serial : ( 'app' === $r->source_type ? (string) $r->source_order : '' );
+		if ( '' !== $serial ) {
+			$this->kv( 'Serial', esc_html( $serial ) );
+		}
+		if ( '' !== (string) ( $r->dealer_name ?? '' ) ) {
+			$this->kv( 'Bought through', esc_html( $r->dealer_name ) . ( ! empty( $r->dealer_date ) ? ' · sold to the dealer on ' . esc_html( $r->dealer_date ) : '' ) );
+		}
+		if ( ! empty( $r->reg_id ) ) {
+			$reg = AUN_SP_Lookup::registration( (int) $r->reg_id );
+			$this->kv( 'Warranty registration', $reg
+				? '#' . (int) $reg->id . ' · ' . esc_html( $this->registration_state( $reg->status ) ) . ' · <a href="' . esc_url( admin_url( 'admin.php?page=slb-warranty-registrations&search_q=' . rawurlencode( (string) $reg->serial ) ) ) . '">Open in Warranty registrations</a>'
+				: 'Registration #' . (int) $r->reg_id . ' no longer exists' );
+		}
+		if ( '' !== (string) ( $r->memo_url ?? '' ) ) {
+			$this->kv( 'Shop memo', '<a href="' . esc_url( $r->memo_url ) . '" target="_blank" rel="noopener">View the memo photo</a>' );
+		}
+		$this->kv( 'Source', esc_html( strtoupper( $r->source_type ) ) . ( '' !== (string) $r->source_order ? ' · order ' . esc_html( $r->source_order ) : '' ) );
 		echo '</tbody></table></div>';
 
 		// Per-part status form.
@@ -2631,6 +2656,38 @@ class AUN_SP_Requests {
 	private function age_days( $datetime ) {
 		$ts = strtotime( (string) $datetime );
 		return $ts ? max( 0, (int) floor( ( time() - $ts ) / DAY_IN_SECONDS ) ) : 0;
+	}
+
+	/** Says what still has to be checked by hand before this request can be quoted. */
+	private function purchase_notice( $r, $warranty ) {
+		$text = '';
+		if ( ! empty( $r->reg_id ) ) {
+			if ( ! empty( $warranty['check'] ) ) {
+				$text = '<strong>Warranty to be confirmed.</strong> The customer registered this projector with this request, and the registration is waiting for you. Check the memo and approve or reject it in Warranty registrations: this request follows that decision.';
+			}
+		} elseif ( 'manual' === $r->source_type ) {
+			$text = '<strong>Not matched to a sale.</strong> The customer continued without a serial number, so the model and shop are only what they told us. Check the purchase before you quote.';
+		} elseif ( 'dealer' === $r->source_type && ! empty( $warranty['check'] ) ) {
+			$text = '<strong>Warranty to be confirmed.</strong> Bought through a dealer and not registered, and the warranty counted from the dealer&rsquo;s date has ended. Ask for the customer&rsquo;s shop memo: their warranty runs from the day they bought it.';
+		} elseif ( 'registered' === $r->source_type && ! empty( $warranty['check'] ) ) {
+			$text = '<strong>Warranty to be confirmed.</strong> This projector&rsquo;s warranty registration has not been approved yet.';
+		}
+		if ( '' !== $text ) {
+			echo '<div class="notice notice-warning inline" style="margin:12px 0;padding:10px 14px;">' . $text . '</div>';
+		}
+	}
+
+	/** A registration status in plain words. */
+	private function registration_state( $status ) {
+		$words = array(
+			'approved'  => 'Approved',
+			'pending'   => 'Waiting for review',
+			'mismatch'  => 'Details did not match, waiting for review',
+			'not_found' => 'Serial not in dealer stock, waiting for review',
+			'rejected'  => 'Rejected',
+			'released'  => 'Released by the owner',
+		);
+		return $words[ $status ] ?? ucfirst( (string) $status );
 	}
 
 	private function age_years( $date ) {

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Breo 11.11 popup banner</title>
+<!-- Popup banner for Breo Campaign Bar, 11.11 (11–13 Nov 2026). Same look as the November
+     social posts (posts/nov/b05-1111-offer.html). Render: python render.py  -> popup-main / popup-phone -->
+<style>
+  @font-face { font-family: "Breo Sans"; src: url("../../posts/nov/assets/noto-sans-display-latin.woff2") format("woff2"); font-weight: 100 900; }
+  :root { --night: #1b1a1d; --accent: #e8692c; --accent2: #f39a54; --cream: #f6e7d6; --mute: #c9b4a3; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: var(--w); height: var(--h); overflow: hidden; background: var(--night); }
+  body { font-family: "Breo Sans", "Nirmala UI", sans-serif; color: #fff; position: relative; -webkit-font-smoothing: antialiased; }
+  .abs { position: absolute; }
+  .center { left: 0; right: 0; text-align: center; }
+  #bg { inset: 0; background: radial-gradient(85% 55% at 50% 36%, #4d2c1d 0%, #2b1e1a 48%, #1b1a1d 100%); }
+  #glow { left: 50%; top: 34%; width: 1400px; height: 1400px; margin: -700px 0 0 -700px; border-radius: 50%;
+          background: radial-gradient(closest-side, rgba(243,154,84,.5), rgba(232,105,44,.16) 55%, transparent 75%); opacity: .55; }
+  .bokeh { border-radius: 50%; background: radial-gradient(closest-side, rgba(255,210,160,.42), rgba(255,210,160,0)); }
+  .conf { width: 14px; height: 26px; border-radius: 4px; }
+  .gold { background: linear-gradient(180deg, #fff6e3 0%, #f8cf94 46%, #e8692c 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  #logo { left: 50%; width: 150px; height: 53px; margin-left: -75px; filter: invert(1); }
+  .pill { display: inline-block; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--cream);
+          border-radius: 999px; background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.22); }
+  #digits { font-weight: 850; letter-spacing: -6px; line-height: 1; }
+  #digits span { display: inline-block; filter: drop-shadow(0 0 38px rgba(243,154,84,.5)); }
+  #headline { font-weight: 700; color: #fff; letter-spacing: -.01em; }
+  #headline b { font-weight: 800; }
+  /* products */
+  .grid { display: grid; }
+  .card { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .card .disc { position: absolute; left: 50%; border-radius: 50%;
+                background: radial-gradient(closest-side, rgba(255,226,196,.30), rgba(247,206,160,.10) 60%, rgba(247,206,160,0)); }
+  .card img { position: relative; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 26px 36px rgba(0,0,0,.55)); }
+  .card .nm { position: relative; font-weight: 700; color: #fff; }
+  .card .pr { position: relative; display: flex; align-items: baseline; justify-content: center; gap: .45em; font-family: "Nirmala UI", "Breo Sans", sans-serif; }
+  .card .new { font-weight: 800; color: #ffe2bd; }
+  .card .old { position: relative; color: var(--mute); font-weight: 500; }
+  .card .old::after { content: ''; position: absolute; left: -3px; right: -3px; top: 54%; height: 3px; border-radius: 2px; background: var(--accent); }
+  #foot { color: var(--mute); font-weight: 500; letter-spacing: .01em; }
+  #foot i { font-style: normal; color: var(--accent2); margin: 0 .55em; }
+
+  /* ---------- square, computers (1080 x 1080) ---------- */
+  body.sq { --w: 1080px; --h: 1080px; }
+  .sq #logo { top: 66px; }
+  .sq #pill { top: 146px; } .sq #pill span { font-size: 26px; padding: 10px 30px; }
+  .sq #digits { top: 214px; font-size: 250px; }
+  .sq #headline { top: 478px; font-size: 56px; }
+  .sq .grid { left: 56px; right: 56px; top: 600px; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .sq .card .disc { top: -12px; width: 236px; height: 236px; margin-left: -118px; }
+  .sq .card img { width: 210px; height: 200px; }
+  .sq .card .nm { margin-top: 18px; font-size: 33px; }
+  .sq .card .pr { margin-top: 6px; }
+  .sq .card .new { font-size: 38px; } .sq .card .old { font-size: 25px; }
+  .sq #foot { top: 994px; font-size: 27px; }
+
+  /* ---------- 4:5, phones (1080 x 1350) ---------- */
+  body.ph { --w: 1080px; --h: 1350px; }
+  .ph #logo { top: 62px; width: 164px; height: 58px; margin-left: -82px; }
+  .ph #pill { top: 146px; } .ph #pill span { font-size: 30px; padding: 11px 34px; }
+  .ph #digits { top: 222px; font-size: 252px; }
+  .ph #headline { top: 494px; font-size: 58px; }
+  .ph .grid { left: 80px; right: 80px; top: 612px; grid-template-columns: repeat(2, 1fr); column-gap: 40px; row-gap: 26px; }
+  .ph .card .disc { top: -16px; width: 220px; height: 220px; margin-left: -110px; }
+  .ph .card img { width: 240px; height: 172px; }
+  .ph .card .nm { margin-top: 10px; font-size: 40px; }
+  .ph .card .pr { margin-top: 0; }
+  .ph .card .new { font-size: 50px; } .ph .card .old { font-size: 32px; }
+  .ph #foot { top: 1284px; font-size: 31px; }
+</style></head>
+<body class="sq">
+<div class="abs" id="bg"></div><div class="abs" id="glow"></div><div class="abs" id="bokeh" style="inset:0"></div>
+<img class="abs" id="logo" src="../../posts/nov/assets/breo-logo.svg" alt="">
+<div class="abs center" id="pill"><span class="pill">11–13 November &middot; 3 days only</span></div>
+<div class="abs center gold-wrap" id="digits"><span class="gold">1</span><span class="gold">1</span><span class="gold">.</span><span class="gold">1</span><span class="gold">1</span></div>
+<div class="abs center" id="headline"><b class="gold">10% off</b> every Breo massager</div>
+<div class="abs grid" id="grid"></div>
+<div class="abs center" id="foot">No code needed<i>&bull;</i>Cash on delivery<i>&bull;</i>Official warranty</div>
+<script>
+  // ?phone switches the layout
+  if (location.search.indexOf('phone') >= 0) { document.body.className = 'ph'; }
+  var P = [
+    ['n6.png',  'N6 mini', '৳7,461', '৳8,290'],
+    ['p2.png',  'P2',      '৳6,165', '৳6,850'],
+    ['no7.png', 'No.7',    '৳5,355', '৳5,950'],
+    ['ske.png', 'See KE',  '৳4,275', '৳4,750'],
+  ];
+  var g = document.getElementById('grid');
+  P.forEach(function (p) {
+    g.insertAdjacentHTML('beforeend', '<div class="card"><span class="disc"></span><img src="assets/' + p[0] + '" alt="">'
+      + '<span class="nm">' + p[1] + '</span><span class="pr"><span class="new">' + p[2] + '</span><span class="old">' + p[3] + '</span></span></div>');
+  });
+  // a little light and confetti, placed the same every time (seeded)
+  var seed = 11; function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+  var W = parseInt(getComputedStyle(document.body).getPropertyValue('--w')), H = parseInt(getComputedStyle(document.body).getPropertyValue('--h'));
+  var bk = document.getElementById('bokeh');
+  for (var i = 0; i < 7; i++) {
+    var s = 90 + rnd() * 160, x = rnd() * W, y = rnd() * H * .55;
+    bk.insertAdjacentHTML('beforeend', '<span class="abs bokeh" style="left:' + (x - s / 2) + 'px;top:' + (y - s / 2) + 'px;width:' + s + 'px;height:' + s + 'px;opacity:' + (.35 + rnd() * .4) + '"></span>');
+  }
+  var cols = ['#f8cf94', '#e8692c', '#fff4e6', '#f39a54'];
+  var spots = [[.08,.16],[.17,.40],[.86,.13],[.93,.37],[.05,.52],[.95,.55],[.20,.045],[.66,.05],[.12,.30],[.88,.26]];
+  spots.forEach(function (sp, k) {
+    bk.insertAdjacentHTML('beforeend', '<span class="abs conf" style="left:' + (sp[0] * W) + 'px;top:' + (sp[1] * H) + 'px;background:' + cols[k % 4]
+      + ';transform:rotate(' + Math.round(rnd() * 160 - 80) + 'deg) scale(' + (.6 + rnd() * .6).toFixed(2) + ');opacity:' + (.55 + rnd() * .4).toFixed(2) + '"></span>');
+  });
+</script>
+</body></html>

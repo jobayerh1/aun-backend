@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><title>Nov 16 wedding season U002 Pro</title>
+<style>
+  :root { --blue: #0188fe; --cyan: #00c6ff; --gold: #ffd34d; --marigold: #ffa31a; --muted: #b9cbe0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #140a05; }
+  body { font-family: 'Nirmala UI', 'Segoe UI', sans-serif; color: #fff; position: relative; }
+  .abs { position: absolute; } .center { left: 50px; right: 50px; text-align: center; } .gold { color: var(--gold); }
+  #bg { inset: 0; background: radial-gradient(90% 55% at 50% 40%, #4a2208 0%, #24100a 55%, #120806 100%); }
+  #logo { left: 50%; top: 96px; height: 62px; transform: translateX(-50%); z-index: 9; }
+  /* marigold garlands hanging from the top */
+  .garland { top: 0; width: 34px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .garland i { width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #ffd76a, #ff9a0d 60%, #d96a00); box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+  .garland i:nth-child(3n) { background: radial-gradient(circle at 40% 35%, #fff2a8, #ffd21a 60%, #e0a800); }
+  .scene { position: absolute; inset: 0; opacity: 0; }
+  h1 { font-size: 112px; font-weight: 700; line-height: 1.2; }
+  .sub { font-size: 46px; color: #f4e3c8; line-height: 1.45; }
+  .pill { display: inline-block; font-size: 40px; font-weight: 700; color: #2a1405; background: linear-gradient(90deg, #ffd34d, #ffa31a); padding: 10px 30px; border-radius: 999px; }
+  /* phone → projector → screen */
+  #phone { left: 110px; top: 980px; width: 220px; height: 420px; border-radius: 36px; background: #0d0d10; border: 6px solid #3a3a44; box-shadow: 0 20px 50px rgba(0,0,0,.6); overflow: hidden; }
+  #phone .ph { position: absolute; left: 14px; right: 14px; border-radius: 14px; }
+  #wave { left: 330px; top: 1120px; width: 260px; height: 140px; }
+  #proj { left: 590px; top: 1080px; width: 420px; filter: drop-shadow(0 26px 34px rgba(0,0,0,.6)); }
+  #screen { left: 90px; top: 420px; width: 900px; height: 506px; border-radius: 10px; background: #000; border: 4px solid #3b2a1c; overflow: hidden; box-shadow: 0 0 80px rgba(255,170,40,.25); }
+  #screen .sl { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 150px; opacity: 0; }
+  /* idea cards */
+  .card { position: absolute; left: 70px; right: 70px; top: 520px; height: 820px; border-radius: 44px; background: linear-gradient(180deg, rgba(255,200,90,.14), rgba(255,160,40,.05));
+          border: 2px solid rgba(255,200,110,.35); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; opacity: 0; }
+  .card .num { width: 120px; height: 120px; border-radius: 50%; background: linear-gradient(135deg, #ffd34d, #ff9a0d); color: #2a1405; font-size: 76px; font-weight: 700; display: grid; place-items: center; }
+  .card .ic { font-size: 190px; margin-top: 40px; }
+  .card .t { font-size: 80px; font-weight: 700; margin-top: 30px; line-height: 1.25; }
+  .card .d { font-size: 44px; color: #f4e3c8; margin-top: 22px; line-height: 1.4; padding: 0 40px; }
+  #prog { left: 50%; top: 440px; transform: translateX(-50%); display: flex; gap: 14px; opacity: 0; }
+  #prog i { width: 60px; height: 9px; border-radius: 5px; background: rgba(255,255,255,.2); } #prog i.on { background: var(--gold); }
+  /* end card */
+  #endp { left: 50%; top: 470px; width: 640px; transform: translateX(-50%); filter: drop-shadow(0 40px 50px rgba(0,0,0,.6)); }
+  .name { font-family: 'Segoe UI'; font-weight: 800; font-size: 108px; } .name span { color: var(--blue); }
+  .feat { font-size: 44px; color: #f4e3c8; line-height: 1.5; }
+  .btn { display: inline-block; font-family: 'Segoe UI'; font-size: 54px; font-weight: 700; padding: 22px 64px; border-radius: 999px; background: linear-gradient(135deg, var(--blue), var(--cyan)); box-shadow: 0 18px 50px rgba(1,136,254,.5); }
+  .fine { font-size: 34px; color: var(--muted); }
+</style></head>
+<body>
+<div class="abs" id="bg"></div>
+<div id="garlands"></div>
+<img class="abs" id="logo" src="assets/aun-logo-white.png">
+
+<div class="scene" id="s0">
+  <div class="abs center" style="top:560px"><div class="pill">💛 শীত মানেই বিয়ের মৌসুম</div>
+    <h1 style="margin-top:40px">হলুদ · মেহেদি<br>বিয়ে · বৌভাত</h1>
+    <div class="sub" style="margin-top:36px">অনুষ্ঠান জমুক <b class="gold">বড় পর্দায়</b> 🌼</div></div>
+</div>
+
+<div class="scene" id="s1">
+  <div class="abs center" style="top:230px"><div style="font-size:66px;font-weight:700;line-height:1.3">ফোন থেকে <span class="gold">এক ট্যাপে</span><br>বড় পর্দায়</div></div>
+  <div class="abs" id="screen"><div class="sl" style="background:linear-gradient(135deg,#ffb347,#ff7a18)">🌼</div><div class="sl" style="background:linear-gradient(135deg,#f9d976,#f39f86)">💍</div><div class="sl" style="background:linear-gradient(135deg,#ffd34d,#e96443)">📸</div></div>
+  <div class="abs" id="phone"><div class="ph" style="top:40px;height:150px;background:linear-gradient(135deg,#ffb347,#ff7a18)"></div><div class="ph" style="top:205px;height:80px;background:linear-gradient(135deg,#f9d976,#f39f86)"></div><div class="ph" style="top:300px;height:80px;background:linear-gradient(135deg,#ffd34d,#e96443)"></div></div>
+  <svg class="abs" id="wave" viewBox="0 0 260 140"><g fill="none" stroke="#ffd34d" stroke-width="10" stroke-linecap="round">
+    <path d="M60 30 Q100 70 60 110"/><path d="M110 15 Q170 70 110 125"/><path d="M160 0 Q240 70 160 140"/></g></svg>
+  <img class="abs" id="proj" src="assets/u002-pro-front.png">
+  <div class="abs center" style="top:1530px"><div class="sub">iPhone: <b class="gold">AirPlay</b> · Android: <b class="gold">Miracast</b></div></div>
+</div>
+
+<div id="prog" class="abs"><i></i><i></i><i></i></div>
+<div class="card" id="c0"><div class="num">১</div><div class="ic">📸</div><div class="t">বর-কনের ছবির<br>স্লাইডশো</div><div class="d">হলুদ সন্ধ্যায় স্মৃতির ছবিগুলো<br>সবাই দেখুক একসাথে</div></div>
+<div class="card" id="c1"><div class="num">২</div><div class="ic">🎬</div><div class="t">বিয়ের ভিডিও<br>সবাই মিলে</div><div class="d">যাঁরা আসতে পারেননি,<br>তাঁদের নিয়ে ঘরেই প্রিমিয়ার</div></div>
+<div class="card" id="c2"><div class="num">৩</div><div class="ic">🎶</div><div class="t">গানের আসর</div><div class="d">YouTube থেকে গান চালিয়ে<br>বড় পর্দায় লিরিক্স দেখে গাওয়া</div></div>
+
+<div class="scene" id="s9">
+  <img class="abs" id="endp" src="assets/u002-pro-front.png">
+  <div class="abs center" style="top:930px"><div class="name">AUN U002 <span>Pro</span></div>
+    <div class="feat" style="margin-top:18px">২০০ ইঞ্চি পর্যন্ত · AirPlay ও Miracast<br>অনুষ্ঠানের হল থেকে ড্রয়িং রুম — মাত্র <b class="gold">৳২৬,৯০০</b></div>
+    <div style="margin-top:46px"><span class="btn" id="btn">aun-projector.com.bd</span></div>
+    <div class="fine" style="margin-top:24px">১ বছরের অফিসিয়াল ওয়ারেন্টি</div></div>
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), eo = x => 1 - Math.pow(1 - cl(x), 3);
+  const back = x => { x = cl(x); const c = 1.5; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+  // Beachfront Celebration (Kevin MacLeod) 80.0 BPM from 0.0 s → beat 0.75 s, bar 3 s. Every cut is on a bar line.
+  const B = 60 / 80, BAR = 4 * B;
+  const T1 = BAR, TC = 2 * BAR, TE = 5 * BAR;
+  window.__DURATION = TE + 2 * BAR;
+  // garlands
+  const g = $('garlands'), xs = [40, 150, 270, 810, 930, 1040], lens = [9, 6, 4, 4, 6, 9];
+  g.innerHTML = xs.map((x, k) => `<div class="abs garland" data-k="${k}" style="left:${x - 17}px">${'<i></i>'.repeat(lens[k])}</div>`).join('');
+  const gar = [...document.querySelectorAll('.garland')];
+  const fade = (el, t, a, b) => { el.style.opacity = cl((t - a) / 0.18) * cl((b - t) / 0.2); };
+  window.__render = t => {
+    gar.forEach((el, k) => { const d = back((t - k * 0.06) / 0.6); el.style.transform = `translateY(${(1 - d) * -400}px) rotate(${Math.sin(t * 1.6 + k) * 2.5}deg)`; el.style.transformOrigin = '50% 0'; });
+    // s0 intro
+    fade($('s0'), t, 0, T1); const p0 = back(t / 0.5); $('s0').style.transform = `scale(${0.85 + 0.15 * p0})`;
+    // s1 phone → projector → screen
+    fade($('s1'), t, T1, TC); const u = t - T1;
+    $('phone').style.transform = `translateX(${(1 - eo(u / 0.5)) * -300}px) rotate(${(1 - eo(u / 0.5)) * -12}deg)`;
+    $('proj').style.transform = `translateX(${(1 - eo((u - 0.15) / 0.5)) * 300}px)`;
+    [...document.querySelectorAll('#wave path')].forEach((p, k) => { p.style.opacity = cl(Math.sin((u * 2.2 - k * 0.33) * Math.PI) * 1.4); });
+    const sl = [...document.querySelectorAll('#screen .sl')];
+    sl.forEach((s, k) => { const st = B + k * B; s.style.opacity = cl((u - st) / 0.15) * (k < 2 ? cl((st + B + 0.15 - u) / 0.15) : 1); s.style.transform = `scale(${1.08 - 0.08 * cl((u - st) / 1.0)})`; });
+    $('screen').style.opacity = cl((u - 0.5) / 0.3);
+    // idea cards: one bar each
+    $('prog').style.opacity = cl((t - TC) / 0.2) * cl((TE - t) / 0.2);
+    [...document.querySelectorAll('#prog i')].forEach((b, k) => b.className = t >= TC + k * BAR ? 'on' : '');
+    ['c0', 'c1', 'c2'].forEach((id, k) => {
+      const c = $(id), v = t - (TC + k * BAR);
+      if (v < -0.01 || v > BAR + 0.25) { c.style.opacity = 0; return; }
+      const pin = back(v / 0.45), pout = eo((v - BAR + 0.18) / 0.25);
+      c.style.opacity = cl(v / 0.12) * (1 - pout);
+      c.style.transform = `translateX(${(1 - pin) * 520 - pout * 600}px) rotate(${(1 - pin) * 6}deg)`;
+      c.querySelector('.ic').style.transform = `scale(${0.9 + 0.1 * Math.abs(Math.sin(v * Math.PI / B))})`;
+    });
+    // end card
+    const w = t - TE; $('s9').style.opacity = cl(w / 0.25);
+    const pe = back(w / 0.5); $('endp').style.transform = `translateX(-50%) translateY(${(1 - pe) * 120}px) scale(${0.8 + 0.2 * pe})`;
+    const pb = w / B; $('btn').style.transform = `scale(${1 + 0.05 * Math.max(0, Math.cos(pb * Math.PI)) * (pb > 2 ? 1 : 0)})`;
+  };
+  window.__render(0);
+</script>
+</body></html>

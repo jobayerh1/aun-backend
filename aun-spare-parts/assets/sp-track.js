@@ -118,7 +118,7 @@
 		var msg     = root.querySelector( '.aun-sp-track-msg' );
 		var results = root.querySelector( '.aun-sp-track-results' );
 
-		var by       = 'ref';
+		var by       = 'auto';   // 0.52.0: one box; the server tells a reference from a mobile number
 		var ph       = { ref: 'SP-2026-0001', phone: '01XXXXXXXXX' };
 		var lastReqs = [];
 
@@ -209,20 +209,90 @@
 			var q = input.value.trim();
 			if ( ! q ) { setMsg( t( 'enter' ), 'is-error' ); return; }
 			btn.disabled = true;
-			setMsg( t( 'searching' ) );
-			results.innerHTML = '';
+			setMsg( otpCode ? '' : t( 'searching' ) );
+			// While a code is being checked its box stays on screen (a wrong code is answered there).
+			if ( ! otpCode ) { results.innerHTML = ''; }
 			var fd = new FormData();
 			fd.append( 'by', by );
 			fd.append( 'query', q );
+			fd.append( 'tok', JSON.stringify( tokens() ) );
+			if ( otpCode ) { fd.append( 'otp', otpCode ); }
+			var sentCode = otpCode; otpCode = '';
 			var trT0 = Date.now();
 			post( 'aun_sp_track', fd ).then( function ( res ) {
 				btn.disabled = false;
+				if ( res && res.success && res.data && res.data.token ) { keepToken( res.data.token ); }
+				if ( res && ! res.success && res.data && res.data.code === 'otp_sent' ) { setMsg( '' ); otpCard( res.data ); return; }
+				if ( res && ! res.success && sentCode && otpBox && res.data && /^otp_/.test( res.data.code || '' ) ) {
+					setMsg( '' ); otpBox.bad( t( res.data.code ) ); return;
+				}
+				if ( otpTimer ) { clearInterval( otpTimer ); otpTimer = null; }
+				otpBox = null;
 				if ( ! res || ! res.success ) { setMsg( ( res && res.data && res.data.message ) || t( 'not_found' ), 'is-error' ); return; }
 				setMsg( '' );
 				lastReqs = res.data.requests || [];
 				render( lastReqs );
 			} ).catch( function ( e ) { btn.disabled = false; reportFailure( 'track', e, null, trT0 ); setMsg( t( 'net_err' ), 'is-error' ); } );
 		}
+		/* ---- A mobile-number search: the SMS code, one box per digit (0.52.0) ---- */
+		var otpCode = '', otpBox = null, otpTimer = null;
+		function tokens() { try { var x = JSON.parse( window.localStorage.getItem( 'aunSpTok' ) || '[]' ); return Array.isArray( x ) ? x.slice( -6 ) : []; } catch ( e ) { return []; } }
+		function keepToken( tok ) { try { var x = tokens().filter( function ( y ) { return y !== tok; } ); x.push( tok ); window.localStorage.setItem( 'aunSpTok', JSON.stringify( x.slice( -6 ) ) ); } catch ( e ) {} }
+		function bnNum( n ) { return lang === 'bn' ? String( n ).replace( /\d/g, function ( c ) { return '০১২৩৪৫৬৭৮৯'.charAt( c ); } ) : String( n ); }
+		function otpCard( data ) {
+			var n = data.length || 4, left = data.resend_wait || 30;
+			if ( otpTimer ) { clearInterval( otpTimer ); otpTimer = null; }
+			results.innerHTML = '';
+			var card = el( 'div', 'aun-sp-otp aun-sp-track-otp' );
+			var h = el( 'div', 'aun-sp-manual-h' ); h.textContent = t( 'otp_h' ); card.appendChild( h );
+			var p = el( 'p', 'aun-sp-otp-to' ); p.textContent = t( 'otp_p' ).replace( '{n}', bnNum( n ) ).replace( '{phone}', data.phone || '' ); card.appendChild( p );
+			var wrap = el( 'div', 'aun-sp-otp-boxes' ); card.appendChild( wrap );
+			var err = el( 'p', 'aun-sp-otp-err' ); err.setAttribute( 'role', 'alert' ); err.hidden = true; card.appendChild( err );
+			var resend = el( 'button', 'aun-sp-cancel aun-sp-otp-resend' ); resend.type = 'button'; card.appendChild( resend );
+			var other = el( 'button', 'aun-sp-cancel aun-sp-otp-resend' ); other.type = 'button'; other.textContent = t( 'otp_other' ); card.appendChild( other );
+			results.appendChild( card );
+			var list = [];
+			function val() { return list.map( function ( b ) { return b.value; } ).join( '' ); }
+			function digits( s ) { return String( s || '' ).replace( /[০-৯]/g, function ( c ) { return '০১২৩৪৫৬৭৮৯'.indexOf( c ); } ).replace( /\D+/g, '' ); }
+			function done() { if ( val().length === n ) { otpCode = val(); track(); } }
+			function spread( text, from ) { var d = digits( text ).split( '' ); for ( var k = from; k < n && d.length; k++ ) { list[ k ].value = d.shift(); } list[ Math.min( n - 1, val().length ) ].focus(); done(); }
+			for ( var i = 0; i < n; i++ ) {
+				( function ( idx ) {
+					var b = el( 'input', 'aun-sp-otp-box' ); b.type = 'text'; b.maxLength = 1; b.setAttribute( 'inputmode', 'numeric' );
+					b.setAttribute( 'aria-label', t( 'otp_digit' ).replace( '{n}', idx + 1 ) ); b.autocomplete = idx === 0 ? 'one-time-code' : 'off';
+					b.addEventListener( 'input', function () {
+						wrap.classList.remove( 'is-bad' ); var v = digits( b.value );
+						if ( v.length > 1 ) { b.value = ''; spread( v, idx ); return; }
+						b.value = v; if ( v && idx < n - 1 ) { list[ idx + 1 ].focus(); } done();
+					}, { isRocket: true } );
+					b.addEventListener( 'keydown', function ( e ) {
+						if ( e.key === 'Backspace' && ! b.value && idx > 0 ) { list[ idx - 1 ].value = ''; list[ idx - 1 ].focus(); e.preventDefault(); }
+					}, { isRocket: true } );
+					b.addEventListener( 'paste', function ( e ) { var tx = ( e.clipboardData || window.clipboardData ).getData( 'text' ); e.preventDefault(); list.forEach( function ( x ) { x.value = ''; } ); spread( tx, 0 ); }, { isRocket: true } );
+					wrap.appendChild( b ); list.push( b );
+				} )( i );
+			}
+			otpBox = { bad: function ( text ) {
+				list.forEach( function ( x ) { x.value = ''; } ); wrap.classList.add( 'is-bad', 'is-shake' ); setTimeout( function () { wrap.classList.remove( 'is-shake' ); }, 400 );
+				err.textContent = text; err.hidden = false; list[ 0 ].focus();
+			} };
+			function tick() {
+				if ( left > 0 ) { resend.disabled = true; resend.textContent = t( 'otp_wait' ).replace( '{s}', bnNum( left ) ); left--; }
+				else { resend.disabled = false; resend.textContent = t( 'otp_resend' ); clearInterval( otpTimer ); otpTimer = null; }
+			}
+			tick(); otpTimer = setInterval( tick, 1000 );
+			resend.addEventListener( 'click', function () { track(); }, { isRocket: true } );
+			other.addEventListener( 'click', function () { if ( otpTimer ) { clearInterval( otpTimer ); otpTimer = null; } otpBox = null; results.innerHTML = ''; input.value = ''; input.focus(); }, { isRocket: true } );
+			list[ 0 ].focus();
+			/* Android Chrome: read the code straight from the SMS. */
+			if ( 'OTPCredential' in window && navigator.credentials && window.AbortController ) {
+				var ac = new AbortController(); setTimeout( function () { ac.abort(); }, 180000 );
+				navigator.credentials.get( { otp: { transport: [ 'sms' ] }, signal: ac.signal } )
+					.then( function ( c ) { if ( c && c.code && results.contains( card ) ) { list.forEach( function ( x ) { x.value = ''; } ); spread( c.code, 0 ); } } ).catch( function () {} );
+			}
+			if ( data.dev_otp ) { err.textContent = 'TEST SITE code: ' + data.dev_otp; err.hidden = false; }
+		}
+
 		btn.addEventListener( 'click', track );
 		input.addEventListener( 'keydown', function ( e ) { if ( e.key === 'Enter' ) { e.preventDefault(); track(); } } );
 
@@ -235,8 +305,6 @@
 				input.value = pRef;
 				track();
 			} else if ( pPhone ) {
-				by = 'phone';
-				tabs.forEach( function ( x ) { x.classList.toggle( 'is-active', x.getAttribute( 'data-tb' ) === 'phone' ); } );
 				input.value = pPhone;
 				track();
 			}

@@ -1,6 +1,6 @@
 # AUN Projector Bangladesh — App Development Handoff
 
-_Last updated: 2026-09-25. Read this first when continuing in a new session._
+_Last updated: 2026-11-04. Read this first when continuing in a new session._
 
 A native Android customer app for AUN projector buyers (Bangla-first, English toggle),
 backed by the existing WordPress/WooCommerce site + UltimatePOS ERP. **Not a WebView.**
@@ -28,6 +28,89 @@ Current versions: **app 2.6.0+142**, **plugin 1.116.1 (DB v24; 1.116.0 live)**, 
 
 📋 **Play Store: see `PLAY-STORE-READINESS.md`** — the full pre-flight list, with the Data safety
 answers already worked out and an ordered plan for what to do while D-U-N-S is pending.
+
+## 2026-11-24 — app-api 1.117.1: ONE ownership rule for ERP job sheets
+
+Owner asked why the app is so strict. Spare parts use one rule everywhere (the request's number =
+the account's). Repairs had TWO: the list found job sheets by number OR by any device serial
+from `get_devices()` (which includes registrations under review / refused), but opening (and so
+answering / paying) accepted the number only, so a job sheet under another number (second SIM,
+"Walk-In Customer") was listed and then 404. Now `AUN_App_Services::owns_job_sheet($erp, $phone,
+$uid)` = the projector is registered to the account (`AUN_App_Warranty::owns_serial`: approved
+registration on their number, or an app-linked purchase; a local lookup first) OR the job sheet is
+under their number. Used by `repair_detail()` (so `/repairs/quote` + `/repairs/pay` too), the list
+(a row is listed only if it opens: pending / refused registrations no longer surface a repair's
+status) and the walk-in quotation notice. Job sheet numbers are sequential: "typed its number" is
+never proof. Test: 7 more checks (58), 5 of them fail on 1.117.0. Zip rebuilt as 1.117.1.
+
+## 2026-11-24 — Repair quotations in the app: app 2.7.0+144 · app-api 1.117.0 · Repair Tracker 2.6.0
+
+The service team prices a repair on the ERP job sheet ("Parts needed & quotation", ERP rounds 3-5,
+CUSTOMIZATIONS T4-T12); the website tracker (2.3-2.5) let the owner approve / decline / pay it.
+Now the app does the same, "like spare parts":
+- **ERP**: no change. Its status API already sends `data.quote` (lines with pictures, total, state
+  waiting/approved/declined/closed/replaced, via, deadline, `pay` = payState) and
+  `POST /api/repair-quote` already takes `channel: app` (recorded as "Customer (app)", ERP bell).
+- **Repair Tracker 2.6.0**: `SLB_Repair_Tracker::app()` → `app_pay_info($job,$serial)` (the page's
+  own money figures: this site's orders count at once), `app_pay($job,$serial,$address,$lang)` (THE
+  same order as "Pay online": one per job sheet, same checks, same ERP report / muted SMS / cron),
+  `app_image($url)` (the page's signed 120px thumbnail). `rest_pay` now shares `pay_address()` +
+  `pay_start()` with it (behaviour identical: tracker suites 63 + 30 + 51 green). ⚠️ The facade
+  skips the page's owner proof: only app-api calls it, after its own ownership check.
+- **app-api 1.117.0** (`class-aun-app-repair-quotes.php`): `AUN_App_ERP::repair_get` carries a
+  shaped `quote` (no status ids / ERP host); its cache key now includes `slb_erp_gen` (shared with
+  the tracker: an answer, payment or refund anywhere refreshes both). `/me/repair-detail` replaces
+  `quote.pay` with the tracker's live figures. New `POST /repairs/quote` {ref, quote, decision,
+  reason} → ERP directly (10/h/user) and `POST /repairs/pay` {ref, address} → tracker's order, then
+  the app's usual payment page (direct SSLCommerz session labelled "Projector repair JOB", else
+  order-pay `aun_app=1`; 15/h/user). Who may act = `AUN_App_Services::repair_detail()` (the repair
+  must be one the account can open). Without the tracker (or pay off): quotation shown, cash on
+  delivery only, never an app-made order. List rows carry `quote_state` / `quote_total`.
+  Push `AUN_App_Notices::repair_quote_sent()` (dedup user+job+quote) from the 10-min poll (app
+  repairs) and the list view (walk-ins under the account's number only); the plain "Status:
+  Quotation Sent" push is skipped while a quotation waits. `create_session($order,$ref,$label)`.
+- **App 2.7.0+144**: `RepairQuote/Line/Pay/PayRow/Address` models; `repair_quote_card.dart`
+  (waiting: lines, total, note, answer-by, Approve with confirm / Decline with optional reason,
+  "No payment now"; approved → "Parts and service" + paid rows + "Pay Tk X online" + COD line, or
+  COD only, "Paid in full", "being checked"; declined/no-answer folded, "we will refund"); address
+  sheet (prefilled, same phone rule); repair screen refreshes on resume; list + Home say
+  "Quotation waiting for your answer". 58 `rq*` strings EN/BN (website wording).
+Tests: `wp-local/tests/test-app-repair-quotes.php` 51; app `test/repair_quote_test.dart` 17 +
+`repair_quote_render_test.dart` (→ build/repair-quote, copied to `repair-quote-app-previews/`);
+full app suite 608, analyze clean; admin-bar test updated for the new cache key.
+Not tested: real ERP, real SSLCommerz, a real phone. Known, pre-existing: a walk-in job sheet found
+only by a registered serial (dealer's contact) is listed but cannot be opened (404) - unchanged.
+
+## 2026-11-05 — app-api 1.116.4: the app's date picker opens on the SAME day the server enforces
+
+Owner asked for the website's purchase-date range (dealer supply date → today) in the app. Already there:
+the server refuses an earlier date (1.116.2) and app 2.6.1 source limits the picker from
+`ResolveResult.shippedDate`. But the lookup sent the picker a DIFFERENT first day than registration
+enforces in two cases. Fixed in `AUN_App_Warranty` only (no app change):
+- `check_serial()` → `in_dealer_records`: `shipped_date` fell back to the day the row was ADDED
+  (`created_at`). For a serial pasted without a date that is often months after the sale, so the app
+  would refuse the real purchase date. Now blank when unknown (the app offers its normal range). The
+  warranty estimate still uses the old fallback, unchanged.
+- `resolve_serial()` → `dealer_stock`: sent the ERP's sale date even when our own record says a later
+  day (old CSV import); registration and the website check our record first, so the app offered days
+  the server then refused. Now the same order: our record, else the ERP.
+- Old app 2.6.0 parses `shipped_date` but never uses it, so this is safe for installed phones.
+
+Test: `wp-local/tests/test-app-date-range.php` (14; 3 failed before). Regressions green:
+registration-seams 23, add-projector all, sp-inline-register 54, sp-lookup-owner 76, warranty-app-seam all.
+Zip: `aun-app-api.zip` built with `build-zip.py` (bench "replace current" upgrade OK). Includes 1.116.3.
+
+## 2026-11-04 — app-api 1.116.2 + app 2.6.1+143 (source only, NOT built): registration audit across website, spare parts and app
+
+Owner asked for one audit of every way a projector gets registered (warranty website form 3.0.1, spare-parts inline registration 0.51.2, this app). Cross-system test: `wp-local/tests/test-registration-seams.php` (26, and 11 of them FAIL against the old code).
+- **app-api 1.116.2** (includes 1.116.1, still not uploaded):
+  - `register_device` "not in the future" compared with UTC `date()` — six hours behind Dhaka, so 00:00–06:00 a projector bought that day was refused. Now `current_time()`. Hit the app AND the spare-parts form (it registers through this code).
+  - A purchase date before the day we supplied the dealer (stock row, or the ERP when not synced) is now REFUSED with `invalid_date` (was: saved and held). Same rule as the website and spare parts. The app shows its own translated "choose a valid purchase date" for that code.
+  - Invoice uploads get a random name (`invoice-<20 chars>.ext`); a camera name like IMG_20261104_153012.jpg is a guessable timestamp. Folder listing is already 403 on live.
+- **App 2.6.1+143** (needs a build + release; server fixes above already cover every installed version):
+  - Date picker starts at the dealer supply date (`RegisterDeviceScreen.earliestDate`, from `ResolveResult.shippedDate`, also updated on the in-form serial recheck).
+  - Email is optional (website 3.0 made it optional; SMS is the channel). `test/register_contact_test.dart` rewritten: missing email = no error, mistyped email still stopped.
+  - `flutter analyze` clean; full `flutter test` 590/590.
 
 ## 2026-10-10 — app-api 1.116.1: dust filters + the Rewards audit fixes
 

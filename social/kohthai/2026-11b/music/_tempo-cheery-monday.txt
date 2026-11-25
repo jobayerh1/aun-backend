@@ -1,0 +1,5 @@
+bpm 101.85 phase 0.230s score 182.1
+bpm 102.00 phase 0.260s score 180.9
+bpm 101.90 phase 0.240s score 180.7
+bpm 101.95 phase 0.240s score 177.1
+bpm 101.80 phase 0.230s score 176.1

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><title>Dec 11 A004 Pro inputs</title>
+<style>
+  :root { --blue: #0188fe; --cyan: #00c6ff; --gold: #ffd34d; --muted: #b9cbe0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #040a16; }
+  body { font-family: 'Nirmala UI', 'Segoe UI', sans-serif; color: #fff; position: relative; }
+  .abs { position: absolute; } .center { left: 50px; right: 50px; text-align: center; } .gold { color: var(--gold); }
+  #bg { inset: 0; background: radial-gradient(90% 55% at 50% 42%, #10305c 0%, #071328 55%, #040a16 100%); }
+  #logo { left: 50%; top: 96px; height: 62px; transform: translateX(-50%); z-index: 9; }
+  .scene { position: absolute; inset: 0; opacity: 0; }
+  h1 { font-size: 92px; font-weight: 700; line-height: 1.22; }
+  .sub { font-size: 46px; color: #dbe8f7; line-height: 1.45; }
+  .pill { display: inline-block; font-size: 42px; font-weight: 700; color: #071633; background: var(--gold); padding: 10px 32px; border-radius: 999px; }
+  /* scene 0: set-top box */
+  #stb { left: 50%; top: 520px; width: 520px; height: 150px; margin-left: -260px; border-radius: 22px; background: linear-gradient(180deg, #2a3447, #121926);
+         box-shadow: 0 30px 60px rgba(0,0,0,.6), inset 0 2px 0 rgba(255,255,255,.12); }
+  #stb::before { content: ''; position: absolute; left: 40px; top: 58px; width: 150px; height: 34px; border-radius: 8px; background: #071018; box-shadow: inset 0 0 0 2px #31405a; }
+  #stb::after { content: ''; position: absolute; right: 50px; top: 64px; width: 22px; height: 22px; border-radius: 50%; background: #3ddc84; box-shadow: 0 0 18px #3ddc84; }
+  #dish { left: 50%; top: 330px; transform: translateX(-50%); font-size: 150px; }
+  /* scene 1: ports */
+  #p1 { left: 50%; top: 420px; width: 620px; transform: translateX(-50%); filter: drop-shadow(0 30px 40px rgba(0,0,0,.6)); }
+  .ports { left: 70px; right: 70px; top: 1180px; display: flex; flex-wrap: wrap; gap: 26px; justify-content: center; }
+  .port { font-family: 'Segoe UI', 'Nirmala UI'; font-size: 54px; font-weight: 800; padding: 18px 40px; border-radius: 20px; opacity: 0;
+          background: rgba(1,136,254,.16); border: 3px solid rgba(79,179,255,.75); box-shadow: 0 0 34px rgba(1,136,254,.35); }
+  /* scene 2: devices grid */
+  .grid { left: 80px; right: 80px; top: 640px; display: grid; grid-template-columns: 1fr 1fr; gap: 34px; }
+  .dev { opacity: 0; border-radius: 28px; padding: 30px 20px; text-align: center; background: rgba(255,255,255,.06); border: 2px solid rgba(255,255,255,.12); }
+  .dev .ic { font-size: 96px; line-height: 1.1; } .dev .t { font-size: 44px; font-weight: 700; margin-top: 10px; } .dev .s { font-size: 32px; color: var(--muted); margin-top: 4px; font-family: 'Segoe UI', 'Nirmala UI'; }
+  /* scene 3: cable */
+  #cable { left: 50%; top: 600px; transform: translateX(-50%); width: 760px; height: 300px; }
+  /* end */
+  #endp { left: 50%; top: 470px; width: 660px; transform: translateX(-50%); filter: drop-shadow(0 40px 50px rgba(0,0,0,.6)); }
+  .name { font-family: 'Segoe UI'; font-weight: 800; font-size: 104px; } .name span { color: var(--blue); }
+  .feat { font-size: 42px; color: #dbe8f7; line-height: 1.5; }
+  .btn { display: inline-block; font-family: 'Segoe UI'; font-size: 54px; font-weight: 700; padding: 22px 64px; border-radius: 999px; background: linear-gradient(135deg, var(--blue), var(--cyan)); box-shadow: 0 18px 50px rgba(1,136,254,.5); }
+  .fine { font-size: 34px; color: var(--muted); }
+</style></head>
+<body>
+<div class="abs" id="bg"></div>
+<img class="abs" id="logo" src="assets/aun-logo-white.png">
+
+<div class="scene" id="s0"><div class="abs" id="dish">📡</div><div class="abs" id="stb"></div>
+  <div class="abs center" style="top:800px"><h1 style="font-size:82px;white-space:nowrap">ডিশের খেলা আর নাটক<br>এবার <span class="gold">বড় পর্দায়?</span></h1>
+    <div class="sub" style="margin-top:30px">টিভি লাগবে না, প্রজেক্টরেই হবে</div></div></div>
+
+<div class="scene" id="s1"><img class="abs" id="p1" src="assets/a004-pro-front.png">
+  <div class="abs center" style="top:280px"><div class="pill">AUN A004 Pro</div></div>
+  <div class="abs center" style="top:1020px"><h1 style="font-size:80px">সব দরকারি <span class="gold">পোর্ট</span> আছে</h1></div>
+  <div class="abs ports"><div class="port" id="q0">HDMI</div><div class="port" id="q1">AV</div><div class="port" id="q2">USB</div><div class="port" id="q3">3.5mm অডিও আউট</div></div></div>
+
+<div class="scene" id="s2"><div class="abs center" style="top:330px"><h1 style="font-size:84px">যা আছে,<br><span class="gold">সবই লাগানো যাবে</span></h1></div>
+  <div class="abs grid">
+    <div class="dev" id="g0"><div class="ic">📡</div><div class="t">সেট-টপ বক্স</div><div class="s">HDMI বা AV</div></div>
+    <div class="dev" id="g1"><div class="ic">💻</div><div class="t">ল্যাপটপ</div><div class="s">HDMI</div></div>
+    <div class="dev" id="g2"><div class="ic">🎮</div><div class="t">গেম কনসোল</div><div class="s">HDMI</div></div>
+    <div class="dev" id="g3"><div class="ic">💾</div><div class="t">পেনড্রাইভ</div><div class="s">USB</div></div>
+    <div class="dev" id="g4"><div class="ic">📀</div><div class="t">DVD প্লেয়ার</div><div class="s">AV</div></div>
+    <div class="dev" id="g5"><div class="ic">🔊</div><div class="t">সাউন্ড বক্স</div><div class="s">3.5mm অডিও আউট</div></div>
+  </div></div>
+
+<div class="scene" id="s3">
+  <svg class="abs" id="cable" viewBox="0 0 760 300">
+    <path id="wire" d="M40 150 C 220 20, 540 280, 720 150" fill="none" stroke="#4fb3ff" stroke-width="16" stroke-linecap="round"/>
+    <rect x="0" y="122" width="70" height="56" rx="10" fill="#1d2738" stroke="#9fc8f0" stroke-width="4"/>
+    <rect x="690" y="122" width="70" height="56" rx="10" fill="#1d2738" stroke="#9fc8f0" stroke-width="4"/>
+  </svg>
+  <div class="abs center" style="top:980px"><div class="pill">বক্সেই দেওয়া</div>
+    <h1 style="margin-top:30px;font-size:84px"><span class="gold">HDMI ক্যাবল</span> সাথেই —<br>লাগান আর চালু করুন</h1>
+    <div class="sub" style="margin-top:24px">আর ইন্টারনেটে YouTube, Netflix বিল্ট-ইন</div></div></div>
+
+<div class="scene" id="s9"><img class="abs" id="endp" src="assets/a004-pro-front.png">
+  <div class="abs center" style="top:930px"><div class="name">AUN A004 <span>Pro</span></div>
+    <div class="feat" style="margin-top:18px">নেটিভ Full HD · ১৫০ ইঞ্চি পর্যন্ত · HDMI + AV<br>মাত্র <b class="gold">৳১২,৯০০</b></div>
+    <div style="margin-top:46px"><span class="btn" id="btn">aun-projector.com.bd</span></div>
+    <div class="fine" style="margin-top:24px">১ বছরের অফিসিয়াল ওয়ারেন্টি</div></div></div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), eo = x => 1 - Math.pow(1 - cl(x), 3);
+  const back = x => { x = cl(x); const c = 1.5; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+  // Funky Chunk (Kevin MacLeod) 115.0 BPM, cut from 2.054 s → beat 0 at t 0 (phase.py). Scene lengths in beats.
+  const B = 60 / 115, LEN = [6, 8, 9, 6], IDS = ['s0', 's1', 's2', 's3'], T0 = [];
+  let acc = 0; LEN.forEach(l => { T0.push(acc * B); acc += l; }); const TE = acc * B;
+  window.__DURATION = TE + 10 * B;
+  const pop = (el, v) => { const q = back(v / 0.35); el.style.opacity = cl(v / 0.1); el.style.transform = `scale(${0.6 + 0.4 * q})`; };
+  window.__render = t => {
+    IDS.forEach((id, k) => {
+      const el = $(id), v = t - T0[k], d = LEN[k] * B;
+      el.style.opacity = v < 0 ? 0 : (k === 0 ? 1 : cl(v / 0.12)) * cl((d - v) / 0.15);
+      const p = back(v / 0.4); el.style.transform = `scale(${0.9 + 0.1 * p})`;
+    });
+    const v0 = t, beat = Math.max(0, Math.cos(t / B * Math.PI * 2));
+    $('dish').style.transform = `translateX(-50%) rotate(${-8 + 8 * Math.sin(t * 2)}deg) scale(${1 + 0.05 * beat})`;
+    $('stb').style.transform = `translateY(${(1 - back(v0 / 0.5)) * 160}px)`;
+    const v1 = t - T0[1];
+    $('p1').style.transform = `translateX(-50%) translateY(${(1 - back(v1 / 0.5)) * 200}px)`;
+    for (let i = 0; i < 4; i++) pop($('q' + i), v1 - (2 + i * 1.5) * B);
+    const v2 = t - T0[2];
+    for (let i = 0; i < 6; i++) pop($('g' + i), v2 - (1.5 + i) * B);
+    const v3 = t - T0[3], w3 = $('wire'), L = 900;
+    w3.style.strokeDasharray = L; w3.style.strokeDashoffset = L * (1 - eo(v3 / (2 * B)));
+    const w = t - TE; $('s9').style.opacity = cl(w / 0.25);
+    const pe = back(w / 0.5); $('endp').style.transform = `translateX(-50%) translateY(${(1 - pe) * 120}px) scale(${0.8 + 0.2 * pe})`;
+    const pb = w / B; $('btn').style.transform = `scale(${1 + 0.05 * Math.max(0, Math.cos(pb * Math.PI)) * (pb > 4 ? 1 : 0)})`;
+  };
+  window.__render(0);
+</script>
+</body></html>

@@ -1,0 +1,337 @@
+{
+ "order": [
+  "terms",
+  "refund",
+  "warranty",
+  "delivery",
+  "privacy"
+ ],
+ "pages": {
+  "terms": {
+   "en": {
+    "t": "Terms of Use",
+    "lead": "These terms explain how group deals on Smart Living Group Buy work, what you agree to when you join one, and what we promise in return. They are written to be read, not skimmed past.",
+    "s": [
+     [
+      "Who we are",
+      "Smart Living Group Buy (groupbuy.smartliving.bd) is run by <b>Smart Living Bangladesh</b>, 108 Golartek, Mazar Road, Mirpur, Dhaka 1216, trading since 2019. Phone +880 9638-078888, email info@smartliving.com.bd."
+     ],
+     [
+      "How a group deal works",
+      "<ul><li>Every deal has a <b>goal</b> (the number of people needed) and a <b>deadline</b>.</li><li>If the goal is reached by the deadline, the deal goes ahead at the group price. Some deals have further price steps: if more people join, the price drops again — for <b>everyone</b>, including people who joined early.</li><li>If the goal is not reached, the deal closes and everyone is refunded in full. See the Refund & Cancellation policy.</li><li>The price you see when you join is the highest you can pay. It can go down after you join, never up.</li></ul>"
+     ],
+     [
+      "Joining and paying",
+      "<ul><li>You join by paying a deposit (shown on each deal, usually 30%) or the full price.</li><li>When the goal is reached we send you an SMS. You then have <b>3 days</b> to pay the balance, plus delivery, online. We order from the supplier only after balances are paid.</li><li>All payments go through <b>SSLCommerz</b> (bKash, Nagad, Rocket, cards, internet banking). We never see or store your card details.</li><li>Each deal may limit how many units one person can buy.</li></ul>"
+     ],
+     [
+      "Cancelling",
+      "<ul><li>You can cancel any time <b>before the goal is reached</b> for a full refund.</li><li>Once the goal is reached and your balance is paid, your unit has been ordered for you and the order can no longer be cancelled.</li><li>If you do not pay the balance within 3 days, your place is released and your deposit is refunded in full.</li></ul>"
+     ],
+     [
+      "Product information",
+      "We describe each product with its specifications, what is in the box and its warranty. Before stock arrives, photos may come from the manufacturer; we add our own photos when it lands. If what arrives does not match the description, you are covered by the Returns & Warranty policy."
+     ],
+     [
+      "Delivery",
+      "Each deal shows an estimated delivery window, counted from the day the goal is reached. Imported deals usually take 15–30 days. We update every stage on your order page and by SMS. If we cannot deliver, you get a full refund within 10 days, as Bangladeshi law requires."
+     ],
+     [
+      "Requests and votes",
+      "You can request products and vote on other people's requests. A request is not an order and does not commit you to buy; we cannot promise every request becomes a deal."
+     ],
+     [
+      "Your account",
+      "You sign in with your phone number and a one-time code. Keep your phone secure: anyone with your code can see your orders. Tell us straight away if you lose your number."
+     ],
+     [
+      "Our responsibility",
+      "We are responsible for the products we sell and for refunds as described in these terms. We are not responsible for delays caused by customs, natural disasters or other events outside our control, but we will keep you informed and you will not lose money because of them: if a deal cannot be completed, you are refunded in full."
+     ],
+     [
+      "Law and complaints",
+      "These terms are governed by the laws of Bangladesh, including the Consumer Rights Protection Act 2009 and the Digital Commerce Operation Guidelines 2021. Nothing here limits your rights under those laws. Complaints: call or email us first; you can also contact the Directorate of National Consumer Rights Protection."
+     ]
+    ]
+   },
+   "bn": {
+    "t": "ব্যবহারের শর্তাবলি",
+    "lead": "স্মার্ট লিভিং গ্রুপ বাই-তে গ্রুপ ডিল কীভাবে চলে, ডিলে যোগ দিয়ে আপনি কী মেনে নিচ্ছেন, আর বিনিময়ে আমরা কী কথা দিচ্ছি — এই শর্তগুলো তা ব্যাখ্যা করে।",
+    "s": [
+     [
+      "আমরা কারা",
+      "স্মার্ট লিভিং গ্রুপ বাই (groupbuy.smartliving.bd) পরিচালনা করে <b>স্মার্ট লিভিং বাংলাদেশ</b>, ১০৮ গোলারটেক, মাজার রোড, মিরপুর, ঢাকা ১২১৬; ২০১৯ সাল থেকে ব্যবসা করছে। ফোন +৮৮০ ৯৬৩৮-০৭৮৮৮৮, ইমেইল info@smartliving.com.bd।"
+     ],
+     [
+      "গ্রুপ ডিল কীভাবে চলে",
+      "<ul><li>প্রতিটি ডিলের একটি <b>লক্ষ্য</b> (কতজন দরকার) এবং একটি <b>শেষ সময়</b> থাকে।</li><li>শেষ সময়ের মধ্যে লক্ষ্য পূরণ হলে ডিলটি গ্রুপ দামে সম্পন্ন হয়। কিছু ডিলে আরও ধাপ থাকে: আরও মানুষ যোগ দিলে দাম আবার কমে — আগে যোগ দেওয়াসহ <b>সবার</b> জন্য।</li><li>লক্ষ্য পূরণ না হলে ডিল বন্ধ হয় এবং সবাই পুরো টাকা ফেরত পান। রিফান্ড ও বাতিল নীতি দেখুন।</li><li>যোগ দেওয়ার সময় যে দাম দেখেন সেটাই সর্বোচ্চ। পরে দাম কমতে পারে, কখনো বাড়ে না।</li></ul>"
+     ],
+     [
+      "যোগ দেওয়া ও টাকা পরিশোধ",
+      "<ul><li>অগ্রিম (প্রতিটি ডিলে দেখানো, সাধারণত ৩০%) অথবা পুরো দাম দিয়ে যোগ দিতে পারেন।</li><li>লক্ষ্য পূরণ হলে আমরা এসএমএস পাঠাই। এরপর বাকি টাকা ও ডেলিভারি চার্জ অনলাইনে দিতে <b>৩ দিন</b> সময় পাবেন। সবার বাকি টাকা পরিশোধের পরই আমরা সাপ্লায়ারকে অর্ডার দিই।</li><li>সব পেমেন্ট হয় <b>SSLCommerz</b>-এর মাধ্যমে (বিকাশ, নগদ, রকেট, কার্ড, ইন্টারনেট ব্যাংকিং)। আমরা আপনার কার্ডের তথ্য দেখি না, সংরক্ষণও করি না।</li><li>প্রতিটি ডিলে একজন কয়টি কিনতে পারবেন তার সীমা থাকতে পারে।</li></ul>"
+     ],
+     [
+      "বাতিল করা",
+      "<ul><li><b>লক্ষ্য পূরণের আগে</b> যেকোনো সময় বাতিল করে পুরো টাকা ফেরত নিতে পারেন।</li><li>লক্ষ্য পূরণ হয়ে বাকি টাকা পরিশোধের পর আপনার জন্য পণ্যটি অর্ডার করা হয়ে যায়, তখন আর বাতিল করা যায় না।</li><li>৩ দিনের মধ্যে বাকি টাকা না দিলে আপনার জায়গা ছেড়ে দেওয়া হয় এবং অগ্রিম পুরোটা ফেরত দেওয়া হয়।</li></ul>"
+     ],
+     [
+      "পণ্যের তথ্য",
+      "প্রতিটি পণ্যের স্পেসিফিকেশন, বাক্সে কী থাকে এবং ওয়ারেন্টি আমরা উল্লেখ করি। স্টক আসার আগে ছবি প্রস্তুতকারকের হতে পারে; স্টক এলে আমরা নিজেদের ছবি যোগ করি। পণ্য বর্ণনার সাথে না মিললে রিটার্ন ও ওয়ারেন্টি নীতি অনুযায়ী আপনি সুরক্ষিত।"
+     ],
+     [
+      "ডেলিভারি",
+      "প্রতিটি ডিলে আনুমানিক ডেলিভারির সময় দেখানো থাকে, যা লক্ষ্য পূরণের দিন থেকে গণনা হয়। আমদানি ডিলে সাধারণত ১৫–৩০ দিন লাগে। প্রতিটি ধাপ অর্ডার পেজে ও এসএমএসে জানানো হয়। আমরা ডেলিভারি দিতে না পারলে বাংলাদেশের আইন অনুযায়ী ১০ দিনের মধ্যে পুরো টাকা ফেরত পাবেন।"
+     ],
+     [
+      "অনুরোধ ও ভোট",
+      "আপনি পণ্যের অনুরোধ করতে এবং অন্যদের অনুরোধে ভোট দিতে পারেন। অনুরোধ কোনো অর্ডার নয় এবং কেনার বাধ্যবাধকতা তৈরি করে না; প্রতিটি অনুরোধ ডিল হবে — এমন কথা আমরা দিতে পারি না।"
+     ],
+     [
+      "আপনার অ্যাকাউন্ট",
+      "আপনি ফোন নম্বর ও এককালীন কোড দিয়ে লগইন করেন। ফোন সুরক্ষিত রাখুন: কোড পেলে যে কেউ আপনার অর্ডার দেখতে পারে। নম্বর হারালে সঙ্গে সঙ্গে আমাদের জানান।"
+     ],
+     [
+      "আমাদের দায়িত্ব",
+      "আমরা যে পণ্য বিক্রি করি এবং এই শর্তে বর্ণিত রিফান্ডের দায়িত্ব আমাদের। কাস্টমস, প্রাকৃতিক দুর্যোগ বা আমাদের নিয়ন্ত্রণের বাইরের ঘটনায় দেরির দায় আমরা নিতে পারি না, তবে আপনাকে জানিয়ে রাখব এবং এতে আপনার টাকা হারাবে না: ডিল সম্পন্ন করা না গেলে পুরো টাকা ফেরত পাবেন।"
+     ],
+     [
+      "আইন ও অভিযোগ",
+      "এই শর্তাবলি বাংলাদেশের আইন অনুযায়ী পরিচালিত, যার মধ্যে ভোক্তা-অধিকার সংরক্ষণ আইন ২০০৯ এবং ডিজিটাল কমার্স পরিচালনা নির্দেশিকা ২০২১ অন্তর্ভুক্ত। এখানে কিছুই সেই আইনে আপনার অধিকার কমায় না। অভিযোগ থাকলে প্রথমে আমাদের ফোন বা ইমেইল করুন; জাতীয় ভোক্তা-অধিকার সংরক্ষণ অধিদপ্তরেও যোগাযোগ করতে পারেন।"
+     ]
+    ]
+   }
+  },
+  "refund": {
+   "en": {
+    "t": "Refund & Cancellation",
+    "lead": "The short version: if a deal does not happen, you get every taka back, to the same account you paid from, without asking. Here is exactly when and how.",
+    "s": [
+     [
+      "When you get money back",
+      "<div class=\"gb-tblw\"><table class=\"gb-tbl\"><tr><th>What happened</th><th>You get back</th><th>When</th></tr><tr><td>The deal did not reach its goal by the deadline</td><td>Everything you paid</td><td>Within 3 working days, automatically</td></tr><tr><td>You cancelled before the goal was reached</td><td>Everything you paid</td><td>Within 3 working days</td></tr><tr><td>You did not pay the balance within 3 days</td><td>Your deposit, in full</td><td>Within 3 working days</td></tr><tr><td>The supplier could not supply after the goal</td><td>Everything you paid</td><td>Within 72 hours of us telling you</td></tr><tr><td>We could not deliver</td><td>Everything you paid</td><td>Within 10 days</td></tr><tr><td>Item faulty, wrong or damaged on arrival</td><td>Replacement or full refund</td><td>Within 7 working days of the return</td></tr></table></div>"
+     ],
+     [
+      "Where the money goes",
+      "Refunds go back through <b>SSLCommerz to the same method you paid with</b> — the same bKash, Nagad or Rocket wallet, or the same card. We cannot redirect a refund to a different account, because that is how we make sure it reaches the person who paid."
+     ],
+     [
+      "How long the bank takes",
+      "We start the refund within the times above. Mobile wallets usually show it within a day. Card refunds can take 7–10 banking days to appear on your statement, depending on your bank. If a refund has not arrived 10 days after we confirm it, contact us with your order number and we will chase it."
+     ],
+     [
+      "Delivery charges",
+      "Delivery charges are only collected with the final payment. If a deal is cancelled for any of the reasons above, any delivery charge you paid is refunded too."
+     ],
+     [
+      "How to cancel",
+      "Open <b>My orders</b>, choose the order and tap <b>Cancel & refund</b>. The button is there until the goal is reached."
+     ]
+    ]
+   },
+   "bn": {
+    "t": "রিফান্ড ও বাতিল নীতি",
+    "lead": "সংক্ষেপে: ডিল না হলে প্রতিটি টাকা যে অ্যাকাউন্ট থেকে দিয়েছেন সেখানেই ফেরত যাবে, চাইতে হবে না। কখন ও কীভাবে — নিচে বিস্তারিত।",
+    "s": [
+     [
+      "কখন টাকা ফেরত পাবেন",
+      "<div class=\"gb-tblw\"><table class=\"gb-tbl\"><tr><th>যা ঘটেছে</th><th>যা ফেরত পাবেন</th><th>কখন</th></tr><tr><td>শেষ সময়ের মধ্যে ডিল লক্ষ্য পূরণ করেনি</td><td>যা দিয়েছেন সবটুকু</td><td>৩ কর্মদিবসের মধ্যে, নিজে থেকেই</td></tr><tr><td>লক্ষ্য পূরণের আগে আপনি বাতিল করেছেন</td><td>যা দিয়েছেন সবটুকু</td><td>৩ কর্মদিবসের মধ্যে</td></tr><tr><td>৩ দিনের মধ্যে বাকি টাকা দেননি</td><td>পুরো অগ্রিম</td><td>৩ কর্মদিবসের মধ্যে</td></tr><tr><td>লক্ষ্য পূরণের পর সাপ্লায়ার সরবরাহ করতে পারেনি</td><td>যা দিয়েছেন সবটুকু</td><td>জানানোর ৭২ ঘণ্টার মধ্যে</td></tr><tr><td>আমরা ডেলিভারি দিতে পারিনি</td><td>যা দিয়েছেন সবটুকু</td><td>১০ দিনের মধ্যে</td></tr><tr><td>পণ্য ত্রুটিপূর্ণ, ভুল বা ভাঙা অবস্থায় পৌঁছেছে</td><td>বদলে দেওয়া বা পুরো টাকা ফেরত</td><td>ফেরত পাওয়ার ৭ কর্মদিবসের মধ্যে</td></tr></table></div>"
+     ],
+     [
+      "টাকা কোথায় যায়",
+      "রিফান্ড <b>SSLCommerz-এর মাধ্যমে যেভাবে দিয়েছেন সেখানেই</b> ফেরত যায় — একই বিকাশ, নগদ বা রকেট ওয়ালেট, অথবা একই কার্ডে। অন্য অ্যাকাউন্টে রিফান্ড পাঠানো যায় না, কারণ এভাবেই নিশ্চিত হই যে টাকা যিনি দিয়েছেন তাঁর কাছেই পৌঁছায়।"
+     ],
+     [
+      "ব্যাংকের সময়",
+      "উপরের সময়ের মধ্যে আমরা রিফান্ড শুরু করি। মোবাইল ওয়ালেটে সাধারণত এক দিনের মধ্যে দেখা যায়। কার্ডে ব্যাংকভেদে ৭–১০ ব্যাংকিং দিন লাগতে পারে। আমরা নিশ্চিত করার ১০ দিন পরও টাকা না পেলে অর্ডার নম্বরসহ যোগাযোগ করুন, আমরা খোঁজ নেব।"
+     ],
+     [
+      "ডেলিভারি চার্জ",
+      "ডেলিভারি চার্জ শুধু শেষ পেমেন্টের সাথে নেওয়া হয়। উপরের কোনো কারণে ডিল বাতিল হলে ডেলিভারি চার্জও ফেরত দেওয়া হয়।"
+     ],
+     [
+      "কীভাবে বাতিল করবেন",
+      "<b>আমার অর্ডার</b> খুলে অর্ডারটি বেছে <b>বাতিল ও রিফান্ড</b> চাপুন। লক্ষ্য পূরণ পর্যন্ত বোতামটি থাকে।"
+     ]
+    ]
+   }
+  },
+  "warranty": {
+   "en": {
+    "t": "Returns & Warranty",
+    "lead": "Every deal shows its own warranty in a box on the deal page, the way Daraz labels products: the type, how long it lasts, and where you get service. This page explains what each type means.",
+    "s": [
+     [
+      "7-day cover on everything",
+      "Whatever the warranty, every item is covered for <b>7 days from delivery</b> if it arrives faulty, damaged, incomplete or not as described. Report it from My account (the order → Report a problem) or by phone within 7 days, with photos (an unboxing video helps). We replace it or refund you in full, and we pay for the return when the fault is ours. Damage in transit must be reported within 48 hours."
+     ],
+     [
+      "The three warranty types",
+      "<ul><li><b>Smart Living service warranty</b> — we repair or replace at our Dhaka service point for the period shown (for example 6 or 12 months). Parts and labour are free for faults covered by the warranty.</li><li><b>Brand warranty</b> — the brand's own warranty, through its authorised service centre in Bangladesh. We tell you which centre on the deal page.</li><li><b>7-day replacement only</b> — the 7-day cover above: if it arrives faulty, damaged, incomplete or not as described, we replace it or refund you. There is no warranty after those 7 days, and we say so plainly on the deal page before you join.</li></ul><p>We never describe something as having a warranty without stating its period and where service is given.</p>"
+     ],
+     [
+      "What a warranty does not cover",
+      "Physical or liquid damage, misuse, power surges, repairs by anyone else, normal wear, and consumables such as batteries losing capacity over time — unless the deal page says otherwise."
+     ],
+     [
+      "Change of mind",
+      "Because every group-buy unit is ordered specifically for the people in the group, we cannot accept returns for a change of mind once the goal is reached. Before the goal you can cancel for a full refund at any time."
+     ],
+     [
+      "How to claim",
+      "Open <b>My account</b> → <b>Orders</b> → the order → <b>Report a problem</b>, describe what is wrong and add photos, or call +880 9638-078888. You get a report number by SMS and can follow it on the order. During a warranty, the same button stays available until the warranty ends. Keep the box and accessories until the claim is settled."
+     ]
+    ]
+   },
+   "bn": {
+    "t": "রিটার্ন ও ওয়ারেন্টি",
+    "lead": "প্রতিটি ডিল পেজে আলাদা বাক্সে তার ওয়ারেন্টি দেখানো থাকে, দারাজ যেভাবে দেখায়: ধরন, মেয়াদ এবং কোথায় সার্ভিস পাবেন। এই পেজে প্রতিটি ধরনের অর্থ ব্যাখ্যা করা হয়েছে।",
+    "s": [
+     [
+      "সব পণ্যে ৭ দিনের সুরক্ষা",
+      "ওয়ারেন্টি যা-ই হোক, পণ্য ত্রুটিপূর্ণ, ভাঙা, অসম্পূর্ণ বা বর্ণনার সাথে অমিল অবস্থায় পৌঁছালে <b>ডেলিভারির ৭ দিন</b> পর্যন্ত সুরক্ষা থাকে। ৭ দিনের মধ্যে ছবিসহ (আনবক্সিং ভিডিও হলে ভালো) আমার অ্যাকাউন্ট থেকে (অর্ডার → সমস্যা জানান) বা ফোনে জানান। আমরা বদলে দিই বা পুরো টাকা ফেরত দিই, এবং ত্রুটি আমাদের হলে ফেরতের খরচ আমরা বহন করি। পরিবহনে ক্ষতি হলে ৪৮ ঘণ্টার মধ্যে জানাতে হবে।"
+     ],
+     [
+      "তিন ধরনের ওয়ারেন্টি",
+      "<ul><li><b>স্মার্ট লিভিং সার্ভিস ওয়ারেন্টি</b> — দেখানো মেয়াদে (যেমন ৬ বা ১২ মাস) আমাদের ঢাকার সার্ভিস পয়েন্টে মেরামত বা বদলে দেওয়া হয়। ওয়ারেন্টির আওতাভুক্ত ত্রুটিতে পার্টস ও কাজ বিনামূল্যে।</li><li><b>ব্র্যান্ড ওয়ারেন্টি</b> — বাংলাদেশে ব্র্যান্ডের অনুমোদিত সার্ভিস সেন্টারের মাধ্যমে। কোন সেন্টার, তা ডিল পেজে লেখা থাকে।</li><li><b>শুধু ৭ দিনের রিপ্লেসমেন্ট</b> — উপরের ৭ দিনের সুরক্ষা: ত্রুটিপূর্ণ, ভাঙা, অসম্পূর্ণ বা বর্ণনার সাথে অমিল অবস্থায় পৌঁছালে বদলে দিই বা টাকা ফেরত দিই। ৭ দিনের পর কোনো ওয়ারেন্টি নেই — যোগ দেওয়ার আগেই ডিল পেজে স্পষ্ট লেখা থাকে।</li></ul><p>মেয়াদ ও সার্ভিসের জায়গা উল্লেখ না করে আমরা কখনো কোনো পণ্যকে ওয়ারেন্টিযুক্ত বলি না।</p>"
+     ],
+     [
+      "ওয়ারেন্টিতে যা অন্তর্ভুক্ত নয়",
+      "শারীরিক বা পানির ক্ষতি, অপব্যবহার, বিদ্যুতের ওঠানামা, অন্য কারও মেরামত, স্বাভাবিক ক্ষয় এবং সময়ের সাথে ব্যাটারির ক্ষমতা কমার মতো বিষয় — ডিল পেজে ভিন্ন কিছু লেখা না থাকলে।"
+     ],
+     [
+      "মত বদলানো",
+      "প্রতিটি গ্রুপ বাই পণ্য গ্রুপের মানুষদের জন্য আলাদাভাবে অর্ডার করা হয়, তাই লক্ষ্য পূরণের পর মত বদলানোর কারণে রিটার্ন নেওয়া যায় না। লক্ষ্য পূরণের আগে যেকোনো সময় বাতিল করে পুরো টাকা ফেরত নিতে পারেন।"
+     ],
+     [
+      "কীভাবে দাবি করবেন",
+      "<b>আমার অ্যাকাউন্ট</b> → <b>অর্ডার</b> → অর্ডার → <b>সমস্যা জানান</b> চাপুন, কী সমস্যা লিখুন ও ছবি দিন, অথবা +৮৮০ ৯৬৩৮-০৭৮৮৮৮ নম্বরে ফোন করুন। এসএমএসে একটি রিপোর্ট নম্বর পাবেন এবং অর্ডারেই অগ্রগতি দেখতে পাবেন। ওয়ারেন্টি থাকলে মেয়াদ শেষ হওয়া পর্যন্ত একই বোতাম চালু থাকে। দাবি নিষ্পত্তি পর্যন্ত বাক্স ও আনুষঙ্গিক জিনিস রেখে দিন।"
+     ]
+    ]
+   }
+  },
+  "delivery": {
+   "en": {
+    "t": "Delivery",
+    "lead": "Group-buy items are imported after the goal is reached, so delivery happens in two stages: the import, then the courier to your door. You can follow both on the Track your order page.",
+    "s": [
+     [
+      "How long it takes",
+      "Each deal shows an estimated window, counted from the day the goal is reached. Most imported deals arrive in 15–30 days. If an estimate slips, we tell you by SMS with the new date and the reason."
+     ],
+     [
+      "Charges",
+      "<div class=\"gb-tblw\"><table class=\"gb-tbl\"><tr><th>Where</th><th>Charge</th><th>Time after it reaches Dhaka</th></tr><tr><td>Inside Dhaka</td><td>৳80</td><td>1–2 days</td></tr><tr><td>Outside Dhaka</td><td>৳150</td><td>2–4 days</td></tr><tr><td>Collect from our office</td><td>Free</td><td>From the day we notify you</td></tr></table></div><p>Bulky items may have a different charge; it is shown on the deal page before you join. Delivery is paid with your final payment.</p>"
+     ],
+     [
+      "Courier",
+      "Parcels go by Pathao. When yours is handed over you get the tracking number by SMS, and the Track your order page shows the courier's live status."
+     ],
+     [
+      "At the door",
+      "Check the outer box before you accept it. If it is visibly damaged, you can refuse it or note it with the rider and send us a photo within 48 hours."
+     ],
+     [
+      "If we cannot deliver",
+      "If delivery fails because of us, you get a full refund within 10 days, as the law requires. If it fails because the address was wrong or nobody answered after three attempts, the parcel returns to us and we arrange a new delivery or a collection."
+     ]
+    ]
+   },
+   "bn": {
+    "t": "ডেলিভারি",
+    "lead": "লক্ষ্য পূরণের পর গ্রুপ বাই পণ্য আমদানি করা হয়, তাই ডেলিভারি দুই ধাপে হয়: আমদানি, তারপর কুরিয়ারে আপনার দরজা পর্যন্ত। দুটোই অর্ডার ট্র্যাক পেজে দেখতে পারবেন।",
+    "s": [
+     [
+      "কত সময় লাগে",
+      "প্রতিটি ডিলে আনুমানিক সময় দেখানো থাকে, যা লক্ষ্য পূরণের দিন থেকে গণনা হয়। বেশিরভাগ আমদানি ডিল ১৫–৩০ দিনে পৌঁছায়। সময় পিছিয়ে গেলে নতুন তারিখ ও কারণসহ এসএমএসে জানাই।"
+     ],
+     [
+      "চার্জ",
+      "<div class=\"gb-tblw\"><table class=\"gb-tbl\"><tr><th>কোথায়</th><th>চার্জ</th><th>ঢাকায় পৌঁছানোর পর সময়</th></tr><tr><td>ঢাকার ভেতরে</td><td>৳৮০</td><td>১–২ দিন</td></tr><tr><td>ঢাকার বাইরে</td><td>৳১৫০</td><td>২–৪ দিন</td></tr><tr><td>আমাদের অফিস থেকে নিজে নিলে</td><td>বিনামূল্যে</td><td>জানানোর দিন থেকে</td></tr></table></div><p>বড় পণ্যের চার্জ আলাদা হতে পারে; যোগ দেওয়ার আগেই ডিল পেজে দেখানো থাকে। ডেলিভারি চার্জ শেষ পেমেন্টের সাথে দিতে হয়।</p>"
+     ],
+     [
+      "কুরিয়ার",
+      "পার্সেল যায় পাঠাও-এর মাধ্যমে। হস্তান্তরের সময় এসএমএসে ট্র্যাকিং নম্বর পাবেন, আর অর্ডার ট্র্যাক পেজে কুরিয়ারের লাইভ অবস্থা দেখা যাবে।"
+     ],
+     [
+      "দরজায় পৌঁছালে",
+      "নেওয়ার আগে বাইরের বাক্স দেখে নিন। স্পষ্ট ক্ষতি থাকলে নিতে অস্বীকার করতে পারেন, অথবা রাইডারকে জানিয়ে ৪৮ ঘণ্টার মধ্যে আমাদের ছবি পাঠান।"
+     ],
+     [
+      "ডেলিভারি দিতে না পারলে",
+      "আমাদের কারণে ডেলিভারি না হলে আইন অনুযায়ী ১০ দিনের মধ্যে পুরো টাকা ফেরত পাবেন। ভুল ঠিকানা বা তিনবার চেষ্টার পরও সাড়া না পাওয়ায় ব্যর্থ হলে পার্সেল আমাদের কাছে ফেরে, এবং আমরা নতুন করে ডেলিভারি বা সংগ্রহের ব্যবস্থা করি।"
+     ]
+    ]
+   }
+  },
+  "privacy": {
+   "en": {
+    "t": "Privacy",
+    "lead": "We collect what we need to run your orders and nothing more. We do not sell your data.",
+    "s": [
+     [
+      "What we collect",
+      "Your phone number, name and delivery address; the deals you join, request or vote on; and payment references from SSLCommerz (transaction IDs and the payment method). <b>We never receive your card number or wallet PIN.</b>"
+     ],
+     [
+      "Why",
+      "To sign you in, process payments and refunds, deliver your order, and text you about your orders and deals you asked us to watch. We only send offers if you opt in."
+     ],
+     [
+      "Who we share it with",
+      "Only those who need it to complete your order: SSLCommerz (payments and refunds), Pathao (delivery: name, phone, address), and our SMS provider (your phone number). We never share it for advertising."
+     ],
+     [
+      "What others see",
+      "When you join a deal, other people may see your first name and city — for example \"Nusrat · Dhaka\". Never your surname, phone or address. You can turn this off in your account."
+     ],
+     [
+      "How long we keep it",
+      "Order and payment records are kept for as long as the law requires for accounting. You can ask us to delete your account; we keep only what we are legally required to."
+     ],
+     [
+      "Cookies",
+      "We use a sign-in cookie and remember your language. No advertising cookies."
+     ],
+     [
+      "Contact",
+      "info@smartliving.com.bd · +880 9638-078888"
+     ]
+    ]
+   },
+   "bn": {
+    "t": "গোপনীয়তা",
+    "lead": "আপনার অর্ডার চালাতে যতটুকু দরকার, শুধু ততটুকুই আমরা সংগ্রহ করি। আপনার তথ্য আমরা বিক্রি করি না।",
+    "s": [
+     [
+      "যা সংগ্রহ করি",
+      "আপনার ফোন নম্বর, নাম ও ডেলিভারির ঠিকানা; যে ডিলে যোগ দেন, অনুরোধ বা ভোট দেন; এবং SSLCommerz থেকে পেমেন্টের রেফারেন্স (লেনদেন আইডি ও পেমেন্ট পদ্ধতি)। <b>আপনার কার্ড নম্বর বা ওয়ালেট পিন আমরা কখনো পাই না।</b>"
+     ],
+     [
+      "কেন",
+      "লগইন, পেমেন্ট ও রিফান্ড, অর্ডার ডেলিভারি এবং আপনার অর্ডার ও যে ডিলের খবর চেয়েছেন সে বিষয়ে এসএমএস পাঠাতে। অফার পাঠাই শুধু আপনি সম্মতি দিলে।"
+     ],
+     [
+      "কার সাথে শেয়ার করি",
+      "শুধু যাদের অর্ডার সম্পন্ন করতে দরকার: SSLCommerz (পেমেন্ট ও রিফান্ড), পাঠাও (ডেলিভারি: নাম, ফোন, ঠিকানা) এবং আমাদের এসএমএস সেবাদাতা (ফোন নম্বর)। বিজ্ঞাপনের জন্য কখনো শেয়ার করি না।"
+     ],
+     [
+      "অন্যরা যা দেখে",
+      "ডিলে যোগ দিলে অন্যরা আপনার নামের প্রথম অংশ ও শহর দেখতে পারেন — যেমন \"নুসরাত · ঢাকা\"। পদবি, ফোন বা ঠিকানা কখনো নয়। অ্যাকাউন্ট থেকে এটি বন্ধ করতে পারেন।"
+     ],
+     [
+      "কত দিন রাখি",
+      "হিসাবরক্ষণের জন্য আইন যত দিন চায়, অর্ডার ও পেমেন্টের রেকর্ড তত দিন রাখা হয়। অ্যাকাউন্ট মুছে ফেলতে বলতে পারেন; আইনত যা রাখতে হয় শুধু তা-ই রাখি।"
+     ],
+     [
+      "কুকি",
+      "লগইনের জন্য একটি কুকি ব্যবহার করি এবং আপনার ভাষা মনে রাখি। কোনো বিজ্ঞাপনী কুকি নেই।"
+     ],
+     [
+      "যোগাযোগ",
+      "info@smartliving.com.bd · +৮৮০ ৯৬৩৮-০৭৮৮৮৮"
+     ]
+    ]
+   }
+  }
+ }
+}

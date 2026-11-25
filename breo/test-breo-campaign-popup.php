@@ -282,6 +282,8 @@ t( 'the Bangla boxes stay hidden on an English-only site', false === strpos( $pa
 wp_set_current_user( 0 );
 
 foreach ( array( $GLOBALS['IMG'], $GLOBALS['IMG_M'], $GLOBALS['IMG_B'] ) as $iid ) { wp_delete_attachment( $iid, true ); }
+// WordPress can leave resized copies behind on this bench: sweep our own test files.
+foreach ( glob( trailingslashit( wp_upload_dir()['path'] ) . 'breo-pop-test-*' ) ?: array() as $leftover ) { @unlink( $leftover ); }
 t( 'test banners removed', count( array_filter( array_map( 'get_post', array( $GLOBALS['IMG'], $GLOBALS['IMG_M'], $GLOBALS['IMG_B'] ) ) ) ), 0 );
 delete_option( Breo_Campaign_Notice_Bar::OPTION_KEY );
 delete_option( Breo_CB_Popup::STATS );

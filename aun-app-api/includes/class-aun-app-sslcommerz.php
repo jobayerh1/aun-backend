@@ -143,9 +143,11 @@ class AUN_App_SSLCommerz {
 	 *
 	 * @param WC_Order $order Order to be paid.
 	 * @param string   $ref   Spare-parts reference, for the customer's statement.
+	 * @param string   $label What is being paid for (a repair: "Projector repair 2026/0112");
+	 *                        empty = a spare-parts order, as before.
 	 * @return string|WP_Error GatewayPageURL.
 	 */
-	public static function create_session( $order, $ref = '' ) {
+	public static function create_session( $order, $ref = '', $label = '' ) {
 		$c = self::credentials();
 		if ( ! self::available() ) {
 			return new WP_Error( 'no_credentials', 'SSLCommerz is not configured.' );
@@ -184,8 +186,8 @@ class AUN_App_SSLCommerz {
 			'cus_country' => 'Bangladesh',
 
 			'shipping_method' => 'NO',
-			'product_name'    => '' !== $ref ? 'Spare parts ' . $ref : 'AUN spare parts',
-			'product_category' => 'Spare parts',
+			'product_name'    => '' !== $label ? $label : ( '' !== $ref ? 'Spare parts ' . $ref : 'AUN spare parts' ),
+			'product_category' => '' !== $label ? 'Repair' : 'Spare parts',
 			'product_profile' => 'physical-goods',
 
 			// Our own breadcrumb, echoed back on every callback.

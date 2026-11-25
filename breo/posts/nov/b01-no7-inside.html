@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><title>Breo No.7 inside</title>
+<link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="clipkit.css"></head>
+<body>
+<div class="abs" id="bg"></div><img class="abs logo" id="logo" src="assets/breo-logo.svg">
+<div class="abs" id="hook"></div><div class="abs" id="ribbon"></div>
+<div class="abs" id="stage" style="inset:0"></div><div id="end"></div>
+<script src="kit.js"></script>
+<script>
+const CFG = {
+  bpm: 82.06,
+  hook: 'মাত্র ৪০৫ গ্রাম।<br>ভেতরে কী আছে দেখুন 👇',
+  segs: [
+    { src: 'clips/no7-power-1.mp4', in: 0, beats: 3, h: 700, title: 'মিনিটে ২,৮০০ স্ট্রোক', sub: '৩টা লেভেল: ঘাড়ে হালকা, পায়ে গভীর' },
+    { src: 'clips/no7-metal-1.mp4', in: 0, beats: 3, h: 450, title: 'অল-মেটাল ড্রাইভ', sub: '১০ মিমি স্ট্রোক · ৮–১০ কেজি পুশ ফোর্স' },
+    { src: 'clips/no7-heat.mp4', in: 0, beats: 3, h: 700, title: '৫ সেকেন্ডে ৪৫°C', sub: 'গরম হেড আর ভাইব্রেশন একসাথে' },
+    { src: 'clips/no7-heat2-1.mp4', in: 0, beats: 3, h: 450, title: 'তাপ থাকে সমান', sub: 'সেন্সর সারাক্ষণ তাপমাত্রা দেখে' },
+    { src: 'clips/no7-heads.mp4', in: 0, beats: 4, h: 640, rate: 2, title: '৩টা হেড, ৩ রকম কাজ', sub: 'কোণ · মাল্টি-পয়েন্ট · বল' },
+    { src: 'clips/no7-quiet-1.mp4', in: 0, beats: 3, h: 700, title: 'মাত্র ~৫০ dB', sub: 'পাশে টিভি চললেও কারও অসুবিধা নেই' },
+  ],
+  end: { beats: 6, html: `<img class="hero cut" data-in="0" src="assets/cut-no7.png">
+    <div class="name" data-in="0.5">Breo No.7</div>
+    <div class="feat" data-in="1">হিটেড ম্যাসাজ গান · ১ বছরের রিপ্লেসমেন্ট ওয়ারেন্টি</div>
+    <div class="pr" data-in="1.5">৳৫,৯৫০</div>
+    <div class="btn" data-in="2">অর্ডার করুন · breo.bd</div>
+    <div class="fine" data-in="2.5">ক্যাশ অন ডেলিভারি · সারা বাংলাদেশে</div>` },
+};
+</script>
+<script src="clipkit.js"></script>
+</body></html>

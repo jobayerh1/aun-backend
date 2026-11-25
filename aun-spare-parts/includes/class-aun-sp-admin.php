@@ -184,6 +184,9 @@ class AUN_SP_Admin {
 		$this->kv( 'Warranty', '<strong style="color:' . esc_attr( $wcolor ) . ';">' . esc_html( $w['label'] ) . '</strong>' . ( ! empty( $w['known'] ) ? ' <span style="color:#646970;">(ends ' . esc_html( $w['ends'] ) . ')</span>' : '' ) );
 		$this->kv( 'Customer name', esc_html( $r['customer_name'] ) );
 		$this->kv( 'Phone on file', esc_html( $r['phone'] ) );
+		if ( ! empty( $r['dealer_name'] ) ) {
+			$this->kv( 'Bought through', esc_html( $r['dealer_name'] ) . ( ! empty( $r['dealer_date'] ) ? ' · sold to the dealer on ' . esc_html( $r['dealer_date'] ) : '' ) );
+		}
 		$this->kv( 'Address on file', esc_html( $r['address'] ) );
 		echo '</tbody></table>';
 		echo '</div>';
@@ -335,6 +338,9 @@ class AUN_SP_Admin {
 		} elseif ( isset( $_POST['aun_sp_messages_nonce'] ) && wp_verify_nonce( $_POST['aun_sp_messages_nonce'], 'aun_sp_messages' ) ) {
 			update_option( AUN_SP_Messages::OPT_SMS_RECEIVED, sanitize_textarea_field( wp_unslash( $_POST['sms_received'] ?? '' ) ) );
 			update_option( AUN_SP_Messages::OPT_SMS_STATUS, sanitize_textarea_field( wp_unslash( $_POST['sms_status'] ?? '' ) ) );
+			// A code SMS without the code is useless: an empty or [otp]-less text goes back to the built-in one.
+			$track_otp = sanitize_textarea_field( wp_unslash( $_POST['sms_track_otp'] ?? '' ) );
+			if ( false !== strpos( $track_otp, '[otp]' ) ) { update_option( AUN_SP_Messages::OPT_SMS_TRACK_OTP, $track_otp ); } else { delete_option( AUN_SP_Messages::OPT_SMS_TRACK_OTP ); }
 			update_option( AUN_SP_Messages::OPT_SMS_PARTS, sanitize_textarea_field( wp_unslash( $_POST['sms_parts'] ?? '' ) ) );
 			update_option( AUN_SP_Messages::OPT_SMS_REJECT, sanitize_textarea_field( wp_unslash( $_POST['sms_reject'] ?? '' ) ) );
 			update_option( AUN_SP_Messages::OPT_SMS_PHOTO, sanitize_textarea_field( wp_unslash( $_POST['sms_photo'] ?? '' ) ) );
@@ -417,6 +423,7 @@ class AUN_SP_Admin {
 		echo '<h2>Customer SMS</h2>';
 		echo '<table class="form-table"><tbody>';
 		echo '<tr><th>Request received</th><td><textarea name="sms_received" rows="2" class="large-text">' . esc_textarea( $received ) . '</textarea><p class="description">Sent automatically the moment a customer submits a request &mdash; gives them their reference number + direct link.</p></td></tr>';
+		echo '<tr><th>Tracking code</th><td><textarea name="sms_track_otp" rows="2" class="large-text">' . esc_textarea( AUN_SP_Messages::sms( AUN_SP_Messages::OPT_SMS_TRACK_OTP ) ) . '</textarea><p class="description">Sent when a customer searches the tracking page by <strong>mobile number</strong>, to prove the number is theirs. <code>[otp]</code> = the 4-digit code (required), <code>[min]</code> = minutes it stays valid. A last line that lets the phone fill the code in is added by itself. Empty it and save to get the built-in text back.</p></td></tr>';
 		echo '<tr><th>Status update</th><td><textarea name="sms_status" rows="2" class="large-text">' . esc_textarea( $status ) . '</textarea><p class="description">Sent when you tick &ldquo;Text the customer&rdquo; and the request as a whole moves <em>without</em> any individual part changing. When a part <em>does</em> move, the Parts update below is sent instead &mdash; it names the part, which is what the customer actually wants to know.</p></td></tr>';
 		echo '<tr><th>Parts update</th><td><textarea name="sms_parts" rows="2" class="large-text">' . esc_textarea( $partsu ) . '</textarea><p class="description">Sent whenever you save a change to any part&rsquo;s status &mdash; this is the everyday update. <code>{changes}</code> lists each changed part and its new stage (e.g. <em>LCD screen: Shipped from the factory &mdash; on its way to Bangladesh</em>). <code>{detail}</code> is the same list with the full explanation of each stage &mdash; clearer, but several times longer, so it costs more SMS parts.</p></td></tr>';
 		echo '<tr><th>Delivered &mdash; job finished</th><td><textarea name="sms_done" rows="2" class="large-text">' . esc_textarea( $smsdone ) . '</textarea><p class="description">Sent <strong>once, when every part has been delivered</strong> and the request becomes Completed &mdash; instead of another &ldquo;update on your request&rdquo; progress text. The default carries <strong>no tracking link</strong>, because there is nothing left to track; <code>{contact}</code> adds your contact line (below), and <code>{track}</code> is still available if you want it.</p></td></tr>';

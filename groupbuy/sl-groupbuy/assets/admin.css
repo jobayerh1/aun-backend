@@ -1,0 +1,29 @@
+/* Group Buy admin */
+.slgb-panel .slgb-help{display:block;color:#646970;font-size:12px;margin-left:0}
+.slgb-tiers{margin:0 12px 6px 162px;border-collapse:collapse;width:calc(100% - 180px);max-width:440px}
+.slgb-tiers th{text-align:left;font-weight:600;color:#50575e;font-size:12px;padding:4px}
+.slgb-tiers td{padding:4px}
+.slgb-tiers input{width:100%}
+.slgb-tiers tbody tr:first-child td:first-child input{border-color:#14514F;box-shadow:0 0 0 1px #14514F}
+.slgb-del{font-size:20px;line-height:1;color:#b32d2e;text-decoration:none}
+.slgb-warn{color:#996800;font-size:12px;padding-left:162px!important}
+.slgb-note{margin:10px 12px;padding:10px 12px;border-left:4px solid #2271b1;background:#f0f6fc}
+.slgb-note--success{border-color:#00a32a;background:#edfaef}
+.slgb-note--failed{border-color:#d63638;background:#fcf0f1}
+.slgb-minibar{height:6px;border-radius:99px;background:#dcdcde;overflow:hidden;width:140px;margin:4px 0}
+.slgb-minibar i{display:block;height:100%;background:#14514F}
+.slgb-stages{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+.slgb-stages span{font-size:11px;padding:3px 7px;border-radius:99px;background:#f0f0f1;color:#50575e;border:1px solid #dcdcde}
+.slgb-stages span.on{background:#14514F;color:#fff;border-color:#14514F}
+.slgb-stages span.done{background:#d7ede0;color:#00692e;border-color:#b8dfc6}
+.slgb-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:16px 0}
+.slgb-card{display:flex;flex-direction:column;gap:2px;padding:14px 16px;background:#fff;border:1px solid #dcdcde;border-radius:8px;text-decoration:none;color:#1d2327}
+.slgb-card b{font-size:26px;color:#14514F}
+.slgb-card--bad b{color:#d63638}
+.slgb-table td{vertical-align:middle}
+.slgb-auto li{margin-bottom:6px;max-width:900px}
+.slgb-ban{border:1px solid #dcdcde;background:#fff;padding:10px 14px 12px;margin:0 0 12px;max-width:900px;border-radius:6px}
+.slgb-ban legend{font-weight:600;padding:0 4px}
+.slgb-ban__row{display:grid;grid-template-columns:140px 1fr 1fr;gap:8px;align-items:center;margin-top:8px}
+.slgb-ban__row span{font-weight:500}
+.slgb-health li{margin-bottom:6px}

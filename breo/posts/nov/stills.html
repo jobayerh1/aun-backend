@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><title>Breo Nov stills</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+  html, body { width: 1080px; height: 1350px; }
+  body.story, body.story html { height: 1920px; }
+  .page { position: absolute; inset: 0; overflow: hidden; }
+  .cream { background: radial-gradient(90% 70% at 50% 40%, #fbf7f1 0%, var(--cream) 55%, var(--sand) 100%); }
+  .night { background: radial-gradient(80% 55% at 50% 45%, #4a2a1c 0%, #2a1d1a 50%, #1b1a1d 100%); color: #fff; }
+  .lg { left: 465px; top: 64px; }
+  .gold { background: linear-gradient(180deg, #fff6e3 0%, #f8cf94 45%, #e8692c 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .foot { left: 0; right: 0; bottom: 46px; text-align: center; font-family: "Nirmala UI"; font-size: 34px; color: var(--muted); }
+  .night .foot { color: #d9c6b6; }
+  .h1 { font-family: "Nirmala UI"; font-weight: 700; line-height: 1.25; }
+  .muted { color: var(--muted); }
+  .tagp { font-family: "Nirmala UI"; font-weight: 700; font-size: 36px; padding: 10px 30px; border-radius: 999px; color: #fff; background: var(--accent); display: inline-block; }
+  .photo { position: absolute; overflow: hidden; border-radius: 36px; box-shadow: 0 30px 60px rgba(90,60,30,.18); }
+  .photo img { width: 100%; height: 100%; object-fit: cover; }
+  .chip { display: inline-block; font-family: "Nirmala UI"; font-weight: 700; font-size: 34px; padding: 10px 26px; border-radius: 999px; background: #fff; box-shadow: 0 8px 20px rgba(90,60,30,.08); }
+  .grid4 { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+  .card { position: relative; border-radius: 30px; background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.14); height: 360px;
+          display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 24px; }
+  .card img { height: 200px; max-width: 80%; object-fit: contain; margin-bottom: 14px; }
+  .card .n { font-weight: 800; font-size: 40px; } .card .p { font-family: "Nirmala UI"; font-weight: 700; font-size: 38px; color: #f8cf94; }
+  .card .no { position: absolute; left: 18px; top: 16px; width: 64px; height: 64px; border-radius: 50%; background: var(--accent); color: #fff;
+              font-family: "Nirmala UI"; font-weight: 700; font-size: 38px; display: flex; align-items: center; justify-content: center; }
+  .bul { font-family: "Nirmala UI"; font-size: 44px; line-height: 1.35; display: flex; gap: 22px; align-items: flex-start; margin-top: 22px; }
+  .bul i { flex: none; width: 52px; height: 52px; border-radius: 50%; background: var(--warm); color: var(--accent); font-style: normal;
+           display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 30px; margin-top: 4px; }
+  .q { font-family: "Nirmala UI"; font-weight: 700; font-size: 86px; line-height: 1.25; }
+  .a { font-family: "Nirmala UI"; font-size: 54px; line-height: 1.45; color: #3d3833; }
+  .qn { font-family: "Breo Sans"; font-weight: 800; font-size: 200px; color: var(--warm); line-height: 1; }
+  .dots { left: 0; right: 0; bottom: 60px; display: flex; justify-content: center; gap: 14px; }
+  .dots span { width: 16px; height: 16px; border-radius: 50%; background: #d9cdbf; } .dots span.on { background: var(--accent); width: 44px; border-radius: 8px; }
+</style></head>
+<body>
+<div id="root"></div>
+<script src="kit.js"></script>
+<script>
+const P = { n6: ['cut-n6', 'Breo N6 mini', 'ঘাড় ও কাঁধের ম্যাসাজার', 8290], p2: ['cut-p2', 'Breo P2', 'ঘাড় ও কোমরের ম্যাসাজ পিলো', 6850],
+            no7: ['cut-no7', 'Breo No.7', 'হিটেড ম্যাসাজ গান', 5950], ske: ['cut-ske', 'Breo See KE', 'চোখের ম্যাসাজার', 4750] };
+const LOGO = (white) => `<img class="abs logo lg ${white ? 'white' : ''}" src="assets/breo-logo.svg">`;
+const FOOT = (t = 'breo.bd · ক্যাশ অন ডেলিভারি · ১ বছরের রিপ্লেসমেন্ট ওয়ারেন্টি') => `<div class="abs foot">${t}</div>`;
+const dots = (n, k) => `<div class="abs dots">${Array.from({ length: n }, (_, i) => `<span class="${i === k ? 'on' : ''}"></span>`).join('')}</div>`;
+
+// ---- B02 chooser carousel (5) ----
+const CH = [['n6', 'ঘাড় আর কাঁধে', 'সারাদিন ল্যাপটপ, মোবাইল আর ঝুঁকে কাজ', ['গলায় পরুন, হাত খালি থাকে', '৪০–৪৫°C উষ্ণ হেড ঘাড়ের গোড়ায়', 'তারবিহীন, চুপচাপ চলে']],
+            ['ske', 'চোখে', 'স্ক্রিনের সামনে লম্বা দিন, রাতে ঘুম আসে না', ['৪৩°C উষ্ণ সেঁক', 'এয়ারব্যাগে চোখের চারপাশে হালকা চাপ', 'ভাঁজ করে ব্যাগে নিন, ২৩২ গ্রাম']],
+            ['p2', 'কোমর আর পিঠে', 'অফিস চেয়ার, জ্যাম, লম্বা সময় বসে থাকা', ['ঘাড়ের নিচে বা কোমরের পেছনে', '৩D নিডিং হেড, ৪৫°C পর্যন্ত উষ্ণতা', 'তারবিহীন, এক চার্জে ~১০০ মিনিট']],
+            ['no7', 'পায়ে আর পেশিতে', 'জিম, ফুটবল, সারাদিন হাঁটাহাঁটি', ['৫ সেকেন্ডে ৪৫°C গরম হেড', 'মিনিটে ২,৮০০ স্ট্রোক, ৩টা হেড', 'মাত্র ৪০৫ গ্রাম, জিম ব্যাগে ধরে']]];
+const S = {};
+S.b02_1 = () => `<div class="page cream">${LOGO()}
+  <div class="abs center h1" style="top:200px;font-size:96px">কোথায় সবচেয়ে<br><span class="acc">ক্লান্ত লাগে?</span></div>
+  <div class="abs center bn muted" style="top:470px;font-size:46px">জায়গা বলুন, আমরা বলি কোন Breo 👉</div>
+  <div class="abs" style="left:60px;right:60px;top:620px;display:flex;justify-content:space-between;align-items:flex-end">
+    ${['n6', 'ske', 'p2', 'no7'].map(k => `<div style="text-align:center;width:230px"><img class="cut" src="assets/${P[k][0]}.png" style="height:${k === 'n6' ? 300 : 210}px;max-width:230px;object-fit:contain">
+      <div class="chip" style="margin-top:22px;font-size:30px">${['ঘাড়-কাঁধ', 'চোখ', 'কোমর-পিঠ', 'পেশি'][['n6', 'ske', 'p2', 'no7'].indexOf(k)]}</div></div>`).join('')}</div>
+  <div class="abs center bn" style="top:1120px;font-size:40px;color:var(--ink)">সোয়াইপ করে দেখুন · সেভ করে রাখুন 🔖</div>${dots(5, 0)}</div>`;
+CH.forEach(([k, where, why, pts], i) => { S['b02_' + (i + 2)] = () => `<div class="page cream">${LOGO()}
+  <div class="abs" style="left:70px;top:170px"><span class="tagp">${BN(i + 1)} · ক্লান্তি যদি ${where}</span></div>
+  <div class="abs bn muted" style="left:70px;right:70px;top:260px;font-size:42px">${why}</div>
+  <img class="abs cut" src="assets/${P[k][0]}.png" style="left:${k === 'n6' ? 340 : 240}px;top:340px;width:${k === 'n6' ? 400 : 600}px;height:430px;object-fit:contain">
+  <div class="abs" style="left:70px;right:70px;top:800px"><div style="font-weight:800;font-size:70px">${P[k][1]} <span class="price acc" style="font-size:54px;margin-left:14px">${tk(P[k][3])}</span></div>
+    ${pts.map(p => `<div class="bul"><i>✓</i><span>${p}</span></div>`).join('')}</div>${dots(5, i + 1)}</div>`; });
+
+// ---- B04 11.11 teaser (night) ----
+S.b04 = () => `<div class="page night">${LOGO(true)}
+  <div class="abs center" style="top:150px"><span class="pill bn" style="font-size:38px;padding:10px 34px;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.28)">কাল থেকে শুরু</span></div>
+  <div class="abs center gold" style="top:220px;font-size:200px;font-weight:850;letter-spacing:-3px">11.11</div>
+  <div class="abs center bn" style="top:440px;font-size:58px;font-weight:700">সব Breo-তে <span class="gold">১০% ছাড়</span></div>
+  <div class="abs center bn" style="top:525px;font-size:42px;color:#f0dccb">১১–১৩ নভেম্বর · মাত্র ৩ দিন</div>
+  <div class="abs grid4" style="left:110px;right:110px;top:610px">${['n6', 'p2', 'no7', 'ske'].map((k, i) => `<div class="card" style="height:280px"><span class="no">${BN(i + 1)}</span>
+    <img class="cut" src="assets/${P[k][0]}.png" style="height:150px"><div class="n">${P[k][1].replace('Breo ', '')}</div></div>`).join('')}</div>
+  <div class="abs center bn" style="top:1235px;font-size:42px;font-weight:700">উইশলিস্টে কোনটা? কমেন্টে নম্বর লিখুন 👇</div></div>`;
+
+// ---- S1 last-day story (1080x1920) ----
+S.s1 = () => `<div class="page night">${LOGO(true).replace('top: 64px', '')}
+  <div class="abs center" style="top:330px"><span class="pill bn" style="font-size:44px;padding:12px 40px;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.28)">11.11 অফার</span></div>
+  <div class="abs center bn gold" style="top:450px;font-size:150px;font-weight:700;line-height:1.15">আজই<br>শেষ দিন!</div>
+  <div class="abs center bn" style="top:850px;font-size:60px;font-weight:700">সব Breo-তে ১০% ছাড়</div>
+  <div class="abs center bn" style="top:950px;font-size:46px;color:#f0dccb">আজ রাত ১২টা পর্যন্ত · কোনো কোড লাগবে না</div>
+  <div class="abs" style="left:80px;right:80px;top:1080px;display:flex;justify-content:space-between;align-items:flex-end">
+    ${['n6', 'p2', 'no7', 'ske'].map(k => `<div style="text-align:center"><img class="cut" src="assets/${P[k][0]}.png" style="height:${k === 'n6' ? 240 : 170}px;max-width:220px;object-fit:contain">
+      <div class="price" style="font-size:40px;margin-top:10px">${tk(Math.round(P[k][3] * .9))}</div></div>`).join('')}</div>
+  <div class="abs center" style="top:1460px"><span class="bn" style="font-size:56px;font-weight:700;padding:24px 70px;border-radius:999px;background:linear-gradient(135deg,#e8692c,#f39a54)">অর্ডার করুন · breo.bd</span></div></div>`;
+
+// ---- B08 See KE screen-time question ----
+S.b08 = () => `<div class="page cream">${LOGO()}
+  <div class="abs center h1" style="top:150px;font-size:66px">আজ কত ঘণ্টা স্ক্রিনে ছিলেন?</div>
+  <div class="abs photo" style="left:70px;right:70px;top:270px;height:660px"><img src="assets/ske-lie.jpg" style="object-position:50% 40%"></div>
+  <div class="abs" style="left:70px;right:70px;top:980px;display:flex;gap:20px;justify-content:center">
+    ${['১ · ৪ ঘণ্টার কম', '২ · ৪–৮ ঘণ্টা', '৩ · ৮+ ঘণ্টা'].map(x => `<span class="chip" style="font-size:32px;white-space:nowrap;padding:10px 22px">${x}</span>`).join('')}</div>
+  <div class="abs center bn" style="top:1090px;font-size:44px;font-weight:700">কমেন্টে নম্বর লিখুন 👇</div>
+  <div class="abs center bn muted" style="top:1160px;font-size:36px">ঘুমের আগে ১০ মিনিট, চোখ বন্ধ, উষ্ণ সেঁক</div>
+  ${FOOT('Breo See KE · ৳৪,৭৫০ · ৪৩°C উষ্ণ সেঁক · breo.bd')}</div>`;
+
+// ---- B10 International Men's Day ----
+S.b10 = () => `<div class="page cream">
+  <div class="abs photo" style="left:0;right:0;top:0;height:880px;border-radius:0"><img src="assets/n6-couple.jpg" style="object-position:50% 30%"></div>
+  <div class="abs" style="left:0;right:0;top:640px;height:240px;background:linear-gradient(180deg,rgba(247,242,235,0),var(--cream))"></div>
+  <img class="abs logo lg" src="assets/breo-logo.svg">
+  <div class="abs center" style="top:800px"><span class="tagp">১৯ নভেম্বর · আন্তর্জাতিক পুরুষ দিবস</span></div>
+  <div class="abs center h1" style="top:900px;font-size:76px">যে মানুষটা কখনো বলে না<br><span class="acc">"আমি ক্লান্ত"</span></div>
+  <div class="abs center bn muted" style="top:1110px;font-size:42px">বাবা, ভাই, স্বামী, বন্ধু — তাদের কাঁধেও একটু আরাম 🤍</div>
+  ${FOOT('Breo N6 mini · ৳৮,২৯০ · breo.bd · ক্যাশ অন ডেলিভারি')}</div>`;
+
+// ---- B12 P2 midweek ----
+S.b12 = () => `<div class="page" style="background:linear-gradient(180deg,#f8ecd2,#f3dcae)">
+  <div class="abs photo" style="left:60px;right:60px;top:60px;height:820px"><img src="assets/p2-g-lift.jpg" style="object-position:50% 35%"></div>
+  <img class="abs logo" src="assets/breo-logo.svg" style="left:860px;top:100px;width:130px">
+  <div class="abs" style="left:80px;right:80px;top:920px">
+    <div class="h1" style="font-size:66px">সপ্তাহের মাঝখানে, <span class="acc">নিজের জন্য একটু সময়</span></div>
+    <div class="bn" style="font-size:42px;margin-top:20px;color:#5a4a3a">সোফায় হেলান দিন, পিঠের পেছনে Breo P2 — বাকিটা ও সামলাবে।</div></div>
+  <div class="abs foot" style="color:#6a5844">Breo P2 · ৳৬,৮৫০ · গ্রে · breo.bd</div></div>`;
+
+// ---- B14 FAQ carousel (6) ----
+const FAQ = [['আসল Breo তো?', 'হ্যাঁ। আমরা Breo-র অথরাইজড ডিস্ট্রিবিউটর। প্রতিটা ডিভাইস অফিশিয়ালি ইমপোর্ট করা, সিল করা অরিজিনাল বক্সে আসে।'],
+             ['ওয়ারেন্টি কেমন?', '১ বছরের রিপ্লেসমেন্ট ওয়ারেন্টি। ম্যানুফ্যাকচারিং ত্রুটি হলে একই মডেলের নতুন ইউনিট। অরিজিনাল বক্সটা রেখে দিন, সিরিয়াল নম্বর ওতেই থাকে।'],
+             ['টাকা দেবো কীভাবে?', 'ক্যাশ অন ডেলিভারি। পণ্য হাতে পেয়ে টাকা দিন।'],
+             ['কতদিনে পাবো?', 'ঢাকায় ২ কার্যদিবস, ঢাকার বাইরে ৪ কার্যদিবস। অর্ডার ট্র্যাক করতে পারবেন breo.bd-তে।'],
+             ['কোনটা নেবো?', 'কোথায় ক্লান্তি লাগে বলুন, আমরা মিলিয়ে দেবো। WhatsApp করুন বা ফোন করুন হটলাইনে: 09638-078888 (শনি–বৃহস্পতি)।']];
+S.b14_1 = () => `<div class="page cream">${LOGO()}
+  <div class="abs photo" style="left:70px;right:70px;top:170px;height:640px"><img src="assets/no7-flatlay.jpg" style="object-position:50% 55%"></div>
+  <div class="abs center h1" style="top:860px;font-size:84px">Breo নিয়ে<br><span class="acc">আপনার ৫টা প্রশ্ন</span></div>
+  <div class="abs center bn muted" style="top:1100px;font-size:40px">সোয়াইপ করুন 👉 উত্তর সব এখানে</div>${dots(6, 0)}</div>`;
+FAQ.forEach(([q, a], i) => { S['b14_' + (i + 2)] = () => `<div class="page cream">${LOGO()}
+  <div class="abs qn" style="left:70px;top:200px">${BN(i + 1)}</div>
+  <div class="abs q" style="left:80px;right:80px;top:440px">${q}</div>
+  <div class="abs" style="left:80px;top:600px;width:120px;height:8px;border-radius:4px;background:var(--accent)"></div>
+  <div class="abs a" style="left:80px;right:80px;top:660px">${a}</div>
+  <div class="abs" style="left:80px;right:80px;bottom:130px;display:flex;justify-content:space-between;align-items:center;border-top:2px solid var(--line);padding-top:30px">
+    <span class="bn" style="font-size:34px;color:var(--muted)">WhatsApp 01993-333497</span><span style="font-size:36px;font-weight:800">breo.bd</span></div>${dots(6, i + 1)}</div>`; });
+
+const key = new URLSearchParams(location.search).get('s') || 'b02_1';
+if (key.startsWith('s1')) { document.body.classList.add('story'); document.documentElement.style.height = '1920px'; document.body.style.height = '1920px'; }
+document.getElementById('root').innerHTML = S[key]();
+</script>
+</body></html>

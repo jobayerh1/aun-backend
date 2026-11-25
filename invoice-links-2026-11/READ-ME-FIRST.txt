@@ -1,0 +1,65 @@
+INVOICE LINKS ON THE BRAND WEBSITES (25 Nov 2026, audited the same day)
+=====================================================================
+Customers' invoice links (order SMS, email, the QR code printed on the invoice, the "Invoice URL"
+button) open on the brand's own website instead of portal.smartliving.com.bd:
+    AUN      https://aun-projector.com.bd/invoice/<code>
+    Kohthai  https://kohthaibd.com/invoice/<code>
+    Breo     https://breo.bd/invoice/<code>
+The invoice looks exactly the same (same layout, logo, QR code), with a "Print / Save PDF" button.
+The ERP's address is not in the link, the address bar, or the page source.
+
+UPDATE (25 Nov, evening): locations are named by their Location ID (AUN / Kohthai / Breo), because every
+Name is "Smart Living Bangladesh". Already uploaded the main zip? Upload + extract only:
+  Downloads\erp-deploy-2026-11-25-invoice-links-UPDATE-location-names.zip   (3 files, commit 141e08c)
+
+FILES
+  ERP       Downloads\erp-deploy-2026-11-25-invoice-links.zip   (commit 141e08c, 10 files, includes the update)
+  Websites  Claude session\slb-invoice-links.zip                 (SLB Invoice Links 1.0.0, the SAME zip on all three sites)
+
+These share no files with the repair zips, so the order between them does not matter.
+Nothing changes for any customer until a location shows "Connected".
+
+STEPS
+ 1. ERP (cPanel File Manager): in the ERP's main folder (the one with app/, routes/), upload the zip,
+    Extract, and allow overwriting.
+    If the file bootstrap/cache/routes-v7.php exists, delete it (there are new pages and a new API route).
+
+ 2. ERP: Settings > Invoice links (new, under Business Locations).
+      Enter the websites:  AUN -> aun-projector.com.bd   Kohthai -> kohthaibd.com   Breo -> breo.bd
+      Press "Save and check the websites". They show red "Not connected" for now (no plugin yet): that is expected.
+      Copy the "ERP address" and the "Key" shown below the table.
+
+ 3. On EACH website:
+      Plugins > Add New > Upload Plugin > slb-invoice-links.zip > Install > Activate
+      Settings > Invoice links > paste the ERP address and the Key > "Save and test the connection"
+      It must say: "Connected. The ERP now sends the invoice links of AUN to this website."
+      (Kohthai / Breo for those sites.) No WP Rocket step: these pages are never cached.
+
+ 4. Back in the ERP, reload Settings > Invoice links: every row is green "Connected", with a
+    "Try it: <latest invoice> on the website" link. Open it: the invoice on the website.
+    Also: print an invoice and scan its QR code; make a test sale and look at the SMS link.
+
+WHAT STAYS THE SAME
+  - Links in SMS already sent and QR codes already printed keep working (the ERP's own page stays).
+  - Staff "Save & Print" / "Update & Print" still open inside the ERP with everything visible.
+  - Serial numbers stay hidden on the website until a payment is recorded, exactly like before.
+  - A location with no website keeps the ERP link.
+  - A Kohthai invoice never opens on the AUN website (and so on): each website shows only its own.
+
+GOOD TO KNOW
+  - Turning the plugin OFF on a website tells the ERP at once: that brand's customers get the ERP link
+    again (so no one gets a link that cannot open). Turning it ON again reconnects it by itself.
+  - Changing a brand's website later (or clearing it) does not break links already sent: the ERP
+    remembers the old website.
+  - "Make a new key" (ERP) means every website needs the new key pasted again (and saved there);
+    until then its invoice links show "The invoice cannot be shown right now". Only do it if the key leaked.
+  - If a website is down, its invoice links do not open until it is back.
+  - If a website says "...its check of this website failed: The website refused the check (HTTP 403)":
+    its firewall (e.g. Cloudflare or a security plugin) blocked the ERP. Allow addresses containing
+    "slb_invoice_check" and save again.
+  - The invoice HEADER is not part of this: AUN invoices still print the Smart Living logo and
+    www.smartliving.com.bd. To print a brand's own logo, make a separate invoice layout and choose it on
+    that business location (Settings > Invoice Settings, Settings > Business Locations; no code needed).
+  - Email notifications that use the {business_logo} tag still load the logo from the ERP address.
+
+PICTURES  previews\  (1-2 the invoice on the website, 3 a wrong link, 4 the ERP settings page, 5 the website settings page)

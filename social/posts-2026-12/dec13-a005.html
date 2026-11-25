@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><title>Dec 13 A005 last T20I</title><link rel="stylesheet" href="aunkit.css">
+<style>.hook { top: 330px !important; } #credit { top: 172px; } .title { font-size: 70px; } #ribbon { font-size: 29px; padding: 9px 26px; }</style></head>
+<body>
+<div class="abs" id="bg"></div>
+<div id="stage"></div>
+<div id="end"></div>
+<div class="abs" id="ribbon"></div>
+<img class="abs" id="logo" src="assets/aun-logo-white.png">
+<div class="abs" id="credit">আসল ভিডিও · AUN A005</div>
+<script>
+// Daily Beetle (Kevin MacLeod) 100.0 BPM, cut from 4.77 s (phase.py best 0); every duration is in beats.
+const CFG = {
+  bpm: 100.0,
+  ribbon: '🏏 বাংলাদেশ vs দক্ষিণ আফ্রিকা · শেষ টি-টোয়েন্টি · সন্ধ্যা ৬:৩০',
+  segs: [
+    { src: 'clips/a005-c1.mp4', in: 0, beats: 4, layout: 'win', zoom: [1.0, 1.08],
+      hook: '<div class="title" style="font-size:92px">আজ টি-টোয়েন্টি<br>সিরিজের <span class="gold">শেষ ম্যাচ</span> 🏏</div>',
+      title: 'সন্ধ্যার খেলা হোক<br>বসার ঘরের দেয়ালে' },
+    { src: 'clips/a005-c2.mp4', in: 0, beats: 4, layout: 'win', zoom: [1.04, 1.12], kick: 'AUN A005', title: 'নেটিভ <span class="gold">Full HD</span> 1080p' },
+    { src: 'clips/a005-c3.mp4', in: 0, beats: 2, layout: 'win', zoom: [1.0, 1.06], title: 'মেঝেতে রাখলেই হলো' },
+    { src: 'clips/a005-c4.mp4', in: 0, beats: 2, layout: 'win', zoom: [1.03, 1.1], title: '<span class="gold">অটো ফোকাস</span><br>+ অটো কিস্টোন' },
+    { src: 'clips/a005-c5.mp4', in: 0, beats: 2, layout: 'win', zoom: [1.0, 1.06], title: 'ছবি নিজেই<br>শার্প আর সোজা' },
+  ],
+  end: { beats: 10, html: `
+    <img src="assets/a005-front.png" data-in="0">
+    <div class="name" data-in="1">AUN <span>A005</span></div>
+    <div class="feat" data-in="2">শর্ট থ্রো · নেটিভ Full HD · অটো ফোকাস<br>মাত্র <b class="gold">৳৯,৯৯০</b></div>
+    <div class="btn" data-in="3">aun-projector.com.bd</div>
+    <div class="fine" data-in="4">১ বছরের অফিসিয়াল ওয়ারেন্টি</div>` }
+};
+</script>
+<script src="aunkit.js"></script>
+</body></html>

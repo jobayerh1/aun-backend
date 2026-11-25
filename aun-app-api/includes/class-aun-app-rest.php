@@ -342,6 +342,20 @@ class AUN_App_REST {
 			'permission_callback' => $auth,
 		) );
 
+		// v1.117: the repair quotation (ERP "Parts needed & quotation"), answered in the app,
+		// and an approved one paid online through the website's repair tracker.
+		register_rest_route( $ns, '/repairs/quote', array(
+			'methods'             => 'POST',
+			'callback'            => array( $this, 'repair_quote' ),
+			'permission_callback' => $auth,
+		) );
+
+		register_rest_route( $ns, '/repairs/pay', array(
+			'methods'             => 'POST',
+			'callback'            => array( $this, 'repair_pay' ),
+			'permission_callback' => $auth,
+		) );
+
 		register_rest_route( $ns, '/me/service-requests', array(
 			'methods'             => 'GET',
 			'callback'            => array( $this, 'my_service_requests' ),
@@ -1111,7 +1125,151 @@ class AUN_App_REST {
 		if ( null === $detail ) {
 			return $this->err( 'not_found', 'That repair was not found on your account.', 404 );
 		}
-		return $this->ok( $detail );
+		return $this->ok( self::with_live_pay( $detail ) );
+	}
+
+	/** The quotation's money as the website counts it now (this site's own orders at once). */
+	private static function with_live_pay( $detail ) {
+		if ( is_array( $detail ) && isset( $detail['erp']['quote'] ) && is_array( $detail['erp']['quote'] ) && class_exists( 'AUN_App_Repair_Quotes' ) ) {
+			$pay = AUN_App_Repair_Quotes::pay_for( $detail['erp'] );
+			if ( is_array( $pay ) ) {
+				$detail['erp']['quote']['pay'] = $pay;
+			}
+		}
+		return $detail;
+	}
+
+	/**
+	 * Approve or decline a repair quotation from the app.
+	 *
+	 * The ERP decides (it is the latest quotation, still waiting, on an open job sheet, and the job
+	 * sheet number + serial belong together); this only proves the repair is the caller's — the
+	 * same rule that lets them open it. The answer is recorded as "via the app".
+	 */
+	public function repair_quote( $request ) {
+		$me = $this->identity();
+		if ( '' === $me['phone'] ) {
+			return $this->err( 'no_phone', 'Your account has no phone number.', 400 );
+		}
+		$decision = (string) $request->get_param( 'decision' );
+		$quote_id = (int) $request->get_param( 'quote' );
+		if ( ! in_array( $decision, array( 'approve', 'decline' ), true ) || $quote_id < 1 ) {
+			return $this->err( 'invalid', 'Invalid request.', 400 );
+		}
+		if ( ! AUN_App_Repair_Quotes::allow( 'answer', $me['user_id'], 10 ) ) {
+			return $this->err( 'rate_limited', 'Too many tries. Please wait a little and try again.', 429 );
+		}
+		$own = AUN_App_Repair_Quotes::own_repair( (string) $request->get_param( 'ref' ), $me['phone'], $me['user_id'] );
+		if ( empty( $own['ok'] ) ) {
+			return $this->err( 'not_found', 'That repair was not found on your account.', 404 );
+		}
+
+		$code = AUN_App_Repair_Quotes::answer( $own['erp'], $quote_id, $decision, (string) $request->get_param( 'reason' ) );
+		$messages = array(
+			'replaced'  => array( 409, 'We have just updated this quotation. Please look at the new one.' ),
+			'already'   => array( 409, 'This quotation was already answered.' ),
+			'closed'    => array( 409, 'This repair is already complete, so the quotation can no longer be answered. Please contact us.' ),
+			'no_quote'  => array( 404, 'There is no quotation on this repair any more.' ),
+			'not_found' => array( 404, 'That repair was not found on your account.' ),
+			'down'      => array( 503, 'We could not save your answer just now. Please try again, or call us.' ),
+		);
+		if ( 'ok' !== $code ) {
+			$m = $messages[ $code ] ?? $messages['down'];
+			// The repair as it is now, so the app can show the new quotation / the answer at once.
+			$extra = array();
+			if ( in_array( $code, array( 'replaced', 'already', 'closed' ), true ) ) {
+				$fresh = AUN_App_Services::repair_detail( (string) $request->get_param( 'ref' ), $me['phone'], $me['user_id'] );
+				if ( $fresh ) {
+					$extra['detail'] = self::with_live_pay( $fresh );
+				}
+			}
+			return $this->err( $code, $m[1], $m[0], $extra );
+		}
+
+		$fresh = AUN_App_Services::repair_detail( (string) $request->get_param( 'ref' ), $me['phone'], $me['user_id'] );
+		return $this->ok( array(
+			'result' => 'ok',
+			'detail' => $fresh ? self::with_live_pay( $fresh ) : null,
+		) );
+	}
+
+	/**
+	 * Start an online payment of an approved repair quotation.
+	 *
+	 * ⚠️ The ORDER is the website repair tracker's (2.6.0+), never made here: one order per job
+	 * sheet, the same checks, the same report to the ERP when the money arrives, the same clean-up.
+	 * Two order makers would be two ledgers. Without that plugin the app offers cash on delivery
+	 * only. The payment page itself is the app's usual one (a direct SSLCommerz session, else the
+	 * website's own pay page without its header), exactly like a spare-parts payment.
+	 */
+	public function repair_pay( $request ) {
+		$me = $this->identity();
+		if ( '' === $me['phone'] ) {
+			return $this->err( 'no_phone', 'Your account has no phone number.', 400 );
+		}
+		$t = AUN_App_Repair_Quotes::tracker();
+		if ( ! $t || ! function_exists( 'wc_get_order' ) ) {
+			return $this->err( 'unavailable', 'Online payment is not available right now. You can pay when you receive your projector.', 503 );
+		}
+		if ( ! AUN_App_Repair_Quotes::allow( 'pay', $me['user_id'], 15 ) ) {
+			return $this->err( 'rate_limited', 'Too many tries. Please wait a little and try again.', 429 );
+		}
+		$own = AUN_App_Repair_Quotes::own_repair( (string) $request->get_param( 'ref' ), $me['phone'], $me['user_id'] );
+		if ( empty( $own['ok'] ) ) {
+			return $this->err( 'not_found', 'That repair was not found on your account.', 404 );
+		}
+		$address = $request->get_param( 'address' );
+		$address = is_array( $address ) ? $address : array();
+		$lang    = (string) $request->get_param( 'lang' );
+		$lang    = in_array( $lang, array( 'bn', 'en' ), true ) ? $lang : $this->app_lang( $request );
+
+		// Other plugins hook order creation and assume a front-end request (see parts_pay).
+		AUN_App_Services::ensure_wc_context();
+		$made  = array();
+		$watch = static function ( $new_id ) use ( &$made ) {
+			$made[] = (int) $new_id;
+		};
+		add_action( 'woocommerce_new_order', $watch, 1 );
+		try {
+			$res = $t->app_pay( (string) $own['erp']['job_sheet_no'], (string) $own['erp']['serial_number'], $address, $lang );
+		} catch ( Throwable $e ) {
+			$res = array( 'ok' => false, 'code' => 'pay_failed' );
+			error_log( 'AUN APP API: repair payment order failed for ' . $own['erp']['job_sheet_no'] . ' — ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine() );
+		}
+		remove_action( 'woocommerce_new_order', $watch, 1 );
+
+		if ( empty( $res['ok'] ) || ! ( $res['order'] ?? null ) instanceof WC_Order ) {
+			self::discard_empty_orders( $made );
+			$code     = (string) ( $res['code'] ?? 'pay_failed' );
+			$messages = array(
+				'pay_off'      => array( 'unavailable', 503, 'Online payment is not available for this repair right now. You can pay when you receive your projector.' ),
+				'pay_address'  => array( 'address', 400, 'Please enter your name, a valid mobile number, the full address and the district.' ),
+				'pay_busy'     => array( 'busy', 409, 'Your payment is already being prepared. Please wait a few seconds and try again.' ),
+				'pay_closed'   => array( 'closed', 409, 'This repair is already complete, so it can no longer be paid online. Please contact us.' ),
+				'pay_paid'     => array( 'already_paid', 409, 'This repair is already paid. Thank you!' ),
+				'pay_checking' => array( 'checking', 409, 'Your payment is being checked. Please wait before paying again.' ),
+				'not_found'    => array( 'not_found', 404, 'That repair was not found on your account.' ),
+				'down'         => array( 'down', 503, 'Our repair system is not answering right now. Please try again in a few minutes.' ),
+				'pay_failed'   => array( 'order_failed', 503, 'We could not open the payment page. Please try again, or pay when you receive your projector.' ),
+			);
+			$m = $messages[ $code ] ?? $messages['pay_failed'];
+			return $this->err( $m[0], $m[2], $m[1] );
+		}
+
+		$order = $res['order'];
+		$job   = (string) $own['erp']['job_sheet_no'];
+		$out   = array( 'total' => number_format( (float) $order->get_total(), 2, '.', '' ), 'number' => (string) $order->get_order_number() );
+		if ( class_exists( 'AUN_App_SSLCommerz' ) && AUN_App_SSLCommerz::available() ) {
+			$url = AUN_App_SSLCommerz::create_session( $order, $job, 'Projector repair ' . $job );
+			if ( ! is_wp_error( $url ) ) {
+				return $this->ok( $out + array( 'pay_url' => $url, 'direct' => true ) );
+			}
+			error_log( 'AUN APP API: SSLCommerz session failed for repair ' . $job . ', using the pay page — ' . $url->get_error_message() );
+		}
+		return $this->ok( $out + array(
+			'pay_url' => add_query_arg( 'aun_app', '1', $order->get_checkout_payment_url() ),
+			'direct'  => false,
+		) );
 	}
 
 	/**
@@ -2729,6 +2887,11 @@ class AUN_App_REST {
 			$dirs['subdir'] = $sub;
 			return $dirs;
 		};
+
+		// A name nobody can guess: an invoice carries the customer's name, number and
+		// address, and a phone camera's name (IMG_20261104_153012.jpg) is a timestamp.
+		$ext          = strtolower( pathinfo( (string) $file['name'], PATHINFO_EXTENSION ) );
+		$file['name'] = 'invoice-' . wp_generate_password( 20, false, false ) . ( '' !== $ext ? '.' . $ext : '' );
 
 		add_filter( 'upload_dir', $subdir_filter );
 		$result = wp_handle_sideload(

@@ -77,14 +77,13 @@ class AUN_SP_Tracking {
 		<div class="aun-sp aun-sp-track lang-<?php echo esc_attr( $lang ); ?>" data-no-translation data-lang="<?php echo esc_attr( $lang ); ?>" data-ajax="<?php echo $ajax; ?>" data-nonce="<?php echo esc_attr( $nonce ); ?>" data-i18n="<?php echo esc_attr( wp_json_encode( AUN_SP_I18N::js_track_payload() ) ); ?>">
 			<div class="aun-sp-find-step">
 				<h3 class="aun-sp-h"><?php echo self::t( 'Track your spare-part request', 'আপনার পার্টস অনুরোধ ট্র্যাক করুন' ); ?></h3>
-				<div class="aun-sp-tabs">
-					<button type="button" class="aun-sp-ttab is-active" data-tb="ref"><?php echo self::t( 'Reference (SP-…)', 'রেফারেন্স (SP-…)' ); ?></button>
-					<button type="button" class="aun-sp-ttab" data-tb="phone"><?php echo self::t( 'Phone number', 'ফোন নম্বর' ); ?></button>
-				</div>
+				<?php /* 0.52.0: one box, like the request form and the repair tracker. The server
+				         works out whether it is an SP- reference or a mobile number. */ ?>
 				<div class="aun-sp-find-row">
-					<input type="text" class="aun-sp-tq" autocomplete="off" placeholder="SP-2026-0001">
+					<input type="text" class="aun-sp-tq" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" aria-label="<?php echo esc_attr( self::t( 'SP- reference or mobile number', 'SP- রেফারেন্স বা মোবাইল নম্বর' ) ); ?>" placeholder="<?php echo esc_attr( self::t( 'SP- reference or mobile number', 'SP- রেফারেন্স বা মোবাইল নম্বর' ) ); ?>">
 					<button type="button" class="aun-sp-btn aun-sp-track-btn"><?php echo self::t( 'Track', 'ট্র্যাক' ); ?></button>
 				</div>
+				<p class="aun-sp-hint aun-sp-track-help"><?php echo self::t( 'Your SP- reference is in the SMS we sent you. Your mobile number works too: we send a short code to confirm it is yours.', 'SP- রেফারেন্সটি আমাদের পাঠানো SMS-এ আছে। মোবাইল নম্বর দিয়েও খোঁজা যায়: নম্বরটি আপনার কি না নিশ্চিত করতে আমরা একটি ছোট কোড পাঠাই।' ); ?></p>
 				<p class="aun-sp-msg aun-sp-track-msg" role="status"></p>
 			</div>
 			<div class="aun-sp-track-results"></div>
@@ -111,12 +110,53 @@ class AUN_SP_Tracking {
 		$t_req  = AUN_SP_Install::table( 'requests' );
 		$t_item = AUN_SP_Install::table( 'request_items' );
 
+		// One box since 0.52.0: a mobile number is recognised by its shape, anything
+		// else is a reference. (Pages cached with the old tabs still send 'by'.)
+		$local = self::local_phone( $query );
+		$by    = ( '' !== $local && 0 !== stripos( trim( $query ), 'SP' ) ) ? 'phone' : 'ref';
+		$token = '';
+
 		if ( 'phone' === $by ) {
 			// Match any stored format — app-created requests hold 8801XXXXXXXXX while
 			// the web form stores 01XXXXXXXXX (see aun_sp_phone_where()).
 			$reqs = $wpdb->get_results(
-				"SELECT * FROM $t_req WHERE " . aun_sp_phone_where( 'phone_current', $query ) . " ORDER BY created_at DESC LIMIT 20"
+				"SELECT * FROM $t_req WHERE " . aun_sp_phone_where( 'phone_current', $local ) . " ORDER BY created_at DESC LIMIT 20"
 			);
+			/*
+			 * A mobile number alone used to list every request of that number, and a
+			 * reference is all it takes to approve or decline a quote, start a payment
+			 * or replace a photo: knowing someone's number was enough to act for them
+			 * (dealers' numbers are on the website). Now the number must receive a code.
+			 * Sent only when the number HAS a request, and remembered on the phone.
+			 */
+			if ( ! empty( $reqs ) && self::otp_on() && ! self::phone_remembered( $local, wp_unslash( $_POST['tok'] ?? '' ) ) ) {
+				$otp = preg_replace( '/\D+/', '', strtr( sanitize_text_field( wp_unslash( $_POST['otp'] ?? '' ) ), array( '০' => '0', '১' => '1', '২' => '2', '৩' => '3', '৪' => '4', '৫' => '5', '৬' => '6', '৭' => '7', '৮' => '8', '৯' => '9' ) ) );
+				if ( '' !== $otp ) {
+					$v = AUN_App_OTP::verify( '88' . $local, $otp, 'parts' );
+					if ( empty( $v['ok'] ) ) {
+						$map = array( 'mismatch' => 'otp_wrong', 'expired' => 'otp_expired', 'no_otp' => 'otp_expired', 'locked' => 'otp_locked' );
+						wp_send_json_error( array( 'code' => $map[ $v['code'] ?? '' ] ?? 'otp_wrong', 'message' => 'That code is not right.' ) );
+					}
+					$token = self::phone_token( $local );
+				} else {
+					if ( ! $this->rate_ok( 'trackotp', 4 ) ) {
+						wp_send_json_error( array( 'code' => 'otp_limit', 'message' => AUN_SP_I18N::msg( 'srv_rate_limited' ) ), 429 );
+					}
+					$s = self::otp_send( $local );
+					if ( ! empty( $s['ok'] ) || 'resend_wait' === ( $s['code'] ?? '' ) ) {
+						$cfg  = aun_app_api_otp_settings();
+						$data = array(
+							'code' => 'otp_sent', 'phone' => $local, 'length' => ! empty( $s['dev_otp'] ) ? strlen( (string) $s['dev_otp'] ) : 4,
+							'resend_wait' => (int) ( $s['resend_wait'] ?? ( $cfg['resend_wait'] ?? 30 ) ),
+							// Shown only by a page cached before 0.52.0, whose script has no code box.
+							'message' => 'Please reload this page, then search again.',
+						);
+						if ( ! empty( $s['dev_otp'] ) ) { $data['dev_otp'] = (string) $s['dev_otp']; }   // test sites only
+						wp_send_json_error( $data );
+					}
+					wp_send_json_error( array( 'code' => 'rate_limited' === ( $s['code'] ?? '' ) ? 'otp_limit' : 'otp_failed', 'message' => 'We could not send the SMS.' ) );
+				}
+			}
 		} else {
 			$reqs = $wpdb->get_results( $wpdb->prepare(
 				"SELECT * FROM $t_req WHERE ref = %s LIMIT 1",
@@ -294,7 +334,7 @@ class AUN_SP_Tracking {
 			);
 		}
 
-		wp_send_json_success( array( 'requests' => $out ) );
+		wp_send_json_success( '' !== $token ? array( 'requests' => $out, 'token' => $token ) : array( 'requests' => $out ) );
 	}
 
 	public function ajax_reupload() {
@@ -586,6 +626,55 @@ class AUN_SP_Tracking {
 	}
 
 	/* --------------------------------------------------------------------- Helpers */
+
+	/* ---- A mobile-number search: SMS code + "remembered on this phone" (0.52.0) ---- */
+
+	/** 01XXXXXXXXX from any spelling of a Bangladeshi mobile number, or ''. */
+	public static function local_phone( $raw ) {
+		$d = preg_replace( '/\D+/', '', strtr( (string) $raw, array( '০' => '0', '১' => '1', '২' => '2', '৩' => '3', '৪' => '4', '৫' => '5', '৬' => '6', '৭' => '7', '৮' => '8', '৯' => '9' ) ) );
+		if ( 0 === strpos( $d, '880' ) ) { $d = substr( $d, 2 ); } elseif ( 10 === strlen( $d ) && '1' === $d[0] ) { $d = '0' . $d; }
+		return preg_match( '/^01[3-9]\d{8}$/', $d ) ? $d : '';
+	}
+
+	/** Codes come from the AUN App API plugin; without it the search works as before. */
+	private static function otp_on() {
+		return class_exists( 'AUN_App_OTP' ) && function_exists( 'aun_app_api_otp_settings' );
+	}
+
+	private static function phone_token( $local ) {
+		$payload = 'p|' . $local . '|' . ( time() + 30 * DAY_IN_SECONDS );
+		return rtrim( strtr( base64_encode( $payload ), '+/', '-_' ), '=' ) . '.' . substr( hash_hmac( 'sha256', $payload, wp_salt( 'auth' ) . '|aun-sp-track' ), 0, 32 );
+	}
+
+	/** True when the browser holds a live token for this number ($raw = JSON list of tokens). */
+	private static function phone_remembered( $local, $raw ) {
+		$list = json_decode( (string) $raw, true );
+		foreach ( array_slice( is_array( $list ) ? $list : array(), 0, 8 ) as $t ) {
+			if ( ! is_string( $t ) || ! preg_match( '/^([A-Za-z0-9_\-]{4,120})\.([a-f0-9]{32})$/', $t, $m ) ) { continue; }
+			$payload = (string) base64_decode( strtr( $m[1], '-_', '+/' ) );
+			if ( ! hash_equals( substr( hash_hmac( 'sha256', $payload, wp_salt( 'auth' ) . '|aun-sp-track' ), 0, 32 ), $m[2] ) ) { continue; }
+			$p = explode( '|', $payload );
+			if ( 3 === count( $p ) && 'p' === $p[0] && $p[1] === $local && (int) $p[2] >= time() ) { return true; }
+		}
+		return false;
+	}
+
+	/** Always 4 digits, your own wording (Messages), plus the line a phone needs to fill the code in. */
+	private static function otp_send( $local ) {
+		$tpl = function ( $v ) {
+			$v    = is_array( $v ) ? $v : array();
+			$text = AUN_SP_Messages::sms( AUN_SP_Messages::OPT_SMS_TRACK_OTP );
+			if ( false === strpos( $text, '[otp]' ) ) { $d = AUN_SP_Messages::sms_defaults(); $text = $d[ AUN_SP_Messages::OPT_SMS_TRACK_OTP ]; }
+			$v['sms_template'] = $text . "\n\n@" . (string) wp_parse_url( home_url(), PHP_URL_HOST ) . ' #[otp]';
+			$v['otp_length']   = 4;
+			return $v;
+		};
+		$opt = defined( 'AUN_APP_OTP_OPTION' ) ? AUN_APP_OTP_OPTION : '';
+		if ( '' !== $opt ) { add_filter( 'option_' . $opt, $tpl, 99 ); add_filter( 'default_option_' . $opt, $tpl, 99 ); }
+		$r = AUN_App_OTP::request( '88' . $local, '', 'parts' );
+		if ( '' !== $opt ) { remove_filter( 'option_' . $opt, $tpl, 99 ); remove_filter( 'default_option_' . $opt, $tpl, 99 ); }
+		return is_array( $r ) ? $r : array( 'ok' => false, 'code' => 'failed' );
+	}
 
 	private function check_nonce() {
 		if ( ! wp_verify_nonce( $_POST['_nonce'] ?? '', 'aun_sp_public' ) ) {

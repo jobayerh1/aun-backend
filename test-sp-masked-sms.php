@@ -47,7 +47,7 @@ update_option( $M::OPT_SMS_QUOTE, 'MY OWN QUOTE WORDING {ref} {track}' ); // an 
 update_option( 'aun_sp_db_version', '12' );
 AUN_SP_Install::activate();
 $d = $M::sms_defaults();
-ok( '13' === get_option( 'aun_sp_db_version' ), 'the migration ran (DB version 13)' );
+ok( (int) get_option( 'aun_sp_db_version' ) >= 13, 'the migration ran (DB version 13 or later)' );
 ok( get_option( $M::OPT_SMS_REMIND2 ) === $d[ $M::OPT_SMS_REMIND2 ], 'final reminder -> new wording' );
 ok( get_option( $M::OPT_SMS_RECEIVED ) === $d[ $M::OPT_SMS_RECEIVED ], 'request received -> new wording' );
 ok( get_option( $M::OPT_SMS_REJECT ) === $d[ $M::OPT_SMS_REJECT ], 'rejection -> new wording' );

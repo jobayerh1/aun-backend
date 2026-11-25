@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><title>Breo N6 mini four areas</title>
+<link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="clipkit.css"></head>
+<body class="night">
+<div class="abs" id="bg"></div><img class="abs logo white" id="logo" src="assets/breo-logo.svg">
+<div class="abs" id="hook"></div><div class="abs" id="ribbon"></div>
+<div class="abs" id="stage" style="inset:0"></div><div id="end"></div>
+<script src="kit.js"></script>
+<script>
+// factory film: full shots zoom 1.45 from the top edge (crops the burned-in captions); quadrant shots are shown whole
+const Z = { h: 562, zoom: [1.45, 1.52], origin: '50% 0%' }, Q = { h: 562, zoom: [1.0, 1.05] };
+const CFG = {
+  bpm: 95.05,
+  hook: 'নাম "নেক ম্যাসাজার"…<br>কিন্তু কাজ আরও বেশি 👀',
+  segs: [
+    { src: 'clips/n6-rotate.mp4', in: 0.45, beats: 3, ...Z, title: 'Breo N6 mini', sub: 'দেখতে ছোট, ভেতরে অনেক কিছু' },
+    { src: 'clips/n6-tech.mp4', in: 0, beats: 3, ...Z, title: 'হল-ইফেক্ট সেন্সর', sub: 'শরীরের মাপ বুঝে চাপ ঠিক করে নেয়' },
+    { src: 'clips/n6-explode.mp4', in: 0, beats: 3, ...Z, title: 'নিখুঁত গিয়ার কোর', sub: 'হাতের ম্যাসাজের ছন্দে চলে' },
+    { src: 'clips/n6-q-neck.mp4', in: 0.3, beats: 2, ...Q, kick: '১', title: 'ঘাড় ও কাঁধ' },
+    { src: 'clips/n6-q-back.mp4', in: 0.3, beats: 2, ...Q, kick: '২', title: 'পিঠ' },
+    { src: 'clips/n6-q-thigh.mp4', in: 0.3, beats: 2, ...Q, kick: '৩', title: 'উরু' },
+    { src: 'clips/n6-q-calf.mp4', in: 0.3, beats: 2, ...Q, kick: '৪', title: 'পায়ের পেছনে (কাফ)' },
+  ],
+  end: { beats: 6, html: `<img class="hero cut" data-in="0" src="assets/cut-n6.png" style="height:500px">
+    <div class="name bn" data-in="0.5" style="font-size:78px">এক ম্যাসাজার, ৪ জায়গায়</div>
+    <div class="feat" data-in="1">Breo N6 mini · উষ্ণ নিডিং · তারবিহীন</div>
+    <div class="pr" data-in="1.5">৳৮,২৯০</div>
+    <div class="btn" data-in="2">অর্ডার করুন · breo.bd</div>
+    <div class="fine" data-in="2.5">১ বছরের রিপ্লেসমেন্ট ওয়ারেন্টি · ক্যাশ অন ডেলিভারি</div>` },
+};
+</script>
+<script src="clipkit.js"></script>
+</body></html>

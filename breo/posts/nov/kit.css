@@ -1,0 +1,19 @@
+/* Breo Bangladesh social kit — Nov 2026. Palette from breo-bd-store (breo.css). */
+@font-face { font-family: "Breo Sans"; src: url("assets/noto-sans-display-latin.woff2") format("woff2"); font-weight: 100 900; }
+:root {
+  --ink: #1c1c1c; --night: #1b1a1d; --cream: #f7f2eb; --sand: #efe6da; --warm: #f5e2cb; --line: #e8e2da;
+  --muted: #6f6a63; --accent: #e8692c; --accent2: #f39a54; --gold: #f2c27b;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { overflow: hidden; }
+body { font-family: "Breo Sans", "Nirmala UI", sans-serif; color: var(--ink); background: var(--cream); position: relative; }
+.bn { font-family: "Nirmala UI", "Breo Sans", sans-serif; }
+.abs { position: absolute; }
+.center { left: 60px; right: 60px; text-align: center; }
+.acc { color: var(--accent); }
+.logo { width: 150px; height: 53px; }
+.logo.white { filter: invert(1); }
+.pill { display: inline-block; font-family: "Nirmala UI"; font-weight: 700; border-radius: 999px; }
+.price { font-family: "Nirmala UI"; font-weight: 700; }
+.cut { filter: drop-shadow(0 30px 40px rgba(60, 40, 20, .22)); }
+.night .cut { filter: drop-shadow(0 30px 50px rgba(0, 0, 0, .55)); }

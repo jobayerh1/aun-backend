@@ -73,3 +73,10 @@ aunstore/projector picture/
 romantic/
 *.tflite
 *.pma
+
+# ── Owner rule (2026-11-25): never upload these projects to GitHub ─────────
+palltheme-project/
+dserver-project/
+personal/
+*relationship*closure*
+*closure*plan*

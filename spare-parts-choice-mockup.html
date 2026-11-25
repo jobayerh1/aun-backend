@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spare parts choice mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#0188fe;--blue-d:#0166c8;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--bg:#f6f8fb;--ok:#16a34a}
+*{box-sizing:border-box}
+body{margin:0;background:#eef2f7;font-family:Lato,sans-serif;color:var(--ink)}
+.wrap{max-width:1100px;margin:0 auto;padding:28px 20px 60px}
+.label{display:flex;align-items:center;gap:10px;margin:34px 0 12px;font-size:20px;font-weight:900}
+.label small{font-size:14px;font-weight:700;color:var(--muted)}
+.tag{font-size:12px;font-weight:900;letter-spacing:.4px;padding:4px 10px;border-radius:999px;background:#fee2e2;color:#991b1b}
+.tag.rec{background:#dcfce7;color:#166534}
+.tag.alt{background:#e0e7ff;color:#3730a3}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:28px 36px}
+.found{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px 24px;margin-bottom:22px}
+.found-h{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:900;color:var(--ok)}
+.found-h .ck{width:30px;height:30px;border-radius:50%;background:var(--ok);color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px}
+.found-row{display:flex;gap:40px;margin-top:10px;font-size:15px}
+.found-row b{display:block;font-size:17px;margin-top:2px}
+.found-row span{color:var(--muted);font-size:12.5px;letter-spacing:.5px}
+.pill-ok{display:inline-block;margin-top:4px;padding:4px 12px;border-radius:999px;background:#dcfce7;color:#15803d;font-weight:900;font-size:15px}
+.found p{margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:15px}
+.ic{flex:0 0 46px;width:46px;height:46px;border-radius:13px;background:rgba(1,136,254,.10);color:var(--blue);display:flex;align-items:center;justify-content:center}
+.ic svg{width:24px;height:24px}
+.t{font-size:17px;font-weight:900;color:var(--ink)}
+.d{font-size:14px;color:var(--muted);line-height:1.5;margin-top:3px}
+/* NOW (as on the site today, incl. the theme's capital-letters bug) */
+.now-h{font-size:16px;font-weight:900;margin-bottom:12px}
+.now-cards{display:flex;gap:14px}
+.now-card{flex:1;border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:9px}
+.now-card.caps .t,.now-card.caps .d{text-transform:uppercase;letter-spacing:.3px}
+/* A: action rows */
+.step{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:900;letter-spacing:.5px;text-transform:uppercase;color:var(--blue-d);background:rgba(1,136,254,.08);border:1px solid rgba(1,136,254,.2);border-radius:999px;padding:5px 12px;margin-bottom:8px}
+.q{font-size:21px;font-weight:900;margin:0 0 4px}
+.qs{font-size:14.5px;color:var(--muted);margin:0 0 16px}
+.rows{display:grid;gap:12px}
+.row{display:flex;align-items:center;gap:16px;padding:18px 20px;border:1.5px solid var(--line);border-radius:14px;background:#fff;cursor:pointer}
+.row .txt{flex:1;min-width:0}
+.row .go{flex:0 0 40px;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);color:var(--blue);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900}
+.row.primary{border:2px solid var(--blue);background:rgba(1,136,254,.04)}
+.row.primary .go{background:var(--blue);border-color:var(--blue);color:#fff}
+.badge{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#dcfce7;color:#166534;font-size:11.5px;font-weight:900;vertical-align:2px}
+/* B: cards with a real button */
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{display:flex;flex-direction:column;gap:10px;padding:20px;border:1.5px solid var(--line);border-radius:14px;background:#fff}
+.card.primary{border:2px solid var(--blue)}
+.card .sp{flex:1}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:48px;border-radius:10px;font-weight:900;font-size:16px;margin-top:6px}
+.btn.solid{background:var(--blue);color:#fff}
+.btn.ghost{border:1.5px solid var(--blue);color:var(--blue-d);background:#fff}
+/* C: pick one, then continue */
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.opt{position:relative;display:flex;gap:14px;align-items:flex-start;padding:18px 20px;border:1.5px solid var(--line);border-radius:14px;background:#fff}
+.opt .radio{position:absolute;top:16px;right:16px;width:22px;height:22px;border-radius:50%;border:2px solid #cbd5e1}
+.opt.on{border:2px solid var(--blue);background:rgba(1,136,254,.04)}
+.opt.on .radio{border-color:var(--blue);box-shadow:inset 0 0 0 4px #fff;background:var(--blue)}
+.opt .txt{padding-right:26px}
+.cont{margin-top:16px;height:50px;border-radius:10px;background:var(--blue);color:#fff;font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center}
+.hand{position:absolute;right:56px;bottom:-10px;font-size:13px;font-weight:900;color:var(--blue-d)}
+@media (max-width:600px){
+  .wrap{padding:16px 12px 40px}.panel{padding:18px 16px}.found{padding:14px 16px}.found-row{gap:22px}
+  .now-cards,.cards,.pick{display:grid;grid-template-columns:1fr}.q{font-size:19px}
+  .row{padding:15px 14px;gap:12px}.ic{flex-basis:42px;width:42px;height:42px}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="all">
+
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="chip" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></g></symbol>
+ <symbol id="truck" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v9H3z"/><path d="M14 9h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></g></symbol>
+</svg>
+
+<section id="now">
+<div class="label"><span class="tag">NOW</span> Today on the site <small>looks like information, not a choice</small></div>
+<div class="panel">
+  <div class="found"><div class="found-h"><span class="ck">✓</span> We found your projector</div>
+    <div class="found-row"><div><span>DEVICE MODEL</span><b>AKEY9S Projector</b></div><div><span>WARRANTY</span><br><span class="pill-ok">Yes — in warranty</span></div></div>
+    <p>This projector was sold through a dealer, so we need your own details below.</p></div>
+  <div class="now-h">What would you like to do?</div>
+  <div class="now-cards">
+    <div class="now-card caps"><div class="ic"><svg><use href="#chip"/></svg></div><div class="t">I need a spare part</div><div class="d">Keep your projector — we ship you the part.</div></div>
+    <div class="now-card"><div class="ic"><svg><use href="#truck"/></svg></div><div class="t">Send my projector for service</div><div class="d">Not sure what’s wrong? We diagnose and repair it.</div></div>
+  </div>
+</div>
+</section>
+
+<section id="a">
+<div class="label"><span class="tag rec">A · RECOMMENDED</span> Tap rows with an arrow <small>like a banking app menu</small></div>
+<div class="panel">
+  <div class="found"><div class="found-h"><span class="ck">✓</span> We found your projector</div>
+    <div class="found-row"><div><span>DEVICE MODEL</span><b>AKEY9S Projector</b></div><div><span>WARRANTY</span><br><span class="pill-ok">Yes — in warranty</span></div></div></div>
+  <div class="step">Step 2 of 3</div>
+  <div class="q">What do you need?</div>
+  <p class="qs">Tap one to continue.</p>
+  <div class="rows">
+    <div class="row primary"><div class="ic"><svg><use href="#chip"/></svg></div><div class="txt"><div class="t">I need a spare part</div><div class="d">You know what’s broken. Keep your projector, we ship you the part.</div></div><div class="go">→</div></div>
+    <div class="row"><div class="ic"><svg><use href="#truck"/></svg></div><div class="txt"><div class="t">Send my projector for service</div><div class="d">Not sure what’s wrong? We diagnose and repair it.</div></div><div class="go">→</div></div>
+  </div>
+</div>
+</section>
+
+<section id="b">
+<div class="label"><span class="tag alt">B</span> Cards with a real button <small>the most obvious, a little heavier</small></div>
+<div class="panel">
+  <div class="found"><div class="found-h"><span class="ck">✓</span> We found your projector</div>
+    <div class="found-row"><div><span>DEVICE MODEL</span><b>AKEY9S Projector</b></div><div><span>WARRANTY</span><br><span class="pill-ok">Yes — in warranty</span></div></div></div>
+  <div class="step">Step 2 of 3</div>
+  <div class="q">What do you need?</div>
+  <p class="qs">Choose one.</p>
+  <div class="cards">
+    <div class="card primary"><div class="ic"><svg><use href="#chip"/></svg></div><div class="t">I need a spare part</div><div class="d sp">You know what’s broken. Keep your projector, we ship you the part.</div><div class="btn solid">Request a part →</div></div>
+    <div class="card"><div class="ic"><svg><use href="#truck"/></svg></div><div class="t">Send my projector for service</div><div class="d sp">Not sure what’s wrong? We diagnose and repair it.</div><div class="btn ghost">Book a service →</div></div>
+  </div>
+</div>
+</section>
+
+<section id="c">
+<div class="label"><span class="tag alt">C</span> Pick one, then Continue <small>familiar from forms, but one extra tap</small></div>
+<div class="panel">
+  <div class="found"><div class="found-h"><span class="ck">✓</span> We found your projector</div>
+    <div class="found-row"><div><span>DEVICE MODEL</span><b>AKEY9S Projector</b></div><div><span>WARRANTY</span><br><span class="pill-ok">Yes — in warranty</span></div></div></div>
+  <div class="step">Step 2 of 3</div>
+  <div class="q">What do you need?</div>
+  <p class="qs">Choose one, then press Continue.</p>
+  <div class="pick">
+    <div class="opt on"><div class="ic"><svg><use href="#chip"/></svg></div><div class="txt"><div class="t">I need a spare part</div><div class="d">Keep your projector, we ship you the part.</div></div><span class="radio"></span></div>
+    <div class="opt"><div class="ic"><svg><use href="#truck"/></svg></div><div class="txt"><div class="t">Send my projector for service</div><div class="d">We diagnose and repair it.</div></div><span class="radio"></span></div>
+  </div>
+  <div class="cont">Continue →</div>
+</div>
+</section>
+
+</div>
+</body>
+</html>

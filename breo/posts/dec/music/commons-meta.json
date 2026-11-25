@@ -1,0 +1,30 @@
+{
+ "monkeys-spinning-monkeys.mp3": {
+  "title": "Monkeys Spinning Monkeys",
+  "commons_file": "File:Kevin MacLeod ~ Monkeys Spinning Monkeys.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Kevin_MacLeod_~_Monkeys_Spinning_Monkeys.ogg",
+  "license": "CC BY 4.0",
+  "artist": "Kevin MacLeod"
+ },
+ "pamgaea.mp3": {
+  "title": "Pamgaea",
+  "commons_file": "File:Pamgaea (ISRC USUAN1300036).mp3",
+  "page": "https://commons.wikimedia.org/wiki/File:Pamgaea_(ISRC_USUAN1300036).mp3",
+  "license": "CC BY 3.0",
+  "artist": "Kevin MacLeod"
+ },
+ "fluffing-a-duck.mp3": {
+  "title": "Fluffing a Duck",
+  "commons_file": "File:Fluffing a Duck (ISRC USUAN1100768).mp3",
+  "page": "https://commons.wikimedia.org/wiki/File:Fluffing_a_Duck_(ISRC_USUAN1100768).mp3",
+  "license": "CC BY 3.0",
+  "artist": "Kevin MacLeod"
+ },
+ "investigations.mp3": {
+  "title": "Investigations",
+  "commons_file": "File:Investigations (ISRC USUAN1100646).mp3",
+  "page": "https://commons.wikimedia.org/wiki/File:Investigations_(ISRC_USUAN1100646).mp3",
+  "license": "CC BY 3.0",
+  "artist": "Kevin MacLeod"
+ }
+}

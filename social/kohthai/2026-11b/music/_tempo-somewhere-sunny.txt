@@ -1,0 +1,5 @@
+bpm 109.05 phase 0.410s score 71.1
+bpm 108.95 phase 0.400s score 69.8
+bpm 109.00 phase 0.400s score 69.2
+bpm 109.10 phase 0.410s score 67.5
+bpm 109.00 phase 0.410s score 65.0

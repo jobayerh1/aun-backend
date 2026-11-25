@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><title>Nov 25 A004 Pro real colours</title><link rel="stylesheet" href="aunkit.css">
+<style>.hook { top: 300px !important; } #credit { top: 172px; } .title { font-size: 70px; }</style></head>
+<body>
+<div class="abs" id="bg"></div>
+<div id="stage"></div>
+<div id="end"></div>
+<div class="abs" id="ribbon"></div>
+<img class="abs" id="logo" src="assets/aun-logo-white.png">
+<div class="abs" id="credit">ফোনে তোলা আসল ভিডিও · AUN A004 Pro</div>
+<script>
+// Cool Vibes (Kevin MacLeod) 83.0 BPM, cut from 0.0 s; every duration is in beats.
+const CFG = {
+  bpm: 83.0,
+  segs: [
+    { src: 'clips/a004-c1.mp4', in: 0, beats: 4, layout: 'win', zoom: [1.0, 1.1],
+      hook: '<div class="title" style="font-size:92px">ক্যামেরায় ধরা<br><span class="gold">আসল রং</span> 🎨</div>',
+      title: 'কোনো ফিল্টার নেই —<br>ফোনে তোলা ভিডিও' },
+    { src: 'clips/a004-c2.mp4', in: 0, beats: 2, layout: 'win', zoom: [1.12, 1.18], kick: 'AUN A004 Pro', title: 'নেটিভ <span class="gold">Full HD 1080p</span>' },
+    { src: 'clips/a004-c3.mp4', in: 0, beats: 4, layout: 'win', zoom: [1.0, 1.1], title: 'ঝকঝকে রঙে<br>দেয়ালজোড়া পর্দা' },
+    { src: 'clips/a004-c4.mp4', in: 0, beats: 4, layout: 'win', zoom: [1.06, 1.0], title: 'মুভি, কার্টুন, খেলা —<br>সব <span class="gold">১৫০ ইঞ্চি</span> পর্যন্ত' },
+  ],
+  end: { beats: 8, html: `
+    <img src="assets/a004-pro-front.png" data-in="0">
+    <div class="name" data-in="1">AUN A004 <span>Pro</span></div>
+    <div class="feat" data-in="2">নেটিভ 1080p · AirPlay ও Miracast<br>HDMI · USB · AV · মাত্র <b class="gold">৳১২,৯০০</b></div>
+    <div class="btn" data-in="3">aun-projector.com.bd</div>
+    <div class="fine" data-in="4">১ বছরের অফিসিয়াল ওয়ারেন্টি</div>` }
+};
+</script>
+<script src="aunkit.js"></script>
+</body></html>

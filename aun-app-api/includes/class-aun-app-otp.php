@@ -248,6 +248,11 @@ class AUN_App_OTP {
 		if ( 'showroom' === $purpose ) {
 			$template = '[otp] is your code to use your AUN rewards at our showroom. Tell it only to AUN staff at the counter, in person. Valid [min] min.';
 		}
+		// The website's warranty form and spare-parts form confirm the number a
+		// projector is registered to (warranty plugin 3.0.2 / spare parts 0.51.3).
+		if ( 'register' === $purpose ) {
+			$template = '[otp] is your AUN code to register your projector. Valid [min] min. Do not share it.';
+		}
 		$body     = str_replace(
 			array( '[site]', '[otp]', '[min]' ),
 			array( wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ), $otp, (string) $minutes ),

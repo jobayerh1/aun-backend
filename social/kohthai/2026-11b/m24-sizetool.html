@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8">
+<!-- M24 · Tue 24 Nov · MOTION · the site's "See bag size" tool (kohthai-size-view), real screenshots from kohthaibd.com
+     (Elegant PU Leather Handbag page, phone view, 2026-11-08) · Cheery Monday 101.85 BPM, scenes on beats. -->
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Noto+Serif+Bengali:wght@600;800&family=Hind+Siliguri:wght@500;600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--choc:#4a2f17;--brown:#654321;--tan:#a08565;--gold:#c79a3e;--sun:#FFBC00;--cream:#faf6f0}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--cream)}
+.abs{position:absolute}
+.bn{font-family:'Noto Serif Bengali',serif}
+.head{position:absolute;left:70px;right:70px;top:190px;text-align:center}
+.head .t{font:800 80px/1.2 'Noto Serif Bengali';color:var(--choc)}
+.head .k{font:500 28px 'Jost';letter-spacing:.3em;text-transform:uppercase;color:var(--tan);margin-bottom:16px}
+#phone{position:absolute;left:225px;top:560px;width:630px;height:1340px;border-radius:72px;background:#1f1a16;padding:22px;box-shadow:0 50px 90px -30px rgba(60,40,20,.55)}
+#screen{position:relative;width:100%;height:100%;border-radius:52px;overflow:hidden;background:#fff}
+#screen img{position:absolute;left:0;top:0;width:100%;height:auto;opacity:0}
+#notch{position:absolute;left:50%;top:34px;width:150px;height:36px;margin-left:-75px;border-radius:20px;background:#1f1a16;z-index:3}
+#ring{position:absolute;border:6px solid var(--sun);border-radius:40px;opacity:0;z-index:4;box-shadow:0 0 0 10px rgba(255,188,0,.25)}
+#tap{position:absolute;width:70px;height:70px;border-radius:50%;background:rgba(101,67,33,.35);border:4px solid rgba(255,255,255,.9);opacity:0;z-index:5}
+.brand{position:absolute;left:60px;top:70px;display:flex;align-items:center;gap:14px;z-index:9}
+.brand img{width:64px;height:64px}.brand span{font-family:'Jost';letter-spacing:.42em;font-size:26px;color:var(--brown);font-weight:500}
+#cta{position:absolute;inset:0;background:#efe6da;opacity:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+</style></head><body>
+<div class="brand" id="brand"><img src="assets/logo.png"><span>KOHTHAI</span></div>
+
+<div class="head" id="h1"><div class="t">অনলাইনে ব্যাগ দেখে<br>সাইজ বোঝা কঠিন?</div></div>
+<div class="head" id="h2" style="opacity:0"><div class="k">On every bag page</div><div class="t">ছবির নিচে চাপুন<br>“See bag size”</div></div>
+<div class="head" id="h3" style="opacity:0"><div class="k">On you</div><div class="t">আপনার উচ্চতা দিন —<br>গায়ে কত বড়, দেখুন</div></div>
+<div class="head" id="h4" style="opacity:0"><div class="k">Will it fit</div><div class="t">ফোন, ট্যাবলেট<br>আঁটবে কি না, দেখুন</div></div>
+
+<div id="phone"><div id="screen">
+  <div id="notch"></div>
+  <img id="i1" src="assets/sv-1-page.jpg">
+  <img id="i2" src="assets/sv-2-onyou.jpg">
+  <img id="i3" src="assets/sv-3-onyou-170.jpg">
+  <img id="i5" src="assets/sv-5-willitfit-ipad.jpg">
+  <img id="i6" src="assets/sv-6-willitfit-ipad-turned.jpg">
+  <div id="ring"></div><div id="tap"></div>
+</div></div>
+
+<div id="cta">
+  <div class="bn" id="c1" style="font-size:98px;font-weight:800;color:var(--choc);line-height:1.2">অর্ডারের আগেই<br>সাইজ নিশ্চিত</div>
+  <div id="c2" style="font:600 42px/1.5 'Hind Siliguri';color:var(--brown);margin-top:40px">উচ্চতা অনুযায়ী গায়ে কেমন দেখাবে<br>আর কী কী আঁটবে — এক জায়গায়</div>
+  <div id="c3" style="margin-top:70px"><span style="display:inline-block;padding:28px 66px;border-radius:70px;background:var(--brown);color:#fff;font:500 40px 'Jost';letter-spacing:.22em">KOHTHAIBD.COM</span>
+    <div style="font:500 36px 'Hind Siliguri';color:var(--brown);margin-top:36px">ব্যাগের পেজে · ছবির নিচে “See bag size”</div></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const oc=t=>1-Math.pow(1-t,3), io=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const seg=(t,a,b)=>cl((t-a)/(b-a));
+const B=60/101.85;                      // one beat of Cheery Monday
+window.__DURATION=28*B;
+// screenshot geometry: images are 780 px wide in a 586 px screen → scale 0.751; the 390-pt page maps to 586 px (×1.503)
+const PT=586/390;
+function show(id,o){$(id).style.opacity=o;}
+function head(id,a,b){const k=Math.min(oc(seg(window.__t,a*B,a*B+.4)),1-seg(window.__t,b*B-.25,b*B));$(id).style.opacity=k;$(id).style.transform=`translateY(${(1-k)*40}px)`;}
+window.__render=function(t){
+  window.__t=t;
+  // headlines
+  $('h1').style.opacity=1-seg(t,6*B-.25,6*B);
+  head('h2',6,11); head('h3',11,17); head('h4',17,23);
+  // phone rises in during the hook
+  const r=oc(seg(t,1.5*B,3.5*B));
+  const z=1+0.3*io(seg(t,11*B,12*B))-0.3*io(seg(t,22.5*B,23*B));   // closer in for On you / Will it fit
+  $('phone').style.transformOrigin='50% 18%';
+  $('phone').style.transform=`translateY(${(1-r)*700}px) rotate(${(1-r)*-6}deg) scale(${z})`;
+  // screens
+  show('i1', t<11*B?1:1-seg(t,11*B,11*B+.2));
+  show('i2', cl(seg(t,11*B,11*B+.2))*(1-seg(t,14*B,14*B+.35)));
+  show('i3', seg(t,14*B,14*B+.35)*(1-seg(t,17*B,17*B+.2)));
+  show('i5', seg(t,17*B,17*B+.2)*(1-seg(t,20*B,20*B+.35)));
+  show('i6', seg(t,20*B,20*B+.35));
+  // the button: ring pulses on beats 7–10, then a tap at beat 10
+  const btn={x:233*PT, y:440*PT, w:128*PT, h:32*PT};
+  const ring=$('ring');
+  ring.style.left=(btn.x-14)+'px'; ring.style.top=(btn.y-14)+'px'; ring.style.width=(btn.w+28)+'px'; ring.style.height=(btn.h+28)+'px';
+  const ringOn=t>=7*B&&t<11*B; const ph=((t/B)%1);
+  ring.style.opacity=ringOn?(0.55+0.45*(1-ph)):0; ring.style.transform=`scale(${ringOn?1+0.08*(1-ph):1})`;
+  const tp=$('tap'), tk=seg(t,10*B,10.6*B);
+  tp.style.left=(btn.x+btn.w/2-35)+'px'; tp.style.top=(btn.y+btn.h/2-35)+'px';
+  tp.style.opacity=t>=10*B&&t<11*B?(1-tk)*0.95:0; tp.style.transform=`scale(${0.6+tk*0.9})`;
+  // slide the height (155 → 170) as a tap on the slider at beat 14; turn-it tap at beat 20
+  // CTA
+  const c=seg(t,23*B,23*B+.35); $('cta').style.opacity=c;
+  [['c1',23.4],['c2',24.6],['c3',25.6]].forEach(([id,a])=>{const k=oc(seg(t,a*B,a*B+.5));$(id).style.opacity=k;$(id).style.transform=`translateY(${(1-k)*50}px)`;});
+  $('brand').style.opacity=1-c;
+};
+window.__render(0);
+</script>
+</body></html>

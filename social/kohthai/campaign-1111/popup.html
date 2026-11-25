@@ -1,0 +1,157 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Kohthai 11.11 popup banner for kohthai-campaign-bar 2.1 (Campaign Popup Banner).
+     Rendered by render.py: ?lang=en|bn & shape=square (1080x1080) | phone (1080x1350).
+     Bags = in-stock products only (checked against the Store API on 2026-10-27). -->
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Jost:wght@400;500;600&family=Noto+Serif+Bengali:wght@700;800&family=Hind+Siliguri:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --sun: #FFBC00; --gold1: #fff1c7; --gold2: #f6cf6a; --gold3: #d9a23a; --cream: #f6ead8; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: var(--h); overflow: hidden; }
+  body { position: relative; font-family: 'Jost', sans-serif; color: #fff;
+         background: radial-gradient(90% 62% at 50% 34%, #6e4625 0%, #4f3119 38%, #331f0f 72%, #22140a 100%); }
+  .abs { position: absolute; }
+  body.art { background: transparent; }
+  body.art #grain, body.art #frame, body.art #sparks, body.art #brand, body.art #eyebrow, body.art #big, body.art #sub, body.art #strip { display: none; }
+
+  /* atmosphere */
+  #glow { left: 50%; top: var(--glow-y); width: 1000px; height: 560px; margin-left: -500px; border-radius: 50%;
+          background: radial-gradient(50% 50% at 50% 50%, rgba(255,196,110,.30), rgba(255,196,110,0) 70%); }
+  #grain { inset: 0; opacity: .5; mix-blend-mode: overlay;
+           background-image: repeating-linear-gradient(115deg, rgba(255,255,255,.035) 0 2px, transparent 2px 7px); }
+  #frame { inset: 26px; border: 1.5px solid rgba(246,207,106,.38); border-radius: 22px; }
+  #frame::after { content: ''; position: absolute; inset: 8px; border: 1px solid rgba(246,207,106,.14); border-radius: 16px; }
+  .spark { color: var(--gold2); text-shadow: 0 0 14px rgba(255,200,90,.8); line-height: 1; }
+
+  /* brand */
+  #brand { left: 0; right: 0; top: var(--brand-y); display: flex; justify-content: center; align-items: center; gap: 16px; }
+  #brand img { width: 62px; height: 62px; }
+  #brand span { font: 500 25px 'Jost'; letter-spacing: .5em; color: #f0dcc0; margin-right: -.5em; }
+
+  /* offer */
+  #eyebrow { left: 0; right: 0; top: var(--eye-y); text-align: center; display: flex; justify-content: center; align-items: center; gap: 22px;
+             font: 600 var(--eye-fs) 'Jost'; letter-spacing: .34em; color: var(--sun); }
+  #eyebrow i { display: block; width: 74px; height: 1.5px; background: linear-gradient(90deg, transparent, var(--sun)); }
+  #eyebrow i:last-child { transform: scaleX(-1); }
+  #eyebrow b { font-weight: 600; margin-right: -.34em; }
+  body.bn #eyebrow { font: 700 var(--eye-fs-bn) 'Noto Serif Bengali'; letter-spacing: .04em; }
+  body.bn #eyebrow b { margin-right: 0; }
+
+  #big { left: 0; right: 0; top: var(--big-y); text-align: center; white-space: nowrap;
+         font: 700 var(--big-fs)/1 'Cormorant Garamond'; font-variant-numeric: lining-nums; letter-spacing: -2px;
+         background: linear-gradient(180deg, var(--gold1) 8%, var(--gold2) 46%, var(--gold3) 92%);
+         -webkit-background-clip: text; background-clip: text; color: transparent;
+         filter: drop-shadow(0 8px 26px rgba(0,0,0,.35)); }
+  body.bn #big { font: 800 var(--big-fs-bn)/1.25 'Noto Serif Bengali'; letter-spacing: 0; top: var(--big-y-bn); }
+  #sub { left: 0; right: 0; top: var(--sub-y); text-align: center; font: 400 var(--sub-fs) 'Jost'; letter-spacing: .02em; color: var(--cream); }
+  #sub b { font-weight: 600; color: #fff; }
+  body.bn #sub { font: 600 var(--sub-fs-bn) 'Hind Siliguri'; top: var(--sub-y-bn); }
+
+  /* the stage */
+  #plinth { left: 50%; top: calc(var(--stage-y) + var(--stage-h) / 2); width: var(--stage-w); height: calc(var(--plinth-h) + var(--stage-h) / 2);
+            transform: translateX(-50%); border-radius: 0 0 50% 50% / 0 0 calc(var(--stage-h) / 2) calc(var(--stage-h) / 2);
+            background: linear-gradient(90deg, #6e4a28 0%, #a47b4f 22%, #c39b6c 50%, #a47b4f 78%, #6e4a28 100%);
+            box-shadow: 0 30px 60px -12px rgba(0,0,0,.6); }
+  #stage { left: 50%; top: var(--stage-y); width: var(--stage-w); height: var(--stage-h); transform: translateX(-50%); border-radius: 50%;
+           background: radial-gradient(70% 80% at 50% 40%, #fbf3e6 0%, #efdfc6 55%, #d9bf98 100%);
+           box-shadow: inset 0 0 0 2px rgba(246,207,106,.75), inset 0 -8px 18px rgba(150,105,55,.25); }
+  .bag { position: absolute; transform: translateX(-50%); }
+  .bag img { display: block; height: 100%; width: auto; filter: drop-shadow(0 14px 18px rgba(40,22,6,.35)); }
+  .bag.back img { filter: drop-shadow(0 12px 16px rgba(40,22,6,.3)) brightness(.93); }
+  .bag::after { content: ''; position: absolute; left: 12%; right: 12%; bottom: -12px; height: 26px; border-radius: 50%;
+                background: radial-gradient(50% 50% at 50% 50%, rgba(60,34,12,.55), rgba(60,34,12,0) 72%); z-index: -1; }
+
+  /* dates */
+  #strip { left: 50%; top: var(--strip-y); transform: translateX(-50%); white-space: nowrap; padding: 15px 46px 17px; border-radius: 999px;
+           background: linear-gradient(90deg, #ffcb2e, var(--sun)); color: #3a2410; font: 600 var(--strip-fs) 'Jost'; letter-spacing: .12em;
+           box-shadow: 0 0 0 6px rgba(255,188,0,.12), 0 16px 34px rgba(0,0,0,.4); }
+  #strip span { font-weight: 500; }
+  body.bn #strip { font: 700 var(--strip-fs-bn) 'Hind Siliguri'; letter-spacing: .01em; padding: 10px 46px 12px; }
+</style></head>
+<body>
+<div class="abs" id="glow"></div>
+<div class="abs" id="grain"></div>
+<div class="abs" id="frame"></div>
+<div id="sparks"></div>
+
+<div class="abs" id="brand"><img src="logo.png" alt=""><span>KOHTHAI</span></div>
+<div class="abs" id="eyebrow"><i></i><b data-en="THE 11.11 SALE" data-bn="১১.১১ অফার"></b><i></i></div>
+<div class="abs" id="big" data-en="10% OFF" data-bn="১০% ছাড়"></div>
+<div class="abs" id="sub" data-en="on &lt;b&gt;every&lt;/b&gt; bag in the store" data-bn="সব ব্যাগে"></div>
+
+<div class="abs" id="plinth"></div>
+<div class="abs" id="stage"></div>
+<div id="bags"></div>
+
+<div class="abs" id="strip" data-en="11 – 13 NOVEMBER &lt;span&gt;ONLY&lt;/span&gt;" data-bn="শুধু ১১ – ১৩ নভেম্বর"></div>
+
+<script>
+const q = new URLSearchParams(location.search);
+const lang = q.get('lang') === 'bn' ? 'bn' : 'en';
+const shape = ['phone', 'art'].includes(q.get('shape')) ? q.get('shape') : 'square';
+document.body.classList.add(lang, shape);
+
+const L = {
+  square: { h: 1080, brand: 62, eye: 168, eyeFs: 31, eyeFsBn: 38, big: 196, bigBn: 186, bigFs: 236, bigFsBn: 168,
+            sub: 432, subBn: 402, subFs: 42, subFsBn: 58, glow: 420, stage: 838, stageW: 960, stageH: 136, plinthH: 58, strip: 984, stripFs: 30, stripFsBn: 36 },
+  phone:  { h: 1350, brand: 70, eye: 196, eyeFs: 33, eyeFsBn: 40, big: 232, bigBn: 222, bigFs: 262, bigFsBn: 186,
+            sub: 528, subBn: 466, subFs: 46, subFsBn: 62, glow: 560, stage: 1064, stageW: 980, stageH: 150, plinthH: 68, strip: 1236, stripFs: 33, stripFsBn: 40 },
+  // art = podium + bags only, transparent, for the sale page hero (kohthai-sale-page/assets/hero-bags.webp)
+  art:    { h: 680, brand: 0, eye: 0, eyeFs: 1, eyeFsBn: 1, big: 0, bigBn: 0, bigFs: 1, bigFsBn: 1,
+            sub: 0, subBn: 0, subFs: 1, subFsBn: 1, glow: 190, stage: 430, stageW: 960, stageH: 136, plinthH: 58, strip: 0, stripFs: 1, stripFsBn: 1 }
+}[shape];
+
+// bag line-up: x = centre, b = bottom edge, h = height (px). Back row first so the front row covers it.
+const BAGS = {
+  square: [
+    { f: '476-0',  x: 334, b: 872, h: 332, back: 1 },   // Trendy PU Leather Tote, brown
+    { f: '2193-0', x: 768, b: 868, h: 246, back: 1 },   // Versatile Soft PU Shoulder, wine
+    { f: '1836-0', x: 202, b: 934, h: 214 },            // Round Pleated Dinner Clutch, gold
+    { f: '2107-0', x: 870, b: 936, h: 188 },            // High-End Chain Small Square, black
+    { f: '2171-0', x: 540, b: 950, h: 300 },            // Retro Embroidered Crossbody, sea-blue
+  ],
+  phone: [
+    { f: '476-0',  x: 326, b: 1104, h: 440, back: 1 },
+    { f: '2193-0', x: 770, b: 1098, h: 312, back: 1 },
+    { f: '1836-0', x: 192, b: 1176, h: 274 },
+    { f: '2107-0', x: 862, b: 1178, h: 228 },
+    { f: '2171-0', x: 540, b: 1194, h: 384 },
+  ],
+  art: [
+    { f: '476-0',  x: 334, b: 464, h: 332, back: 1 },
+    { f: '2193-0', x: 768, b: 460, h: 246, back: 1 },
+    { f: '1836-0', x: 202, b: 526, h: 214 },
+    { f: '2107-0', x: 870, b: 528, h: 188 },
+    { f: '2171-0', x: 540, b: 542, h: 300 },
+  ]
+}[shape];
+
+const r = document.documentElement.style;
+const set = (k, v) => r.setProperty(k, v + 'px');
+set('--h', L.h); set('--brand-y', L.brand); set('--eye-y', L.eye); set('--eye-fs', L.eyeFs); set('--eye-fs-bn', L.eyeFsBn);
+set('--big-y', L.big); set('--big-y-bn', L.bigBn); set('--big-fs', L.bigFs); set('--big-fs-bn', L.bigFsBn);
+set('--sub-y', L.sub); set('--sub-y-bn', L.subBn); set('--sub-fs', L.subFs); set('--sub-fs-bn', L.subFsBn); set('--glow-y', L.glow);
+set('--stage-y', L.stage); set('--stage-w', L.stageW); set('--stage-h', L.stageH); set('--plinth-h', L.plinthH);
+set('--strip-y', L.strip); set('--strip-fs', L.stripFs); set('--strip-fs-bn', L.stripFsBn);
+
+document.querySelectorAll('[data-en]').forEach(el => { el.innerHTML = el.dataset[lang]; });
+
+const wrap = document.getElementById('bags');
+const loads = BAGS.map(o => new Promise(res => {
+  const d = document.createElement('div');
+  d.className = 'bag' + (o.back ? ' back' : '');
+  d.style.cssText = `left:${o.x}px;top:${o.b - o.h}px;height:${o.h}px`;
+  const im = new Image(); im.onload = res; im.onerror = res; im.src = 'bags/' + o.f + '.png';
+  d.appendChild(im); wrap.appendChild(d);
+}));
+
+// a few gold sparkles, fixed positions so every render is identical
+const SP = shape === 'square'
+  ? [[110, 250, 30, .9], [966, 214, 24, .75], [152, 520, 18, .55], [930, 540, 22, .6], [70, 700, 14, .4], [1010, 760, 16, .45]]
+  : [[110, 300, 32, .9], [966, 262, 26, .75], [150, 640, 20, .55], [934, 660, 24, .6], [70, 880, 16, .4], [1010, 930, 18, .45]];
+document.getElementById('sparks').innerHTML = SP.map(([x, y, s, o]) =>
+  `<div class="abs spark" style="left:${x}px;top:${y}px;font-size:${s}px;opacity:${o}">✦</div>`).join('');
+
+Promise.all([document.fonts.ready, ...loads]).then(() => { document.body.dataset.ready = '1'; });
+</script>
+</body></html>

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><title>Nov 18 A32 Pro street screening</title><link rel="stylesheet" href="aunkit.css">
+<style>.hook { top: 300px !important; } #credit { top: 172px; } .title { font-size: 70px; }</style></head>
+<body>
+<div class="abs" id="bg"></div>
+<div id="stage"></div>
+<div id="end"></div>
+<div class="abs" id="ribbon"></div>
+<img class="abs" id="logo" src="assets/aun-logo-white.png">
+<div class="abs" id="credit">আসল ভিডিও · AUN A32 Pro</div>
+<script>
+// Hustle (Kevin MacLeod) 120.0 BPM, cut from 0.25 s so beat 0 = t 0; every duration is in beats.
+const CFG = {
+  bpm: 120.0,
+  segs: [
+    { src: 'clips/a32-s1.mp4', in: 0, beats: 4, layout: 'win', zoom: [1.0, 1.08],
+      hook: '<div class="title" style="font-size:92px">পাড়ার মোড়ে<br><span class="gold">বড় পর্দা</span> ⚽🏏</div>',
+      title: 'খেলা যেটাই হোক —<br>আড্ডা জমবেই' },
+    { src: 'clips/a32-s2.mp4', in: 0, beats: 4, layout: 'win', zoom: [1.05, 1.14], kick: 'AUN A32 Pro', title: '<span class="gold">১০০ ইঞ্চি</span> পর্যন্ত পর্দা' },
+    { src: 'clips/a32-s3.mp4', in: 0, beats: 6, layout: 'win', zoom: [1.0, 1.06], title: 'দোকানের সামনেই<br>সবাই মিলে খেলা' },
+    { src: 'clips/a32-s4.mp4', in: 0, beats: 4, layout: 'win', zoom: [1.04, 1.12], title: 'ওজন মাত্র <span class="gold">০.৫৮ কেজি</span>' },
+    { src: 'clips/a32-s5.mp4', in: 0, beats: 4, layout: 'win', zoom: [1.0, 1.08], title: 'ট্রাইপডে বসিয়ে<br>যেখানে খুশি সেখানে' },
+    { src: 'clips/a32-s6.mp4', in: 0.3, beats: 4, layout: 'win', zoom: [1.0, 1.06], kick: 'এখন চলছে', title: 'বাংলাদেশ vs দক্ষিণ আফ্রিকা<br>টেস্ট সিরিজ 🏏' },
+  ],
+  end: { beats: 10, html: `
+    <img src="assets/a32-pro-front.png" data-in="0">
+    <div class="name" data-in="1">AUN A32 <span>Pro</span></div>
+    <div class="feat" data-in="2">পোর্টেবল · Android 13 · ১০০ ইঞ্চি পর্যন্ত<br>মাত্র <b class="gold">৳৬,৯৯০</b></div>
+    <div class="btn" data-in="3">aun-projector.com.bd</div>
+    <div class="fine" data-in="4">১ বছরের অফিসিয়াল ওয়ারেন্টি</div>` }
+};
+</script>
+<script src="aunkit.js"></script>
+</body></html>

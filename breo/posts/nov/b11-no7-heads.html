@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><title>Breo No.7 heads guide</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+  html, body { width: 1080px; height: 1920px; }
+  #bg { inset: 0; background: radial-gradient(90% 60% at 50% 42%, #fbf7f1 0%, var(--cream) 55%, var(--sand) 100%); }
+  #logo { left: 465px; top: 110px; }
+  .scene { position: absolute; inset: 0; opacity: 0; }
+  #hk { top: 380px; font-size: 80px; font-weight: 700; line-height: 1.25; }
+  #gun { left: 250px; top: 760px; width: 580px; height: 580px; object-fit: contain; }
+  .mini { left: 0; right: 0; top: 1390px; display: flex; justify-content: center; gap: 60px; }
+  .mini img { height: 150px; opacity: 0; }
+  .num { top: 380px; } .num span { font-size: 40px; padding: 10px 32px; color: #fff; background: var(--accent); }
+  .disc { left: 220px; top: 520px; width: 640px; height: 640px; border-radius: 50%; background: radial-gradient(closest-side, #fff, rgba(255,255,255,.6) 60%, rgba(255,255,255,0)); }
+  .head { left: 290px; top: 590px; width: 500px; height: 500px; object-fit: contain; }
+  .hn { top: 1200px; font-size: 86px; font-weight: 700; }
+  .hd { top: 1320px; font-size: 52px; color: var(--muted); line-height: 1.4; }
+  .where { top: 1480px; } .where span { font-size: 40px; padding: 10px 30px; background: var(--warm); color: #8a4a22; }
+  #rt { top: 400px; font-size: 92px; font-weight: 700; }
+  .rules { left: 100px; right: 80px; top: 600px; display: flex; flex-direction: column; gap: 34px; }
+  .rule { display: flex; align-items: center; gap: 30px; background: #fff; border-radius: 28px; padding: 30px 36px; opacity: 0; box-shadow: 0 18px 36px rgba(90,60,30,.09); }
+  .rule i { flex: none; width: 80px; height: 80px; border-radius: 50%; font-style: normal; display: flex; align-items: center; justify-content: center; font-size: 46px; font-weight: 800; color: #fff; background: #4f9a6a; }
+  .rule.no i { background: #c8453b; }
+  .rule b { font-size: 44px; } .rule span { display: block; font-size: 38px; color: var(--muted); font-weight: 400; margin-top: 4px; }
+  #e0 { left: 290px; top: 330px; width: 500px; height: 500px; object-fit: contain; }
+  #e1 { top: 860px; font-size: 92px; font-weight: 800; }
+  #e2 { top: 980px; font-size: 48px; color: var(--muted); }
+  #e3 { top: 1060px; font-size: 92px; }
+  #btn { left: 0; right: 0; top: 1210px; display: flex; justify-content: center; }
+  #btn span { font-size: 58px; font-weight: 700; padding: 24px 70px; border-radius: 999px; color: #fff;
+              background: linear-gradient(135deg, #e8692c, #f39a54); box-shadow: 0 18px 50px rgba(232,105,44,.4); }
+  #e4 { top: 1390px; font-size: 40px; color: var(--muted); }
+</style></head>
+<body>
+<div class="abs" id="bg"></div><img class="abs logo" id="logo" src="assets/breo-logo.svg">
+
+<div class="scene" id="s1"><div class="abs center bn" id="hk">ম্যাসাজ গানের ৩টা হেড<br><span class="acc">কোনটা কোথায়?</span></div>
+  <img class="abs cut" id="gun" src="assets/cut-no7.png">
+  <div class="abs mini" id="mini"><img class="cut" src="assets/head-spike.png"><img class="cut" src="assets/head-multi.png"><img class="cut" src="assets/head-ball2.png"></div></div>
+
+<div id="heads"></div>
+
+<div class="scene" id="s5"><div class="abs center bn" id="rt">মনে রাখুন 👇</div>
+  <div class="abs rules bn" id="rules">
+    <div class="rule"><i>✓</i><div><b>সবচেয়ে কম লেভেল থেকে শুরু</b><span>তারপর ধীরে ধীরে বাড়ান</span></div></div>
+    <div class="rule"><i>✓</i><div><b>এক পেশিতে ১–২ মিনিট</b><span>পুরো সেশন ১০–১৫ মিনিটই যথেষ্ট</span></div></div>
+    <div class="rule no"><i>✕</i><div><b>হাড়, মেরুদণ্ড, গলার সামনে নয়</b><span>শুধু নরম পেশিতে, ক্ষত বা ফোলায় নয়</span></div></div></div></div>
+
+<div class="scene" id="s6"><img class="abs cut" id="e0" src="assets/cut-no7.png">
+  <div class="abs center" id="e1">Breo No.7</div><div class="abs center bn" id="e2">৩টা হেডই বক্সে দেওয়া · ৪০৫ গ্রাম</div>
+  <div class="abs center price" id="e3">৳৫,৯৫০</div>
+  <div class="abs bn" id="btn"><span>অর্ডার করুন · breo.bd</span></div>
+  <div class="abs center bn" id="e4">১ বছরের রিপ্লেসমেন্ট ওয়ারেন্টি · ক্যাশ অন ডেলিভারি</div></div>
+<script src="kit.js"></script>
+<script>
+  const B = 60 / 128.0, BAR = 4 * B;               // "Lobby Time"
+  const H = [['head-spike', 'কোণ হেড', 'নির্দিষ্ট গিঁট আর<br>প্রেশার পয়েন্টে', 'কাঁধ আর পিঠের গিঁট'],
+             ['head-multi', 'মাল্টি-পয়েন্ট হেড', 'আঘাত ছড়িয়ে দেয়,<br>হালকা ট্যাপের মতো', 'স্পর্শকাতর জায়গা · হাত'],
+             ['head-ball2', 'বল হেড', 'বড় পেশিতে<br>হাতের তালুর মতো চাপ', 'উরু · পিঠ · কাফ']];
+  const S = [0, 2 * BAR, 4 * BAR, 6 * BAR, 8 * BAR, 10.5 * BAR, 12.5 * BAR];
+  window.__DURATION = S[6];
+  $('heads').innerHTML = H.map(([f, n, d, w], k) => `<div class="scene" id="h${k}"><div class="abs center num"><span class="pill">${BN(k + 1)} / ৩</span></div>
+    <div class="abs disc"></div><img class="abs head cut" src="assets/${f}.png">
+    <div class="abs center bn hn">${n}</div><div class="abs center bn hd">${d}</div><div class="abs center bn where"><span class="pill">${w}</span></div></div>`).join('');
+  window.__render = t => {
+    $('s1').style.opacity = win(t, 0, S[1], .01, .15);
+    pop($('hk'), t, 0, { d: .45, y: 40 });
+    const g = back((t - B) / .6); $('gun').style.opacity = cl((t - B) / .15);
+    $('gun').style.transform = `rotate(${(1 - g) * -40}deg) scale(${.6 + .4 * g})`;
+    [...$('mini').children].forEach((m, k) => pop(m, t, 4 * B + k * B, { d: .35, y: 60, s0: .5 }));
+    H.forEach((_, k) => {
+      const a = S[k + 1], el = $('h' + k);
+      el.style.opacity = win(t, a, S[k + 2], .15, .14);
+      const img = el.querySelector('.head'), p = back((t - a) / .55);
+      img.style.transform = `rotate(${(1 - p) * 90 + Math.sin((t - a) * 2) * 4}deg) scale(${.4 + .6 * p})`;
+      el.querySelector('.disc').style.transform = `scale(${.7 + .3 * eo((t - a) / .5) + .03 * Math.pow(1 - ((t - a) / B) % 1, 4)})`;
+      pop(el.querySelector('.num'), t, a, { d: .3, y: -30 });
+      pop(el.querySelector('.hn'), t, a + B, { d: .4, y: 40 });
+      el.querySelector('.hd').style.opacity = cl((t - a - 2 * B) / .2);
+      pop(el.querySelector('.where'), t, a + 4 * B, { d: .35, y: 0, s0: .6 });
+    });
+    $('s5').style.opacity = win(t, S[4], S[5], .15, .14);
+    pop($('rt'), t, S[4], { d: .4, y: 30 });
+    [...$('rules').children].forEach((r, k) => pop(r, t, S[4] + (k + 1) * 2 * B, { d: .4, y: 0, x: 140, s0: 1 }));
+    $('s6').style.opacity = win(t, S[5], S[6] + 1, .15, .1);
+    pop($('e0'), t, S[5], { d: .5, y: 80, s0: .8 }); pop($('e1'), t, S[5] + B, {}); $('e2').style.opacity = cl((t - S[5] - 1.5 * B) / .2);
+    pop($('e3'), t, S[5] + 2 * B, { s0: .7 });
+    const pb = (t - S[5] - 4 * B) / B; $('btn').style.opacity = cl((t - S[5] - 3 * B) / .12);
+    $('btn').style.transform = `scale(${pb > 0 ? 1 + .05 * Math.pow(Math.max(0, Math.cos(pb * Math.PI)), 6) : back((t - S[5] - 3 * B) / .35)})`;
+    $('e4').style.opacity = cl((t - S[5] - 4 * B) / .2);
+  };
+  window.__render(0);
+</script>
+</body></html>

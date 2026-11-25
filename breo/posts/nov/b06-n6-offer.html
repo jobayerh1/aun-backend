@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><title>Breo N6 mini 11.11</title>
+<link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="clipkit.css"></head>
+<body class="night">
+<div class="abs" id="bg"></div><img class="abs logo white" id="logo" src="assets/breo-logo.svg">
+<div class="abs" id="hook"></div><div class="abs" id="ribbon"></div>
+<div class="abs" id="stage" style="inset:0"></div><div id="end"></div>
+<script src="kit.js"></script>
+<script>
+// factory film shots: zoom 1.45 from the top edge crops off the burned-in English captions (bottom-left)
+const Z = { h: 562, zoom: [1.45, 1.52], origin: '50% 0%' };
+const CFG = {
+  bpm: 92.92,
+  hook: 'সারাদিন ল্যাপটপে?<br>কাঁধটাকে একটু ছুটি দিন',
+  ribbon: '<span>11.11 অফার চলছে · ১০% ছাড় · কাল শেষ</span>',
+  segs: [
+    { src: 'clips/n6-man.mp4', in: 0, beats: 3, ...Z, title: 'গলায় পরুন, হাত খালি', sub: 'তারবিহীন নিডিং ম্যাসাজ' },
+    { src: 'clips/n6-rollers.mp4', in: 0.2, beats: 3, ...Z, title: 'প্লাম-ব্লসম রোলার', sub: 'পয়েন্ট ধরে চাপ, রোল আর নিডিং' },
+    { src: 'clips/n6-moxa.mp4', in: 0, beats: 3, ...Z, title: '৪০–৪৫°C উষ্ণ হেড', sub: 'ঘাড়ের গোড়ায় আরামদায়ক উষ্ণতা' },
+    { src: 'clips/n6-hands.mp4', in: 0, beats: 3, ...Z, title: 'হাতের ম্যাসাজের ছন্দে', sub: 'কাঁধের মাপ বুঝে চাপ ঠিক করে নেয়' },
+    { src: 'clips/n6-sofa.mp4', in: 0.1, beats: 3, ...Z, title: 'সোফায়, ডেস্কে, গাড়িতে', sub: 'চুপচাপ চলে, কেউ টেরও পায় না' },
+    { src: 'clips/n6-buckle.mp4', in: 0, beats: 2, ...Z, title: 'স্ট্র্যাপ টানলে আরও গভীর' },
+  ],
+  end: { beats: 6, html: `<img class="hero cut" data-in="0" src="assets/cut-n6.png" style="height:520px">
+    <div class="name" data-in="0.5">Breo N6 mini</div>
+    <div class="feat" data-in="1">ঘাড় ও কাঁধের ম্যাসাজার · ১ বছরের রিপ্লেসমেন্ট ওয়ারেন্টি</div>
+    <div class="pr" data-in="1.5"><s>৳৮,২৯০</s><span>৳৭,৪৬১</span></div>
+    <div class="btn" data-in="2">অর্ডার করুন · breo.bd</div>
+    <div class="fine" data-in="2.5">অফার ১৩ নভেম্বর পর্যন্ত · ক্যাশ অন ডেলিভারি</div>` },
+};
+</script>
+<script src="clipkit.js"></script>
+</body></html>

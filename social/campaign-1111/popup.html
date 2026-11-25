@@ -1,0 +1,93 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- 11.11 popup banner for the aun-campaign-bar popup. Rendered by render.py:
+     ?lang=en|bn & shape=square (1080x1080, computers) | phone (1080x1350, phones) -->
+<style>
+  :root { --gold: #ffd34d; --gold2: #ffad00; --navy: #071328; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: var(--h); overflow: hidden; background: #040a16; }
+  body { font-family: 'Segoe UI', 'Nirmala UI', sans-serif; color: #fff; position: relative; }
+  body.bn { font-family: 'Nirmala UI', 'Segoe UI', sans-serif; }
+  .abs { position: absolute; }
+
+  /* stage */
+  #bg { inset: 0; background: radial-gradient(85% 60% at 50% 38%, #12366a 0%, #0a1d3d 45%, #050d1d 78%, #03070f 100%); }
+  #rays { left: 50%; top: var(--rays-y); width: 1500px; height: 1500px; margin-left: -750px; margin-top: -750px; border-radius: 50%;
+          background: repeating-conic-gradient(from 0deg, rgba(255,211,77,.075) 0deg 5deg, transparent 5deg 15deg);
+          -webkit-mask: radial-gradient(circle, #000 0%, #000 30%, transparent 62%); mask: radial-gradient(circle, #000 0%, #000 30%, transparent 62%); }
+  #floor { left: 50%; width: 1100px; margin-left: -550px; height: 260px; top: var(--floor-y);
+           background: radial-gradient(50% 50% at 50% 50%, rgba(1,136,254,.30), rgba(1,136,254,0) 70%); filter: blur(6px); }
+  .spark { width: 6px; height: 6px; border-radius: 50%; background: #fff7d6; box-shadow: 0 0 12px 3px rgba(255,211,77,.65); opacity: .85; }
+
+  /* text */
+  #logo { left: 56px; top: 54px; height: 62px; }
+  #pill { left: 50%; transform: translateX(-50%); top: var(--pill-y); display: flex; align-items: center; gap: 14px; white-space: nowrap;
+          padding: 12px 34px 14px 26px; border-radius: 18px; background: linear-gradient(90deg, #ffd34d, #ffbc00);
+          color: #071633; font-weight: 800; font-size: var(--pill-fs); letter-spacing: 1px; box-shadow: 0 12px 34px rgba(255,188,0,.35); }
+  #pill .ico { font-size: calc(var(--pill-fs) * .95); }
+  #big { left: 0; right: 0; top: var(--big-y); text-align: center; font-weight: 900; font-size: var(--big-fs); line-height: .95; letter-spacing: -2px;
+         background: linear-gradient(180deg, #fffbe6 0%, #ffe48a 30%, #ffd34d 55%, #ffad00 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+         filter: drop-shadow(0 10px 28px rgba(255,173,0,.35)); }
+  body.bn #big { letter-spacing: 0; font-weight: 700; line-height: 1.05; }
+  #sub { left: 0; right: 0; top: var(--sub-y); text-align: center; font-weight: 700; font-size: var(--sub-fs); letter-spacing: .5px; }
+  #sub b { color: var(--gold); font-weight: 800; }
+  #strip { left: 50%; transform: translateX(-50%); top: var(--strip-y); white-space: nowrap; padding: 14px 44px 16px; border-radius: 999px;
+           border: 2px solid rgba(255,211,77,.75); background: rgba(7,19,40,.72); color: #fff; font-weight: 700; font-size: var(--strip-fs);
+           letter-spacing: 1px; box-shadow: 0 0 0 6px rgba(255,211,77,.08), 0 14px 40px rgba(0,0,0,.45); }
+  #strip b { color: var(--gold); }
+
+  /* the line-up */
+  .p { position: absolute; transform: translateX(-50%); filter: drop-shadow(0 26px 22px rgba(0,0,0,.55)) drop-shadow(0 0 30px rgba(1,136,254,.18)); }
+  .p.back { filter: drop-shadow(0 20px 18px rgba(0,0,0,.55)) brightness(.86); }
+  .shadow { position: absolute; transform: translateX(-50%); height: 34px; border-radius: 50%; background: radial-gradient(50% 50% at 50% 50%, rgba(0,0,0,.6), rgba(0,0,0,0) 70%); }
+</style></head>
+<body>
+<div class="abs" id="bg"></div>
+<div class="abs" id="rays"></div>
+<div class="abs" id="floor"></div>
+<div id="sparks"></div>
+<img class="abs" id="logo" src="../posts-2026-11/assets/aun-logo-white.png" alt="">
+<div class="abs" id="pill"><span class="ico">🎁</span><span id="pillTxt"></span></div>
+<div class="abs" id="big"></div>
+<div class="abs" id="sub"></div>
+<div id="lineup"></div>
+<div class="abs" id="strip"></div>
+<script>
+const q = new URLSearchParams(location.search);
+const lang = q.get('lang') === 'bn' ? 'bn' : 'en', shape = q.get('shape') === 'phone' ? 'phone' : 'square';
+const H = shape === 'phone' ? 1350 : 1080;
+document.body.classList.add(lang);
+const T = lang === 'bn'
+  ? { pill: '১১.১১ অফার', big: '১০% ছাড়', sub: 'সব <b>AUN</b> প্রজেক্টরে', strip: 'শুধু <b>১১ – ১৩ নভেম্বর</b>' }
+  : { pill: '11.11 SALE', big: '10% OFF', sub: 'on <b>ALL</b> AUN projectors', strip: '<b>11 – 13 NOVEMBER</b> ONLY' };
+const L = shape === 'phone'
+  ? { 'rays-y': '430px', 'floor-y': '1000px', 'pill-y': '150px', 'pill-fs': '50px', 'big-y': '250px', 'big-fs': lang === 'bn' ? '206px' : '232px',
+      'sub-y': lang === 'bn' ? '520px' : '515px', 'sub-fs': '62px', 'strip-y': '1196px', 'strip-fs': '46px' }
+  : { 'rays-y': '330px', 'floor-y': '790px', 'pill-y': '92px', 'pill-fs': '44px', 'big-y': '175px', 'big-fs': lang === 'bn' ? '188px' : '210px',
+      'sub-y': lang === 'bn' ? '405px' : '398px', 'sub-fs': '54px', 'strip-y': '948px', 'strip-fs': '40px' };
+document.documentElement.style.setProperty('--h', H + 'px');
+for (const k in L) document.documentElement.style.setProperty('--' + k, L[k]);
+pillTxt.textContent = T.pill; big.textContent = T.big; sub.innerHTML = T.sub; strip.innerHTML = T.strip;
+
+/* line-up: [file, centre x, bottom y, width, back?] — flagship U001 Pro front-centre */
+const P = shape === 'phone'
+  ? [ ['a32-pro-front', 225, 826, 280, 1], ['a004-pro-front', 540, 812, 340, 1], ['a005-front', 855, 826, 270, 1],
+      ['a45-pro-front', 205, 1105, 350, 0], ['u002-pro-front', 875, 1105, 340, 0], ['u001-pro-front', 540, 1135, 440, 0] ]
+  : [ ['a32-pro-front', 222, 672, 236, 1], ['a004-pro-front', 540, 660, 288, 1], ['a005-front', 858, 672, 228, 1],
+      ['a45-pro-front', 205, 880, 300, 0], ['u002-pro-front', 875, 880, 292, 0], ['u001-pro-front', 540, 905, 384, 0] ];
+let html = '';
+for (const [f, x, y, w, back] of P) {
+  html += `<div class="shadow" style="left:${x}px;top:${y - 18}px;width:${w * .9}px"></div>`;
+  html += `<img class="p${back ? ' back' : ''}" data-y="${y}" style="left:${x}px;width:${w}px" src="../posts-2026-11/assets/${f}.png">`;
+}
+lineup.innerHTML = html;
+/* bottom-align each product on its line once the image size is known */
+Promise.all([...document.images].map(i => i.complete ? 1 : new Promise(r => i.onload = i.onerror = r))).then(() => {
+  document.querySelectorAll('.p').forEach(i => { i.style.top = (+i.dataset.y - i.getBoundingClientRect().height) + 'px'; });
+  /* a few sparkles around the headline */
+  const pts = shape === 'phone' ? [[160,300],[930,280],[110,520],[975,560],[300,190],[790,190]] : [[150,230],[935,215],[110,400],[975,420],[300,150],[800,140]];
+  sparks.innerHTML = pts.map(([x, y], n) => `<span class="abs spark" style="left:${x}px;top:${y}px;transform:scale(${[1,.7,1.2,.8,.6,.9][n]})"></span>`).join('');
+  document.body.setAttribute('data-ready', '1');
+});
+</script>
+</body></html>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><title>Dec 7 U001 Pro last ODI</title><link rel="stylesheet" href="aunkit.css">
+<style>.hook { top: 330px !important; } #credit { top: 172px; } .title { font-size: 70px; } #ribbon { font-size: 29px; padding: 9px 26px; }</style></head>
+<body>
+<div class="abs" id="bg"></div>
+<div id="stage"></div>
+<div id="end"></div>
+<div class="abs" id="ribbon"></div>
+<img class="abs" id="logo" src="assets/aun-logo-white.png">
+<div class="abs" id="credit">আসল ভিডিও · AUN U001 Pro</div>
+<script>
+// Crowd Hammer (Kevin MacLeod) 79.0 BPM, cut from 6.039 s (phase.py best 0); every duration is in beats.
+const CFG = {
+  bpm: 79.0,
+  ribbon: '🏏 বাংলাদেশ vs দক্ষিণ আফ্রিকা · শেষ ওয়ানডে · বিকেল ৫:৩০',
+  segs: [
+    { src: 'clips/u001-c1.mp4', in: 0, beats: 5, layout: 'win', zoom: [1.0, 1.08],
+      hook: '<div class="title" style="font-size:92px">আজ সিরিজের<br><span class="gold">শেষ ওয়ানডে</span> 🏏</div>',
+      title: 'বড় খেলা মানেই<br>বড় পর্দা' },
+    { src: 'clips/u001-c2.mp4', in: 0.05, beats: 3, layout: 'win', zoom: [1.04, 1.12], kick: 'আসল ভিডিও', title: 'মার্কেটে শত শত মানুষ,<br>পর্দা একটাই' },
+    { src: 'clips/u001-c3.mp4', in: 0, beats: 3, layout: 'win', zoom: [1.0, 1.07], kick: 'AUN U001 Pro', title: '<span class="gold">৩০০ ইঞ্চি</span> পর্যন্ত পর্দা' },
+  ],
+  end: { beats: 10, html: `
+    <img src="assets/u001-pro-front.png" data-in="0">
+    <div class="name" data-in="1">AUN U001 <span>Pro</span></div>
+    <div class="feat" data-in="2">অফিস · ক্লাব · কমিউনিটি হল<br>Genuine Android TV 14 · মাত্র <b class="gold">৳৩২,৯০০</b></div>
+    <div class="btn" data-in="3">aun-projector.com.bd</div>
+    <div class="fine" data-in="4">১ বছরের অফিসিয়াল ওয়ারেন্টি</div>` }
+};
+</script>
+<script src="aunkit.js"></script>
+</body></html>

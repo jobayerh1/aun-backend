@@ -27,6 +27,8 @@ class AUN_SP_Form {
 		// WP Rocket page cache, which can outlive the nonce's 12-24h lifetime. When a
 		// call fails with bad_nonce, the JS fetches a live nonce here and retries once,
 		// so a long-cached page keeps working instead of erroring "session expired".
+		add_action( 'wp_ajax_aun_sp_reg_phone',       array( $this, 'ajax_reg_phone' ) );
+		add_action( 'wp_ajax_nopriv_aun_sp_reg_phone', array( $this, 'ajax_reg_phone' ) );
 		add_action( 'wp_ajax_aun_sp_nonce',          array( $this, 'ajax_nonce' ) );
 		add_action( 'wp_ajax_nopriv_aun_sp_nonce',   array( $this, 'ajax_nonce' ) );
 		// The browser's own report when a customer sees "Network error" (see ajax_client_error).
@@ -36,6 +38,30 @@ class AUN_SP_Form {
 
 	public function ajax_nonce() {
 		wp_send_json_success( array( 'nonce' => wp_create_nonce( 'aun_sp_public' ) ) );
+	}
+
+	/**
+	 * Confirm the number a projector is about to be registered to: one SMS code, through
+	 * the warranty plugin's slb_phone_gate() -- the website form's and the app's own codes
+	 * and limits. Only asked when the request registers the projector.
+	 */
+	public function ajax_reg_phone() {
+		$this->check_nonce();
+		if ( ! $this->rate_ok( 'regphone', 10 ) ) {
+			wp_send_json_error( array( 'message' => AUN_SP_I18N::msg( 'srv_rate_limited' ) ), 429 );
+		}
+		$phone = aun_sp_normalize_phone( AUN_SP_Lookup::ascii_digits( wp_unslash( $_POST['phone'] ?? '' ) ) );
+		if ( ! preg_match( '/^01[3-9]\d{8}$/', $phone ) ) {
+			wp_send_json_error( array( 'code' => 'otp_phone', 'message' => AUN_SP_I18N::msg( 'srv_bad_phone' ) ) );
+		}
+		if ( ! function_exists( 'slb_phone_gate' ) ) {
+			wp_send_json_success( array( 'vtoken' => '' ) );
+		}
+		$g = slb_phone_gate( $phone, wp_unslash( $_POST['otp'] ?? '' ) );
+		if ( ! empty( $g['ok'] ) ) {
+			wp_send_json_success( array( 'vtoken' => (string) $g['vtoken'] ) );
+		}
+		wp_send_json_error( $g + array( 'message' => slb_phone_gate_message( $g['code'] ), 'phone' => $phone ) );
 	}
 
 	/**
@@ -104,6 +130,80 @@ class AUN_SP_Form {
 		return $u !== '' ? $u : home_url( '/spare-parts-status/' );
 	}
 
+	/** Where a dealer buyer registers, so their phone number finds the projector next time. */
+	private static function warranty_url() {
+		$u = trim( (string) get_option( 'aun_sp_warranty_url', '' ) );
+		return $u !== '' ? $u : home_url( '/warranty-register/' );
+	}
+
+	/**
+	 * "Where is the serial number?" -- the same explanation as the AUN Care app, box
+	 * first and sticker second: people who open this have not found it yet. Drawn
+	 * rather than photographed, so it stays sharp and adds nothing to the page weight.
+	 * The carton is the app's (SerialLocationArt), to scale.
+	 */
+	private static function serial_help() {
+		ob_start();
+		?>
+		<div class="aun-sp-help" hidden>
+			<div class="aun-sp-help-h"><?php echo self::t( 'Where is the serial number?', 'সিরিয়াল নম্বর কোথায়?' ); ?></div>
+			<p class="aun-sp-help-where"><?php echo self::t(
+				'It is on the outside of the BOX, on the top: the side with the carry handle. Look near a corner for a small silver sticker.',
+				'এটি বক্সের বাইরে, উপরের দিকে — যে পাশে হাতল আছে। কোণার কাছাকাছি দেখুন: ছোট রুপালি রঙের একটি স্টিকার।'
+			); ?></p>
+			<div class="aun-sp-help-art">
+				<svg class="aun-sp-box" viewBox="46 18 112 118" role="img" aria-label="<?php echo esc_attr( self::t( 'The sticker is on the top of the box, near a corner.', 'স্টিকারটি বক্সের উপরে, কোণার কাছে।' ) ); ?>">
+					<path d="M56 56H134V127H56Z" fill="#fff" stroke="#9aa3b4" stroke-width="1"/>
+					<path d="M134 56L148 32V103L134 127Z" fill="#e2e6ee" stroke="#9aa3b4" stroke-width="1"/>
+					<path d="M56 56H134L148 32H70Z" fill="#f2f4f9" stroke="#9aa3b4" stroke-width="1"/>
+					<path d="M95 56L109 32" stroke="#9aa3b4" stroke-width=".8"/>
+					<path d="M89.5 56H100.5L103.5 50.7H92.6Z" fill="#3e6fb5"/>
+					<path d="M88.3 47.4H111.7L116.2 39.7H92.8Z" fill="#5e6a7e"/>
+					<path d="M90.7 45.9H111L113.8 41.1H93.5Z" fill="#aeb8c8"/>
+					<path d="M120.6 41.6H138.5L143.3 33.4H125.3Z" fill="#fff" stroke="#c6ccd8" stroke-width=".6"/>
+					<rect x="63" y="63" width="22" height="10" rx="2" fill="#3e6fb5"/>
+					<rect x="74" y="88" width="42" height="22" rx="4" fill="#9ba6b8"/>
+					<circle cx="86" cy="99" r="6.5" fill="#dfe4ec"/>
+					<path d="M68 42.1H84.4L89.7 33H73.3Z" fill="#ced5e1" stroke="#7e8899" stroke-width=".8"/>
+					<path d="M71.6 40.6L75.2 34.4M74.6 40.6L78.2 34.4M77.6 40.6L81.2 34.4M80.6 40.6L84.2 34.4" stroke="#39414f" stroke-width="1.2"/>
+					<ellipse class="aun-sp-box-ring" cx="79" cy="37.5" rx="19" ry="11" fill="none" stroke="#16a34a" stroke-width="2"/>
+				</svg>
+				<div class="aun-sp-sticker" aria-hidden="true">
+					<div class="aun-sp-sticker-t">AUN Authenticity Check</div>
+					<div class="aun-sp-sticker-bars"></div>
+					<div class="aun-sp-sticker-num">523986765361</div>
+					<div class="aun-sp-sticker-sn">SN: 0195703</div>
+				</div>
+			</div>
+			<ul class="aun-sp-help-list">
+				<li class="is-ok"><?php echo self::t( 'Use the 12 digits under the barcode', 'বারকোডের নিচের ১২ সংখ্যার নম্বরটি ব্যবহার করুন' ); ?></li>
+				<li class="is-no"><?php echo self::t( 'Not the shorter “SN” number on the same sticker', 'একই স্টিকারের ছোট “SN” নম্বরটি নয়' ); ?></li>
+				<li class="is-no"><?php echo self::t( 'Not the number under the projector', 'প্রজেক্টরের নিচের নম্বরটি নয়' ); ?></li>
+			</ul>
+		</div>
+		<?php
+		return ob_get_clean();
+	}
+
+	/**
+	 * The projector models a customer can choose from. A registration accepts only a
+	 * model from the list, so that one has no "not sure".
+	 */
+	private static function model_field( $name = 'manual_model', $not_sure = true ) {
+		$models = AUN_SP_Lookup::model_names();
+		if ( ! $models ) {
+			return '<input type="text" name="' . esc_attr( $name ) . '" placeholder="' . esc_attr( self::t( 'e.g. A30C Pro', 'যেমন A30C Pro' ) ) . '">';
+		}
+		$out = '<select name="' . esc_attr( $name ) . '"><option value="">' . self::t( 'Choose your model', 'আপনার মডেল বেছে নিন' ) . '</option>';
+		foreach ( $models as $m ) {
+			$out .= '<option value="' . esc_attr( $m ) . '">' . esc_html( $m ) . '</option>';
+		}
+		if ( $not_sure ) {
+			$out .= '<option value="Not sure">' . self::t( 'I’m not sure', 'আমি নিশ্চিত নই' ) . '</option>';
+		}
+		return $out . '</select>';
+	}
+
 	/* ----------------------------------------------------------------- Rendering */
 
 	public function render( $atts ) {
@@ -121,58 +221,109 @@ class AUN_SP_Form {
 		<div class="aun-sp lang-<?php echo esc_attr( $lang ); ?>" data-no-translation data-lang="<?php echo esc_attr( $lang ); ?>" data-ajax="<?php echo $ajax; ?>" data-nonce="<?php echo esc_attr( $nonce ); ?>" data-track-url="<?php echo esc_url( self::tracking_url() ); ?>" data-i18n="<?php echo esc_attr( wp_json_encode( AUN_SP_I18N::js_form_payload() ) ); ?>">
 
 			<div class="aun-sp-step aun-sp-find-step">
-				<h3 class="aun-sp-h"><?php echo self::t( 'Find your purchase', 'আপনার ক্রয় খুঁজুন' ); ?></h3>
-				<div class="aun-sp-tabs" role="tablist">
-					<button type="button" class="aun-sp-tab is-active" data-sb="mobile"><?php echo self::t( 'Phone number', 'ফোন নম্বর' ); ?></button>
-					<button type="button" class="aun-sp-tab" data-sb="order"><?php echo self::t( 'Order number', 'অর্ডার নম্বর' ); ?></button>
-					<button type="button" class="aun-sp-tab" data-sb="serial"><?php echo self::t( 'Serial number', 'সিরিয়াল নম্বর' ); ?></button>
-				</div>
+				<h3 class="aun-sp-h"><?php echo self::t( 'Find your projector', 'আপনার প্রজেক্টর খুঁজুন' ); ?></h3>
+				<?php /* One box: the server works out what was typed (AUN_SP_Lookup::detect). The
+				         customer should not have to know which of our systems holds their sale. */ ?>
 				<div class="aun-sp-find-row">
-					<input type="text" class="aun-sp-q" inputmode="tel" autocomplete="off" placeholder="01XXXXXXXXX">
+					<input type="text" class="aun-sp-q" autocomplete="off" aria-label="<?php echo esc_attr( self::t( 'Phone, serial or invoice number', 'ফোন, সিরিয়াল বা ইনভয়েস নম্বর' ) ); ?>" placeholder="<?php echo esc_attr( self::t( 'Phone, serial or invoice number', 'ফোন, সিরিয়াল বা ইনভয়েস নম্বর' ) ); ?>">
 					<button type="button" class="aun-sp-btn aun-sp-find-btn"><?php echo self::t( 'Find', 'খুঁজুন' ); ?></button>
 				</div>
 				<p class="aun-sp-msg aun-sp-find-msg" role="status"></p>
-				<p class="aun-sp-escape"><a href="<?php echo esc_url( self::service_url() ); ?>"><?php echo self::t( 'Projector won’t turn on, or can’t find your order? Send it in for service →', 'প্রজেক্টর চালু হচ্ছে না, বা অর্ডার খুঁজে পাচ্ছেন না? সার্ভিসে পাঠান →' ); ?></a></p>
+				<ul class="aun-sp-ways">
+					<li>
+						<strong><?php echo self::t( 'Bought from AUN, our online store, Daraz, Cartup or Othoba, or registered your warranty?', 'AUN, আমাদের অনলাইন স্টোর, Daraz, Cartup বা Othoba থেকে কিনেছেন, অথবা ওয়ারেন্টি রেজিস্টার করেছেন?' ); ?></strong>
+						<?php echo self::t( 'Enter your phone number.', 'আপনার ফোন নম্বর লিখুন।' ); ?>
+					</li>
+					<li>
+						<strong><?php echo self::t( 'Bought from a dealer or shop?', 'ডিলার বা দোকান থেকে কিনেছেন?' ); ?></strong>
+						<?php echo self::t( 'Enter the serial number from the box.', 'বক্সের সিরিয়াল নম্বর লিখুন।' ); ?>
+						<button type="button" class="aun-sp-where" aria-expanded="false"><?php echo self::t( 'Where is it?', 'কোথায় পাব?' ); ?></button>
+					</li>
+				</ul>
+				<?php echo self::serial_help(); ?>
+				<p class="aun-sp-invoice-tip"><?php echo self::t( 'An AUN invoice number also works, like SLA000698 or SO-006209.', 'AUN ইনভয়েস নম্বরও চলবে, যেমন SLA000698 বা SO-006209।' ); ?></p>
+				<button type="button" class="aun-sp-nobox"><?php echo self::t( 'No box, or can’t find it? Continue without it', 'বক্স নেই বা খুঁজে পাচ্ছেন না? এটি ছাড়াই এগিয়ে যান' ); ?></button>
+				<p class="aun-sp-escape"><a href="<?php echo esc_url( self::service_url() ); ?>"><?php echo self::t( 'Projector won’t turn on? Send it in for service →', 'প্রজেক্টর চালু হচ্ছে না? সার্ভিসে পাঠান →' ); ?></a></p>
 			</div>
 
-			<form class="aun-sp-found" hidden>
+			<?php /* novalidate: the script checks every field and explains itself. With the
+			         browser's own checks on, a date outside the picker's range was stopped by a
+			         bare "Value must be 01/09/2026 or later" bubble, saying nothing about why. */ ?>
+			<form class="aun-sp-found" novalidate hidden>
 				<div class="aun-sp-chooser" hidden>
 					<span class="aun-sp-lbl"><?php echo self::t( 'You have more than one purchase — which device needs the part?', 'আপনার একাধিক ক্রয় আছে — কোন ডিভাইসের জন্য পার্টস দরকার?' ); ?></span>
 					<select class="aun-sp-device"></select>
 				</div>
 				<div class="aun-sp-summary">
 					<div class="aun-sp-found-head">
-						<span class="aun-sp-check">&#10003;</span> <?php echo self::t( 'We found your purchase', 'আপনার ক্রয় পাওয়া গেছে' ); ?>
+						<span class="aun-sp-check">&#10003;</span> <?php echo self::t( 'We found your projector', 'আপনার প্রজেক্টর পাওয়া গেছে' ); ?>
 						<span class="aun-sp-source"></span>
 					</div>
 					<div class="aun-sp-kv">
 						<div><span class="aun-sp-lbl"><?php echo self::t( 'Device model', 'ডিভাইস মডেল' ); ?></span><span class="aun-sp-v" data-f="model">—</span></div>
-						<div><span class="aun-sp-lbl"><?php echo self::t( 'Purchase date', 'ক্রয়ের তারিখ' ); ?></span><span class="aun-sp-v" data-f="purchase_date">—</span></div>
+						<div class="aun-sp-kv-date"><span class="aun-sp-lbl"><?php echo self::t( 'Purchase date', 'ক্রয়ের তারিখ' ); ?></span><span class="aun-sp-v" data-f="purchase_date">—</span></div>
 						<div><span class="aun-sp-lbl"><?php echo self::t( 'Warranty', 'ওয়ারেন্টি' ); ?></span><span class="aun-sp-warranty" data-f="warranty">—</span></div>
 					</div>
+				</div>
+
+				<?php /* "Continue without it": no box, or a dealer sale from before our records.
+				         The request still goes through; the admin checks the purchase first. */ ?>
+				<div class="aun-sp-manual" hidden>
+					<div class="aun-sp-manual-h"><?php echo self::t( 'Tell us about your projector', 'আপনার প্রজেক্টর সম্পর্কে বলুন' ); ?></div>
+					<p class="aun-sp-hint"><?php echo self::t( 'No problem. Tell us your model and we will check your purchase before we send you a price.', 'কোনো সমস্যা নেই। আপনার মডেল জানান, দাম জানানোর আগে আমরা আপনার ক্রয় যাচাই করে নেব।' ); ?></p>
+					<label class="aun-sp-field">
+						<span class="aun-sp-lbl"><?php echo self::t( 'Projector model', 'প্রজেক্টরের মডেল' ); ?></span>
+						<?php echo self::model_field(); ?>
+					</label>
+					<label class="aun-sp-field">
+						<span class="aun-sp-lbl"><?php echo self::t( 'Where did you buy it? (optional)', 'কোথা থেকে কিনেছেন? (ঐচ্ছিক)' ); ?></span>
+						<input type="text" name="manual_shop" maxlength="120" placeholder="<?php echo esc_attr( self::t( 'Shop or dealer name', 'দোকান বা ডিলারের নাম' ) ); ?>">
+					</label>
 				</div>
 
 				<?php /* Filled by JS when this customer already has open request(s):
 				         they see it BEFORE choosing, which prevents most duplicates. */ ?>
 				<div class="aun-sp-ongoing" hidden></div>
 
+				<?php /* 0.51.5: first-time customers did not see that these two were a CHOICE
+				         (they looked like information). Now a numbered step, a question, an
+				         instruction, and two tap rows with an arrow. 0.51.6: both rows look the same until
+				         one is hovered or tapped (a permanent "recommended" row read as "selected"). */ ?>
 				<div class="aun-sp-fork">
-					<div class="aun-sp-fork-h"><?php echo self::t( 'What would you like to do?', 'আপনি কী করতে চান?' ); ?></div>
+					<div class="aun-sp-fork-step"><?php echo self::t( 'Step 2 of 3', 'ধাপ ২ / ৩' ); ?></div>
+					<div class="aun-sp-fork-h"><?php echo self::t( 'What do you need?', 'আপনার কী দরকার?' ); ?></div>
+					<p class="aun-sp-fork-hint"><?php echo self::t( 'Tap one to continue.', 'এগিয়ে যেতে একটিতে চাপ দিন।' ); ?></p>
 					<div class="aun-sp-fork-cards">
 						<button type="button" class="aun-sp-fork-card aun-sp-choose-parts">
-							<span class="aun-sp-fork-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="1"></rect><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"></path></svg></span>
-							<span class="aun-sp-fork-title"><?php echo self::t( 'I need a spare part', 'আমার একটি পার্টস দরকার' ); ?></span>
-							<span class="aun-sp-fork-sub"><?php echo self::t( 'Keep your projector — we ship you the part.', 'প্রজেক্টর আপনার কাছেই থাকবে — আমরা পার্টস পাঠিয়ে দেব।' ); ?></span>
+							<span class="aun-sp-fork-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="1"></rect><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"></path></svg></span>
+							<span class="aun-sp-fork-txt">
+								<span class="aun-sp-fork-title"><?php echo self::t( 'I need a spare part', 'আমার একটি পার্টস দরকার' ); ?></span>
+								<span class="aun-sp-fork-sub"><?php echo self::t( 'You know what’s broken. Keep your projector, we ship you the part.', 'কী নষ্ট হয়েছে জানেন? প্রজেক্টর আপনার কাছেই থাকবে, আমরা পার্টস পাঠিয়ে দেব।' ); ?></span>
+							</span>
+							<span class="aun-sp-fork-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
 						</button>
 						<a class="aun-sp-fork-card aun-sp-choose-service" href="<?php echo esc_url( self::service_url() ); ?>">
-							<span class="aun-sp-fork-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v9H3z"></path><path d="M14 9h4l3 3v3h-7"></path><circle cx="7" cy="18" r="1.6"></circle><circle cx="17" cy="18" r="1.6"></circle></svg></span>
-							<span class="aun-sp-fork-title"><?php echo self::t( 'Send my projector for service', 'প্রজেক্টর সার্ভিসে পাঠান' ); ?></span>
-							<span class="aun-sp-fork-sub"><?php echo self::t( 'Not sure what’s wrong? We diagnose and repair it.', 'সমস্যা বুঝতে পারছেন না? আমরা পরীক্ষা করে মেরামত করে দেব।' ); ?></span>
+							<span class="aun-sp-fork-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v9H3z"></path><path d="M14 9h4l3 3v3h-7"></path><circle cx="7" cy="18" r="1.6"></circle><circle cx="17" cy="18" r="1.6"></circle></svg></span>
+							<span class="aun-sp-fork-txt">
+								<span class="aun-sp-fork-title"><?php echo self::t( 'Send my projector for service', 'প্রজেক্টর সার্ভিসে পাঠান' ); ?></span>
+								<span class="aun-sp-fork-sub"><?php echo self::t( 'Not sure what’s wrong? We diagnose and repair it.', 'সমস্যা বুঝতে পারছেন না? আমরা পরীক্ষা করে মেরামত করে দেব।' ); ?></span>
+							</span>
+							<span class="aun-sp-fork-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
 						</a>
 					</div>
 				</div>
 
 				<div class="aun-sp-parts-panel" hidden>
+				<?php /* A dealer's unit nobody registered. The dealer's own date, name and phone
+				         stay on the server: none of them is this customer's. Shown here, at the
+				         details it talks about (until 0.51.5 it sat in the "found" box, where
+				         "your own details below" sent people looking for a form instead of
+				         choosing). */ ?>
+				<div class="aun-sp-dealer-note" hidden>
+					<?php echo self::t( 'This projector was sold through a dealer, so we need your own details below.', 'এই প্রজেক্টরটি ডিলারের মাধ্যমে বিক্রি হয়েছে, তাই নিচে আপনার নিজের তথ্য দিন।' ); ?>
+					<?php /* Only when the form cannot register it itself (see .aun-sp-register). */ ?>
+					<a class="aun-sp-dealer-reglink" href="<?php echo esc_url( self::warranty_url() ); ?>"><?php echo self::t( 'Register your warranty so your phone number finds it next time →', 'ওয়ারেন্টি রেজিস্টার করুন, পরের বার ফোন নম্বর দিয়েই খুঁজে পাবেন →' ); ?></a>
+				</div>
 				<fieldset class="aun-sp-fieldset">
 					<legend><?php echo self::t( 'Delivery details', 'ডেলিভারি তথ্য' ); ?></legend>
 					<div class="aun-sp-onfile">
@@ -186,12 +337,24 @@ class AUN_SP_Form {
 						<button type="button" class="aun-sp-change"><?php echo self::t( 'Change', 'পরিবর্তন' ); ?></button>
 					</div>
 					<div class="aun-sp-edit" hidden>
+						<?php /* .is-need = we hold none of this person's details (dealer unit, no box);
+						         .no-addr = we have their phone but no address (a registration). */ ?>
+						<label class="aun-sp-field aun-sp-name-field">
+							<span class="aun-sp-lbl"><?php echo self::t( 'Your name', 'আপনার নাম' ); ?></span>
+							<input type="text" name="current_name" autocomplete="name" maxlength="120">
+						</label>
 						<label class="aun-sp-field">
-							<span class="aun-sp-lbl"><?php echo self::t( 'New phone number (leave blank to keep your current one)', 'নতুন ফোন নম্বর (বর্তমানটি রাখতে খালি রাখুন)' ); ?></span>
+							<span class="aun-sp-lbl">
+								<span class="aun-sp-if-keep"><?php echo self::t( 'New phone number (leave blank to keep your current one)', 'নতুন ফোন নম্বর (বর্তমানটি রাখতে খালি রাখুন)' ); ?></span>
+								<span class="aun-sp-if-need"><?php echo self::t( 'Your phone number (we send updates here)', 'আপনার ফোন নম্বর (আপডেট এই নম্বরে যাবে)' ); ?></span>
+							</span>
 							<input type="text" name="current_phone" inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX">
 						</label>
 						<label class="aun-sp-field">
-							<span class="aun-sp-lbl"><?php echo self::t( 'New delivery address (leave blank to keep your current one)', 'নতুন ডেলিভারি ঠিকানা (বর্তমানটি রাখতে খালি রাখুন)' ); ?></span>
+							<span class="aun-sp-lbl">
+								<span class="aun-sp-addr-keep"><?php echo self::t( 'New delivery address (leave blank to keep your current one)', 'নতুন ডেলিভারি ঠিকানা (বর্তমানটি রাখতে খালি রাখুন)' ); ?></span>
+								<span class="aun-sp-addr-need"><?php echo self::t( 'Delivery address', 'ডেলিভারি ঠিকানা' ); ?></span>
+							</span>
 							<textarea name="current_address" rows="3" placeholder="House / road / area, city"></textarea>
 						</label>
 						<button type="button" class="aun-sp-cancel"><?php echo self::t( 'Use my details on file instead', 'সংরক্ষিত তথ্য ব্যবহার করুন' ); ?></button>
@@ -199,8 +362,43 @@ class AUN_SP_Form {
 					<input type="hidden" name="contact_changed" value="0">
 				</fieldset>
 
+				<?php /* A dealer's unit nobody has registered: register it to this customer in the
+				         same step, as the app does when a device is added. Only the date and the
+				         memo are asked; the shop and the model come from our records of the serial.
+				         No memo still sends the request, just without registering. */ ?>
+				<fieldset class="aun-sp-fieldset aun-sp-register" hidden>
+					<legend><?php echo self::t( 'Register your projector', 'আপনার প্রজেক্টর রেজিস্টার করুন' ); ?></legend>
+					<div class="aun-sp-reg-fields">
+						<p class="aun-sp-hint"><?php echo self::t( 'Add the date and a photo of your shop memo, and we will register the warranty in your name. Next time, your phone number will find this projector.', 'তারিখ ও দোকানের মেমোর ছবি দিন, আমরা আপনার নামে ওয়ারেন্টি রেজিস্টার করে দেব। পরের বার আপনার ফোন নম্বর দিয়েই প্রজেক্টরটি খুঁজে পাবেন।' ); ?></p>
+						<label class="aun-sp-field">
+							<span class="aun-sp-lbl"><?php echo self::t( 'Purchase date (as on your memo)', 'ক্রয়ের তারিখ (মেমো অনুযায়ী)' ); ?></span>
+							<input type="date" name="reg_date" min="2015-01-01" max="<?php echo esc_attr( current_time( 'Y-m-d' ) ); ?>">
+						</label>
+						<label class="aun-sp-field aun-sp-reg-model" hidden>
+							<span class="aun-sp-lbl"><?php echo self::t( 'Projector model', 'প্রজেক্টরের মডেল' ); ?></span>
+							<?php echo self::model_field( 'reg_model', false ); ?>
+						</label>
+						<?php /* A real <label for>: it takes the theme's label style like the fields
+						         above, and tapping it opens the camera/file picker. Not wrapping the
+						         input, because the photo preview link is added inside the box. */
+						$memo_id = wp_unique_id( 'aun-sp-memo-' ); ?>
+						<div class="aun-sp-field aun-sp-memo">
+							<label class="aun-sp-lbl" for="<?php echo esc_attr( $memo_id ); ?>"><?php echo self::t( 'Photo of your shop memo', 'দোকানের মেমোর ছবি' ); ?></label>
+							<div class="aun-sp-upload">
+								<input type="file" id="<?php echo esc_attr( $memo_id ); ?>" name="reg_memo" accept="image/*">
+							</div>
+						</div>
+						<button type="button" class="aun-sp-cancel aun-sp-nomemo"><?php echo self::t( 'I don’t have the memo', 'আমার কাছে মেমো নেই' ); ?></button>
+					</div>
+					<div class="aun-sp-reg-skip" hidden>
+						<p class="aun-sp-hint"><?php echo self::t( 'No problem. We will check your purchase before we send you a price.', 'কোনো সমস্যা নেই। দাম জানানোর আগে আমরা আপনার ক্রয় যাচাই করে নেব।' ); ?></p>
+						<button type="button" class="aun-sp-cancel aun-sp-hasmemo"><?php echo self::t( 'I found my memo', 'মেমো পেয়েছি' ); ?></button>
+					</div>
+					<input type="hidden" name="reg_skip" value="0">
+				</fieldset>
+
 				<fieldset class="aun-sp-fieldset">
-					<legend><?php echo self::t( 'What do you need?', 'আপনার কী প্রয়োজন?' ); ?></legend>
+					<legend><?php echo self::t( 'Which parts do you need?', 'কোন কোন পার্টস দরকার?' ); ?></legend>
 					<div class="aun-sp-parts">
 						<?php foreach ( self::parts() as $key => $p ) : ?>
 							<?php
@@ -257,6 +455,25 @@ class AUN_SP_Form {
 				</fieldset>
 
 				<button type="submit" class="aun-sp-btn aun-sp-submit-btn"><?php echo self::t( 'Submit request', 'অনুরোধ জমা দিন' ); ?></button>
+				<?php /* Registering the projector: the number must receive a code first (a
+				         mistyped number never gets it). As long as the site's OTP setting. */ ?>
+				<div class="aun-sp-otp" hidden>
+					<?php /* t() escapes, so the digit count sits OUTSIDE the translated text: inside
+					         it, the <span> printed as literal text and the code box never opened. */ ?>
+					<p class="aun-sp-otp-to"><?php echo self::t( 'To register the projector to your number, we sent a', 'প্রজেক্টরটি আপনার নম্বরে রেজিস্টার করতে SMS-এ' ); ?> <span data-f="otp-len">4</span><?php echo 'bn' === AUN_SP_I18N::current_lang() ? ' ' : ''; ?><?php echo self::t( '-digit code by SMS to', 'সংখ্যার একটি কোড পাঠিয়েছি এই নম্বরে:' ); ?> <strong data-f="otp-phone"></strong></p>
+					<button type="button" class="aun-sp-cancel aun-sp-otp-change"><?php echo self::t( 'Wrong number? Change it', 'নম্বর ভুল? পরিবর্তন করুন' ); ?></button>
+					<?php /* One box per digit, as many as the site's OTP length (built by the script,
+					         like the AUN Care app's login). The hidden field carries the whole code. */
+					$otp_id = wp_unique_id( 'aun-sp-otp-' ); ?>
+					<div class="aun-sp-field aun-sp-otp-field">
+						<label class="aun-sp-lbl" for="<?php echo esc_attr( $otp_id ); ?>-1"><?php echo self::t( 'Code from the SMS', 'SMS-এর কোড' ); ?></label>
+						<div class="aun-sp-otp-boxes" role="group" aria-label="<?php echo self::t( 'Code from the SMS', 'SMS-এর কোড' ); ?>" data-id="<?php echo esc_attr( $otp_id ); ?>" data-digit="<?php echo self::t( 'Digit {i} of {n}', '{n}টির মধ্যে {i} নম্বর সংখ্যা' ); ?>"></div>
+						<input type="hidden" name="otp">
+					</div>
+					<p class="aun-sp-otp-err" role="alert" hidden></p>
+					<button type="button" class="aun-sp-btn aun-sp-otp-ok"><?php echo self::t( 'Confirm and send', 'নিশ্চিত করে পাঠান' ); ?></button>
+					<button type="button" class="aun-sp-cancel aun-sp-otp-resend" disabled></button>
+				</div>
 				<p class="aun-sp-msg aun-sp-submit-msg" role="status"></p>
 				</div><!-- /.aun-sp-parts-panel -->
 			</form>
@@ -265,6 +482,7 @@ class AUN_SP_Form {
 				<div class="aun-sp-done-check">&#10003;</div>
 				<h3 class="aun-sp-h"><?php echo self::t( 'Request received', 'অনুরোধ গৃহীত হয়েছে' ); ?></h3>
 				<p><?php echo self::t_ref( 'Your reference number is {ref} — please keep it.', 'আপনার রেফারেন্স নম্বর {ref} — সংরক্ষণ করুন।' ); ?></p>
+				<p class="aun-sp-done-reg" hidden><?php echo self::t( 'We have also registered this projector to your phone number. Next time, just enter your phone number.', 'আমরা প্রজেক্টরটি আপনার ফোন নম্বরে রেজিস্টারও করে দিয়েছি। পরের বার শুধু ফোন নম্বর দিলেই হবে।' ); ?></p>
 				<p class="aun-sp-hint"><?php echo self::t(
 					"We'll verify the details and start sourcing your part. Track it any time with your reference number — parts not in stock usually take 3–4 weeks.",
 					'আমরা তথ্য যাচাই করে পার্টস সংগ্রহ শুরু করব। যেকোনো সময় রেফারেন্স নম্বর দিয়ে ট্র্যাক করতে পারবেন। স্টকে না থাকলে সাধারণত ৩–৪ সপ্তাহ লাগে।'
@@ -295,7 +513,7 @@ class AUN_SP_Form {
 			wp_send_json_success();
 		}
 		$step = sanitize_key( $_POST['step'] ?? '' );
-		if ( ! in_array( $step, array( 'find', 'submit', 'track', 'reupload', 'revive', 'pay', 'approve' ), true ) ) {
+		if ( ! in_array( $step, array( 'find', 'submit', 'regphone', 'track', 'reupload', 'revive', 'pay', 'approve' ), true ) ) {
 			wp_send_json_success();
 		}
 		$status = substr( sanitize_text_field( wp_unslash( $_POST['status'] ?? '0' ) ), 0, 24 );
@@ -322,7 +540,7 @@ class AUN_SP_Form {
 			wp_send_json_error( array( 'message' => AUN_SP_I18N::msg( 'srv_rate_limited' ) ), 429 );
 		}
 
-		$search_by = sanitize_text_field( wp_unslash( $_POST['search_by'] ?? 'mobile' ) );
+		$search_by = sanitize_text_field( wp_unslash( $_POST['search_by'] ?? 'auto' ) );
 		$query     = sanitize_text_field( wp_unslash( $_POST['query'] ?? '' ) );
 		if ( $query === '' ) {
 			wp_send_json_error( array( 'message' => AUN_SP_I18N::msg( 'srv_enter_query' ) ) );
@@ -332,7 +550,10 @@ class AUN_SP_Form {
 		if ( empty( $r['found'] ) ) {
 			// Only say "not found" when the ERP actually said so. If it could not be
 			// reached, the customer's purchase may well exist -- tell them to retry.
-			wp_send_json_error( array( 'message' => AUN_SP_I18N::msg( ! empty( $r['erp_unavailable'] ) ? 'srv_lookup_down' : 'srv_not_found' ) ) );
+			if ( ! empty( $r['erp_unavailable'] ) ) {
+				wp_send_json_error( array( 'message' => AUN_SP_I18N::msg( 'srv_lookup_down' ) ) );
+			}
+			wp_send_json_error( array( 'code' => 'not_found', 'message' => AUN_SP_I18N::msg( $this->not_found_message( $r, $query ) ) ) );
 		}
 
 		// Privacy: never send the customer's full phone/address to the browser — a
@@ -340,24 +561,81 @@ class AUN_SP_Form {
 		// and are used on submit only if the customer doesn't change them.
 		$matches = array();
 		foreach ( $r['matches'] as $m ) {
+			$warranty = $m['warranty'];
+			if ( 'dealer' === $m['kind'] ) {
+				$warranty['ends'] = ''; // it would give away the date the dealer bought the unit
+			}
 			$matches[] = array(
 				'source'         => $m['source'],
-				'order_number'   => $m['order_number'],
+				'kind'           => $m['kind'],
+				'order_number'   => $this->pick_key( $m ),
 				'model'          => $m['model'],
 				'purchase_date'  => $this->pretty_date( $m['purchase_date'] ),
-				'warranty'       => $m['warranty'],
+				'warranty'       => $warranty,
 				'masked_phone'   => $this->mask_phone( $m['phone'] ),
 				'masked_address' => $this->mask_address( $m['address'] ),
 				'has_address'    => $this->address_complete( $m['address'] ),
+				// Whether the form can register it here. The shop it would use stays here.
+				'can_register'   => ! empty( $m['reg']['can'] ),
+				'need_model'     => ! empty( $m['reg']['can'] ) && '' === (string) $m['reg']['model'],
+				// The purchase date's range for registering: not before we supplied the
+				// dealer, not after today. From the server, never the (cached) page.
+				'reg_min'        => ! empty( $m['reg']['can'] ) ? self::reg_min_date( $m ) : '',
+				'reg_max'        => current_time( 'Y-m-d' ),
 			);
 		}
 
 		// Surface anything this customer already has running, so the form can say
 		// "you already have SP-… in progress" BEFORE they file another one. Same data
 		// the tracking page already returns for a phone number — no new exposure.
-		$ongoing = $this->open_requests( aun_sp_normalize_phone( $r['matches'][0]['phone'] ?? '' ) );
+		// When they searched by phone, THAT is the number their requests are under: it may
+		// be a newer one than the purchase record holds.
+		$by_phone = 'mobile' === ( $r['searched_as'] ?? $search_by );
+		$ongoing  = $this->open_requests( aun_sp_normalize_phone( $by_phone ? AUN_SP_Lookup::ascii_digits( $query ) : ( $r['matches'][0]['phone'] ?? '' ) ) );
 
 		wp_send_json_success( array( 'matches' => $matches, 'ongoing' => $ongoing ) );
+	}
+
+	/** Which "not found" to show: it should talk about the number they actually typed. */
+	private function not_found_message( $r, $query ) {
+		$digits = preg_replace( '/\D+/', '', AUN_SP_Lookup::ascii_digits( $query ) );
+		switch ( $r['searched_as'] ?? '' ) {
+			case 'mobile':
+				return 'srv_not_found_phone';
+			case 'order':
+				return 'srv_not_found_order';
+			case 'serial':
+				return strlen( $digits ) < 12 ? 'srv_serial_short' : 'srv_not_found_serial';
+		}
+		return 'srv_not_found';
+	}
+
+	/**
+	 * What the browser hands back to say which purchase it picked. A dealer's invoice
+	 * number is not the customer's to see, so that one travels as a hash.
+	 */
+	private function pick_key( $m ) {
+		return 'dealer' === $m['kind'] ? 'd' . substr( md5( (string) $m['order_number'] ), 0, 12 ) : (string) $m['order_number'];
+	}
+
+	/** A request from someone we could not match to a sale: only their word for now. */
+	private function manual_sale( $typed ) {
+		$typed  = AUN_SP_Lookup::ascii_digits( $typed );
+		$serial = preg_replace( '/[^A-Za-z0-9]/', '', $typed );
+		return array(
+			'source'        => 'manual',
+			'kind'          => 'manual',
+			'order_number'  => '',
+			'serial'        => ( 'serial' === AUN_SP_Lookup::detect( $typed ) && strlen( $serial ) >= AUN_SP_Lookup::SERIAL_MIN ) ? $serial : '',
+			'model'         => sanitize_text_field( wp_unslash( $_POST['manual_model'] ?? '' ) ),
+			'purchase_date' => '',
+			'customer_name' => '',
+			'phone'         => '',
+			'address'       => '',
+			'dealer_name'   => sanitize_text_field( wp_unslash( $_POST['manual_shop'] ?? '' ) ),
+			'dealer_date'   => '',
+			'warranty'      => AUN_SP_Lookup::unconfirmed(),
+		);
 	}
 
 	/**
@@ -438,27 +716,34 @@ class AUN_SP_Form {
 		$sel_src   = sanitize_text_field( wp_unslash( $_POST['selected_source'] ?? '' ) );
 		$sel_order = sanitize_text_field( wp_unslash( $_POST['selected_order'] ?? '' ) );
 
-		$all = AUN_SP_Lookup::find_all( $search_by, $query );
-		if ( empty( $all['found'] ) ) {
-			wp_send_json_error( array( 'message' => AUN_SP_I18N::msg( ! empty( $all['erp_unavailable'] ) ? 'srv_lookup_down' : 'srv_lookup_again' ) ) );
-		}
+		if ( 'manual' === $search_by ) {
+			$sale = $this->manual_sale( $query );
+			if ( '' === $sale['model'] ) {
+				wp_send_json_error( array( 'message' => AUN_SP_I18N::msg( 'srv_choose_model' ) ) );
+			}
+		} else {
+			$all = AUN_SP_Lookup::find_all( $search_by, $query );
+			if ( empty( $all['found'] ) ) {
+				wp_send_json_error( array( 'message' => AUN_SP_I18N::msg( ! empty( $all['erp_unavailable'] ) ? 'srv_lookup_down' : 'srv_lookup_again' ) ) );
+			}
 
-		$sale = null;
-		foreach ( $all['matches'] as $m ) {
-			if ( $m['source'] === $sel_src && (string) $m['order_number'] === (string) $sel_order ) {
-				$sale = $m;
-				break;
+			$sale = null;
+			foreach ( $all['matches'] as $m ) {
+				if ( $m['source'] === $sel_src && $this->pick_key( $m ) === (string) $sel_order ) {
+					$sale = $m;
+					break;
+				}
 			}
-		}
-		if ( null === $sale ) {
-			// ⚠️ The purchase they picked is not in this answer. If the ERP could not
-			// be reached, that is why -- and "falling back to the most recent" would
-			// file the request against a DIFFERENT (legacy) purchase, with the wrong
-			// model and warranty. Ask them to try again instead.
-			if ( ! empty( $all['erp_unavailable'] ) && 'erp' === $sel_src ) {
-				wp_send_json_error( array( 'message' => AUN_SP_I18N::msg( 'srv_lookup_down' ) ) );
+			if ( null === $sale ) {
+				// ⚠️ The purchase they picked is not in this answer. If the ERP could not
+				// be reached, that is why -- and "falling back to the most recent" would
+				// file the request against a DIFFERENT (legacy) purchase, with the wrong
+				// model and warranty. Ask them to try again instead.
+				if ( ! empty( $all['erp_unavailable'] ) && in_array( $sel_src, array( 'erp', 'dealer' ), true ) ) {
+					wp_send_json_error( array( 'message' => AUN_SP_I18N::msg( 'srv_lookup_down' ) ) );
+				}
+				$sale = $all['matches'][0]; // fall back to the most recent purchase
 			}
-			$sale = $all['matches'][0]; // fall back to the most recent purchase
 		}
 		$sale['found'] = true;
 
@@ -516,7 +801,7 @@ class AUN_SP_Form {
 		// Smart fill: take whatever the customer typed, and fall back to the on-file
 		// value (kept server-side) for any field they left blank — so changing just the
 		// address keeps their existing phone, and vice versa.
-		$phone_input = trim( (string) wp_unslash( $_POST['current_phone'] ?? '' ) );
+		$phone_input = trim( AUN_SP_Lookup::ascii_digits( wp_unslash( $_POST['current_phone'] ?? '' ) ) );
 		$phone       = aun_sp_normalize_phone( $phone_input );
 		// A typed phone must be a real BD mobile — otherwise the confirmation SMS and
 		// every status update silently go nowhere. Blank = keep the on-file number.
@@ -533,6 +818,17 @@ class AUN_SP_Form {
 		if ( $phone === '' || $address === '' ) {
 			wp_send_json_error( array( 'message' => AUN_SP_I18N::msg( 'srv_need_contact' ) ) );
 		}
+		// A dealer's unit or a request without a box: we hold nothing about this person,
+		// so the name on the request is the one they give us. Never the dealer's.
+		if ( in_array( $sale['kind'], array( 'dealer', 'manual' ), true ) ) {
+			$sale['customer_name'] = sanitize_text_field( wp_unslash( $_POST['current_name'] ?? '' ) );
+			if ( '' === $sale['customer_name'] ) {
+				wp_send_json_error( array( 'message' => AUN_SP_I18N::msg( 'srv_need_name' ) ) );
+			}
+		}
+		// Checked before anything is saved, so a wrong date or a bad file is fixed on the
+		// form instead of losing the registration.
+		$register = $this->registration_input( $sale );
 
 		// ── Duplicate guard ────────────────────────────────────────────────────────
 		// Everything else is valid, so this is the last gate: if the same phone already
@@ -548,6 +844,14 @@ class AUN_SP_Form {
 				'duplicates' => $dupes,
 				'message'    => AUN_SP_I18N::msg( 'srv_dup_short' ),
 			) );
+		}
+
+		// The projector is about to be registered to this number, so the visitor must hold
+		// it (one SMS code, asked by the form before it sends). A typo used to make a
+		// stranger the owner -- every warranty SMS, and any transfer, went to them.
+		if ( $register && function_exists( 'slb_phone_verified' )
+			&& ! slb_phone_verified( $phone, sanitize_text_field( wp_unslash( $_POST['vtoken'] ?? '' ) ) ) ) {
+			wp_send_json_error( array( 'code' => 'otp_needed', 'message' => slb_phone_gate_message( 'otp_needed' ) ) );
 		}
 
 		$request_id = $this->create_request( $sale, $phone, $address, $selected, $qty );
@@ -570,7 +874,11 @@ class AUN_SP_Form {
 		AUN_SP_Image::queue( $request_id );
 
 		$ref = $this->ref_for( $request_id );
-		$this->notify_admin( $request_id, $ref, $sale, $phone, $selected, $qty, $dupes );
+		$reg = $register ? $this->register_unit( $request_id, $ref, $sale, $register, $phone ) : null;
+		if ( null === $reg && 'dealer' === $sale['kind'] && ! empty( $sale['reg']['can'] ) ) {
+			$reg = array( 'ok' => false, 'message' => 'not registered: the customer has no memo' );
+		}
+		$this->notify_admin( $request_id, $ref, $sale, $phone, $selected, $qty, $dupes, $reg );
 
 		// Confirmation SMS to the customer with their reference + permanent link, so
 		// they never lose it (and can also track by phone if they do).
@@ -582,7 +890,149 @@ class AUN_SP_Form {
 			AUN_SP_SMS::send_tracked( $request_id, $phone, $msg, 'confirmation' );
 		}
 
-		wp_send_json_success( array( 'ref' => $ref ) );
+		wp_send_json_success( array( 'ref' => $ref, 'registered' => ! empty( $reg['ok'] ) ) );
+	}
+
+	/**
+	 * The registration half of a dealer-unit request: null when there is none to make
+	 * (not a dealer unit, already on record, or the customer has no memo). Anything
+	 * wrong with what they entered is answered here, before the request is saved.
+	 */
+	private function registration_input( $sale ) {
+		if ( 'dealer' !== $sale['kind'] || empty( $sale['reg']['can'] ) || ! empty( $_POST['reg_skip'] ) ) {
+			return null;
+		}
+
+		$date = sanitize_text_field( wp_unslash( $_POST['reg_date'] ?? '' ) );
+		$ok   = preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', $date, $d ) && checkdate( (int) $d[2], (int) $d[3], (int) $d[1] )
+			&& $date >= '2015-01-01' && $date <= current_time( 'Y-m-d' );
+		if ( ! $ok ) {
+			wp_send_json_error( array( 'message' => AUN_SP_I18N::msg( 'srv_reg_date' ) ) );
+		}
+		// Not before we supplied the dealer: the same rule as the warranty page and the app.
+		$min = self::reg_min_date( $sale );
+		if ( $date < $min ) {
+			wp_send_json_error( array( 'message' => AUN_SP_I18N::msg( 'srv_reg_date_min', array( 'date' => date_i18n( 'j F Y', strtotime( $min . ' 12:00:00' ) ) ) ) ) );
+		}
+
+		$model = (string) $sale['reg']['model'];
+		if ( '' === $model ) {
+			$model = sanitize_text_field( wp_unslash( $_POST['reg_model'] ?? '' ) );
+			if ( ! in_array( $model, AUN_SP_Lookup::model_names(), true ) ) {
+				wp_send_json_error( array( 'message' => AUN_SP_I18N::msg( 'srv_choose_model' ) ) );
+			}
+		}
+
+		$f = $_FILES['reg_memo'] ?? array();
+		if ( empty( $f['name'] ) ) {
+			wp_send_json_error( array( 'message' => AUN_SP_I18N::msg( 'srv_reg_memo' ) ) );
+		}
+		if ( UPLOAD_ERR_OK !== (int) ( $f['error'] ?? UPLOAD_ERR_NO_FILE ) || empty( $f['tmp_name'] ) ) {
+			wp_send_json_error( array( 'message' => AUN_SP_I18N::msg( 'srv_reg_memo_failed' ) ) );
+		}
+		if ( (int) $f['size'] > 15 * 1024 * 1024 ) {
+			wp_send_json_error( array( 'message' => AUN_SP_I18N::msg( 'srv_reg_memo_large' ) ) );
+		}
+		$check = wp_check_filetype_and_ext( $f['tmp_name'], $f['name'], self::memo_mimes() );
+		if ( empty( $check['ext'] ) || empty( $check['type'] ) ) {
+			wp_send_json_error( array( 'message' => AUN_SP_I18N::msg( 'srv_reg_memo_type' ) ) );
+		}
+		return array( 'date' => $date, 'model' => $model, 'file' => $f );
+	}
+
+	/** The earliest purchase date a dealer's unit can have: the day we supplied the dealer. */
+	private static function reg_min_date( $sale ) {
+		$d = substr( (string) ( $sale['dealer_date'] ?? '' ), 0, 10 );
+		return ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $d ) && $d > '2015-01-01' ) ? $d : '2015-01-01';
+	}
+
+	private static function memo_mimes() {
+		return array( 'jpg|jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp' );
+	}
+
+	/**
+	 * Register a dealer's unit to the customer through the app's own registration code:
+	 * the same checks (shop, model, a purchase date long after the dealer's) and the
+	 * same SMS as registering in the app or on the warranty page. If it cannot be made
+	 * the request still stands, and the admin is told why.
+	 *
+	 * @return array { ok:bool, id?:int, status?:string, message?:string }
+	 */
+	private function register_unit( $request_id, $ref, $sale, $in, $phone ) {
+		global $wpdb;
+		$t_req = AUN_SP_Install::table( 'requests' );
+
+		$url = $this->store_memo( $in['file'] );
+		if ( is_wp_error( $url ) ) {
+			$this->log( $request_id, 'registration_failed', 'Warranty registration not made: the memo photo could not be saved (' . $url->get_error_message() . ')' );
+			return array( 'ok' => false, 'message' => 'the memo photo could not be saved' );
+		}
+		$wpdb->update( $t_req, array( 'memo_url' => $url ), array( 'id' => (int) $request_id ) );
+
+		$res = AUN_App_Warranty::register_device( array(
+			'user_id'        => 0,
+			'customer_name'  => (string) $sale['customer_name'],
+			'phone'          => $phone,
+			'account_phone'  => '',
+			'email'          => '',
+			'serial'         => (string) $sale['serial'],
+			'model'          => $in['model'],
+			'distributor_id' => (int) $sale['reg']['shop_id'],
+			'dealer_name'    => (string) $sale['reg']['shop'],
+			'purchase_date'  => $in['date'],
+			// The form asks for no memo number: staff read it off the photo.
+			'invoice_no'     => 'See memo photo',
+			'invoice_file'   => $url,
+		) );
+		if ( empty( $res['ok'] ) ) {
+			$why = (string) ( $res['message'] ?? 'unknown reason' );
+			$this->log( $request_id, 'registration_failed', 'Warranty registration not made: ' . $why );
+			return array( 'ok' => false, 'message' => $why );
+		}
+
+		$t   = AUN_App_Warranty::t_regs();
+		$row = $wpdb->get_row( $wpdb->prepare( "SELECT id, status, notes FROM $t WHERE serial = %s", AUN_App_Warranty::sanitize_serial( $sale['serial'] ) ) );
+		if ( ! $row ) {
+			return array( 'ok' => false, 'message' => 'the registration was not found after saving' );
+		}
+		// The app's code labels the row as the app's own; say where it really came from.
+		$ours  = 'Registered on the website with spare-parts request ' . $ref
+			. ( function_exists( 'slb_phone_otp_available' ) && slb_phone_otp_available() ? ' · number confirmed by SMS code' : '' );
+		$label = ( defined( 'AUN_App_Warranty::APP_NOTE' ) ? AUN_App_Warranty::APP_NOTE : 'Registered via Android app' ) . ' (user #0)';
+		$notes = false !== strpos( (string) $row->notes, $label ) ? str_replace( $label, $ours, (string) $row->notes ) : $ours . ' | ' . $row->notes;
+		$wpdb->update( $t, array( 'notes' => $notes ), array( 'id' => (int) $row->id ) );
+
+		// From here on the request follows the registration (AUN_SP_Lookup::request_warranty).
+		$w = 'approved' === $row->status ? AUN_SP_Lookup::warranty( $in['date'], (string) $sale['serial'] ) : AUN_SP_Lookup::unconfirmed();
+		$wpdb->update( $t_req, array(
+			'reg_id'         => (int) $row->id,
+			'model'          => $in['model'],
+			'purchase_date'  => $in['date'],
+			'warranty_in'    => ! empty( $w['in_warranty'] ) ? 1 : 0,
+			'warranty_check' => ! empty( $w['check'] ) ? 1 : 0,
+		), array( 'id' => (int) $request_id ) );
+		$this->log( $request_id, 'registered', 'Warranty registration #' . (int) $row->id . ' made with this request (' . $row->status . ')' );
+
+		return array( 'ok' => true, 'id' => (int) $row->id, 'status' => (string) $row->status );
+	}
+
+	/** The memo goes where the app and the warranty page keep theirs. */
+	private function store_memo( $file ) {
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		$sub = function ( $dirs ) {
+			$s              = '/warranty-invoices/' . gmdate( 'Y/m' );
+			$dirs['path']   = $dirs['basedir'] . $s;
+			$dirs['url']    = $dirs['baseurl'] . $s;
+			$dirs['subdir'] = $s;
+			return $dirs;
+		};
+		// A name nobody can guess: the memo carries the customer's name and number.
+		$ext          = strtolower( pathinfo( (string) $file['name'], PATHINFO_EXTENSION ) );
+		$file['name'] = 'invoice-' . wp_generate_password( 20, false, false ) . ( '' !== $ext ? '.' . $ext : '' );
+		add_filter( 'upload_dir', $sub );
+		$r = wp_handle_sideload( $file, array( 'test_form' => false, 'mimes' => self::memo_mimes() ) );
+		remove_filter( 'upload_dir', $sub );
+		return isset( $r['error'] ) || empty( $r['url'] ) ? new WP_Error( 'memo', (string) ( $r['error'] ?? 'no file' ) ) : $r['url'];
 	}
 
 	/* --------------------------------------------------------------------- Internals */
@@ -606,6 +1056,10 @@ class AUN_SP_Form {
 			'model'           => $sale['model'],
 			'purchase_date'   => ( $sale['purchase_date'] && $sale['purchase_date'] !== '0000-00-00' ) ? $sale['purchase_date'] : null,
 			'warranty_in'     => ! empty( $w['in_warranty'] ) ? 1 : 0,
+			'warranty_check'  => ! empty( $w['check'] ) ? 1 : 0,
+			'serial'          => (string) ( $sale['serial'] ?? '' ),
+			'dealer_name'     => (string) ( $sale['dealer_name'] ?? '' ),
+			'dealer_date'     => ! empty( $sale['dealer_date'] ) ? $sale['dealer_date'] : null,
 			'customer_name'   => $sale['customer_name'],
 			'phone_current'   => $phone,
 			'address_current' => $address,
@@ -704,7 +1158,7 @@ class AUN_SP_Form {
 		}
 	}
 
-	private function notify_admin( $request_id, $ref, $sale, $phone, $selected, $qty = array(), $dupes = array() ) {
+	private function notify_admin( $request_id, $ref, $sale, $phone, $selected, $qty = array(), $dupes = array(), $reg = null ) {
 		$to = get_option( 'aun_sp_alert_email', get_option( 'admin_email' ) );
 		if ( ! is_email( $to ) ) {
 			return;
@@ -715,7 +1169,7 @@ class AUN_SP_Form {
 			$n        = isset( $qty[ $p ] ) ? (int) $qty[ $p ] : 1;
 			$labels[] = $catalog[ $p ]['label'] . ( $n > 1 ? ' ×' . $n : '' );
 		}
-		$w_label = ! empty( $sale['warranty']['in_warranty'] ) ? 'IN warranty' : 'OUT of warranty';
+		$w_label = ! empty( $sale['warranty']['check'] ) ? 'warranty TO BE CONFIRMED' : ( ! empty( $sale['warranty']['in_warranty'] ) ? 'IN warranty' : 'OUT of warranty' );
 
 		$lines   = array();
 		$lines[] = 'New spare-parts request: ' . $ref;
@@ -723,9 +1177,24 @@ class AUN_SP_Form {
 		$lines[] = 'Customer : ' . $sale['customer_name'];
 		$lines[] = 'Phone    : ' . $phone;
 		$lines[] = 'Model    : ' . $sale['model'];
-		$lines[] = 'Purchase : ' . $sale['purchase_date'] . ' (' . $w_label . ')';
+		$lines[] = 'Purchase : ' . ( '' !== (string) $sale['purchase_date'] ? $sale['purchase_date'] : 'not known' ) . ' (' . $w_label . ')';
 		$lines[] = 'Parts    : ' . implode( ', ', $labels );
 		$lines[] = 'Source   : ' . strtoupper( $sale['source'] );
+		if ( ! empty( $sale['serial'] ) ) {
+			$lines[] = 'Serial   : ' . $sale['serial'];
+		}
+		if ( ! empty( $sale['dealer_name'] ) ) {
+			$lines[] = 'Dealer   : ' . $sale['dealer_name'] . ( ! empty( $sale['dealer_date'] ) ? ' (sold to them ' . $sale['dealer_date'] . ')' : '' );
+		}
+		if ( ! empty( $reg['ok'] ) ) {
+			$lines[] = 'Warranty : registered with this request (registration #' . (int) $reg['id'] . ', ' . $reg['status'] . ')';
+		} elseif ( null !== $reg ) {
+			$lines[] = 'Warranty : ' . ( 0 === strpos( (string) $reg['message'], 'not registered' ) ? $reg['message'] : 'registration not made: ' . $reg['message'] );
+		}
+		if ( 'manual' === $sale['kind'] ) {
+			$lines[] = '';
+			$lines[] = '!! NOT MATCHED TO A SALE — check the purchase before you quote.';
+		}
 		if ( $dupes ) {
 			$refs = array();
 			foreach ( $dupes as $d ) {

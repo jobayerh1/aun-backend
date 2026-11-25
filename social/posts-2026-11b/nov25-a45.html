@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><title>Nov 25 A45 Pro home stadium offer</title><link rel="stylesheet" href="aunkit.css">
+<style>.hook { top: 330px !important; } #credit { top: 172px; } .title { font-size: 70px; } .strk { text-decoration: line-through; text-decoration-color: #ff4d4d; color: #a9bdd4; }</style></head>
+<body>
+<div class="abs" id="bg"></div>
+<div id="stage"></div>
+<div id="end"></div>
+<div class="abs" id="ribbon"></div>
+<img class="abs" id="logo" src="assets/aun-logo-white.png">
+<div class="abs" id="credit">আসল ভিডিও · AUN A45 Pro</div>
+<script>
+// Hyperfun (Kevin MacLeod) 100.0 BPM, cut from 0.0 s (tempo.py phase 0.6 s = one beat); durations in beats.
+const CFG = {
+  bpm: 100.0,
+  ribbon: '🏏 টেস্ট সিরিজ অফার · ২৩–২৭ নভেম্বর',
+  segs: [
+    { src: 'clips/a45-c1.mp4', in: 0, beats: 4, layout: 'win', pos: '50% 40%', zoom: [1.0, 1.08],
+      hook: '<div class="title" style="font-size:78px;line-height:1.15">ঘরেই<br><span class="gold">স্টেডিয়াম</span> 🏟️</div>',
+      title: 'আলো নিভিয়ে<br>বন্ধুরা মিলে খেলা' },
+    { src: 'clips/a45-c2.mp4', in: 0, beats: 4, layout: 'win', pos: '50% 48%', zoom: [1.04, 1.12], kick: 'AUN A45 Pro', title: '<span class="strk">৳১৪,৫০০</span> → <span class="gold">৳১২,৯০০</span>' },
+    { src: 'clips/a45-c3.mp4', in: 0, beats: 4, layout: 'win', pos: '50% 40%', zoom: [1.0, 1.06], title: 'Genuine <span class="gold">Android TV 11</span>' },
+    { src: 'clips/a45-c4.mp4', in: 0, beats: 4, layout: 'win', pos: '50% 48%', zoom: [1.06, 1.0], title: '১০ ওয়াট HiFi<br>স্টেরিও স্পিকার 🔊' },
+    { src: 'clips/a45-c5.mp4', in: 0, beats: 4, layout: 'win', pos: '50% 45%', zoom: [1.0, 1.08], kick: 'অফার চলবে', title: '<span class="gold">২৭ নভেম্বর</span> পর্যন্ত' },
+  ],
+  end: { beats: 8, html: `
+    <img src="assets/a45-pro-front.png" data-in="0">
+    <div class="name" data-in="1">AUN A45 <span>Pro</span></div>
+    <div class="feat" data-in="2">টেস্ট সিরিজ অফার: <span class="strk">৳১৪,৫০০</span> <b class="gold">৳১২,৯০০</b><br>নেটিভ Full HD · ১৫০ ইঞ্চি পর্যন্ত</div>
+    <div class="btn" data-in="3">aun-projector.com.bd</div>
+    <div class="fine" data-in="4">অফার ২৩–২৭ নভেম্বর · ১ বছরের অফিসিয়াল ওয়ারেন্টি</div>` }
+};
+</script>
+<script src="aunkit.js"></script>
+</body></html>

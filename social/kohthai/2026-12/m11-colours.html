@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8">
+<!-- M11 · Fri 11 Dec · MOTION · "শীতের পোশাকে কোন রঙের ব্যাগ?" — evergreen colour-pairing guide. Example bags are all in stock:
+     Woven Brown (woven-02, on a black coat) · Woven Black (woven-07, on a camel coat) · Soft PU Khaki (softpu-02).
+     Groove Grove 70 BPM (B = 0.857 s), scenes on beats. -->
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Noto+Serif+Bengali:wght@600;800&family=Hind+Siliguri:wght@500;600&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--choc:#4a2f17;--brown:#654321;--tan:#a08565;--gold:#c79a3e;--cream:#faf6f0}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--cream)}
+.layer{position:absolute;inset:0;opacity:0}
+.ph{position:absolute;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;transform-origin:50% 50%}
+.bn{font-family:'Noto Serif Bengali',serif}
+.lbl{font-family:'Jost',sans-serif;letter-spacing:.32em;text-transform:uppercase;color:var(--tan)}
+.brand{position:absolute;left:60px;top:80px;display:flex;align-items:center;gap:14px;z-index:9;background:rgba(250,246,240,.94);padding:10px 30px 10px 12px;border-radius:60px}
+.brand img{width:72px;height:72px}.brand span{font-family:'Jost';letter-spacing:.42em;font-size:28px;color:var(--brown);font-weight:500}
+.num{position:absolute;right:60px;top:80px;z-index:9;width:110px;height:110px;border-radius:50%;background:var(--brown);color:#fff;font:800 60px/110px 'Noto Serif Bengali';text-align:center}
+.rule{position:absolute;left:70px;right:70px;top:1330px}
+.if{font:600 46px/1.35 'Hind Siliguri';color:var(--brown)}
+.arrow{font:500 54px 'Jost';color:var(--gold);margin:10px 0 4px}
+.then{display:inline-flex;align-items:center;gap:22px;font:800 92px/1.15 'Noto Serif Bengali';color:var(--choc)}
+.then i{width:76px;height:76px;border-radius:50%;border:4px solid #fff;box-shadow:0 8px 20px rgba(0,0,0,.2)}
+.why{font:500 40px/1.45 'Hind Siliguri';color:var(--tan);margin-top:18px}
+.sw{position:absolute;width:300px;height:300px;border-radius:50%;box-shadow:0 30px 60px -20px rgba(60,40,20,.45)}
+</style></head><body>
+<div class="brand" id="brand"><img src="assets/logo.png"><span>KOHTHAI</span></div>
+
+<!-- S1 hook -->
+<div class="layer" id="s1">
+  <div class="sw" id="w1" style="left:150px;top:420px;background:#6b4226"></div>
+  <div class="sw" id="w2" style="left:390px;top:420px;background:#151515"></div>
+  <div class="sw" id="w3" style="left:630px;top:420px;background:#c9a77f"></div>
+  <div style="position:absolute;left:70px;right:70px;top:880px;text-align:center">
+    <div class="lbl" id="s1l" style="font-size:30px">Winter colour guide</div>
+    <div class="bn" id="s1a" style="font-size:104px;font-weight:800;color:var(--choc);line-height:1.2;margin-top:24px">শীতের পোশাকে<br>কোন রঙের ব্যাগ?</div>
+    <div id="s1b" style="font:600 46px 'Hind Siliguri';color:var(--brown);margin-top:34px">৩টি সহজ নিয়ম 👇</div>
+  </div>
+</div>
+
+<!-- S2 rule 1 -->
+<div class="layer" id="s2">
+  <div class="num">১</div>
+  <div class="ph" style="left:0;right:0;top:0;height:1270px"><img id="s2i" src="assets/woven-02.jpg" style="object-position:55% 45%"></div>
+  <div class="rule">
+    <div class="if" id="s2a">কালো বা ধূসর কোট, শাল</div>
+    <div class="arrow" id="s2x">↓</div>
+    <div class="then" id="s2b"><i style="background:#6b4226"></i>ব্রাউন ব্যাগ</div>
+    <div class="why" id="s2c">উষ্ণ রঙ গাঢ় পোশাকে আলো আনে</div>
+  </div>
+</div>
+
+<!-- S3 rule 2 -->
+<div class="layer" id="s3">
+  <div class="num">২</div>
+  <div class="ph" style="left:0;right:0;top:0;height:1270px"><img id="s3i" src="assets/woven-07.jpg" style="object-position:55% 45%"></div>
+  <div class="rule">
+    <div class="if" id="s3a">ক্যামেল বা বাদামি কোট</div>
+    <div class="arrow" id="s3x">↓</div>
+    <div class="then" id="s3b"><i style="background:#151515"></i>কালো ব্যাগ</div>
+    <div class="why" id="s3c">ক্লাসিক কনট্রাস্ট — কখনো ভুল হয় না</div>
+  </div>
+</div>
+
+<!-- S4 rule 3 -->
+<div class="layer" id="s4" style="background:#f3e3cc">
+  <div class="num">৩</div>
+  <div class="ph" style="left:0;right:0;top:0;height:1270px;background:#f3d7b0"><img id="s4i" src="assets/softpu-02.jpg" style="object-position:50% 50%"></div>
+  <div class="rule">
+    <div class="if" id="s4a">রঙিন শাড়ি বা শাল</div>
+    <div class="arrow" id="s4x">↓</div>
+    <div class="then" id="s4b"><i style="background:#c9a77f"></i>খাকি ব্যাগ</div>
+    <div class="why" id="s4c">নিউট্রাল রঙ — পোশাকের রঙকেই এগিয়ে রাখে</div>
+  </div>
+</div>
+
+<!-- S5 CTA -->
+<div class="layer" id="s5" style="background:#efe6da">
+  <div style="position:absolute;left:0;right:0;top:560px;text-align:center">
+    <div style="display:flex;justify-content:center;gap:26px" id="s5w">
+      <i style="width:120px;height:120px;border-radius:50%;background:#6b4226;display:block"></i>
+      <i style="width:120px;height:120px;border-radius:50%;background:#151515;display:block"></i>
+      <i style="width:120px;height:120px;border-radius:50%;background:#c9a77f;display:block"></i>
+    </div>
+    <div class="bn" id="s5a" style="font-size:96px;font-weight:800;color:var(--choc);line-height:1.2;margin-top:70px">আপনার শীতের<br>রঙ কোনটা?</div>
+    <div id="s5b" style="font:600 46px 'Hind Siliguri';color:var(--brown);margin-top:30px">কমেন্টে লিখুন — ব্রাউন, কালো না খাকি 👇</div>
+    <div id="s5c" style="display:inline-block;margin-top:80px;padding:26px 60px;border-radius:60px;background:var(--brown);color:#fff;font-family:'Jost';letter-spacing:.22em;font-size:36px">KOHTHAIBD.COM</div>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const io=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2, oc=t=>1-Math.pow(1-t,3);
+const seg=(t,a,b)=>cl((t-a)/(b-a));
+const B=60/70;
+const S=[[0,4],[4,9],[9,14],[14,19],[19,25]].map(w=>w.map(x=>x*B));
+window.__DURATION=25*B;
+function vis(id,t,[a,b],fade=.3){const o=Math.min(seg(t,a,a+fade),1-seg(t,b-fade,b));$(id).style.opacity=(a===0?Math.min(1,1-seg(t,b-fade,b)):(b>=window.__DURATION-.01?seg(t,a,a+fade):o));}
+function rise(id,t,a,d=.5,dist=60){const k=oc(seg(t,a,a+d));$(id).style.opacity=k;$(id).style.transform=`translateY(${(1-k)*dist}px)`;}
+function pop(id,t,a){const k=oc(seg(t,a,a+.4));$(id).style.opacity=k;$(id).style.transform=`scale(${0.4+0.6*k})`;}
+window.__render=function(t){
+  S.forEach((w,i)=>vis('s'+(i+1),t,w));
+  // S1: one swatch per beat, then the question
+  pop('w1',t,0.05);pop('w2',t,B);pop('w3',t,2*B);
+  rise('s1l',t,.2);rise('s1a',t,.35);rise('s1b',t,2.5*B);
+  // rules: photo drifts, then if → arrow → answer on successive beats
+  [2,3,4].forEach(n=>{const a=S[n-1][0];
+    $('s'+n+'i').style.transform=`scale(${1.12-0.08*io(seg(t,a,S[n-1][1]))})`;
+    rise('s'+n+'a',t,a+.15);rise('s'+n+'x',t,a+B,.35,20);rise('s'+n+'b',t,a+2*B);rise('s'+n+'c',t,a+3*B);});
+  // S5
+  pop('s5w',t,S[4][0]+.1);rise('s5a',t,S[4][0]+B);rise('s5b',t,S[4][0]+2*B);rise('s5c',t,S[4][0]+3*B);
+};
+window.__render(0);
+</script>
+</body></html>

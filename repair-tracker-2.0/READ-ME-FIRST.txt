@@ -1,0 +1,63 @@
+AUN REPAIR TRACKER 2.0 — WHAT TO UPLOAD, IN ORDER
+=================================================
+
+1. THE PLUGIN  (website)
+   File:  slb-repair-tracker.php   (in the main "Claude session" folder)
+   Replace the file of the same name on the website, the way you replaced it before.
+   Nothing to set up: the shortcode [slb_repair_tracker] and the ERP key in
+   wp-config.php stay as they are.
+
+2. CLEAR THE WP ROCKET CACHE.
+
+3. THE ERP FILE  (portal.smartliving.com.bd)  — strongly recommended, can be done any time
+   File:  repair-tracker-2.0/erp-upload/app/Http/Controllers/RepairStatusApiController.php
+   Upload it over the file of the same name in the ERP, in  app/Http/Controllers/ .
+   It only ADDS to what the ERP answers. The app and the website keep working with the
+   old file; the new one switches on:
+     - "last 4 digits of your mobile number" (the free way for a customer to open
+       their own details from a job sheet number)
+     - every repair of a mobile number, not only the newest
+     - numbers found however they were typed on the contact (017.., 88017.., +880 17..)
+   Check: WordPress > Settings > Repair Tracker shows "ERP repair file: updated"
+   after one search on the repair status page.
+
+4. TRY IT with a real job sheet number and with your own mobile number.
+
+OPTIONAL
+--------
+A. WordPress > Settings > Repair Tracker
+   "Who sees a repair's private details": Only the customer (default) / Anyone who has
+   the number (how it was before). Also the WhatsApp and phone numbers shown.
+
+B. SMS links that open in full with no typing
+   In the ERP repair SMS templates, the link can carry the serial as well:
+       https://aun-projector.com.bd/repair-status/?job={job_sheet_no}&sn={serial_number}
+   A link with job number + serial opens the customer's details straight away.
+   It makes the SMS about 17 characters longer (check it still fits one SMS).
+   Old links (?job= only) keep working: they show the status, and ask the last
+   4 digits once.
+
+PAGE TEXT — two FAQ answers on /repair-status/ mention the old form
+-------------------------------------------------------------------
+(Edit these two answers on the live page; everything else stays.)
+
+FAQ "How do I check my AUN projector repair status?"
+  Replace:  Enter your Job Sheet number (e.g. 2025/0001) or the mobile number you gave
+            during submission, then press "Check Repair Status."
+  With:     Type your job sheet number (like 2026/0112), your mobile number, or the serial
+            number from the box into the search box, then press "Check status".
+  Bangla:   সার্চ বক্সে আপনার জব শিট নম্বর (যেমন 2026/0112), মোবাইল নম্বর অথবা বক্সের সিরিয়াল
+            নম্বর লিখে "স্ট্যাটাস দেখুন" চাপুন।
+
+FAQ "Can I track my repair using my mobile number?"
+  Replace:  Yes. Choose "Mobile Number" and enter the same number you provided when you
+            handed in your projector for service.
+  With:     Yes. Type the same number you gave us with your projector. We send a short
+            code by SMS to confirm it is your number, then show every repair under it.
+  Bangla:   হ্যাঁ। প্রজেক্টর জমা দেওয়ার সময় যে নম্বরটি দিয়েছিলেন সেটি লিখুন। নম্বরটি আপনার কি না
+            নিশ্চিত করতে আমরা SMS-এ একটি ছোট কোড পাঠাই, তারপর ওই নম্বরের সব মেরামত দেখাই।
+
+NOT FOR THE LIVE SITE
+---------------------
+repair-tracker-2.0/tests/  is my test kit (a pretend ERP with made-up jobs).
+Do not upload anything from it.

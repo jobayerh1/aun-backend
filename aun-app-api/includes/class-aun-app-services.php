@@ -1235,6 +1235,20 @@ class AUN_App_Services {
 			// Keep the app-side status in sync and auto-close finished jobs.
 			self::maybe_close( $row, $erp );
 
+			// A repair quotation waiting for the customer: the push, while the app is closed
+			// (one per quotation, deduped — the list view's copy of this call is a no-op then).
+			if ( class_exists( 'AUN_App_Repair_Quotes' ) && is_array( $erp['quote'] ?? null ) && 'waiting' === $erp['quote']['state'] ) {
+				$quid = (int) $row->user_id;
+				if ( $quid < 1 && '' !== (string) $row->phone ) {
+					$canon = AUN_App_Phone::normalize( (string) $row->phone );
+					foreach ( $canon ? AUN_App_Phone::find_users( $canon ) : array() as $u ) {
+						$quid = (int) $u->ID;
+						break;
+					}
+				}
+				AUN_App_Repair_Quotes::notify_waiting( $quid, (string) $row->ref, $erp );
+			}
+
 			$status = trim( (string) ( $erp['status'] ?? '' ) );
 			if ( '' === $status ) {
 				continue;
@@ -1245,7 +1259,10 @@ class AUN_App_Services {
 			}
 
 			// A real change (and not the first baseline observation) → notify.
-			if ( '' !== $prev ) {
+			// Not while a quotation waits: its own notice ("quotation ready — ৳X") already says
+			// it, and a second "Status: Quotation Sent – Awaiting Approval" push is noise.
+			$quote_waits = is_array( $erp['quote'] ?? null ) && 'waiting' === $erp['quote']['state'];
+			if ( '' !== $prev && ! $quote_waits ) {
 				$uid = (int) $row->user_id;
 				if ( $uid < 1 && '' !== (string) $row->phone ) {
 					$canon = AUN_App_Phone::normalize( (string) $row->phone );
@@ -1328,21 +1345,60 @@ class AUN_App_Services {
 		}
 
 		// No app row — a walk-in job sheet surfaced from the ERP. Verify it
-		// really belongs to this phone before returning it.
+		// really belongs to this customer before returning it.
 		if ( false === strpos( $ref, 'RP-' ) && AUN_App_ERP::repair_configured() && '' !== $canonical ) {
 			$erp = AUN_App_ERP::repair_by_job_sheet( $ref );
-			if ( is_array( $erp ) ) {
-				$mine = AUN_App_ERP::repair_by_phone( $canonical, $erp['serial_number'] );
-				if ( is_array( $mine ) && $mine['job_sheet_no'] === $erp['job_sheet_no'] ) {
-					return array(
-						'request' => null,
-						'erp'     => $erp,
-					);
-				}
+			if ( is_array( $erp ) && self::owns_job_sheet( $erp, $canonical, $user_id ) ) {
+				return array(
+					'request' => null,
+					'erp'     => $erp,
+				);
 			}
 		}
 
 		return null;
+	}
+
+	/**
+	 * Is this ERP job sheet the signed-in customer's? THE one rule (app-api 1.117.1) for a job
+	 * sheet with no app request: the repairs list, opening it, answering its quotation and paying
+	 * it all ask this, so a repair the list shows always opens.
+	 *
+	 * Yours when EITHER
+	 *  - the projector on it is registered to your account (an approved warranty registration on
+	 *    your number, or a purchase linked to you in the app) — the website accepts the serial as
+	 *    the owner's proof too (its SMS link), and an app registration is SMS-confirmed; OR
+	 *  - the job sheet is under your number (its latest job sheet for that serial).
+	 *
+	 * ⚠️ Job sheet numbers are sequential, so "you typed its number" is never proof: without this
+	 * check anyone signed in could open other people's repairs (name, address, photos, notes,
+	 * prices) and decline them.
+	 *
+	 * Before 1.117.1 only the number counted, while the list also found repairs by registered
+	 * serial: a job sheet under another number (the customer's second SIM, "Walk-In Customer")
+	 * was listed and then refused to open.
+	 *
+	 * @param array  $erp       Normalised job sheet (AUN_App_ERP).
+	 * @param string $canonical Customer phone (8801…).
+	 * @param int    $user_id   Customer user id.
+	 * @return bool
+	 */
+	public static function owns_job_sheet( array $erp, $canonical, $user_id ) {
+		$serial = (string) ( $erp['serial_number'] ?? '' );
+		$job    = (string) ( $erp['job_sheet_no'] ?? '' );
+		if ( '' === $job || '' === $serial ) {
+			return false;
+		}
+		// Registered to this account: a local lookup, no ERP call.
+		if ( class_exists( 'AUN_App_Warranty' ) && method_exists( 'AUN_App_Warranty', 'owns_serial' )
+			&& AUN_App_Warranty::owns_serial( (int) $user_id, (string) $canonical, $serial ) ) {
+			return true;
+		}
+		if ( '' === (string) $canonical ) {
+			return false;
+		}
+		$mine = AUN_App_ERP::repair_by_phone( $canonical, $serial );
+		return is_array( $mine ) && $mine['job_sheet_no'] === $job;
 	}
 
 	/**
@@ -1380,6 +1436,22 @@ class AUN_App_Services {
 			// label is not an API. This is.
 			'erp_completed' => is_array( $erp ) && ! empty( $erp['completed'] ),
 			'erp_cost'     => is_array( $erp ) ? (string) $erp['estimated_cost'] : '',
+		) + self::quote_summary( $erp );
+	}
+
+	/**
+	 * The repair quotation in one line of the list: its state and total, so the row (and Home)
+	 * can say "waiting for your answer" without opening the repair. Empty when there is none.
+	 *
+	 * @param array|null $erp Normalised ERP job sheet.
+	 * @return array{quote_state:string, quote_total:float}
+	 */
+	private static function quote_summary( $erp ) {
+		$q = is_array( $erp ) && isset( $erp['quote'] ) && is_array( $erp['quote'] ) ? $erp['quote'] : null;
+		$shown = $q && in_array( $q['state'], array( 'waiting', 'approved', 'declined' ), true );
+		return array(
+			'quote_state' => $shown ? (string) $q['state'] : '',
+			'quote_total' => $shown ? (float) $q['total'] : 0.0,
 		);
 	}
 
@@ -1910,6 +1982,10 @@ class AUN_App_Services {
 			if ( '' !== (string) $r->job_sheet_no ) {
 				$linked_jobs[] = (string) $r->job_sheet_no;
 			}
+			// A quotation waiting: the notice, if the 10-minute poll has not sent it yet (deduped).
+			if ( is_array( $erp ) && class_exists( 'AUN_App_Repair_Quotes' ) ) {
+				AUN_App_Repair_Quotes::notify_waiting( $user_id, (string) $r->ref, $erp );
+			}
 			$repairs[] = self::repair_entry( $r, $erp );
 		}
 
@@ -1942,7 +2018,18 @@ class AUN_App_Services {
 				if ( in_array( $job_no, $linked_jobs, true ) || ! empty( $erp['completed'] ) ) {
 					continue;
 				}
-				array_unshift( $repairs, array(
+				// ⚠️ Listed only when it is theirs by THE rule repair_detail() applies
+				// (owns_job_sheet), so a row in the list always opens. get_devices() also
+				// returns registrations still under review or refused; their serials find
+				// job sheets too, and those are not proof of anything.
+				if ( ! self::owns_job_sheet( $erp, $canonical, $user_id ) ) {
+					continue;
+				}
+				// Walk-in repairs have no poll: the quotation notice comes from here (deduped).
+				if ( class_exists( 'AUN_App_Repair_Quotes' ) && is_array( $erp['quote'] ?? null ) && 'waiting' === $erp['quote']['state'] ) {
+					AUN_App_Repair_Quotes::notify_waiting( $user_id, (string) $job_no, $erp );
+				}
+				array_unshift( $repairs, self::quote_summary( $erp ) + array(
 					'ref'          => (string) $job_no,
 					'source'       => 'erp',
 					'serial'       => $erp['serial_number'],

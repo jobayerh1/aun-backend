@@ -98,31 +98,51 @@ Shoot each clip 4–6 s, hold still, no talking needed (we add Bangla text + mus
 Fallback while the shoot is pending: new edits from the **6 No.7 clips on breo.bd** (`cchimg jmq7/01–06`, never posted on
 social) and the unused `product_videos/1.mp4` files, always with a new Bangla hook, our own text and music, never re-posted as-is.
 
-## November 2026 calendar (draft for approval, 17 posts)
-| Date | Format | Pillar | Content | Assets |
-|---|---|---|---|---|
-| Sun Nov 1 | Reel | Demo | No.7 "২,৮০০ বার প্রতি মিনিটে: পেশিতে কী হয় দেখুন" slow-mo calf ripple | shoot (fallback: jmq7 clips) |
-| Tue Nov 3 | Carousel | Education | "কোথায় ব্যথা? কোন Breo আপনার জন্য?" body map → 4 products with prices | white-bg cutouts (unused) |
-| Thu Nov 5 | Reel | Trust | N6 mini unboxing: sealed box, serial, what's inside, replacement warranty | shoot |
-| Sat Nov 7 | Still | Relatable | Meme "অফিসে ৮ ঘণ্টা পর আমার ঘাড় vs N6 mini-র পর" | text design + 1 cutout |
-| Sun Nov 8 | Reel | Demo | P2 "শীতের সন্ধ্যায় গরম সেঁক", heads moving + leaning back | shoot |
-| Tue Nov 10 | Carousel | Education | "No.7-এর কোন হেড কোথায়?" heads guide + 3 dos & don'ts | site head PNGs + description crops |
-| Thu Nov 12 | Reel | Demo | See KE POV "সারাদিন স্ক্রিন? ১০ মিনিট চোখ বন্ধ" airbag sound | shoot |
-| Sat Nov 14 | Engagement | — | "আপনার পরিবারে কে সবচেয়ে বেশি ক্লান্ত থাকে?" genuine question still | text design |
-| Sun Nov 15 | Reel | Gift | "বাবার কাঁধ": hands placing N6 on a father's shoulders, no faces, slow text story | shoot |
-| Tue Nov 17 | Carousel | Trust | "অনলাইনে কিনতে ভয়? ৪টা কারণে নিশ্চিন্ত": authorized · replacement warranty · COD · 2/4-day delivery | text design + box photo |
-| Thu Nov 19 | Still/Carousel | Gift | International Men's Day: "ছেলেরাও ক্লান্ত হয়" (N6 / No.7 for father, husband, brother) | unused N6/No.7 model photo |
-| Sat Nov 21 | Reel | Education | "ম্যাসাজ গানের ৩টা ভুল" (no bones, no front of neck, max 1–2 min per spot) | shoot |
-| Sun Nov 22 | Reel/Still | Giveaway ❓ | "জিতে নিন Breo See KE": follow + comment answer, ends Nov 29 | See KE footage |
-| Tue Nov 24 | Reel | Demo | "এক দিনে ৪টা Breo": gym → desk → sofa → bed compilation | leftover shoot clips |
-| Thu Nov 26 | Carousel | Education | "N6 mini না P2: কোনটা নেবেন?" side-by-side comparison | studio photos |
-| Sat Nov 28 | Reel/Still | Proof | First customer review/unboxing (with permission) · fallback: "আপনার প্রশ্ন, আমাদের উত্তর" FAQ reel | customer / text |
-| Mon Nov 30 | Still | Giveaway ❓ | Winner announcement + thank-you (fallback: winter-heat N6 still) | text design |
-Product rotation: each device 4–5× in the month, never the same device twice in 3 days. **11.11 (Wed Nov 11) and
-Black Friday (Fri Nov 27) only if there is a real offer.** Winter starts mid-Nov, so lean on the **heat** feature (N6, P2,
-No.7, See KE all heat).
+## November 2026 calendar: BUILT 2026-10-27 (14 feed posts + 1 story), files in `nov/out/`, captions in `nov/captions.md`
+The phone shoot never happened, so the 17-post draft was replaced by 3 posts a week (the owner allowed fewer posts because
+assets are limited), plus an 11.11 burst. Rotation VIDEO → PHOTO → MOTION, never the same format back to back.
+VIDEO = new edits of real footage (6 No.7 clips from breo.bd never posted before; N6 factory-film shots, zoomed 1.45× from
+the top so its burned-in English captions are cropped off). MOTION = animated graphics from cut-outs.
+Engine: `nov/kit.css+kit.js` (motion), `nov/clipkit.*` (clip edits, cuts counted in beats), `nov/stills.html?s=key` (photos),
+`nov/render.py` (Playwright + installed Chrome → MP4/PNG). Music = CC BY tracks, see `nov/music/LICENSE-CREDITS.md`.
+
+| Date | Time | Type | Post | Product | Occasion / hook |
+|---|---|---|---|---|---|
+| Sun 1 Nov | 9:00 PM | VIDEO | B01 "৪০৫ গ্রামের ভেতরে কী আছে" (6 breo.bd clips) | No.7 | — |
+| Tue 3 Nov | 9:00 PM | PHOTO ×5 | B02 "কোথায় ক্লান্ত লাগে? কোন Breo?" chooser carousel | all 4 | save-worthy guide |
+| Thu 5 Nov | 9:00 AM | MOTION | B03 "৫ দিন × ৬ ঘণ্টা = ৩০ ঘণ্টা সোফায়" | P2 | 2nd Test BAN v WI, Sylhet 5–9 Nov (ICC) |
+| Tue 10 Nov | 9:00 PM | PHOTO | B04 "কাল থেকে 11.11" wishlist 1–4 | all 4 | 11.11 teaser |
+| Wed 11 Nov | 10:00 AM | MOTION | B05 11.11 launch: 10% off, prices, 11–13 Nov | all 4 | 11.11 |
+| Thu 12 Nov | 9:00 PM | VIDEO | B06 N6 film edit + "অফার চলছে · কাল শেষ" ribbon | N6 | 11.11 |
+| Fri 13 Nov | 12:05 AM | STORY | S1 "আজই শেষ দিন" + link sticker | all 4 | 11.11 |
+| Fri 13 Nov | 10:00 AM | MOTION | B07 last-day countdown | all 4 | 11.11 |
+| Sun 15 Nov | 9:00 PM | PHOTO | B08 "আজ কত ঘণ্টা স্ক্রিনে ছিলেন?" 1/2/3 | See KE | engagement |
+| Tue 17 Nov | 9:00 PM | MOTION | B09 "বিয়ের দাওয়াত মানেই আবার ডিনার সেট?" gift-box reveal | See KE, P2 | wedding season |
+| Thu 19 Nov | 9:00 PM | PHOTO | B10 "যে মানুষটা কখনো বলে না 'আমি ক্লান্ত'" | N6 | International Men's Day |
+| Sun 22 Nov | 9:00 PM | MOTION | B11 "৩টা হেড, কোনটা কোথায়?" + safety rules | No.7 | how-to |
+| Tue 24 Nov | 9:00 PM | PHOTO | B12 "সপ্তাহের মাঝখানে, নিজের জন্য একটু সময়" | P2 | — |
+| Thu 26 Nov | 9:00 PM | VIDEO | B13 "শীত এসে গেছে" heat shots, gift for parents | N6 | winter |
+| Sun 29 Nov | 9:00 PM | PHOTO ×6 | B14 "Breo নিয়ে আপনার ৫টা প্রশ্ন" FAQ carousel | all | trust |
+Skipped on purpose: Black Friday (no offer), Nobanno (ask-first rule), any giveaway (not approved yet).
+⭐ 11.11 = 10% off as a scheduled SALE PRICE (no code): N6 ৳7,461 · P2 ৳6,165 · No.7 ৳5,355 · See KE ৳4,275.
+
+## December 2026 batch 1 (Dec 1–16): BUILT + ✅ ALL 7 SCHEDULED FB+IG + image-verified 2026-11-19, files in `dec/out/`, captions in `dec/captions.md`
+Lesson from November (IG reach): Reels with real footage or a trend hook won (N6 film 120, wedding gift 104, Test
+cricket 87); photos ≈ 0. So this batch is 4 Reels + 3 photos. Meta's 29-day window ends the batch at Dec 16.
+| Date | Time | Type | Post | Product | Hook |
+|---|---|---|---|---|---|
+| Tue 1 Dec | 3:00 PM | MOTION | D01 "ঘাড়ের টেনশন মিটার" | N6 | ODI 1 BAN v SA 5:30 PM |
+| Thu 3 Dec | 9:00 PM | PHOTO | D03 "শীতের সকালে শরীরটা জমে থাকে?" | No.7 | winter morning |
+| Sat 5 Dec | 9:00 PM | MOTION | D05 "পরীক্ষা শেষ, এবার মায়ের ছুটি" | P2 | annual exams end |
+| Tue 8 Dec | 9:00 PM | VIDEO | D08 "নাম নেক ম্যাসাজার, কাজ আরও বেশি" (4 areas) | N6 | factory film, unused shots |
+| Thu 10 Dec | 8:00 PM | PHOTO | D10 "আজ খেলা রাত ১০টায়" | See KE | T20 10 PM |
+| Sun 13 Dec | 9:00 PM | MOTION | D13 "৪টা Breo, ৪ রকম উষ্ণতা" | all 4 | winter guide |
+| Wed 16 Dec | 9:00 AM | PHOTO | D16 Victory Day (no product) | — | 16 Dec |
+Dec 14 = Martyred Intellectuals Day → no post. Next batch from Fri Dec 18 (book from ~Nov 20+), lead with VIDEO or MOTION
+(Dec 16 is a photo). Hooks: winter picnics, school holidays, year-end/New Year, BPL (verify dates).
 
 ## Rules
+0. ⭐ **Meta scheduling window = 20 minutes to 29 days from creation** (Business Suite error text, 2026-10-27). Book a month in two passes; Instagram Reels cannot be saved as drafts, posts/carousels can ("Finish later").
 1. **Original or new edit only.** Never re-post a factory video as it is. All 4 have been used (N6 twice).
 2. **One photo, one use.** Track every photo/clip in the asset log below before picking it.
 3. **P2 = grey.** Don't use the orange P2 model photos in stills: we sell grey, and the orange ones carry the Chinese logo.
@@ -159,8 +179,20 @@ No.7, See KE all heat).
 | P2 description images ×3 (`posts/oct/03_p2_*`) | October scheduled carousel |
 | N6 description images ×4 (`posts/oct/05_n6_*`) | October scheduled carousel |
 | Ocean stock photo | October Bijoya greeting |
-Still unused (Oct 19): N6 model ~6, N6 cutouts 6; No.7 model 12 (cream), No.7 white-bg 2, 6 site clips; P2 grey studio 7;
-See KE render + description crops. ⛔ No.7 black-colour photos (colour not sold), P2 orange model photos (rule 3).
+| No.7 breo.bd clips power/metal/heat/heat2/heads/quiet | B01 (1 Nov) |
+| No.7 cut-outs (gun + 3 heads) | B01 end, B02, B05, B07, B11, S1 (cut-outs are reusable) |
+| N6 film shots man/rollers/moxa/hands/sofa/buckle | B06 (12 Nov) |
+| N6 film shots hex/infra/honey/disc/relax/window | B13 (26 Nov) |
+| N6 model-2 (couple standing) | B10 Men's Day (19 Nov) |
+| See KE main 3.jpg (lying on sofa) → `ske-lie` | B08 (15 Nov) |
+| P2 `p2-g-lift` (lifting the pillow) | B12 (24 Nov) |
+| No.7 model 5 (flat-lay) | B14 cover (29 Nov) |
+| N6 film shots rotate/tech/explode + 4-split quadrants | D08 (8 Dec) — the N6 film is now fully used |
+| No.7 model 1 (`no7-stand`) | D03 (3 Dec) |
+| See KE main 4.jpg (`ske-dry`) | D10 (10 Dec) |
+Still unused (Oct 27, minus December): N6 model 6 (sofa reading), 8, 9 (product shots); No.7 model 1, 2, 4, 6, 7, 10, 11, 12; P2 `p2-g-rug`,
+`p2-hug`, `p2-neck`, P2 grey studio; See KE `ske-dry`, `ske-inside`. ⛔ No.7 black-colour photos (colour not sold), P2 orange
+model photos (rule 3). Factory N6 film: every shot now used once in an edit.
 
 ## Open questions for the owner
 1. Who can do the 1-hour phone shoot, and when? (Everything from Nov 1 depends on it; the fallback is fine for week 1 only.)
@@ -174,6 +206,21 @@ See KE render + description crops. ⛔ No.7 black-colour photos (colour not sold
    browsers, so this audit is from Instagram).
 
 ## Calendar log
+Results so far (Business Suite, 2026-11-08): Nov 5 Test-cricket Reel reached **87 on IG** (6m50s watch time), the page's best; Nov 1 No.7 Reel 5; photo/carousel posts still ~0-10. → Trend-hooked Reels win; plan December around trends (Victory Day, BAN cricket, winter).
 | Date (2026) | Time | Format | Content | Files | Status |
 |---|---|---|---|---|---|
-| Nov 1 → 30 | — | — | Draft calendar above | — | ⏳ awaiting owner approval |
+| Sun Nov 1 | 9:00 PM | Reel | B01 No.7 inside | `nov/out/b01-no7-inside.mp4` | ✅ SCHEDULED FB+IG 2026-10-27, image verified in calendar |
+| Tue Nov 3 | 9:00 PM | Carousel ×5 | B02 chooser | `b02_1…5.png` | ✅ SCHEDULED FB+IG, verified |
+| Thu Nov 5 | 9:00 AM | Reel | B03 Test cricket (P2) | `b03-test-cricket.mp4` | ✅ SCHEDULED FB+IG, verified (custom thumbnail = scoreboard) |
+| Tue Nov 10 | 9:00 PM | Photo | B04 11.11 teaser | `b04.png` | ✅ SCHEDULED FB+IG, verified |
+| Wed Nov 11 | 10:00 AM | Reel | B05 11.11 launch | `b05-1111-offer.mp4` | ✅ SCHEDULED FB+IG, verified (thumbnail = ১০% ছাড়!) |
+| Thu Nov 12 | 9:00 PM | Reel | B06 N6 offer video | `b06-n6-offer.mp4` | ✅ SCHEDULED FB+IG, verified |
+| Fri Nov 13 | 12:05 AM | Story | S1 last day + swipe-up https://breo.bd/ (FB only shows links) | `s1-story-lastday.png` | ✅ SCHEDULED FB+IG |
+| Fri Nov 13 | 10:00 AM | Reel | B07 last day | `b07-1111-lastday.mp4` | ✅ SCHEDULED FB+IG, verified |
+| Sun Nov 15 | 9:00 PM | Photo | B08 See KE screen time | `b08.png` | ✅ SCHEDULED FB+IG, verified |
+| Tue Nov 17 | 9:00 PM | Reel | B09 wedding gift | `b09-wedding-gift.mp4` | ✅ SCHEDULED FB+IG, verified |
+| Thu Nov 19 | 9:00 PM | Photo | B10 Men's Day | `b10.png` | ✅ SCHEDULED FB+IG, verified |
+| Sun Nov 22 | 9:00 PM | Reel | B11 No.7 heads | `b11-no7-heads.mp4` | ✅ SCHEDULED FB+IG, verified |
+| Tue Nov 24 | 9:00 PM | Photo | B12 P2 midweek | `b12.png` | ✅ SCHEDULED FB+IG, verified |
+| Thu Nov 26 | 9:00 PM | Reel | B13 N6 winter | `b13-n6-winter.mp4` | ✅ SCHEDULED FB+IG 2026-11-08, image verified (red heat-glow thumbnail) |
+| Sun Nov 29 | 9:00 PM | Carousel ×6 | B14 FAQ | `b14_1…6.png` | ✅ SCHEDULED FB+IG 2026-11-08 from the draft, verified in Scheduled list (flat-lay cover) |

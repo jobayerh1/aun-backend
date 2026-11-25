@@ -47,6 +47,85 @@
 }
 
 .aun-sp-find-row{display:flex;gap:8px;align-items:stretch;}
+.aun-sp-ways{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px;font-size:14px;line-height:1.5;color:var(--aun-muted);}
+.aun-sp-ways li{margin:0;padding:10px 12px;background:var(--aun-bg);border-radius:10px;}
+.aun-sp-ways strong{display:block;color:var(--aun-ink);font-weight:600;}
+.aun-sp-where{appearance:none;background:none;border:0;padding:0;margin:0 0 0 4px;font:inherit;font-weight:600;color:var(--aun-blue);text-decoration:underline;cursor:pointer;}
+.aun-sp-invoice-tip{margin:10px 0 0;font-size:13px;color:var(--aun-muted);}
+.aun-sp-nobox{appearance:none;display:block;width:100%;margin:14px 0 0;padding:10px 12px;background:#fff;border:1px dashed #cbd5e1;border-radius:10px;font:inherit;font-size:14px;font-weight:600;color:var(--aun-blue);cursor:pointer;}
+.aun-sp-nobox.is-on{border-style:solid;border-color:var(--aun-blue);background:rgba(1,136,254,0.08);color:#0166c8;}
+.aun-sp-help{margin:12px 0 0;padding:16px;border:1px solid var(--aun-border);border-radius:12px;background:#fff;}
+.aun-sp-help-h{font-size:15px;font-weight:700;margin-bottom:4px;}
+.aun-sp-help-where{margin:0 0 12px;font-size:14px;line-height:1.5;color:var(--aun-muted);}
+.aun-sp-help-art{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;}
+.aun-sp-box{width:150px;height:auto;flex:none;}
+.aun-sp-box-ring{transform-box:fill-box;transform-origin:center;animation:aun-sp-ring 1.8s ease-in-out infinite;}
+@keyframes aun-sp-ring{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.45;transform:scale(1.12);}}
+@media(prefers-reduced-motion:reduce){.aun-sp-box-ring{animation:none;}}
+.aun-sp-sticker{flex:1 1 200px;max-width:240px;padding:12px 14px;border-radius:12px;border:2px solid #16a34a;background:linear-gradient(135deg,#e8eaf0,#f7f8fb 50%,#dde1ea);text-align:center;color:#000;}
+.aun-sp-sticker-t{font-size:11px;font-weight:700;color:rgba(0,0,0,.6);margin-bottom:6px;}
+.aun-sp-sticker-bars{height:38px;background:repeating-linear-gradient(90deg,#000 0 3px,transparent 3px 5px,#000 5px 6px,transparent 6px 8px,#000 8px 10px,transparent 10px 11px);}
+.aun-sp-sticker-num{margin-top:4px;font-size:16px;font-weight:800;letter-spacing:2px;}
+.aun-sp-sticker-sn{margin-top:3px;font-size:11px;font-weight:600;color:rgba(0,0,0,.45);text-decoration:line-through;text-decoration-color:#dc2626;text-decoration-thickness:2px;}
+.aun-sp-help-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:4px;font-size:13.5px;font-weight:600;}
+.aun-sp-help-list li{margin:0;}
+.aun-sp-help-list .is-ok{color:#15803d;}
+.aun-sp-help-list .is-ok::before{content:'✓ ';}
+.aun-sp-help-list .is-no{color:#b3261e;}
+.aun-sp-help-list .is-no::before{content:'✗ ';}
+.aun-sp-dealer-note{margin:0 0 16px;padding:12px 14px;border:1px solid rgba(1,136,254,0.20);border-radius:12px;background:rgba(1,136,254,0.05);font-size:14px;line-height:1.5;color:var(--aun-ink);}
+.aun-sp-dealer-note[hidden]{display:none;}
+.aun-sp-dealer-note a{display:block;margin-top:4px;color:var(--aun-blue);font-weight:600;text-decoration:none;}
+.aun-sp-manual{margin-bottom:16px;}
+.aun-sp-manual-h{font-size:16px;font-weight:700;margin-bottom:4px;}
+/* The model lists. Flatsome gives every select a fixed height of 2.507em (36px here);
+   our old 11px top and bottom padding left the text half a line, so it was cut in
+   half. A fixed height with no vertical padding centres it whatever the theme does.
+   The background shorthand also removed Flatsome's arrow, so the select draws its own. */
+.aun-sp .aun-sp-manual select,.aun-sp .aun-sp-register select{
+	display:block;width:100%;max-width:100%;height:48px;margin:0 0 1em;padding:0 40px 0 13px;
+	border:1px solid var(--aun-border);border-radius:10px;box-shadow:none;
+	font:inherit;font-size:15px;font-weight:600;line-height:46px;color:var(--aun-ink);
+	background-color:#fff;-webkit-appearance:none;-moz-appearance:none;appearance:none;cursor:pointer;
+	background-image:url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+	background-repeat:no-repeat;background-position:right 14px center;background-size:12px 12px;
+}
+.aun-sp .aun-sp-manual select:focus,.aun-sp .aun-sp-register select:focus{outline:none;border-color:var(--aun-blue);box-shadow:0 0 0 3px rgba(1,136,254,0.15);}
+/* Same fixed theme height on the date box, which would cut its text the same way. */
+.aun-sp .aun-sp-register input[type=date]{height:48px;margin:0 0 1em;padding:0 13px;line-height:46px;}
+/* Registering a dealer's unit with the request. The [hidden] rules matter: each of
+   these elements has a display rule of its own that would otherwise beat the attribute. */
+.aun-sp-memo .aun-sp-upload{border:1px dashed #cbd5e1;border-radius:10px;}
+/* It sits inside a .aun-sp-field, whose text-input border would draw a second box. */
+.aun-sp-field.aun-sp-memo input[type=file]{border:0;padding:0;border-radius:0;box-shadow:none;}
+.aun-sp-register[hidden],.aun-sp-reg-fields[hidden],.aun-sp-reg-skip[hidden],.aun-sp-field.aun-sp-reg-model[hidden],.aun-sp-dealer-note a[hidden],.aun-sp-done-reg[hidden]{display:none;}
+.aun-sp-done-reg{font-weight:600;color:#166534;}
+/* The SMS code that confirms the number a projector is registered to. */
+.aun-sp-otp{margin-top:14px;padding:16px;border:1px solid rgba(1,136,254,.35);border-radius:12px;background:rgba(1,136,254,.05);}
+.aun-sp-otp[hidden],.aun-sp-otp-err[hidden],.aun-sp .aun-sp-submit-btn[hidden]{display:none;}
+.aun-sp-otp-to{margin:0 0 4px;font-size:14px;}
+.aun-sp-track-otp{margin:0 0 16px;background:#fff;}
+.aun-sp .aun-sp-track-help{margin:10px 0 0;}
+.aun-sp-otp-to strong{font-size:16px;letter-spacing:1px;}
+.aun-sp-otp .aun-sp-field{margin-top:12px;}
+.aun-sp-otp-boxes{display:flex;gap:10px;justify-content:center;margin:6px 0 0;}
+.aun-sp .aun-sp-otp-box{flex:0 1 58px;width:58px;min-width:0;height:62px;margin:0;padding:0;border:1.5px solid #cbd5e1;border-radius:12px;background:#fff;box-shadow:none;font:inherit;font-size:28px;font-weight:800;line-height:60px;text-align:center;color:var(--aun-ink);caret-color:var(--aun-blue);-webkit-appearance:none;appearance:none;}
+.aun-sp .aun-sp-otp-box:focus{outline:none;border-color:var(--aun-blue);box-shadow:0 0 0 3px rgba(1,136,254,.18);}
+.aun-sp .aun-sp-otp-box.is-filled{border-color:#64748b;}
+.aun-sp-otp-boxes.is-bad .aun-sp-otp-box{border-color:#b3261e;}
+.aun-sp-otp-boxes.is-shake{animation:aun-sp-shake .35s;}
+@keyframes aun-sp-shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){.aun-sp-otp-boxes.is-shake{animation:none;}}
+.aun-sp-otp-err{margin:0 0 10px;font-size:13px;font-weight:600;color:#b3261e;}
+.aun-sp-otp .aun-sp-otp-ok{width:100%;}
+.aun-sp .aun-sp-otp-resend{display:block;margin:12px auto 0;}
+.aun-sp .aun-sp-otp-resend:disabled{text-decoration:none;cursor:default;}
+.aun-sp-onfile[hidden]{display:none;}
+.aun-sp.has-result .aun-sp-ways,.aun-sp.has-result .aun-sp-help,.aun-sp.has-result .aun-sp-invoice-tip,.aun-sp.has-result .aun-sp-nobox{display:none;}
+.aun-sp-edit .aun-sp-name-field,.aun-sp-if-need,.aun-sp-addr-need{display:none;}
+.aun-sp-edit.is-need .aun-sp-name-field{display:block;}
+.aun-sp-edit.is-need .aun-sp-if-need,.aun-sp-edit.is-need .aun-sp-addr-need,.aun-sp-edit.no-addr .aun-sp-addr-need{display:inline;}
+.aun-sp-edit.is-need .aun-sp-if-keep,.aun-sp-edit.is-need .aun-sp-addr-keep,.aun-sp-edit.no-addr .aun-sp-addr-keep,.aun-sp-edit.is-need .aun-sp-cancel,.aun-sp-edit.no-addr .aun-sp-cancel{display:none;}
 /* Height-matched to the button (some themes squash bare inputs, hence the extra
    specificity + explicit min-height). 16px font also stops iOS from zooming on focus. */
 .aun-sp .aun-sp-q,
@@ -79,9 +158,9 @@
 	border:1px solid var(--aun-border);
 	border-radius:12px;padding:16px 18px;margin-bottom:18px;
 }
-.aun-sp-found-head{font-weight:700;color:#16a34a;display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+.aun-sp-found-head{font-weight:700;color:#16a34a;display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;}
 .aun-sp-check{display:inline-flex;width:22px;height:22px;align-items:center;justify-content:center;border-radius:50%;background:#16a34a;color:#fff;font-size:13px;}
-.aun-sp-source{margin-left:auto;font-weight:600;font-size:12px;color:var(--aun-muted);background:#fff;border:1px solid var(--aun-border);padding:2px 10px;border-radius:999px;}
+.aun-sp-source{margin-left:auto;white-space:nowrap;font-weight:600;font-size:12px;color:var(--aun-muted);background:#fff;border:1px solid var(--aun-border);padding:2px 10px;border-radius:999px;}
 
 .aun-sp-kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 18px;}
 .aun-sp-kv>div{display:flex;flex-direction:column;gap:3px;}
@@ -93,16 +172,39 @@
 .aun-sp-warranty.out{background:rgba(255,188,0,0.14);color:#9a6700;}
 .aun-sp-warranty.unknown{background:#f1f5f9;color:var(--aun-muted);}
 
-/* Fork — after a match: choose "spare part" or "send projector for service" */
+/* Fork — after a match: choose "spare part" or "send projector for service".
+   0.51.5: tap rows with an arrow. ".aun-sp " in front of the card rules: Flatsome's
+   button:not(.icon) rules (capitals, 2.4em line-height, margins, a dark inset hover
+   shadow, white hover text) outrank a single class, which is how the part card came
+   out in CAPITALS and the service card (a link) did not. */
 .aun-sp-fork{margin-bottom:18px;}
-.aun-sp-fork-h{font-size:15px;font-weight:700;margin-bottom:10px;color:var(--aun-ink);}
-.aun-sp-fork-cards{display:flex;gap:12px;}
-.aun-sp-fork-card{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:7px;text-align:left;background:#fff;border:1px solid var(--aun-border);border-radius:12px;padding:16px 16px 18px;cursor:pointer;font:inherit;text-decoration:none;color:inherit;transition:.15s;}
-.aun-sp-fork-card:hover{border-color:var(--aun-blue);box-shadow:0 6px 16px rgba(1,136,254,0.12);background:rgba(1,136,254,0.02);}
-.aun-sp-fork-ic{width:42px;height:42px;border-radius:12px;background:rgba(1,136,254,0.10);color:var(--aun-blue);display:flex;align-items:center;justify-content:center;}
-.aun-sp-fork-ic svg{width:22px;height:22px;}
-.aun-sp-fork-title{font-size:15px;font-weight:700;color:var(--aun-ink);}
-.aun-sp-fork-sub{font-size:13px;color:var(--aun-muted);line-height:1.5;}
+.aun-sp-fork[hidden]{display:none;}
+.aun-sp-fork-step{display:inline-flex;align-items:center;margin:0 0 8px;padding:4px 11px;border:1px solid rgba(1,136,254,0.22);border-radius:999px;background:rgba(1,136,254,0.08);color:#0166c8;font-size:12px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;line-height:1.4;}
+.aun-sp-fork-h{margin:0 0 2px;font-size:20px;font-weight:800;line-height:1.25;color:var(--aun-ink);}
+.aun-sp .aun-sp-fork-hint{margin:0 0 14px;font-size:14px;line-height:1.5;color:var(--aun-muted);}
+.aun-sp-fork-cards{display:grid;gap:12px;}
+.aun-sp .aun-sp-fork-card{display:flex;align-items:center;gap:16px;width:100%;max-width:none;min-height:0;margin:0;padding:16px 18px;border:1.5px solid var(--aun-border);border-radius:14px;background:#fff;box-shadow:none;color:inherit;font:inherit;font-weight:400;line-height:1.4;letter-spacing:normal;text-align:left;text-transform:none;text-decoration:none;cursor:pointer;transition:border-color .15s,background-color .15s,box-shadow .15s,transform .1s;}
+/* Both rows look the SAME at rest. A row turns blue only while the mouse is on it, or
+   once it is tapped (.is-picked, set by the script; the other row clears). 0.51.5 first
+   gave the part row a permanent "recommended" blue: the owner hovered and clicked the
+   service row and saw TWO rows highlighted, which reads as "both selected". */
+.aun-sp .aun-sp-fork-card.is-picked{border-color:var(--aun-blue);background:rgba(1,136,254,0.05);}
+.aun-sp-fork-card.is-picked .aun-sp-fork-go{border-color:var(--aun-blue);background:var(--aun-blue);color:#fff;}
+/* The theme's own button hover (dark inset shadow, white text) is cancelled everywhere;
+   our hover colours apply only with a real mouse: on a phone :hover sticks after a tap. */
+.aun-sp .aun-sp-fork-card:hover{box-shadow:none;color:inherit;opacity:1;}
+.aun-sp .aun-sp-fork-card:focus-visible{border-color:var(--aun-blue);box-shadow:0 0 0 3px rgba(1,136,254,0.20);outline:none;}
+@media (hover:hover){.aun-sp .aun-sp-fork-card:hover{border-color:var(--aun-blue);background:rgba(1,136,254,0.05);box-shadow:0 6px 16px rgba(1,136,254,0.12);}.aun-sp-fork-card:hover .aun-sp-fork-go{border-color:var(--aun-blue);background:var(--aun-blue);color:#fff;transform:translateX(2px);}}
+.aun-sp .aun-sp-fork-card:active{transform:scale(.99);}
+.aun-sp-fork-ic{flex:0 0 46px;width:46px;height:46px;border-radius:13px;background:rgba(1,136,254,0.10);color:var(--aun-blue);display:flex;align-items:center;justify-content:center;}
+.aun-sp-fork-ic svg{width:24px;height:24px;}
+.aun-sp-fork-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;}
+.aun-sp-fork-title{font-size:16px;font-weight:800;line-height:1.3;color:var(--aun-ink);}
+.aun-sp-fork-sub{font-size:14px;font-weight:400;line-height:1.5;color:var(--aun-muted);}
+/* The arrow is drawn (SVG), not the "→" character: a font draws that low and to one side. */
+.aun-sp-fork-go{flex:0 0 40px;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--aun-border);background:#fff;color:var(--aun-blue);display:flex;align-items:center;justify-content:center;transition:transform .15s,background-color .15s,border-color .15s,color .15s;}
+.aun-sp-fork-go svg{display:block;width:20px;height:20px;}
+@media (prefers-reduced-motion:reduce){.aun-sp .aun-sp-fork-card,.aun-sp-fork-go{transition:none;}.aun-sp .aun-sp-fork-card:active,.aun-sp-fork-card:hover .aun-sp-fork-go{transform:none;}}
 
 .aun-sp-escape{margin:12px 0 0;font-size:13.5px;text-align:center;}
 .aun-sp-escape a{color:var(--aun-blue);font-weight:600;text-decoration:none;}
@@ -124,6 +226,8 @@
 .aun-sp-change:hover{border-color:var(--aun-blue);background:rgba(1,136,254,0.06);}
 .aun-sp-edit{margin-top:12px;}
 .aun-sp-cancel{background:transparent;border:0;color:var(--aun-muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:4px 0;margin-top:2px;}
+/* Flatsome writes every button in capitals; these read as links, in sentence case. */
+.aun-sp .aun-sp-cancel{text-transform:none;letter-spacing:normal;}
 .aun-sp-cancel:hover{color:var(--aun-blue);}
 
 .aun-sp-fieldset{border:0;padding:0;margin:0 0 18px;}
@@ -207,7 +311,19 @@
 	.aun-sp-onfile{flex-direction:column;align-items:stretch;}
 	.aun-sp-change{width:100%;}
 	.aun-sp-quote-actions .aun-sp-btn{flex:1 1 100%;}
-	.aun-sp-fork-cards{flex-direction:column;}
+	/* Phones: the page around the form already takes ~110px of a 390px screen, so the
+	   cards give back 8px a side, and each choice row puts icon + title + arrow on one
+	   line with the explanation full width under it (side by side it got ~120px). */
+	.aun-sp-find-step,.aun-sp-found,.aun-sp-done{padding:18px 16px;}
+	.aun-sp-fork-h{font-size:19px;}
+	.aun-sp .aun-sp-fork-card{display:grid;grid-template-columns:40px minmax(0,1fr) 34px;column-gap:12px;row-gap:6px;align-items:center;padding:14px;}
+	.aun-sp-fork-txt{display:contents;}
+	.aun-sp-fork-ic{grid-column:1;grid-row:1;width:40px;height:40px;}
+	.aun-sp-fork-ic svg{width:22px;height:22px;}
+	.aun-sp-fork-title{grid-column:2;grid-row:1;font-size:15.5px;}
+	.aun-sp-fork-sub{grid-column:1 / 3;grid-row:2;font-size:13.5px;}
+	.aun-sp-fork-go{grid-column:3;grid-row:1 / 3;align-self:center;width:34px;height:34px;}
+	.aun-sp-fork-go svg{width:18px;height:18px;}
 }
 
 .aun-sp-ttab{flex:1;min-width:120px;padding:9px 10px;border:1px solid var(--aun-border);border-radius:10px;background:#fff;color:var(--aun-muted);font:inherit;font-size:14px;cursor:pointer;}

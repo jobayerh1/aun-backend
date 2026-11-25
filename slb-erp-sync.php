@@ -3,7 +3,7 @@
  * Plugin Name: SLB ERP Sync
  * Description: Automatically imports dealer serial numbers from UltimatePOS ERP
  *              into the SLB Warranty plugin. Runs hourly via cPanel cron.
- * Version:     1.1.0
+ * Version:     1.1.1
  * Author:      Smart Living Bangladesh
  * License:     GPLv2 or later
  *
@@ -184,6 +184,7 @@ function slb_sync_settings_page() {
                 $manual_result = '<div class="notice notice-success"><p><strong>Backfill complete (scanning from ' . esc_html( $backfill_since ) . ').</strong> &nbsp;'
                     . 'Recovered (newly imported): <strong>' . intval($result['new']) . '</strong> &nbsp;|&nbsp; '
                     . 'Already present: ' . intval($result['skipped']) . ' &nbsp;|&nbsp; '
+                    . 'Missing date / model filled in: <strong>' . intval($result['filled'] ?? 0) . '</strong> &nbsp;|&nbsp; '
                     . 'Total serials scanned: ' . intval($result['total']) . '</p></div>';
                 $opts = slb_sync_get_settings(); // refresh so the card shows the new backfill time
             }
@@ -456,6 +457,7 @@ function slb_sync_run( array $opts, $override_since = null ) {
     $per_page  = 500;
     $offset    = 0;
     $new_count = 0;
+    $filled    = 0;   // already listed, but missing a date / model / shop: filled in
     $skipped   = 0;
     $total     = 0;
     $warnings  = [];
@@ -505,12 +507,7 @@ function slb_sync_run( array $opts, $override_since = null ) {
             $serial = sanitize_text_field( $item['serial'] ?? '' );
             if ( empty( $serial ) ) continue;
 
-            // Check duplicate
-            $exists = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $t_serials WHERE serial=%s", $serial ) );
-            if ( $exists ) {
-                $skipped++;
-                continue;
-            }
+            $existing = $wpdb->get_row( $wpdb->prepare( "SELECT id, shipped_date, product_id, distributor_id FROM $t_serials WHERE serial=%s", $serial ) );
 
             // Match distributor by erp_customer_id
             $contact_id   = intval( $item['contact_id'] ?? 0 );
@@ -522,7 +519,7 @@ function slb_sync_run( array $opts, $override_since = null ) {
                 ) );
                 if ( $dist_row ) {
                     $distributor_id = intval( $dist_row->id );
-                } else {
+                } elseif ( ! $existing ) {
                     $warnings[] = "contact_id {$contact_id} ({$item['dealer_name']}) has no matching distributor — serial {$serial} imported without distributor link.";
                 }
             }
@@ -539,6 +536,29 @@ function slb_sync_run( array $opts, $override_since = null ) {
             }
 
             $sale_date = ! empty( $item['sale_date'] ) ? date( 'Y-m-d', strtotime( $item['sale_date'] ) ) : null;
+
+            // Already listed. Serials added with "Paste serials" (no date, no model) or a CSV
+            // without dates used to be skipped here forever, so the warranty form's date
+            // limit and the 180-day check never worked for them. Fill in ONLY what is
+            // missing; never overwrite what is there.
+            if ( $existing ) {
+                $fill = [];
+                if ( $sale_date && ( empty( $existing->shipped_date ) || '0000-00-00' === $existing->shipped_date ) ) {
+                    $fill['shipped_date'] = $sale_date;
+                }
+                if ( empty( $existing->product_id ) && $wp_product_id ) {
+                    $fill['product_id'] = $wp_product_id;
+                }
+                if ( empty( $existing->distributor_id ) && $distributor_id ) {
+                    $fill['distributor_id'] = $distributor_id;
+                }
+                if ( $fill ) {
+                    $wpdb->update( $t_serials, $fill, [ 'id' => (int) $existing->id ] );
+                    $filled++;
+                }
+                $skipped++;
+                continue;
+            }
 
             $inserted = $wpdb->insert( $t_serials, [
                 'serial'         => $serial,
@@ -585,10 +605,14 @@ function slb_sync_run( array $opts, $override_since = null ) {
     $message = $warnings
         ? implode( ' | ', array_slice( $warnings, 0, 5 ) )
         : ( $is_backfill ? 'Backfill from ' . $since : '' );
+    if ( $filled ) {
+        $message = trim( 'Filled in the missing date / model / shop on ' . $filled . ' serial' . ( 1 === $filled ? '' : 's' ) . ' already listed. ' . $message );
+    }
     slb_sync_log( $new_count, $skipped, $total, $since, 'ok', $message );
 
     return [
         'new'     => $new_count,
+        'filled'  => $filled,
         'skipped' => $skipped,
         'total'   => $total,
     ];

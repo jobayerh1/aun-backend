@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><title>Breo N6 mini winter</title>
+<link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="clipkit.css"></head>
+<body>
+<div class="abs" id="bg"></div><img class="abs logo" id="logo" src="assets/breo-logo.svg">
+<div class="abs" id="hook"></div><div class="abs" id="ribbon"></div>
+<div class="abs" id="stage" style="inset:0"></div><div id="end"></div>
+<script src="kit.js"></script>
+<script>
+const Z = { h: 562, zoom: [1.45, 1.52], origin: '50% 0%' };   // crops the factory film's burned-in captions
+const CFG = {
+  bpm: 100.05,
+  hook: 'শীত এসে গেছে ❄️<br>কাঁধে একটু উষ্ণতা লাগবে',
+  segs: [
+    { src: 'clips/n6-hex.mp4', in: 0, beats: 3, ...Z, title: 'শীতে ঘাড় আগে শক্ত হয়', sub: 'শুরুটা হোক উষ্ণতা দিয়ে' },
+    { src: 'clips/n6-infra.mp4', in: 0, beats: 4, ...Z, title: '৪০–৪৫°C উষ্ণ হেড', sub: 'ঠিক ঘাড়ের গোড়ায়, যেখানে টান ধরে' },
+    { src: 'clips/n6-honey.mp4', in: 0, beats: 4, ...Z, title: 'ধীরে ধীরে ছড়ায় উষ্ণতা', sub: 'সাথে চলে হাতের মতো নিডিং' },
+    { src: 'clips/n6-disc.mp4', in: 0, beats: 2, ...Z, title: 'হিট চালু বা বন্ধ', sub: 'যেমন আরাম লাগে' },
+    { src: 'clips/n6-relax.mp4', in: 0, beats: 3, ...Z, title: 'রোজকার একটু যত্ন', sub: 'সন্ধ্যায় চা হাতে, টিভির সামনে' },
+    { src: 'clips/n6-window.mp4', in: 0, beats: 4, ...Z, title: 'বাবা-মায়ের জন্য উপহার', sub: 'তারবিহীন, গলায় পরলেই চলে' },
+  ],
+  end: { beats: 6, html: `<img class="hero cut" data-in="0" src="assets/cut-n6.png" style="height:520px">
+    <div class="name" data-in="0.5">Breo N6 mini</div>
+    <div class="feat" data-in="1">ঘাড় ও কাঁধের ম্যাসাজার · ১ বছরের রিপ্লেসমেন্ট ওয়ারেন্টি</div>
+    <div class="pr" data-in="1.5">৳৮,২৯০</div>
+    <div class="btn" data-in="2">অর্ডার করুন · breo.bd</div>
+    <div class="fine" data-in="2.5">ক্যাশ অন ডেলিভারি · ঢাকায় ২, সারা দেশে ৪ কার্যদিবসে</div>` },
+};
+</script>
+<script src="clipkit.js"></script>
+</body></html>

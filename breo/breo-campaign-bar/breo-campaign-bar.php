@@ -2,11 +2,14 @@
 /**
  * Plugin Name: Breo Campaign Bar
  * Description: Campaign notices for the Breo Bangladesh store, in Breo's own design: a scheduled announcement bar above the header, an offer note in the product buy panel, "Save ৳X" tags on product cards for anything on sale, and a campaign popup banner. Everything places itself; shortcodes are available too.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Author: Breo Bangladesh
  * Requires Plugins: woocommerce
  * Requires PHP: 7.4
  *
+ * v1.0.1: At the campaign's start and end, WooCommerce's scheduled sale prices are applied BEFORE the cache is
+ *         cleared, so a sale set with Sale price dates (11.11) shows its new prices on the minute, never a cached
+ *         page with the old ones. Set the campaign's Starts/Ends to the same moments as the sale.
  * v1.0.0: Ported from AUN Campaign Notice Bar 1.10.0 (the engine is the same, so fixes travel both ways):
  *         campaign window enforced in the browser and by cache purges at both boundaries, {countdown},
  *         dismissible notice keyed to the campaign, automatic sale detection with {discount_amount} /
@@ -263,6 +266,13 @@ class Breo_Campaign_Notice_Bar {
      * JavaScript off and for whatever Google crawls.
      */
     public static function purge_caches() {
+        // Prices first, then the cache. A sale scheduled in WooCommerce (Sale price dates) is switched
+        // by a background job that only runs when someone visits; a page rebuilt between the boundary
+        // and that job would go back into WP Rocket's cache with the OLD prices. Applying the scheduled
+        // prices here means the campaign's start and end flip the prices and the pages together.
+        if (function_exists('wc_scheduled_sales')) {
+            wc_scheduled_sales();
+        }
         self::flush_sale_cache();
 
         if (function_exists('rocket_clean_domain')) {

@@ -647,6 +647,46 @@ $sp->set_date_on_sale_from( null );
 $sp->save();
 Breo_Campaign_Notice_Bar::flush_sale_cache();
 
+/* --------------------------- O. prices flip with the boundary (1.0.1) */
+
+echo "\nO. scheduled sale prices are applied before the cache is cleared\n";
+
+// A sale whose start has passed but whose price WooCommerce's background job has not
+// switched yet (the state a midnight start is in until someone visits).
+$late = new WC_Product_Simple();
+$late->set_name( 'Harness Late Sale Massager' );
+$late->set_status( 'publish' );
+$late->set_regular_price( '8290' );
+$late->set_sale_price( '7461' );
+$late->set_date_on_sale_from( time() - 120 );
+$late->set_date_on_sale_to( time() + 3 * DAY_IN_SECONDS );
+$GLOBALS['fixtures'][] = $late_id = $late->save();
+update_post_meta( $late_id, '_price', '8290' );   // the job has not run
+wp_cache_delete( $late_id, 'post_meta' );
+t( 'fixture: sale started, price still the old one', get_post_meta( $late_id, '_price', true ), '8290' );
+
+// ...and one whose sale has ended but still shows the sale price.
+$over = new WC_Product_Simple();
+$over->set_name( 'Harness Ended Sale Massager' );
+$over->set_status( 'publish' );
+$over->set_regular_price( '5950' );
+$over->set_sale_price( '5355' );
+$over->set_date_on_sale_from( time() - 3 * DAY_IN_SECONDS );
+$over->set_date_on_sale_to( time() - 120 );
+$GLOBALS['fixtures'][] = $over_id = $over->save();
+update_post_meta( $over_id, '_price', '5355' );
+update_post_meta( $over_id, '_sale_price_dates_to', time() - 120 );
+wp_cache_delete( $over_id, 'post_meta' );
+
+$order = array();
+add_action( 'wc_after_products_starting_sales', function () use ( &$order ) { $order[] = 'prices'; } );
+add_action( 'breo_cb_cache_purged', function () use ( &$order ) { $order[] = 'purge'; } );
+Breo_Campaign_Notice_Bar::purge_caches();
+wp_cache_delete( $late_id, 'post_meta' ); wp_cache_delete( $over_id, 'post_meta' );
+t( 'the started sale now shows its sale price', get_post_meta( $late_id, '_price', true ), '7461' );
+t( 'the ended sale is back to the regular price', get_post_meta( $over_id, '_price', true ), '5950' );
+t( 'prices are switched BEFORE the cache is cleared', $order, array( 'prices', 'purge' ) );
+
 /* -------------------------------------------------------------- teardown */
 
 foreach ( $GLOBALS['fixtures'] as $fid ) {

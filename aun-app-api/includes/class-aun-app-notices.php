@@ -342,6 +342,58 @@ class AUN_App_Notices {
 	}
 
 	/**
+	 * Personal notice + push when the service team sends a repair QUOTATION (the ERP job sheet's
+	 * "Parts needed & quotation"). The ERP texts the website link; this is the tap that opens the
+	 * quotation in the app, where the customer can approve or decline it.
+	 *
+	 * One per quotation (a second quotation on the same job sheet is a new question). Sent only
+	 * while it is still waiting: see AUN_App_Repair_Quotes::notify_waiting().
+	 *
+	 * @param int    $user_id  Customer.
+	 * @param string $ref      What the app opens the repair by (RP- ref or the job sheet number).
+	 * @param string $job_no   Job sheet number.
+	 * @param int    $quote_id ERP quotation id.
+	 * @param float  $total    Quotation total.
+	 */
+	public static function repair_quote_sent( $user_id, $ref, $job_no, $quote_id, $total ) {
+		$user_id = (int) $user_id;
+		$ref     = (string) $ref;
+		if ( $user_id < 1 || '' === $ref || (int) $quote_id < 1 ) {
+			return;
+		}
+		$amount   = round( (float) $total, 2 );
+		$money    = '৳' . number_format( $amount, floor( $amount ) == $amount ? 0 : 2 );
+		$title    = 'Repair quotation ready — ' . $job_no;
+		$title_bn = 'মেরামতের কোটেশন প্রস্তুত — ' . $job_no;
+		$body     = 'Total ' . $money . '. Open it to see the parts and approve or decline the repair here in the app.';
+		$body_bn  = 'মোট ' . $money . '। পার্টসের তালিকা দেখে এখানেই অ্যাপে মেরামতের অনুমোদন দিন বা বাতিল করুন।';
+
+		$id = self::create( array(
+			'user_id'   => $user_id,
+			'type'      => 'repair',
+			'title'     => $title,
+			'title_bn'  => $title_bn,
+			'body'      => $body,
+			'body_bn'   => $body_bn,
+			'data'      => array( 'ref' => $ref, 'job_sheet_no' => (string) $job_no, 'quote_id' => (int) $quote_id ),
+			'dedup_key' => 'repair_quote:' . $user_id . ':' . $job_no . ':' . (int) $quote_id,
+		) );
+
+		if ( $id && self::$last_was_new && class_exists( 'AUN_App_Push' ) && AUN_App_Push::configured() ) {
+			AUN_App_Push::push_to_users(
+				array( $user_id ),
+				array(
+					'title'    => $title,
+					'title_bn' => $title_bn,
+					'body'     => $body,
+					'body_bn'  => $body_bn,
+				),
+				array( 'notice_id' => $id, 'type' => 'repair', 'ref' => $ref )
+			);
+		}
+	}
+
+	/**
 	 * Personal notice + push when a spare-parts request changes status.
 	 *
 	 * The spare-parts plugin only ever talked to the customer by SMS, so the app

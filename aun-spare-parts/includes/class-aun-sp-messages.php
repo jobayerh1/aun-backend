@@ -26,6 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 class AUN_SP_Messages {
 
 	const OPT_SMS_RECEIVED = 'aun_sp_sms_received';
+	const OPT_SMS_TRACK_OTP = 'aun_sp_sms_track_otp';   // the code for a mobile-number search on the tracking page
 	const OPT_SMS_STATUS   = 'aun_sp_sms_status';
 	const OPT_SMS_PARTS    = 'aun_sp_sms_parts';
 	const OPT_SMS_REJECT   = 'aun_sp_sms_reject';
@@ -52,6 +53,8 @@ class AUN_SP_Messages {
 			// "Save this number" meant the SP reference — but with a masked sender it
 			// reads as "save the number this came from", and there is none.
 			self::OPT_SMS_RECEIVED => 'AUN: thank you! Your spare-parts request {ref} has been received. Keep this reference and track it any time here: {track}',
+			// [otp] and [min], like the app's own code SMS. Sent only to a number that HAS a request.
+			self::OPT_SMS_TRACK_OTP => '[otp] is your AUN code to see your spare-parts requests. Valid [min] min. Do not share it.',
 			self::OPT_SMS_STATUS   => 'AUN: your spare-parts request {ref} is now "{status}". Track it: {track}',
 			self::OPT_SMS_PARTS    => 'AUN: update on your spare-parts request {ref} — {changes}. Track it: {track}',
 			// The reasons offer help ("we can suggest an upgrade"), so the message has to

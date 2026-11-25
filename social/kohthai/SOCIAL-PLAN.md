@@ -78,11 +78,55 @@ different bag or topic; each review photo / video clip used once. A YouTube clip
 | Thu Nov 12 | 9:00 PM | **MOTION** Reel | Trendy PU Leather Tote — winter/office tote, + Antara's real photo (review: packaging & service). Caption now opens with "🎉 11.11 অফার চলছে — কুপন KOHTHAI1111…১৩ নভেম্বর পর্যন্ত"; FB cover re-picked to the hero frame | `2026-11a/out/n6-*.mp4` | ✅ SCHEDULED FB+IG 2026-10-21; caption edited 2026-10-22 (both) |
 | **Fri Nov 13** | **12:05 AM** | **STORY** (FB+IG, 24 h) | "আজই শেষ দিন" — last day of the offer, coupon, "আজ রাত ১২টা পর্যন্ত"; FB swipe-up link → /shop/. 12:05 AM so the 24-h story expires right as the coupon ends | `2026-11a/out/n9-story.jpg` | ✅ SCHEDULED FB+IG 2026-10-22 (Stories → Scheduled tab), image verified |
 | Sat Nov 14 | 9:00 PM | **VIDEO** edit (YT DXUO3IJEojo) | Velvet Rhinestone Clutch — "শাড়ির সাথে ঝলমল" wedding weekend, Black · Red | `2026-11a/out/n7-*.mp4` | ✅ SCHEDULED FB+IG 2026-10-21, image verified |
+**Batch 4 — 16–30 Nov (theme: winter arrives · wedding/dawat gifting · shop-smart). Rotation continues P M V P M V P M.**
+Made 2026-11-08 in `2026-11b/` (captions `2026-11b/captions.md`, music credits `2026-11b/music/LICENSE-CREDITS.md`).
+✅ ALL 8 SCHEDULED FB+IG 2026-11-08 (same evening, after Chrome reconnected); after-check = exactly 2 rows per date 16–30 Nov,
+thumbnails correct, copyright check passed on all 5 reels, boosts declined. Stock was checked BEFORE the 11.11 sale, so the
+IMAGES only show colours with uncounted (plentiful) stock; low-stock colours appear only in captions → on 14 Nov re-check stock
+and edit CAPTIONS only (caption edits save; media can't be swapped).
+| Date (2026) | Time | Format | Content | Files | Status |
+|---|---|---|---|---|---|
+| Mon Nov 16 | 9:00 PM | **PHOTO** (customer photo, new "one-word review" layout) | Retro Embroidered Crossbody, Sea Blue — Papia's real photo + her whole review "Mashallah 😊" | `2026-11b/out/p16.jpg` | ✅ SCHEDULED FB+IG 2026-11-08 |
+| Wed Nov 18 | 9:00 PM | **MOTION** Reel 16 s | Luxurious Large Capacity Commuter Tote — "অফিসের সব — এক ব্যাগে": what fits (one chip per beat), gold turn lock + pockets, strap, 35×24×11, ৳4,350. No weight stated (1200 g unverified) | `2026-11b/out/m18-reel-luxtote.mp4` | ✅ SCHEDULED FB+IG 2026-11-08 |
+| Fri Nov 20 | 9:00 PM | **VIDEO** edit (YT SMj4Ds3AW8U) 15 s | Chic Metal Lock Pillow — "ছোট্ট পিলো ব্যাগে কী কী আঁটে?": turntable → T-lock → stitching → what-fits demo | `2026-11b/out/v20-reel-pillow.mp4` | ✅ SCHEDULED FB+IG 2026-11-08 |
+| Sun Nov 22 | 9:00 PM | **PHOTO** carousel (5) | Wedding-season gifts under ৳2,000: Stylish Crossbody ৳1,580 · Fashionable Shoulder ৳1,770 · Trendy Tote ৳1,780 + COD/delivery slide | `2026-11b/out/g1…g5.jpg` | ✅ SCHEDULED FB+IG 2026-11-08 (FB shows a grid, IG a carousel) |
+| Tue Nov 24 | 9:00 PM | **MOTION** Reel 16.5 s | The site's "See bag size" tool — real phone screenshots (On you 155→170 cm, Will it fit: iPad Pro 11" turns and fits) | `2026-11b/out/m24-reel-sizetool.mp4` | ✅ SCHEDULED FB+IG 2026-11-08 |
+| Thu Nov 26 | 9:00 PM | **VIDEO** edit (YT GDLyo37Umg0) | Woven Pattern Shoulder Bag + Shanta's real photo r05 (blue jamdani saree) + her review "beautiful and arrived quickly" | `2026-11b/out/v26-reel-woven.mp4` | ✅ SCHEDULED FB+IG 2026-11-08 (clip downloaded from Studio the same day) |
+| Sat Nov 28 | 9:00 PM | **PHOTO** (weekend poll) | Soft PU Leather Shoulder Bag — "শীতে কোনটা নেবেন — Black না Khaki?" | `2026-11b/out/p28.jpg` | ✅ SCHEDULED FB+IG 2026-11-08 |
+| Mon Nov 30 | 9:00 PM | **MOTION** Reel 17 s | "PU লেদার আসলে কী?" — evergreen explainer (fabric + PU coating, not animal leather; easy wipe, affordable, many designs; keep out of sun/heat), links the care guide | `2026-11b/out/m30-reel-pu.mp4` | ✅ SCHEDULED FB+IG 2026-11-08 (Meta first said "may have found copyrighted content", then cleared it) |
+Swapped on purpose: Pillow video moved to Nov 20 (footage on hand) and Woven to Nov 26 (gives time to download). Pillow was a
+hero on Nov 3 → Nov 20 is 17 days, a little under the ~3-week guide. Skipped: Nobanno (16 Nov, ASK owner first), Black Friday
+(no offer). **Next batch from Tue 1 Dec** (Victory month; Begum Rokeya Day 9 Dec; Victory Day 16 Dec).
+
+**Stock re-check 2026-11-19** (the planned 14 Nov check never happened — the owner worked in the website session instead):
+every remaining Nov post is still fine (Pillow all 4 colours, Woven all 3, Soft PU Black + Khaki; the Nov 22 gift slide shows
+Stylish White + Black only — Khaki is now sold out but isn't on it). No caption edits needed. Published list confirmed Nov 12–18
+went out on both FB and IG.
+
+**Batch 5 — 2–16 Dec (theme: winter weddings · winter coats & colours · Begum Rokeya Day · Victory Day). Rotation V P M V P M V P.**
+Made + ✅ ALL 8 SCHEDULED FB+IG 2026-11-19 in `2026-12/` (captions `2026-12/captions.md`, music credits
+`2026-12/music/LICENSE-CREDITS.md`, renderer `2026-12/build_reels.py`). After-check: exactly 2 rows (FB+IG) per date, times
+right, copyright check passed on all 5 reels, boosts declined. FB's date picker allowed up to 19 Dec on 19 Nov.
+| Date (2026) | Time | Format | Content | Files | Status |
+|---|---|---|---|---|---|
+| Wed Dec 2 | 9:00 PM | **VIDEO** edit (YT LzHZwWzDOgA) 16.6 s | Fashionable PU Leather Shoulder — "অফিস থেকে আড্ডা — এক ব্যাগেই": half-leather/half-chain 62 cm strap, gold bar clasp, what fits; White on screen, White · Black, ৳1,770 | `out/v02-reel-fashionable.mp4` | ✅ SCHEDULED |
+| Fri Dec 4 | 9:00 PM | **PHOTO** | Round Pleated Dinner Clutch — "শীতের দাওয়াতে, শাড়ির সাথে": 4-colour group shot + inside circle; Silver · Black · Purple · Gold (Gold 1 left → "স্টক সীমিত"), ৳2,290 | `out/c4.jpg` | ✅ SCHEDULED |
+| Sun Dec 6 | 9:00 PM | **MOTION** Reel 19.2 s | High-End Chain Square — "ক্লাসিক কালো — সব দাওয়াতে মানায়": camel-coat model, quilting, chain + magnetic flap, inside, 26×17×11, ৳4,250 স্টক সীমিত (2 left) | `out/m06-reel-chain.mp4` | ✅ SCHEDULED |
+| Tue Dec 8 | 9:00 PM | **VIDEO** edit (YT SUYsyo_qkRs) 18.5 s | Trendy Tote — "শীতের কোটের সাথে নরম হোবো টোট": brown on a winter coat, 350 g, gold buckle strap, black worn; framed 'wide' card (clip is only 636×360) | `out/v08-reel-tote.mp4` | ✅ SCHEDULED |
+| **Wed Dec 9** | **10:30 AM** | **PHOTO** (day greeting, no selling) | Begum Rokeya Day — notebook-paper card, open book, "নারী জাগরণের অগ্রদূত · ১৮৮০–১৯৩২", girls' school + ‘সুলতানার স্বপ্ন’ | `out/r9.jpg` | ✅ SCHEDULED |
+| Fri Dec 11 | 9:00 PM | **MOTION** Reel 21.4 s | "শীতের পোশাকে কোন রঙের ব্যাগ?" — 3 rules: dark coat → brown (woven-02) · camel coat → black (woven-07) · colourful saree → khaki (softpu-02); comment CTA | `out/m11-reel-colours.mp4` | ✅ SCHEDULED |
+| Sun Dec 13 | 9:00 PM | **VIDEO** edit (YT gWdqc5jpCds) 17 s + review r12 | Stylish Crossbody — "ছোট্ট পার্টি ব্যাগ": model, ruched handle, 120 cm strap, what fits + Muna's real photo (white bag with abaya) "Mashallah cute party bag 🙂"; White · Black, ৳1,580 | `out/v13-reel-stylish.mp4` | ✅ SCHEDULED |
+| **Wed Dec 16** | **10:30 AM** | **PHOTO** (day greeting, no selling) | Victory Day — green with the red disc, "মহান বিজয় দিবস · বিজয়ের ৫৫ বছর", tribute to the martyrs | `out/v16.jpg` | ✅ SCHEDULED |
+Skipped on purpose: Elegant Handbag video GXbUPPvcdto (whole clip is plain BEIGE = sold out) and Retro video tUnExtJfYdQ
+(mostly a BLACK bag we don't sell). **Next batch from Fri 18 Dec** (FB window opens ~4 weeks ahead → book from ~20 Nov onward;
+ideas: winter-wedding clutch (Velvet), Pillow coffee, Woven, New Year 1 Jan, "year in review" with real customer photos r03/r04/r13).
+Re-check stock the day before each Dec post; captions only if a colour sells out (Chain Square has 2 left, Pleated Gold 1).
+
 **11.11 offer (owner OK 2026-10-21):** 10% off ALL bags, coupon **KOHTHAI1111**, valid 11–13 Nov. Owner creates the
 coupon in WooCommerce (Percentage 10, no product limits, expiry date 14 Nov = expires 00:00 on the 14th; publish it on
 11 Nov morning or schedule its publish). Feed: Nov 10 teaser → Nov 11 offer Reel → Nov 12 caption reminder; Nov 13 is a
 Story (not a feed post) so the feed doesn't get two offer posts in a row.
-Skipped on purpose: Sun 8 Nov (no post that day). **Next batch needed from Sun 15 Nov** (FB's composer only allows ~4 weeks
+Skipped on purpose: Sun 8 Nov (no post that day). ~~Next batch needed from Sun 15 Nov~~ (batch 4 made 2026-11-08, see above) (FB's composer only allows ~4 weeks
 ahead — on 2026-10-21 dates after 19 Nov were greyed out). Ideas queued: Pillow video SMj4Ds3AW8U (VIDEO), Nobanno 16 Nov
 (ASK owner first), winter colours, Black Friday 27 Nov only with a real offer, Woven video GDLyo37Umg0.
 ⚠️ The upload tool caps one file at 10 MB → re-encode reels with crf 22 before uploading (keep the -hq master). Pillow video (SMj4Ds3AW8U) held for later — Pillow gets the Nov 3 photo.
@@ -125,11 +169,19 @@ Download gives **720p only** (not the 4K original); 3 of 4 are SQUARE 720×720 �
 stretch. Every clip ends with a ~3–4 s Kohthai logo outro → trim it. Contact sheets in `video-src/_frames/`.
 | File | Len | Usable shots (approx. s) |
 |---|---|---|
+| yt-GDLyo37Umg0-woven.mp4 (downloaded 2026-11-08) | 24 s, 720×960 (3:4, NO outro) | 0–3 brown-with-beige worn on back · 4–7 all 3 colours on a shelf · 8–11 strap close-ups · 12–14 gold clasp in hand · 15–20 inside (zip, phone, wallet) · 21–23 brown worn crossbody — used in the Nov 26 edit (vidkit `tall` layout) |
 | yt-Bogu4XOCM18-round-pleated-clutch.mp4 | 43 s, 720² | 0–8 all 4 colours lined up · 8–20 opens, phone + lipstick inside · 20–30 pleat/clasp close-ups · 30–38 held by model (black dress) · 38+ outro |
 | yt-DXUO3IJEojo-velvet-clutch.mp4 | 27 s, 720×1280 | 0–4 black in hands (grey gown) · 4–22 red + black on table, lipstick goes in, ring clasp · 22+ outro |
 | yt-GEMa5eC4ayc-black-chain-square.mp4 | 32 s, 720² | 0–6 3 angles · 6–12 quilt + chain close-ups · 12–26 opens, phone/AirPods/wallet go in · 26–28 on model · 28+ outro (shows BLACK only) |
 | yt-SMj4Ds3AW8U-pillow-handbag.mp4 | 23 s, 720² | 0–14 brown on turntable + T-clasp/stitch close-ups · 14–20 what-fits demo · 20+ outro (BROWN only) |
-Next to download when needed (same Studio route): Versatile bUSme6zuVwQ, Woven GDLyo37Umg0, Elegant Handbag GXbUPPvcdto.
+| yt-LzHZwWzDOgA-fashionable-shoulder.mp4 (2026-11-19) | 29.5 s, 720² | WHITE only · 0–5 worn walking · 6–12 on desk w/ chain · 13–14 gold bar clasp · 18–19.9 inside · ⛔ 20–23 five colours we don't sell · 24–29 worn — used Dec 2 |
+| yt-SUYsyo_qkRs-trendy-tote.mp4 (2026-11-19) | 24.5 s, 636×360 (low-res, 16:9) | 0–6 brown on grey coat · ⛔ 7–8 tan bag (not sold) · 9–9.8 buckle · crossfades ~10.0, 15.5, 16.5–17.9 · 10.5–12.3 body · 12.4–15.2 buckle · 18–23 black worn — used Dec 8 |
+| yt-gWdqc5jpCds-stylish-crossbody.mp4 (2026-11-19) | 18 s, 1280×720 | ⛔ 0–6 neon-green/pink bags (not sold) · 6–8 white + phone · 10–12 white + strap · 12–14 open, phone inside · 14–17 white on model — used Dec 13 |
+| yt-GXbUPPvcdto-elegant-handbag.mp4 (2026-11-19) | 26.7 s, 720×1280 | ⛔ plain BEIGE throughout = sold out → unusable while Beige is out |
+| yt-tUnExtJfYdQ-retro-crossbody.mp4 (2026-11-19) | 39.8 s, 720² | ⛔ mostly BLACK (not a colour we sell); 4–7 navy, 9–12 teal → unusable |
+Studio downloads land in Downloads named after the video title; Studio may open on the PERSONAL channel — open
+`studio.youtube.com/video/<id>/edit` directly and it switches to Kohthai. Video ids from youtube.com/@kohthaibd/videos.
+Still not downloaded: Versatile bUSme6zuVwQ (low stock), Soft PU v6hNGg9Ibks.
 Also seen: IG bio says "1–2 Day Delivery" but the Shipping Policy says 1–3 business days — flag to owner.
 
 ## Photo use log (product photos are reusable, but don't repeat the same shot within a month)
@@ -152,6 +204,20 @@ Also seen: IG bio says "1–2 Day Delivery" but the Shipping Policy says 1–3 b
 | tote-00/01/02/09 + review r14 (Antara) | Nov 12 tote Reel |
 | YT clip DXUO3IJEojo (Velvet) | Nov 14 video edit |
 | tote-03 (brown on model), crossbody-08 (khaki on model) | Oct 23 this-or-that |
+| rv-retro-papia (r10), retro-00 | Nov 16 customer-photo still |
+| luxtote-02, -05, -00 (lock zoom + CTA), -01 | Nov 18 tote Reel |
+| YT clip SMj4Ds3AW8U (Pillow, full edit) | Nov 20 video edit |
+| YT clip GDLyo37Umg0 (Woven) + review r05 (Shanta) | Nov 26 video edit |
+| stylish-05, fashion-01, tote-11 | Nov 22 gift carousel (cover + slides) |
+| live-site screenshots of the See-bag-size tool (Elegant handbag page) | Nov 24 tool Reel |
+| softpu-01 (black), softpu-02 (khaki) | Nov 28 poll |
+| softpu-11, pillow-12 (cropped swatch), woven-05, handbag-00, pillow-04, retro-00 | Nov 30 PU explainer |
+| YT clip LzHZwWzDOgA (Fashionable, white) | Dec 2 video edit |
+| pleated-01 (4 colours), pleated-04 (inside) — ⛔ pleated-02/-05 show a WINE GLASS, never use | Dec 4 still |
+| chain-01 (camel-coat model), chain-04 (quilt, header cropped), chain-02, chain-05 (inside, header cropped), chain-00 | Dec 6 chain Reel |
+| YT clip SUYsyo_qkRs (Trendy Tote) | Dec 8 video edit |
+| woven-02, woven-07, softpu-02 | Dec 11 colour guide |
+| YT clip gWdqc5jpCds (Stylish, white) + review r12 (Muna) | Dec 13 video edit |
 
 ## Customer review photo registry — SCARCE, one per post, never reuse
 Found 2026-10-18 on product pages (CusRev). Files in `social/kohthai/assets-reviews/`.
@@ -165,13 +231,13 @@ don't quote that text.
 | r01/r02-1175 | Elegant PU Handbag, Flower Coffee | Safia alam | ⛔ colour sold out | — |
 | r03-1569 | Soft PU Shoulder (dark) | Mukti ★5 "সুন্দর" | ✅ (hands only) | — |
 | r04-1625 | Woven, Black | Shanta Islam ★5 "arrived quickly" | ✅ | — (Woven used Oct 21) |
-| r05-1625 | Woven, Brown/Beige on person | Shanta Islam | ✅ face cropped | — |
+| r05-1625 | Woven, Brown/Beige on person | Shanta Islam ★5 "i got the bag, it's beautiful and arrived quickly." | ✅ face cropped | **Nov 26 Woven video** |
 | r06-1679 | Pillow handbag, Red | Mousumi mou ★5 "looks exactly like the picture" | ✅ | **Nov 3 still** |
 | r07-1722 | Vintage Tassel, Pink | Juthi (templated text) | ⚠️ supplier-style filename | — |
 | r08/r09-1722 | Vintage Tassel, Green (inside / with strap) | Juthi (templated text) | ✅ photo only, no quote | **r09 → Oct 25 Reel** |
-| r10-2171 | Retro Embroidered, Sea Blue | Papia akter ★5 "Mashallah 😊" | ✅ (only 1 left in stock) | — |
+| r10-2171 | Retro Embroidered, Sea Blue | Papia akter ★5 "Mashallah 😊" | ✅ (Sea Blue now plentiful) | **Nov 16 still** |
 | r11-2171 | Retro Embroidered, Tea Green | Papia akter | ⛔ sold out + supplier-style name | — |
-| r12-454 | Stylish Crossbody (mint) on person | Muna begum ★5 "cute party bag" | ✅ face not shown | — |
+| r12-454 | Stylish Crossbody (WHITE — looks mint under warm light) with abaya | Muna begum ★5 "Mashallah cute party bag 🙂" | ✅ face not shown | **Dec 13 Stylish video** |
 | r13/r14/r15-476 | Trendy Tote on person | Antara R. ★5 "packaging and service was top notch" | ✅ | **r14 → Nov 12 Reel** (r13, r15 unused) |
 
 ## Business Suite gotchas (Kohthai)
@@ -192,5 +258,13 @@ don't quote that text.
 - **Stories CAN be scheduled:** Create post ▾ → Create story → one composer for FB+IG, upload trick works, "Add link"
   = swipe-up (FB only), Schedule → separate FB / IG date+time rows. Listed under Content → Stories → Scheduled (the
   Planner calendar does not show them). Moved-to-Drafts posts leave "Failed to publish" placeholder rows — ignore.
-- Music: own numpy scores, or CC BY tracks with the credit line in the caption (Kevin MacLeod / incompetech, licence
-  verified on Wikimedia Commons). Never trending commercial songs.
+- Music: CC BY tracks only (owner rule — no self-made scores), credit line in the caption (Kevin MacLeod / incompetech,
+  licence verified on Wikimedia Commons). Never trending commercial songs. ⚠️ 2026-11-19 the Commons FILE server answered 429
+  to every download (the API still worked) → licence from the Commons API, audio from incompetech.com/music/royalty-free/
+  mp3-royaltyfree/<Title>.mp3 (same track). Used so far: Upbeat Forever, Sweeter Vermouth, Bossa Antigua, Cheery Monday,
+  Somewhere Sunny, Jazz Brunch, Rollin at 5, Smooth Lovin, Airport Lounge, Groove Grove, Backbay Lounge — don't repeat.
+- Post composer: type the date as mm/dd/yyyy then click the day in the popup; time via the spinbuttons (focus with JS, Arrow
+  keys; minutes first, then hours — passing 12 flips AM/PM by itself); read back aria-valuenow before Schedule.
+- Reel composer Share step defaults to "Share now" → click the "Schedule" tab first; footer then says "Schedule".
+- While a heavy render runs, Chrome typing can "time out" yet still go through — read the box back before retyping.
+  Screenshots can time out when Chrome is in the background; read rows with JS instead.

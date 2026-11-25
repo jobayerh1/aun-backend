@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><title>Dec 5 U002 Pro winter dust</title>
+<style>
+  :root { --blue: #0188fe; --cyan: #00c6ff; --gold: #ffd34d; --muted: #b9cbe0; --green: #3ddc84; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #040a16; }
+  body { font-family: 'Nirmala UI', 'Segoe UI', sans-serif; color: #fff; position: relative; }
+  .abs { position: absolute; } .center { left: 50px; right: 50px; text-align: center; } .gold { color: var(--gold); }
+  #bg { inset: 0; background: radial-gradient(90% 55% at 50% 42%, #10305c 0%, #071328 55%, #040a16 100%); }
+  #haze { inset: 0; background: radial-gradient(70% 45% at 50% 55%, rgba(214,190,150,.22), rgba(214,190,150,0) 70%); }
+  #logo { left: 50%; top: 96px; height: 62px; transform: translateX(-50%); z-index: 9; }
+  #dust { inset: 0; z-index: 3; pointer-events: none; }
+  .d { position: absolute; border-radius: 50%; background: rgba(235,215,180,.85); box-shadow: 0 0 8px rgba(235,215,180,.6); }
+  .scene { position: absolute; inset: 0; opacity: 0; z-index: 5; }
+  h1 { font-size: 96px; font-weight: 700; line-height: 1.22; }
+  .sub { font-size: 46px; color: #dbe8f7; line-height: 1.45; }
+  .pill { display: inline-block; font-size: 42px; font-weight: 700; color: #071633; background: var(--gold); padding: 10px 32px; border-radius: 999px; }
+  /* scene 1: a projected picture getting dust spots */
+  #scr { left: 90px; right: 90px; top: 520px; height: 506px; border-radius: 20px; overflow: hidden;
+         background: linear-gradient(180deg, #67b7ff 0%, #a8d8ff 42%, #f4d9a1 43%, #e7b56a 70%, #b98143 100%);
+         box-shadow: 0 0 0 3px rgba(160,215,255,.45), 0 30px 70px rgba(0,0,0,.6); }
+  #sun { position: absolute; right: 160px; top: 70px; width: 140px; height: 140px; border-radius: 50%; background: #fff4c2; box-shadow: 0 0 60px #fff4c2; }
+  .spot { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(20,16,10,.85) 0%, rgba(20,16,10,.55) 45%, rgba(20,16,10,0) 72%); }
+  /* scene 2: sealed engine */
+  #p2 { left: 50%; top: 520px; width: 600px; transform: translateX(-50%); filter: drop-shadow(0 30px 40px rgba(0,0,0,.6)); z-index: 2; }
+  #shield { left: 50%; top: 400px; width: 860px; height: 760px; margin-left: -430px; border-radius: 50%;
+            border: 6px solid rgba(79,179,255,.85); box-shadow: 0 0 60px rgba(1,136,254,.65), inset 0 0 80px rgba(1,136,254,.35); }
+  /* scene 3: checklist */
+  .list { left: 110px; right: 110px; top: 640px; }
+  .row { display: flex; align-items: center; gap: 30px; font-size: 56px; font-weight: 700; margin-bottom: 52px; opacity: 0; }
+  .tick { flex: 0 0 92px; height: 92px; border-radius: 50%; display: grid; place-items: center; font-size: 56px; color: #04130c; background: var(--green); box-shadow: 0 0 34px rgba(61,220,132,.45); }
+  /* end */
+  #endp { left: 50%; top: 470px; width: 660px; transform: translateX(-50%); filter: drop-shadow(0 40px 50px rgba(0,0,0,.6)); }
+  .name { font-family: 'Segoe UI'; font-weight: 800; font-size: 104px; } .name span { color: var(--blue); }
+  .feat { font-size: 42px; color: #dbe8f7; line-height: 1.5; }
+  .btn { display: inline-block; font-family: 'Segoe UI'; font-size: 54px; font-weight: 700; padding: 22px 64px; border-radius: 999px; background: linear-gradient(135deg, var(--blue), var(--cyan)); box-shadow: 0 18px 50px rgba(1,136,254,.5); }
+  .fine { font-size: 34px; color: var(--muted); }
+</style></head>
+<body>
+<div class="abs" id="bg"></div>
+<div class="abs" id="haze"></div>
+<div class="abs" id="dust"></div>
+<img class="abs" id="logo" src="assets/aun-logo-white.png">
+
+<div class="scene" id="s0"><div class="abs center" style="top:620px">
+  <div style="font-size:150px">💨</div>
+  <h1 style="margin-top:30px">শীত এলেই<br><span class="gold">ধুলোর মৌসুম</span></h1>
+  <div class="sub" style="margin-top:30px">ঘর যতই পরিষ্কার রাখুন,<br>বাতাসে ধুলো থাকবেই</div></div></div>
+
+<div class="scene" id="s1">
+  <div class="abs center" style="top:270px"><h1 style="font-size:78px">ধুলো ঢুকলে প্রজেক্টরে…</h1></div>
+  <div class="abs" id="scr"><div id="sun"></div>
+    <div class="spot" style="left:150px;top:120px;width:120px;height:120px"></div>
+    <div class="spot" style="left:520px;top:300px;width:160px;height:160px"></div>
+    <div class="spot" style="left:330px;top:60px;width:90px;height:90px"></div>
+    <div class="spot" style="left:700px;top:150px;width:110px;height:110px"></div>
+    <div class="spot" style="left:80px;top:330px;width:100px;height:100px"></div></div>
+  <div class="abs center" style="top:1110px"><h1 style="font-size:84px">পর্দায় <span class="gold">কালো দাগ</span>,<br>ঘোলা ছবি</h1>
+    <div class="sub" style="margin-top:24px">অনেক প্রজেক্টরের চেনা সমস্যা</div></div></div>
+
+<div class="scene" id="s2"><div class="abs" id="shield"></div><img class="abs" id="p2" src="assets/u002-pro-front.png">
+  <div class="abs center" style="top:1200px"><div class="pill">AUN U002 Pro</div>
+    <h1 style="margin-top:26px;font-size:84px">১০০% <span class="gold">সিলড</span><br>ডাস্ট-প্রুফ ইঞ্জিন</h1>
+    <div class="sub" style="margin-top:20px">ছবির লেন্স-অপটিক্সে ধুলো পৌঁছাতেই পারে না</div></div></div>
+
+<div class="scene" id="s3"><div class="abs center" style="top:380px"><h1 style="font-size:84px">তাই এই শীতে<br><span class="gold">নিশ্চিন্তে</span> দেখুন</h1></div>
+  <div class="abs list">
+    <div class="row" id="r0"><div class="tick">✓</div>ধুলোর দাগের ভয় নেই</div>
+    <div class="row" id="r1"><div class="tick">✓</div>ফিল্টার ধোয়ার ঝামেলা নেই</div>
+    <div class="row" id="r2"><div class="tick">✓</div>TOF লেজার অটো ফোকাস</div>
+    <div class="row" id="r3"><div class="tick">✓</div>২০০ ইঞ্চি পর্যন্ত · 4K সাপোর্ট</div>
+  </div></div>
+
+<div class="scene" id="s9" style="z-index:8"><img class="abs" id="endp" src="assets/u002-pro-front.png">
+  <div class="abs center" style="top:930px"><div class="name">AUN U002 <span>Pro</span></div>
+    <div class="feat" style="margin-top:18px">সিলড ডাস্ট-প্রুফ · TOF অটো ফোকাস · Android 13<br>মাত্র <b class="gold">৳২৬,৯০০</b></div>
+    <div style="margin-top:46px"><span class="btn" id="btn">aun-projector.com.bd</span></div>
+    <div class="fine" style="margin-top:24px">১ বছরের অফিসিয়াল ওয়ারেন্টি</div></div></div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), eo = x => 1 - Math.pow(1 - cl(x), 3);
+  const back = x => { x = cl(x); const c = 1.5; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+  // Highlight Reel (Kevin MacLeod) 90.0 BPM, cut from 1.958 s → beat 0 at t 0 (phase.py). Scene lengths in beats.
+  const B = 60 / 90, LEN = [6, 6, 6, 6], IDS = ['s0', 's1', 's2', 's3'], T0 = [];
+  let acc = 0; LEN.forEach(l => { T0.push(acc * B); acc += l; }); const TE = acc * B;
+  window.__DURATION = TE + 10 * B;
+  // deterministic dust particles
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const P = [];
+  for (let i = 0; i < 70; i++) {
+    const el = document.createElement('div'); el.className = 'd'; const r = 3 + rnd() * 9;
+    el.style.width = el.style.height = r + 'px'; $('dust').appendChild(el);
+    P.push({ el, x: rnd() * 1080, y: rnd() * 1920, vx: (rnd() - 0.5) * 40, vy: -10 - rnd() * 30, ph: rnd() * 6.28, a: 0.35 + rnd() * 0.65 });
+  }
+  const CX = 540, CY = 780, RX = 430, RY = 380;   // shield ellipse (scene 2)
+  window.__render = t => {
+    IDS.forEach((id, k) => {
+      const el = $(id), v = t - T0[k], d = LEN[k] * B;
+      el.style.opacity = v < 0 ? 0 : (k === 0 ? 1 : cl(v / 0.12)) * cl((d - v) / 0.15);
+      const p = back(v / 0.4); el.style.transform = `scale(${0.9 + 0.1 * p})`;
+    });
+    // dust: drifts everywhere; in scene 2 it is pushed outside the shield; it fades out for the checklist + end
+    const v2 = t - T0[2], in2 = v2 >= 0 && v2 < LEN[2] * B;
+    const dustA = t < T0[3] ? 1 : cl(1 - (t - T0[3]) / 0.8);
+    P.forEach(q => {
+      let x = ((q.x + q.vx * t + Math.sin(t * 0.9 + q.ph) * 30) % 1080 + 1080) % 1080;
+      let y = ((q.y + q.vy * t) % 1920 + 1920) % 1920;
+      if (in2) { const dx = (x - CX) / RX, dy = (y - CY) / RY, r = Math.hypot(dx, dy); if (r < 1.08) { const k = 1.08 / Math.max(r, 0.01); x = CX + dx * k * RX; y = CY + dy * k * RY; } }
+      q.el.style.transform = `translate(${x}px, ${y}px)`; q.el.style.opacity = q.a * dustA;
+    });
+    $('haze').style.opacity = dustA;
+    // scene 1: spots appear one per beat after a beat
+    const v1 = t - T0[1];
+    [...document.querySelectorAll('#scr .spot')].forEach((s, i) => { const q = eo((v1 - (1 + i * 0.6) * B) / 0.3); s.style.opacity = q; s.style.transform = `scale(${0.4 + 0.6 * q})`; });
+    $('scr').style.filter = `blur(${2.2 * eo((v1 - 3 * B) / 1.2)}px) saturate(${1 - 0.35 * eo((v1 - 3 * B) / 1.2)})`;
+    // scene 2: product rises, shield pulses on the beat
+    $('p2').style.transform = `translateX(-50%) translateY(${(1 - back(v2 / 0.5)) * 220}px)`;
+    const sh = eo(v2 / 0.5); $('shield').style.opacity = sh;
+    $('shield').style.transform = `scale(${(0.7 + 0.3 * sh) * (1 + 0.025 * Math.max(0, Math.cos(v2 / B * Math.PI * 2)))})`;
+    // scene 3: one row per beat
+    const v3 = t - T0[3];
+    for (let i = 0; i < 4; i++) { const q = back((v3 - (1 + i) * B) / 0.4); const r = $('r' + i); r.style.opacity = cl((v3 - (1 + i) * B) / 0.12); r.style.transform = `translateX(${(1 - q) * -120}px)`; }
+    // end card
+    const w = t - TE; $('s9').style.opacity = cl(w / 0.25);
+    const pe = back(w / 0.5); $('endp').style.transform = `translateX(-50%) translateY(${(1 - pe) * 120}px) scale(${0.8 + 0.2 * pe})`;
+    const pb = w / B; $('btn').style.transform = `scale(${1 + 0.05 * Math.max(0, Math.cos(pb * Math.PI)) * (pb > 4 ? 1 : 0)})`;
+  };
+  window.__render(0);
+</script>
+</body></html>

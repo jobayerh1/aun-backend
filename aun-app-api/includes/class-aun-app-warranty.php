@@ -1085,15 +1085,21 @@ class AUN_App_Warranty {
 		);
 
 		if ( $row ) {
-			$shipped  = ! empty( $row->shipped_date ) && '0000-00-00' !== $row->shipped_date
-				? $row->shipped_date
-				: date( 'Y-m-d', strtotime( $row->created_at ) );
+			$supplied = ! empty( $row->shipped_date ) && '0000-00-00' !== $row->shipped_date
+				? (string) $row->shipped_date
+				: '';
+			$shipped  = '' !== $supplied ? $supplied : date( 'Y-m-d', strtotime( $row->created_at ) );
 			return array(
 				'state'           => 'in_dealer_records',
 				'dealer'          => (string) $row->dealer_name,
 				'dealer_id'       => (int) ( $row->distributor_id ?? 0 ),
 				'suggested_model' => self::product_name_by_id( (int) ( $row->product_id ?? 0 ) ),
-				'shipped_date'    => $shipped,
+				// ⚠️ The app's date picker opens on this day, so it is only ever the
+				// REAL supply date -- the one register_device() enforces. Never the
+				// day the row was added: for a serial pasted without a date that is
+				// often months after the sale, and the app then refused the
+				// customer's real purchase date. Blank = we do not know = no limit.
+				'shipped_date'    => $supplied,
 				// If never registered, warranty counts from the dealer sale date.
 				'warranty'        => self::warranty_from( $shipped, ...self::erp_warranty_for_serial( $serial ) ),
 				'prompt_register' => true,
@@ -1339,7 +1345,10 @@ class AUN_App_Warranty {
 			);
 		}
 		$pdate_ts = strtotime( $pdate . ' 00:00:00' );
-		if ( $pdate_ts > strtotime( date( 'Y-m-d 23:59:59' ) ) || $pdate_ts < strtotime( '2015-01-01' ) ) {
+		// ⚠️ "Today" in the SITE's time. date() is UTC here, six hours behind
+		// Bangladesh: from midnight to 6 am a projector bought that day was refused
+		// as "in the future" -- in the app and in the spare-parts form alike.
+		if ( $pdate > current_time( 'Y-m-d' ) || $pdate < '2015-01-01' ) {
 			return array(
 				'ok'      => false,
 				'code'    => 'invalid_date',
@@ -1390,6 +1399,25 @@ class AUN_App_Warranty {
 		$serial_row = $wpdb->get_row(
 			$wpdb->prepare( "SELECT * FROM $t_serials WHERE serial = %s", $serial )
 		);
+
+		// A shop cannot sell what it has not received: a purchase dated before we
+		// supplied the dealer is a mistake to fix, not a case for staff (the website
+		// form refuses it the same way). The ERP answers when the sync has not yet.
+		$supplied = ( $serial_row && ! empty( $serial_row->shipped_date ) && '0000-00-00' !== $serial_row->shipped_date ) ? (string) $serial_row->shipped_date : '';
+		if ( '' === $supplied && class_exists( 'AUN_App_ERP' ) && AUN_App_ERP::configured() ) {
+			$sale = AUN_App_ERP::lookup_serial( $serial );
+			if ( is_array( $sale ) && empty( $sale['returned'] ) && AUN_App_ERP::is_dealer_sale( $sale ) ) {
+				$supplied = substr( (string) $sale['sale_date'], 0, 10 );
+			}
+		}
+		if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $supplied ) && $pdate < $supplied ) {
+			return array(
+				'ok'      => false,
+				'code'    => 'invalid_date',
+				'message' => sprintf( 'We supplied this projector to the dealer on %s, so it cannot have been sold before that. Please check the date on your invoice.', date_i18n( 'j F Y', strtotime( $supplied . ' 12:00:00' ) ) ),
+				'min_date' => $supplied,
+			);
+		}
 
 		$slb  = self::slb_opts();
 		$rule = isset( $slb['auto_approve_rule'] ) ? $slb['auto_approve_rule'] : 'match_serial_and_distributor';
@@ -1757,7 +1785,13 @@ class AUN_App_Warranty {
 					// name only when the shop is not in the list.
 					'dealer'          => '' !== $shop ? $shop : $sale['contact_name'],
 					'dealer_id'       => $dealer_id,
-					'shipped_date'    => $sale['sale_date'],
+					// The picker's first day, in the order register_device() and
+					// the website check it: our own record's supply date, else the
+					// ERP's. (An old CSV import can say a later day than the ERP;
+					// sending the ERP's let the app offer days the server refused.)
+					'shipped_date'    => ( 'in_dealer_records' === ( $existing['state'] ?? '' ) && '' !== (string) ( $existing['shipped_date'] ?? '' ) )
+						? (string) $existing['shipped_date']
+						: $sale['sale_date'],
 					'suggested_model' => $product['matched'] ? $product['name'] : '',
 					'warranty'        => self::warranty_from(
 						$sale['sale_date'],

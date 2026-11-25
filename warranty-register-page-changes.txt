@@ -1,0 +1,54 @@
+WARRANTY REGISTER PAGE — changes for the new form (plugin 3.0.0)
+Page: https://aun-projector.com.bd/warranty-register/
+Only these four changes. Everything else on the page stays as it is.
+
+====================================================================
+1. THE FORM  (in the white form box, right column)
+====================================================================
+Replace:
+[contact-form-7 id="7813"]
+
+With:
+[aun_warranty_form]
+
+(Keep the CF7 form itself for a week in case you want to switch back; delete it after.)
+
+====================================================================
+2. FAQ — "How do I register my AUN projector warranty in Bangladesh?"
+====================================================================
+Replace the answer:
+Fill in this online form with your serial number, purchase date, dealer/shop name, and an invoice photo or PDF. Our system verifies the details and activates your 12-month warranty automatically. You’ll get an SMS and email confirmation.
+
+With:
+Enter the 12-digit serial number from the box. We fill in your projector model and the shop from our records, so you only add your name, mobile number, the purchase date, the invoice number and a photo of the invoice. If everything matches, your warranty is active at once and you get an SMS.
+
+Bangla (TranslatePress):
+বক্সের ১২ সংখ্যার সিরিয়াল নম্বরটি লিখুন। আপনার প্রজেক্টরের মডেল ও দোকান আমরা আমাদের রেকর্ড থেকে বসিয়ে দেব, তাই আপনাকে শুধু নাম, মোবাইল নম্বর, কেনার তারিখ, ইনভয়েস নম্বর ও ইনভয়েসের একটি ছবি দিতে হবে। সব মিলে গেলে ওয়ারেন্টি সঙ্গে সঙ্গে চালু হবে এবং আপনি একটি SMS পাবেন।
+
+====================================================================
+3. FAQ — "Where is the serial number on my projector?"
+====================================================================
+Replace the answer (the old one is wrong: it is always 12 digits, and only on the box):
+The 11–14 digit serial number is printed on a sticker on the top or side of the packaging box.
+
+With:
+It is on the box, not on the projector: a small silver “AUN Authenticity Check” sticker on the top of the box (the side with the carry handle), near a corner. Use the 12 digits under the barcode, not the shorter “SN” number on the same sticker.
+
+Bangla (TranslatePress):
+এটি প্রজেক্টরে নয়, বক্সে থাকে: বক্সের উপরে (যে পাশে হাতল আছে) কোণার কাছে ছোট রুপালি রঙের “AUN Authenticity Check” স্টিকার। বারকোডের নিচের ১২ সংখ্যার নম্বরটি ব্যবহার করুন, একই স্টিকারের ছোট “SN” নম্বরটি নয়।
+
+====================================================================
+4. FAQ — "How will I know my warranty is approved?"
+====================================================================
+Replace the answer:
+If your serial and shop details match our records, approval is instant and you receive an SMS and email right away. If a manual review is needed, our team confirms within 24–48 hours.
+
+With:
+If the serial is in our records and the purchase date fits, approval is instant and you get an SMS right away (and an email, if you gave one). If we need to check something, such as a serial we have not seen yet, our team confirms within 24–48 hours.
+
+Bangla (TranslatePress):
+সিরিয়াল নম্বরটি আমাদের রেকর্ডে থাকলে এবং কেনার তারিখ মিললে সঙ্গে সঙ্গে অনুমোদন হয়ে যায় এবং আপনি তখনই SMS পান (ইমেইল দিলে ইমেইলও)। কিছু যাচাই করার দরকার হলে, যেমন যে সিরিয়াল আমরা এখনো দেখিনি, আমাদের টিম ২৪–৪৮ ঘণ্টার মধ্যে নিশ্চিত করে।
+
+====================================================================
+After saving: clear the WP Rocket cache.
+====================================================================

@@ -1,0 +1,524 @@
+<style id="ktsale-css" data-no-optimize="1" data-no-minify="1">
+.ktsale{--choc:#654321;--deep:#3a2412;--tan:#a08565;--sun:#FFBC00;--gold:#f0cf7a;--cream:#faf6f0;--sand:#f3ece3;--ink:#3b2d22;--mut:#75695c;--line:#ebe2d6;--ok:#2f6b42;
+ --serif:'Playfair Display',Georgia,'Times New Roman',serif;color:var(--ink);box-sizing:border-box;max-width:1080px;margin:0 auto;padding:30px 15px 56px}
+/* On a full-width page template the block lines up with Flatsome's 1080px header and footer; inside a column it just fills it. */
+.col .ktsale,.container .ktsale,.row .ktsale{max-width:none;padding:0;margin:0 0 40px}
+.ktsale *{box-sizing:border-box}
+.ktsale[data-bn="1"]{--serif:'Hind Siliguri','Noto Sans Bengali','Nirmala UI',sans-serif}
+.ktsale-admin{background:#fff8e1;border:1px solid #f3c46b;border-left:5px solid #d97706;border-radius:10px;padding:12px 16px;margin:0 0 18px;font-size:14px;color:#78350f}
+.ktsale-admin ul{margin:6px 0 0 18px}
+
+/* hero */
+.ktsale-hero{position:relative;display:grid;grid-template-columns:1fr;gap:10px 26px;align-items:center;padding:44px 48px;border-radius:26px;overflow:hidden;color:#fff;
+ background:radial-gradient(80% 110% at 72% 38%,#7a4f2b 0%,#56361b 38%,#352010 72%,#24150a 100%);box-shadow:0 30px 70px -36px rgba(40,22,6,.85)}
+.ktsale-hero.has-art{grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr)}
+.ktsale-hero:before{content:"";position:absolute;inset:14px;border:1px solid rgba(240,207,122,.28);border-radius:18px;pointer-events:none}
+.ktsale-hero:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.025) 0 2px,transparent 2px 7px);pointer-events:none}
+.ktsale-hero>*{position:relative;z-index:1}
+.ktsale-hero-main{min-width:0}
+.ktsale-pill{display:inline-flex;align-items:center;gap:12px;color:var(--sun);font-weight:700;font-size:14px;letter-spacing:.28em;text-transform:uppercase}
+.ktsale-pill i{display:block;width:34px;height:1px;background:linear-gradient(90deg,transparent,var(--sun))}
+.ktsale-pill i:last-child{transform:scaleX(-1)}
+.ktsale[data-bn="1"] .ktsale-pill{letter-spacing:.04em;font-size:17px}
+.ktsale .ktsale-h1{margin:12px 0 6px;color:#fff;font-family:var(--serif);font-size:clamp(36px,5.4vw,62px);line-height:1.05;font-weight:700;letter-spacing:-.01em}
+.ktsale-nw{white-space:nowrap}
+.ktsale-h1 em{font-style:normal;background:linear-gradient(180deg,#fff3cf 8%,#f3cf6c 48%,#d6a039 95%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ktsale[data-bn="1"] .ktsale-h1{line-height:1.25;font-weight:700}
+.ktsale-dates{margin:0 0 18px;color:#ecdcc5;font-size:17px;font-weight:600;letter-spacing:.02em}
+.ktsale-cd-l{display:block;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:#d8c2a3;font-weight:700;margin-bottom:8px}
+.ktsale-cd-boxes{display:flex;gap:10px}
+.ktsale-cd-box{display:flex;flex-direction:column;align-items:center;min-width:70px;padding:10px 8px 8px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(240,207,122,.35)}
+.ktsale-cd-box b{font-size:30px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums;color:#fff}
+.ktsale-cd-box i{font-style:normal;font-size:12px;color:#d8c2a3;margin-top:2px}
+.ktsale-ended-msg{display:none;margin:0;font-size:18px;font-weight:700;color:var(--sun)}
+.ktsale[data-state=ended] .ktsale-cd-boxes,.ktsale[data-state=ended] .ktsale-cd-l{display:none}
+.ktsale[data-state=ended] .ktsale-ended-msg{display:block}
+.ktsale[data-state=ended] .ktsale-ticket,.ktsale[data-state=ended] .ktsale-badge,.ktsale[data-state=ended] .ktsale-price del,.ktsale[data-state=ended] .ktsale-save{display:none}
+.ktsale-ticket{display:flex;flex-direction:column;gap:8px;max-width:420px;margin-top:22px;padding:16px 18px;border:2px dashed rgba(240,207,122,.75);border-radius:16px;background:rgba(20,11,4,.35)}
+.ktsale-ticket-l{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:#d8c2a3;font-weight:700}
+.ktsale-ticket-row{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.ktsale-code{font-size:28px;font-weight:800;letter-spacing:.1em;color:var(--sun)}
+.ktsale .ktsale-copy{margin:0;min-height:40px;padding:0 18px;border:0;border-radius:10px;background:var(--sun);color:var(--deep);font-weight:800;font-size:14px;line-height:1;text-transform:none;letter-spacing:0;cursor:pointer}
+.ktsale .ktsale-copy:hover{background:#ffcb3d}
+.ktsale .ktsale-copy.is-done{background:var(--ok);color:#fff}
+.ktsale-ticket-note{font-size:13px;color:#ecdcc5;line-height:1.45}
+.ktsale-ticket-note b{color:#fff}
+.ktsale-art{align-self:end;margin:0 -18px -26px 0}
+.ktsale-art img{display:block;width:100%;height:auto;filter:drop-shadow(0 26px 30px rgba(0,0,0,.35))}
+
+/* trust row */
+.ktsale-trust{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.ktsale-trust li{margin:0;padding:0}
+.ktsale-trust-in{display:flex;align-items:center;gap:12px;height:100%;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--cream);color:var(--ink);text-decoration:none}
+a.ktsale-trust-in:hover{border-color:#d9c6ad}
+.ktsale-trust-i{flex:0 0 auto;display:flex;color:var(--choc)}
+.ktsale-trust b{display:block;font-size:14.5px;line-height:1.25;color:var(--ink)}
+.ktsale-trust small{display:block;font-size:12.5px;line-height:1.35;color:var(--mut);margin-top:2px}
+
+/* grid */
+.ktsale-grid-wrap{margin-top:46px}
+.ktsale .ktsale-h2{margin:0 0 4px;font-family:var(--serif);font-size:clamp(24px,3.2vw,34px);font-weight:700;color:var(--deep);text-align:center}
+.ktsale-sub{margin:0 0 18px;text-align:center;color:var(--mut)}
+.ktsale-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 22px}
+.ktsale .ktsale-chip{margin:0;min-height:38px;padding:0 16px;border:1px solid #dccbb5;border-radius:999px;background:#fff;color:var(--ink);font-size:14px;font-weight:600;line-height:1;text-transform:none;letter-spacing:0;cursor:pointer}
+.ktsale .ktsale-chip span{color:var(--mut);font-weight:500;margin-left:2px}
+.ktsale .ktsale-chip.is-on{background:var(--choc);border-color:var(--choc);color:#fff}
+.ktsale .ktsale-chip.is-on span{color:#e9d9c3}
+.ktsale-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.ktsale-card{position:relative;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:box-shadow .2s,transform .2s}
+.ktsale-card:hover{box-shadow:0 20px 40px -22px rgba(101,67,33,.45);transform:translateY(-2px)}
+.ktsale-card[hidden]{display:none}
+.ktsale-media{position:relative;display:block;aspect-ratio:1/1;background:#f6f0e8;padding:12px}
+.ktsale-media img{width:100%;height:100%;object-fit:contain;display:block;mix-blend-mode:multiply}
+.ktsale-badge{position:absolute;top:10px;left:10px;padding:5px 10px;border-radius:999px;background:var(--choc);color:#fff;font-weight:800;font-size:13px;letter-spacing:.02em}
+.ktsale-left{position:absolute;top:10px;right:10px;padding:5px 10px;border-radius:999px;background:#fff;color:#a4262c;font-weight:700;font-size:12px;box-shadow:0 2px 8px rgba(60,30,10,.12)}
+.ktsale-body{display:flex;flex-direction:column;gap:6px;padding:14px 16px 16px;flex:1}
+.ktsale-cat{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.ktsale[data-bn="1"] .ktsale-cat{letter-spacing:.02em;font-size:12.5px;text-transform:none}
+.ktsale .ktsale-name{margin:0;font-size:15.5px;font-weight:700;line-height:1.3}
+.ktsale-name a{color:var(--ink);text-decoration:none}
+.ktsale-dots{display:flex;align-items:center;gap:5px}
+.ktsale-dots i{display:block;width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}
+.ktsale-dots em{font-style:normal;font-size:12.5px;color:var(--mut);margin-left:4px}
+.ktsale-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin-top:2px}
+.ktsale-now{font-size:21px;font-weight:800;color:var(--choc)}
+.ktsale-now small{font-size:14px;margin-left:1px}
+.ktsale-price del{color:#9a8e80;font-size:14px}
+.ktsale-save{flex-basis:100%;font-size:12.5px;font-weight:700;color:var(--ok)}
+.ktsale-note{flex-basis:100%;font-size:12.5px;color:var(--mut)}
+.ktsale .ktsale-buy{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:auto;border-radius:12px;background:linear-gradient(135deg,#654321,#7a5634);color:#fff;font-weight:800;font-size:14.5px;text-decoration:none;box-shadow:0 10px 22px -14px rgba(101,67,33,.9)}
+.ktsale-price+.ktsale-buy{margin-top:10px}
+.ktsale .ktsale-buy:hover{color:#fff;filter:brightness(1.08)}
+.ktsale[data-state=before] .ktsale-buy,.ktsale[data-state=ended] .ktsale-buy,.ktsale-card.is-excluded .ktsale-buy{background:var(--sand);color:var(--ink);box-shadow:none}
+
+/* how + faq */
+.ktsale-how,.ktsale-faq{margin-top:48px}
+.ktsale-steps{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.ktsale-steps li{display:flex;flex-direction:column;gap:6px;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--cream);margin:0}
+.ktsale-step-n{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--choc);color:#fff;font-weight:800}
+.ktsale-steps b{font-size:16.5px;color:var(--deep)}
+.ktsale-steps span:last-child{color:var(--mut);font-size:14.5px;line-height:1.5}
+.ktsale-faq details{border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:10px auto 0;max-width:820px;background:#fff}
+.ktsale-faq summary{cursor:pointer;font-weight:700;font-size:16px;color:var(--deep)}
+.ktsale-faq p{margin:10px 0 0;color:#5b4d40;line-height:1.6}
+.ktsale-help{text-align:center;margin-top:16px;color:var(--mut)}
+.ktsale-help a{color:var(--choc);font-weight:700}
+
+@media (max-width:900px){.ktsale-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.ktsale-trust{grid-template-columns:repeat(2,minmax(0,1fr))}.ktsale-steps{grid-template-columns:1fr}}
+@media (max-width:700px){
+ .ktsale{padding:14px 12px 40px}
+ .ktsale-hero,.ktsale-hero.has-art{grid-template-columns:1fr;padding:22px 20px 24px;border-radius:20px;text-align:center}
+ .ktsale-hero:before{inset:8px;border-radius:14px}
+ .ktsale-art{order:-1;margin:-6px auto -4px;max-width:420px}
+ .ktsale-pill{font-size:12.5px;letter-spacing:.22em}
+ .ktsale-cd-boxes{justify-content:center}.ktsale-cd-box{min-width:0;flex:1;max-width:80px}.ktsale-cd-box b{font-size:24px}
+ .ktsale-ticket{margin:18px auto 0;text-align:left}
+ .ktsale-code{font-size:23px}
+ .ktsale-trust{gap:8px}.ktsale-trust-in{padding:11px 12px;gap:9px}.ktsale-trust b{font-size:13.5px}.ktsale-trust small{font-size:12px}
+ .ktsale-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .ktsale-chips{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;margin:0 -12px 16px;padding:0 12px 4px;scrollbar-width:none}
+ .ktsale-chips::-webkit-scrollbar{display:none}
+ .ktsale .ktsale-chip{flex:0 0 auto}
+ .ktsale-media{padding:8px}
+ .ktsale-body{padding:10px 11px 12px;gap:5px}
+ .ktsale .ktsale-name{font-size:13.5px}
+ .ktsale-now{font-size:18px}.ktsale-price del{font-size:12.5px}.ktsale-save{font-size:11.5px}
+ .ktsale-dots i{width:12px;height:12px}.ktsale-dots em{font-size:11.5px}
+ .ktsale .ktsale-buy{min-height:40px;font-size:13.5px;border-radius:10px}
+ .ktsale-badge{top:7px;left:7px;padding:3px 8px;font-size:11.5px}.ktsale-left{top:7px;right:7px;padding:3px 8px;font-size:11px}
+}
+</style><div class="ktsale" data-start="1793015520" data-end="1793274720" data-state="live" data-bn="0">
+	<section class="ktsale-hero has-art">
+		<div class="ktsale-hero-main">
+			<span class="ktsale-pill"><i></i>The 11.11 sale<i></i></span>
+			<h1 class="ktsale-h1"><em>10% off</em> <span class="ktsale-nw">every bag</span></h1>
+			<p class="ktsale-dates">26 – 29 October only</p>						<div class="ktsale-cd">
+				<span class="ktsale-cd-l" data-l-before="Starts in" data-l-live="Ends in">Ends in</span>
+				<div class="ktsale-cd-boxes">
+					<span class="ktsale-cd-box"><b data-u="d">00</b><i>days</i></span><span class="ktsale-cd-box"><b data-u="h">00</b><i>hours</i></span><span class="ktsale-cd-box"><b data-u="m">00</b><i>min</i></span><span class="ktsale-cd-box"><b data-u="s">00</b><i>sec</i></span>				</div>
+				<p class="ktsale-ended-msg">This offer has ended</p>
+			</div>
+									<div class="ktsale-ticket">
+				<span class="ktsale-ticket-l">Your code</span>
+				<span class="ktsale-ticket-row"><b class="ktsale-code">KOHTHAI1111</b>
+					<button type="button" class="ktsale-copy" data-code="KOHTHAI1111" data-t-copy="Copy" data-t-copied="Copied">Copy</button></span>
+				<span class="ktsale-ticket-note">Tap <b>Buy now</b> or <b>Choose colour</b> and the code goes on by itself. Nothing to type.</span>
+			</div>
+					</div>
+				<div class="ktsale-art"><img src="http://127.0.0.1:8080/wp-content/plugins/kohthai-sale-page/assets/hero-bags.webp?v=1.0.0" alt="" width="1080" height="680" decoding="async" fetchpriority="high" class="skip-lazy no-lazyload" data-no-lazy="1"></div>
+			</section>
+
+	<ul class="ktsale-trust">
+			<li><span class="ktsale-trust-in"><span class="ktsale-trust-i"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg></span><span><b>Cash on delivery</b> <small>Pay when it arrives</small></span></span></li>
+			<li><a class="ktsale-trust-in" href="/returns_refund/"><span class="ktsale-trust-i"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></span><span><b>7-day return</b> <small>If damaged or not as described</small></span></a></li>
+			<li><span class="ktsale-trust-in"><span class="ktsale-trust-i"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></span><span><b>Ships from Dhaka</b> <small>Not a pre-order</small></span></span></li>
+			<li><span class="ktsale-trust-in"><span class="ktsale-trust-i"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h11v10H2zM13 10h4l3 3v3h-7z"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg></span><span><b>Inside Dhaka 1–2 days</b> <small>Outside Dhaka 2–4 days</small></span></span></li>
+		</ul>
+
+	<section class="ktsale-grid-wrap">
+		<h2 class="ktsale-h2">Pick your bag</h2>
+		<p class="ktsale-sub">Every price below already includes the code.</p>
+				<div class="ktsale-chips" role="group">
+			<button type="button" class="ktsale-chip is-on" data-cat="" aria-pressed="true">All <span>17</span></button>
+						<button type="button" class="ktsale-chip" data-cat="crossbody-bag" aria-pressed="false">Crossbody Bag <span>3</span></button>
+						<button type="button" class="ktsale-chip" data-cat="shoulder-bag" aria-pressed="false">Shoulder Bag <span>6</span></button>
+						<button type="button" class="ktsale-chip" data-cat="tote-bag" aria-pressed="false">Tote Bag <span>3</span></button>
+						<button type="button" class="ktsale-chip" data-cat="clutch-bag" aria-pressed="false">Clutch Bag <span>3</span></button>
+						<button type="button" class="ktsale-chip" data-cat="handbag" aria-pressed="false">Handbag <span>2</span></button>
+					</div>
+				<div class="ktsale-grid">
+					<article class="ktsale-card" data-cat="crossbody-bag">
+				<a class="ktsale-media" href="http://127.0.0.1:8080/product/stylish-pu-leather-crossbody-bag-for-women/"><img width="300" height="300" src="http://127.0.0.1:8080/wp-content/uploads/2026/10/454-0-300x300.jpg" class="ktsale-img" alt="Stylish PU Leather Crossbody Bag for Women" loading="lazy" decoding="async" srcset="http://127.0.0.1:8080/wp-content/uploads/2026/10/454-0-300x300.jpg 300w, http://127.0.0.1:8080/wp-content/uploads/2026/10/454-0-150x150.jpg 150w, http://127.0.0.1:8080/wp-content/uploads/2026/10/454-0-768x768.jpg 768w, http://127.0.0.1:8080/wp-content/uploads/2026/10/454-0-600x600.jpg 600w, http://127.0.0.1:8080/wp-content/uploads/2026/10/454-0-100x100.jpg 100w, http://127.0.0.1:8080/wp-content/uploads/2026/10/454-0.jpg 800w" sizes="auto, (max-width: 300px) 100vw, 300px" />					<span class="ktsale-badge">−10%</span>									</a>
+				<div class="ktsale-body">
+					<span class="ktsale-cat">Crossbody Bag</span>					<h3 class="ktsale-name"><a href="http://127.0.0.1:8080/product/stylish-pu-leather-crossbody-bag-for-women/">Stylish PU Leather Crossbody Bag</a></h3>
+										<span class="ktsale-dots" title="Black, Khaki, White">
+						<i style="background:#1d1b1a"></i><i style="background:#b49a6a"></i><i style="background:#f6f2ea"></i>						<em>3 colours</em>
+					</span>
+										<div class="ktsale-price">
+													<span class="ktsale-now" title="11.11 price"><span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no">&#2547;&nbsp;</span>1,422</bdi></span></span>
+							<del><span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no">&#2547;&nbsp;</span>1,580</bdi></span></del>
+							<span class="ktsale-save">You save <span class="woocommerce-Price-amount amount"><span class="woocommerce-Price-currencySymbol">&#2547;&nbsp;</span>158</span></span>
+											</div>
+					<a class="ktsale-buy" rel="nofollow" href="http://127.0.0.1:8080/product/stylish-pu-leather-crossbody-bag-for-women/?kt_code=KOHTHAI1111"
+					   data-h-live="http://127.0.0.1:8080/product/stylish-pu-leather-crossbody-bag-for-women/?kt_code=KOHTHAI1111" data-h-other="http://127.0.0.1:8080/product/stylish-pu-leather-crossbody-bag-for-women/"
+					   data-t-live="Choose colour" data-t-before="From 26 Oct" data-t-ended="View bag">Choose colour</a>
+				</div>
+			</article>
+					<article class="ktsale-card" data-cat="shoulder-bag">
+				<a class="ktsale-media" href="http://127.0.0.1:8080/product/fashionable-pu-leather-shoulder-bag-for-women/"><img width="300" height="300" src="http://127.0.0.1:8080/wp-content/uploads/2026/10/391-0-300x300.jpg" class="ktsale-img" alt="Fashionable PU Leather Shoulder Bag for Women" loading="lazy" decoding="async" srcset="http://127.0.0.1:8080/wp-content/uploads/2026/10/391-0-300x300.jpg 300w, http://127.0.0.1:8080/wp-content/uploads/2026/10/391-0-150x150.jpg 150w, http://127.0.0.1:8080/wp-content/uploads/2026/10/391-0-768x768.jpg 768w, http://127.0.0.1:8080/wp-content/uploads/2026/10/391-0-600x600.jpg 600w, http://127.0.0.1:8080/wp-content/uploads/2026/10/391-0-100x100.jpg 100w, http://127.0.0.1:8080/wp-content/uploads/2026/10/391-0.jpg 800w" sizes="auto, (max-width: 300px) 100vw, 300px" />					<span class="ktsale-badge">−10%</span>									</a>
+				<div class="ktsale-body">
+					<span class="ktsale-cat">Shoulder Bag</span>					<h3 class="ktsale-name"><a href="http://127.0.0.1:8080/product/fashionable-pu-leather-shoulder-bag-for-women/">Fashionable PU Leather Shoulder Bag</a></h3>
+										<span class="ktsale-dots" title="Black, White">
+						<i style="background:#1d1b1a"></i><i style="background:#f6f2ea"></i>						<em>2 colours</em>
+					</span>
+										<div class="ktsale-price">
+													<span class="ktsale-now" title="11.11 price"><span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no">&#2547;&nbsp;</span>1,593</bdi></span></span>
+							<del><span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no">&#2547;&nbsp;</span>1,770</bdi></span></del>
+							<span class="ktsale-save">You save <span class="woocommerce-Price-amount amount"><span class="woocommerce-Price-currencySymbol">&#2547;&nbsp;</span>177</span></span>
+											</div>
+					<a class="ktsale-buy" rel="nofollow" href="http://127.0.0.1:8080/product/fashionable-pu-leather-shoulder-bag-for-women/?kt_code=KOHTHAI1111"
+					   data-h-live="http://127.0.0.1:8080/product/fashionable-pu-leather-shoulder-bag-for-women/?kt_code=KOHTHAI1111" data-h-other="http://127.0.0.1:8080/product/fashionable-pu-leather-shoulder-bag-for-women/"
+					   data-t-live="Choose colour" data-t-before="From 26 Oct" data-t-ended="View bag">Choose colour</a>
+				</div>
+			</article>
+					<article class="ktsale-card" data-cat="tote-bag">
+				<a class="ktsale-media" href="http://127.0.0.1:8080/product/trendy-pu-leather-tote-bag-for-women/"><img width="300" height="300" src="http://127.0.0.1:8080/wp-content/uploads/2026/10/476-0-300x300.jpg" class="ktsale-img" alt="Trendy PU Leather Tote Bag for Women" loading="lazy" decoding="async" srcset="http://127.0.0.1:8080/wp-content/uploads/2026/10/476-0-300x300.jpg 300w, http://127.0.0.1:8080/wp-content/uploads/2026/10/476-0-150x150.jpg 150w, http://127.0.0.1:8080/wp-content/uploads/2026/10/476-0-768x768.jpg 768w, http://127.0.0.1:8080/wp-content/uploads/2026/10/476-0-600x600.jpg 600w, http://127.0.0.1:8080/wp-content/uploads/2026/10/476-0-100x100.jpg 100w, http://127.0.0.1:8080/wp-content/uploads/2026/10/476-0.jpg 1024w" sizes="auto, (max-width: 300px) 100vw, 300px" />					<span class="ktsale-badge">−10%</span>									</a>
+				<div class="ktsale-body">
+					<span class="ktsale-cat">Tote Bag</span>					<h3 class="ktsale-name"><a href="http://127.0.0.1:8080/product/trendy-pu-leather-tote-bag-for-women/">Trendy PU Leather Tote Bag</a></h3>
+										<span class="ktsale-dots" title="Black, Brown">
+						<i style="background:#1d1b1a"></i><i style="background:#6b4226"></i>						<em>2 colours</em>
+					</span>
+										<div class="ktsale-price">
+													<span class="ktsale-now" title="11.11 price"><span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no">&#2547;&nbsp;</span>1,602</bdi></span></span>
+							<del><span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no">&#2547;&nbsp;</span>1,780</bdi></span></del>
+							<span class="ktsale-save">You save <span class="woocommerce-Price-amount amount"><span class="woocommerce-Price-currencySymbol">&#2547;&nbsp;</span>178</span></span>
+											</div>
+					<a class="ktsale-buy" rel="nofollow" href="http://127.0.0.1:8080/product/trendy-pu-leather-tote-bag-for-women/?kt_code=KOHTHAI1111"
+					   data-h-live="http://127.0.0.1:8080/product/trendy-pu-leather-tote-bag-for-women/?kt_code=KOHTHAI1111" data-h-other="http://127.0.0.1:8080/product/trendy-pu-leather-tote-bag-for-women/"
+					   data-t-live="Choose colour" data-t-before="From 26 Oct" data-t-ended="View bag">Choose colour</a>
+				</div>
+			</article>
+					<article class="ktsale-card" data-cat="clutch-bag">
+				<a class="ktsale-media" href="http://127.0.0.1:8080/product/elegant-evening-clutch-bag-for-women/"><img width="300" height="300" src="http://127.0.0.1:8080/wp-content/uploads/2026/10/1381-0-300x300.jpg" class="ktsale-img" alt="Elegant Evening Clutch Bag for Women" loading="lazy" decoding="async" srcset="http://127.0.0.1:8080/wp-content/uploads/2026/10/1381-0-300x300.jpg 300w, http://127.0.0.1:8080/wp-content/uploads/2026/10/1381-0-150x150.jpg 150w, http://127.0.0.1:8080/wp-content/uploads/2026/10/1381-0-600x600.jpg 600w, http://127.0.0.1:8080/wp-content/uploads/2026/10/1381-0-100x100.jpg 100w, http://127.0.0.1:8080/wp-content/uploads/2026/10/1381-0.jpg 750w" sizes="auto, (max-width: 300px) 100vw, 300px" />					<span class="ktsale-badge">−10%</span>									</a>
+				<div class="ktsale-body">
+					<span class="ktsale-cat">Clutch Bag</span>					<h3 class="ktsale-name"><a href="http://127.0.0.1:8080/product/elegant-evening-clutch-bag-for-women/">Elegant Evening Clutch Bag</a></h3>
+										<span class="ktsale-dots" title="Pink, Black, Green, Silver">
+						<i style="background:#e7a6b5"></i><i style="background:#1d1b1a"></i><i style="background:#5d7b57"></i><i style="background:#c9ccd1"></i>						<em>4 colours</em>
+					</span>
+										<div class="ktsale-price">
+													<span class="ktsale-now" title="11.11 price"><span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no">&#2547;&nbsp;</span>1,701</bdi></span></span>
+							<del><span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no">&#2547;&nbsp;</span>1,890</bdi></span></del>
+							<span class="ktsale-save">You save <span class="woocommerce-Price-amount amount"><span class="woocommerce-Price-currencySymbol">&#2547;&nbsp;</span>189</span></span>
+											</div>
+					<a class="ktsale-buy" rel="nofollow" href="http://127.0.0.1:8080/product/elegant-evening-clutch-bag-for-women/?kt_code=KOHTHAI1111"
+					   data-h-live="http://127.0.0.1:8080/product/elegant-evening-clutch-bag-for-women/?kt_code=KOHTHAI1111" data-h-other="http://127.0.0.1:8080/product/elegant-evening-clutch-bag-for-women/"
+					   data-t-live="Choose colour" data-t-before="From 26 Oct" data-t-ended="View bag">Choose colour</a>
+				</div>
+			</article>
+					<article class="ktsale-card" data-cat="shoulder-bag">
+				<a class="ktsale-media" href="http://127.0.0.1:8080/product/vintage-tassel-soft-pu-leather-messenger-bag-for-women/"><img width="300" height="300" src="http://127.0.0.1:8080/wp-content/uploads/2026/10/1722-0-300x300.jpg" class="ktsale-img" alt="Vintage Tassel Soft PU Leather Messenger Bag for Women" loading="lazy" decoding="async" srcset="http://127.0.0.1:8080/wp-content/uploads/2026/10/1722-0-300x300.jpg 300w, http://127.0.0.1:8080/wp-content/uploads/2026/10/1722-0-150x150.jpg 150w, http://127.0.0.1:8080/wp-content/uploads/2026/10/1722-0-768x768.jpg 768w, http://127.0.0.1:8080/wp-content/uploads/2026/10/1722-0-600x600.jpg 600w, http://127.0.0.1:8080/wp-content/uploads/2026/10/1722-0-100x100.jpg 100w, http://127.0.0.1:8080/wp-content/uploads/2026/10/1722-0.jpg 1000w" sizes="auto, (max-width: 300px) 100vw, 300px" />					<span class="ktsale-badge">−10%</span>					<span class="ktsale-left">Only 2 left</span>				</a>
+				<div class="ktsale-body">
+					<span class="ktsale-cat">Shoulder Bag</span>					<h3 class="ktsale-name"><a href="http://127.0.0.1:8080/product/vintage-tassel-soft-pu-leather-messenger-bag-for-women/">Vintage Tassel Soft PU Leather Messenger Bag</a></h3>
+										<span class="ktsale-dots" title="Green, Pink">
+						<i style="background:#5d7b57"></i><i style="background:#e7a6b5"></i>						<em>2 colours</em>
+					</span>
+										<div class="ktsale-price">
+													<span class="ktsale-now" title="11.11 price"><span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no">&#2547;&nbsp;</span>1,755</bdi></span></span>
+							<del><span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no">&#2547;&nbsp;</span>1,950</bdi></span></del>
+							<span class="ktsale-save">You save <span class="woocommerce-Price-amount amount"><span class="woocommerce-Price-currencySymbol">&#2547;&nbsp;</span>195</span></span>
+											</div>
+					<a class="ktsale-buy" rel="nofollow" href="http://127.0.0.1:8080/product/vintage-tassel-soft-pu-leather-messenger-bag-for-women/?kt_code=KOHTHAI1111"
+					   data-h-live="http://127.0.0.1:8080/product/vintage-tassel-soft-pu-leather-messenger-bag-for-women/?kt_code=KOHTHAI1111" data-h-other="http://127.0.0.1:8080/product/vintage-tassel-soft-pu-leather-messenger-bag-for-women/"
+					   data-t-live="Choose colour" data-t-before="From 26 Oct" data-t-ended="View bag">Choose colour</a>
+				</div>
+			</article>
+					<article class="ktsale-card" data-cat="clutch-bag">
+				<a class="ktsale-media" href="http://127.0.0.1:8080/product/velvet-rhinestone-evening-clutch-bag-for-women/"><img width="300" height="300" src="http://127.0.0.1:8080/wp-content/uploads/2026/10/1853-0-300x300.jpg" class="ktsale-img" alt="Velvet Rhinestone Evening Clutch Bag for Women" loading="lazy" decoding="async" srcset="http://127.0.0.1:8080/wp-content/uploads/2026/10/1853-0-300x300.jpg 300w, http://127.0.0.1:8080/wp-content/uploads/2026/10/1853-0-150x150.jpg 150w, http://127.0.0.1:8080/wp-content/uploads/2026/10/1853-0-768x768.jpg 768w, http://127.0.0.1:8080/wp-content/uploads/2026/10/1853-0-600x600.jpg 600w, http://127.0.0.1:8080/wp-content/uploads/2026/10/1853-0-100x100.jpg 100w, http://127.0.0.1:8080/wp-content/uploads/2026/10/1853-0.jpg 800w" sizes="auto, (max-width: 300px) 100vw, 300px" />					<span class="ktsale-badge">−10%</span>					<span class="ktsale-left">Only 3 left</span>				</a>
+				<div class="ktsale-body">
+					<span class="ktsale-cat">Clutch Bag</span>					<h3 class="ktsale-name"><a href="http://127.0.0.1:8080/product/velvet-rhinestone-evening-clutch-bag-for-women/">Velvet Rhinestone Evening Clutch Bag</a></h3>
+										<span class="ktsale-dots" title="Black, Red">
+						<i style="background:#1d1b1a"></i><i style="background:#a3202b"></i>						<em>2 colours</em>
+					</span>
+										<div class="ktsale-price">
+													<span class="ktsale-now" title="11.11 price"><span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no">&#2547;&nbsp;</span>1,755</bdi></span></span>
+							<del><span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no">&#2547;&nbsp;</span>1,950</bdi></span></del>
+							<span class="ktsale-save">You save <span class="woocommerce-Price-amount amount"><span class="woocommerce-Price-currencySymbol">&#2547;&nbsp;</span>195</span></span>
+											</div>
+					<a class="ktsale-buy" rel="nofollow" href="http://127.0.0.1:8080/product/velvet-rhinestone-evening-clutch-bag-for-women/?kt_code=KOHTHAI1111"
+					   data-h-live="http://127.0.0.1:8080/product/velvet-rhinestone-evening-clutch-bag-for-women/?kt_code=KOHTHAI1111" data-h-other="http://127.0.0.1:8080/product/velvet-rhinestone-evening-clutch-bag-for-women/"
+					   data-t-live="Choose colour" data-t-before="From 26 Oct" data-t-ended="View bag">Choose colour</a>
+				</div>
+			</article>
+					<article class="ktsale-card" data-cat="shoulder-bag">
+				<a class="ktsale-media" href="http://127.0.0.1:8080/product/woven-pattern-shoulder-bag-trendy-ladies-bag-in-bangladesh/"><img width="300" height="300" src="http://127.0.0.1:8080/wp-content/uploads/2026/10/1625-0-300x300.jpg" class="ktsale-img" alt="Woven Pattern Shoulder Bag Trendy Ladies Bag in Bangladesh" loading="lazy" decoding="async" srcset="http://127.0.0.1:8080/wp-content/uploads/2026/10/1625-0-300x300.jpg 300w, http://127.0.0.1:8080/wp-content/uploads/2026/10/1625-0-150x150.jpg 150w, http://127.0.0.1:8080/wp-content/uploads/2026/10/1625-0-768x768.jpg 768w, http://127.0.0.1:8080/wp-content/uploads/2026/10/1625-0-600x600.jpg 600w, http://127.0.0.1:8080/wp-content/uploads/2026/10/1625-0-100x100.jpg 100w, http://127.0.0.1:8080/wp-content/uploads/2026/10/1625-0.jpg 800w" sizes="auto, (max-width: 300px) 100vw, 300px" />					<span class="ktsale-badge">−10%</span>									</a>
+				<div class="ktsale-body">
+					<span class="ktsale-cat">Shoulder Bag</span>					<h3 class="ktsale-name"><a href="http://127.0.0.1:8080/product/woven-pattern-shoulder-bag-trendy-ladies-bag-in-bangladesh/">Woven Pattern Shoulder Bag</a></h3>
+										<span class="ktsale-dots" title="Black, Brown, Brown With Beige">
+						<i style="background:#1d1b1a"></i><i style="background:#6b4226"></i><i style="background:#6b4226"></i>						<em>3 colours</em>
+					</span>
+										<div class="ktsale-price">
+													<span class="ktsale-now" title="11.11 price"><span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no">&#2547;&nbsp;</span>1,764</bdi></span></span>
+							<del><span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no">&#2547;&nbsp;</span>1,960</bdi></span></del>
+							<span class="ktsale-save">You save <span class="woocommerce-Price-amount amount"><span class="woocommerce-Price-currencySymbol">&#2547;&nbsp;</span>196</span></span>
+											</div>
+					<a class="ktsale-buy" rel="nofollow" href="http://127.0.0.1:8080/product/woven-pattern-shoulder-bag-trendy-ladies-bag-in-bangladesh/?kt_code=KOHTHAI1111"
+					   data-h-live="http://127.0.0.1:8080/product/woven-pattern-shoulder-bag-trendy-ladies-bag-in-bangladesh/?kt_code=KOHTHAI1111" data-h-other="http://127.0.0.1:8080/product/woven-pattern-shoulder-bag-trendy-ladies-bag-in-bangladesh/"
+					   data-t-live="Choose colour" data-t-before="From 26 Oct" data-t-ended="View bag">Choose colour</a>
+				</div>
+			</article>
+					<article class="ktsale-card" data-cat="shoulder-bag">
+				<a class="ktsale-media" href="http://127.0.0.1:8080/product/versatile-soft-pu-leather-shoulder-bag-for-women/"><img width="300" height="300" src="http://127.0.0.1:8080/wp-content/uploads/2026/10/2193-0-300x300.jpg" class="ktsale-img" alt="Versatile Soft PU Leather Shoulder Bag for Women" loading="lazy" decoding="async" srcset="http://127.0.0.1:8080/wp-content/uploads/2026/10/2193-0-300x300.jpg 300w, http://127.0.0.1:8080/wp-content/uploads/2026/10/2193-0-150x150.jpg 150w, http://127.0.0.1:8080/wp-content/uploads/2026/10/2193-0-768x768.jpg 768w, http://127.0.0.1:8080/wp-content/uploads/2026/10/2193-0-600x600.jpg 600w, http://127.0.0.1:8080/wp-content/uploads/2026/10/2193-0-100x100.jpg 100w, http://127.0.0.1:8080/wp-content/uploads/2026/10/2193-0.jpg 800w" sizes="auto, (max-width: 300px) 100vw, 300px" />					<span class="ktsale-badge">−10%</span>					<span class="ktsale-left">Only 3 left</span>				</a>
+				<div class="ktsale-body">
+					<span class="ktsale-cat">Shoulder Bag</span>					<h3 class="ktsale-name"><a href="http://127.0.0.1:8080/product/versatile-soft-pu-leather-shoulder-bag-for-women/">Versatile Soft PU Leather Shoulder Bag</a></h3>
+										<span class="ktsale-dots" title="Black, Brown, Red">
+						<i style="background:#1d1b1a"></i><i style="background:#6b4226"></i><i style="background:#a3202b"></i>						<em>3 colours</em>
+					</span>
+										<div class="ktsale-price">
+													<span class="ktsale-now" title="11.11 price"><span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no">&#2547;&nbsp;</span>1,791</bdi></span></span>
+							<del><span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no">&#2547;&nbsp;</span>1,990</bdi></span></del>
+							<span class="ktsale-save">You save <span class="woocommerce-Price-amount amount"><span class="woocommerce-Price-currencySymbol">&#2547;&nbsp;</span>199</span></span>
+											</div>
+					<a class="ktsale-buy" rel="nofollow" href="http://127.0.0.1:8080/product/versatile-soft-pu-leather-shoulder-bag-for-women/?kt_code=KOHTHAI1111"
+					   data-h-live="http://127.0.0.1:8080/product/versatile-soft-pu-leather-shoulder-bag-for-women/?kt_code=KOHTHAI1111" data-h-other="http://127.0.0.1:8080/product/versatile-soft-pu-leather-shoulder-bag-for-women/"
+					   data-t-live="Choose colour" data-t-before="From 26 Oct" data-t-ended="View bag">Choose colour</a>
+				</div>
+			</article>
+					<article class="ktsale-card" data-cat="handbag">
+				<a class="ktsale-media" href="http://127.0.0.1:8080/product/elegant-pu-leather-handbag-for-women/"><img width="300" height="300" src="http://127.0.0.1:8080/wp-content/uploads/2026/10/1175-0-300x300.jpg" class="ktsale-img" alt="Elegant PU Leather Handbag for Women" loading="lazy" decoding="async" srcset="http://127.0.0.1:8080/wp-content/uploads/2026/10/1175-0-300x300.jpg 300w, http://127.0.0.1:8080/wp-content/uploads/2026/10/1175-0-150x150.jpg 150w, http://127.0.0.1:8080/wp-content/uploads/2026/10/1175-0-768x768.jpg 768w, http://127.0.0.1:8080/wp-content/uploads/2026/10/1175-0-600x600.jpg 600w, http://127.0.0.1:8080/wp-content/uploads/2026/10/1175-0-100x100.jpg 100w, http://127.0.0.1:8080/wp-content/uploads/2026/10/1175-0.jpg 800w" sizes="auto, (max-width: 300px) 100vw, 300px" />					<span class="ktsale-badge">−10%</span>									</a>
+				<div class="ktsale-body">
+					<span class="ktsale-cat">Handbag</span>					<h3 class="ktsale-name"><a href="http://127.0.0.1:8080/product/elegant-pu-leather-handbag-for-women/">Elegant PU Leather Handbag</a></h3>
+										<span class="ktsale-dots" title="Black, Flower Style Beige">
+						<i style="background:#1d1b1a"></i><i style="background:#dcc9a8"></i>						<em>2 colours</em>
+					</span>
+										<div class="ktsale-price">
+													<span class="ktsale-now" title="11.11 price"><span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no">&#2547;&nbsp;</span>1,845</bdi></span></span>
+							<del><span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no">&#2547;&nbsp;</span>2,050</bdi></span></del>
+							<span class="ktsale-save">You save <span class="woocommerce-Price-amount amount"><span class="woocommerce-Price-currencySymbol">&#2547;&nbsp;</span>205</span></span>
+											</div>
+					<a class="ktsale-buy" rel="nofollow" href="http://127.0.0.1:8080/product/elegant-pu-leather-handbag-for-women/?kt_code=KOHTHAI1111"
+					   data-h-live="http://127.0.0.1:8080/product/elegant-pu-leather-handbag-for-women/?kt_code=KOHTHAI1111" data-h-other="http://127.0.0.1:8080/product/elegant-pu-leather-handbag-for-women/"
+					   data-t-live="Choose colour" data-t-before="From 26 Oct" data-t-ended="View bag">Choose colour</a>
+				</div>
+			</article>
+					<article class="ktsale-card" data-cat="handbag">
+				<a class="ktsale-media" href="http://127.0.0.1:8080/product/chic-metal-lock-pu-leather-pillow-handbag-for-women/"><img width="300" height="300" src="http://127.0.0.1:8080/wp-content/uploads/2026/10/1679-0-300x300.jpg" class="ktsale-img" alt="Chic Metal Lock PU Leather Pillow Handbag for Women" loading="lazy" decoding="async" srcset="http://127.0.0.1:8080/wp-content/uploads/2026/10/1679-0-300x300.jpg 300w, http://127.0.0.1:8080/wp-content/uploads/2026/10/1679-0-150x150.jpg 150w, http://127.0.0.1:8080/wp-content/uploads/2026/10/1679-0-768x768.jpg 768w, http://127.0.0.1:8080/wp-content/uploads/2026/10/1679-0-600x600.jpg 600w, http://127.0.0.1:8080/wp-content/uploads/2026/10/1679-0-100x100.jpg 100w, http://127.0.0.1:8080/wp-content/uploads/2026/10/1679-0.jpg 800w" sizes="auto, (max-width: 300px) 100vw, 300px" />					<span class="ktsale-badge">−10%</span>									</a>
+				<div class="ktsale-body">
+					<span class="ktsale-cat">Handbag</span>					<h3 class="ktsale-name"><a href="http://127.0.0.1:8080/product/chic-metal-lock-pu-leather-pillow-handbag-for-women/">Chic Metal Lock PU Leather Pillow Handbag</a></h3>
+										<span class="ktsale-dots" title="Black, Brown, Coffee, Red">
+						<i style="background:#1d1b1a"></i><i style="background:#6b4226"></i><i style="background:#4b2e1e"></i><i style="background:#a3202b"></i>						<em>4 colours</em>
+					</span>
+										<div class="ktsale-price">
+													<span class="ktsale-now" title="11.11 price"><span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no">&#2547;&nbsp;</span>1,935</bdi></span></span>
+							<del><span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no">&#2547;&nbsp;</span>2,150</bdi></span></del>
+							<span class="ktsale-save">You save <span class="woocommerce-Price-amount amount"><span class="woocommerce-Price-currencySymbol">&#2547;&nbsp;</span>215</span></span>
+											</div>
+					<a class="ktsale-buy" rel="nofollow" href="http://127.0.0.1:8080/product/chic-metal-lock-pu-leather-pillow-handbag-for-women/?kt_code=KOHTHAI1111"
+					   data-h-live="http://127.0.0.1:8080/product/chic-metal-lock-pu-leather-pillow-handbag-for-women/?kt_code=KOHTHAI1111" data-h-other="http://127.0.0.1:8080/product/chic-metal-lock-pu-leather-pillow-handbag-for-women/"
+					   data-t-live="Choose colour" data-t-before="From 26 Oct" data-t-ended="View bag">Choose colour</a>
+				</div>
+			</article>
+					<article class="ktsale-card" data-cat="clutch-bag">
+				<a class="ktsale-media" href="http://127.0.0.1:8080/product/elegant-round-pleated-dinner-clutch-bag-for-women/"><img width="300" height="300" src="http://127.0.0.1:8080/wp-content/uploads/2026/10/1836-0-300x300.jpg" class="ktsale-img" alt="Elegant Round Pleated Dinner Clutch Bag for Women" loading="lazy" decoding="async" srcset="http://127.0.0.1:8080/wp-content/uploads/2026/10/1836-0-300x300.jpg 300w, http://127.0.0.1:8080/wp-content/uploads/2026/10/1836-0-150x150.jpg 150w, http://127.0.0.1:8080/wp-content/uploads/2026/10/1836-0-768x768.jpg 768w, http://127.0.0.1:8080/wp-content/uploads/2026/10/1836-0-600x600.jpg 600w, http://127.0.0.1:8080/wp-content/uploads/2026/10/1836-0-100x100.jpg 100w, http://127.0.0.1:8080/wp-content/uploads/2026/10/1836-0.jpg 800w" sizes="auto, (max-width: 300px) 100vw, 300px" />					<span class="ktsale-badge">−10%</span>									</a>
+				<div class="ktsale-body">
+					<span class="ktsale-cat">Clutch Bag</span>					<h3 class="ktsale-name"><a href="http://127.0.0.1:8080/product/elegant-round-pleated-dinner-clutch-bag-for-women/">Elegant Round Pleated Dinner Clutch Bag</a></h3>
+										<span class="ktsale-dots" title="Black, Gold, Purple, Silver">
+						<i style="background:#1d1b1a"></i><i style="background:#c9a24a"></i><i style="background:#6b4a8a"></i><i style="background:#c9ccd1"></i>						<em>4 colours</em>
+					</span>
+										<div class="ktsale-price">
+													<span class="ktsale-now" title="11.11 price"><span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no">&#2547;&nbsp;</span>2,061</bdi></span></span>
+							<del><span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no">&#2547;&nbsp;</span>2,290</bdi></span></del>
+							<span class="ktsale-save">You save <span class="woocommerce-Price-amount amount"><span class="woocommerce-Price-currencySymbol">&#2547;&nbsp;</span>229</span></span>
+											</div>
+					<a class="ktsale-buy" rel="nofollow" href="http://127.0.0.1:8080/product/elegant-round-pleated-dinner-clutch-bag-for-women/?kt_code=KOHTHAI1111"
+					   data-h-live="http://127.0.0.1:8080/product/elegant-round-pleated-dinner-clutch-bag-for-women/?kt_code=KOHTHAI1111" data-h-other="http://127.0.0.1:8080/product/elegant-round-pleated-dinner-clutch-bag-for-women/"
+					   data-t-live="Choose colour" data-t-before="From 26 Oct" data-t-ended="View bag">Choose colour</a>
+				</div>
+			</article>
+					<article class="ktsale-card" data-cat="shoulder-bag">
+				<a class="ktsale-media" href="http://127.0.0.1:8080/product/soft-pu-leather-shoulder-bag-for-women/"><img width="300" height="300" src="http://127.0.0.1:8080/wp-content/uploads/2026/10/1569-0-300x300.jpg" class="ktsale-img" alt="Soft PU Leather Shoulder Bag for Women" loading="lazy" decoding="async" srcset="http://127.0.0.1:8080/wp-content/uploads/2026/10/1569-0-300x300.jpg 300w, http://127.0.0.1:8080/wp-content/uploads/2026/10/1569-0-150x150.jpg 150w, http://127.0.0.1:8080/wp-content/uploads/2026/10/1569-0-768x768.jpg 768w, http://127.0.0.1:8080/wp-content/uploads/2026/10/1569-0-600x600.jpg 600w, http://127.0.0.1:8080/wp-content/uploads/2026/10/1569-0-100x100.jpg 100w, http://127.0.0.1:8080/wp-content/uploads/2026/10/1569-0.jpg 800w" sizes="auto, (max-width: 300px) 100vw, 300px" />					<span class="ktsale-badge">−10%</span>									</a>
+				<div class="ktsale-body">
+					<span class="ktsale-cat">Shoulder Bag</span>					<h3 class="ktsale-name"><a href="http://127.0.0.1:8080/product/soft-pu-leather-shoulder-bag-for-women/">Soft PU Leather Shoulder Bag</a></h3>
+										<span class="ktsale-dots" title="Black, Khaki, Red">
+						<i style="background:#1d1b1a"></i><i style="background:#b49a6a"></i><i style="background:#a3202b"></i>						<em>3 colours</em>
+					</span>
+										<div class="ktsale-price">
+													<span class="ktsale-now" title="11.11 price"><span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no">&#2547;&nbsp;</span>2,295</bdi></span></span>
+							<del><span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no">&#2547;&nbsp;</span>2,550</bdi></span></del>
+							<span class="ktsale-save">You save <span class="woocommerce-Price-amount amount"><span class="woocommerce-Price-currencySymbol">&#2547;&nbsp;</span>255</span></span>
+											</div>
+					<a class="ktsale-buy" rel="nofollow" href="http://127.0.0.1:8080/product/soft-pu-leather-shoulder-bag-for-women/?kt_code=KOHTHAI1111"
+					   data-h-live="http://127.0.0.1:8080/product/soft-pu-leather-shoulder-bag-for-women/?kt_code=KOHTHAI1111" data-h-other="http://127.0.0.1:8080/product/soft-pu-leather-shoulder-bag-for-women/"
+					   data-t-live="Choose colour" data-t-before="From 26 Oct" data-t-ended="View bag">Choose colour</a>
+				</div>
+			</article>
+					<article class="ktsale-card" data-cat="crossbody-bag">
+				<a class="ktsale-media" href="http://127.0.0.1:8080/product/rodeo-style-pu-leather-crossbody-bag-for-women/"><img width="300" height="300" src="http://127.0.0.1:8080/wp-content/uploads/2026/10/2130-0-300x300.jpg" class="ktsale-img" alt="Rodeo Style PU Leather Crossbody Bag for Women" loading="lazy" decoding="async" srcset="http://127.0.0.1:8080/wp-content/uploads/2026/10/2130-0-300x300.jpg 300w, http://127.0.0.1:8080/wp-content/uploads/2026/10/2130-0-150x150.jpg 150w, http://127.0.0.1:8080/wp-content/uploads/2026/10/2130-0-768x768.jpg 768w, http://127.0.0.1:8080/wp-content/uploads/2026/10/2130-0-600x600.jpg 600w, http://127.0.0.1:8080/wp-content/uploads/2026/10/2130-0-100x100.jpg 100w, http://127.0.0.1:8080/wp-content/uploads/2026/10/2130-0.jpg 1000w" sizes="auto, (max-width: 300px) 100vw, 300px" />					<span class="ktsale-badge">−10%</span>					<span class="ktsale-left">Only 2 left</span>				</a>
+				<div class="ktsale-body">
+					<span class="ktsale-cat">Crossbody Bag</span>					<h3 class="ktsale-name"><a href="http://127.0.0.1:8080/product/rodeo-style-pu-leather-crossbody-bag-for-women/">Rodeo Style PU Leather Crossbody Bag</a></h3>
+										<span class="ktsale-dots" title="Black, Red">
+						<i style="background:#1d1b1a"></i><i style="background:#a3202b"></i>						<em>2 colours</em>
+					</span>
+										<div class="ktsale-price">
+													<span class="ktsale-now" title="11.11 price"><span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no">&#2547;&nbsp;</span>2,385</bdi></span></span>
+							<del><span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no">&#2547;&nbsp;</span>2,650</bdi></span></del>
+							<span class="ktsale-save">You save <span class="woocommerce-Price-amount amount"><span class="woocommerce-Price-currencySymbol">&#2547;&nbsp;</span>265</span></span>
+											</div>
+					<a class="ktsale-buy" rel="nofollow" href="http://127.0.0.1:8080/product/rodeo-style-pu-leather-crossbody-bag-for-women/?kt_code=KOHTHAI1111"
+					   data-h-live="http://127.0.0.1:8080/product/rodeo-style-pu-leather-crossbody-bag-for-women/?kt_code=KOHTHAI1111" data-h-other="http://127.0.0.1:8080/product/rodeo-style-pu-leather-crossbody-bag-for-women/"
+					   data-t-live="Choose colour" data-t-before="From 26 Oct" data-t-ended="View bag">Choose colour</a>
+				</div>
+			</article>
+					<article class="ktsale-card" data-cat="crossbody-bag">
+				<a class="ktsale-media" href="http://127.0.0.1:8080/product/retro-artistic-style-embroidered-crossbody-bag-for-women/"><img width="300" height="300" src="http://127.0.0.1:8080/wp-content/uploads/2026/10/2171-0-300x300.jpg" class="ktsale-img" alt="Retro Artistic Style Embroidered Crossbody Bag for Women" loading="lazy" decoding="async" srcset="http://127.0.0.1:8080/wp-content/uploads/2026/10/2171-0-300x300.jpg 300w, http://127.0.0.1:8080/wp-content/uploads/2026/10/2171-0-150x150.jpg 150w, http://127.0.0.1:8080/wp-content/uploads/2026/10/2171-0-768x768.jpg 768w, http://127.0.0.1:8080/wp-content/uploads/2026/10/2171-0-600x600.jpg 600w, http://127.0.0.1:8080/wp-content/uploads/2026/10/2171-0-100x100.jpg 100w, http://127.0.0.1:8080/wp-content/uploads/2026/10/2171-0.jpg 800w" sizes="auto, (max-width: 300px) 100vw, 300px" />					<span class="ktsale-badge">−10%</span>									</a>
+				<div class="ktsale-body">
+					<span class="ktsale-cat">Crossbody Bag</span>					<h3 class="ktsale-name"><a href="http://127.0.0.1:8080/product/retro-artistic-style-embroidered-crossbody-bag-for-women/">Retro Artistic Style Embroidered Crossbody Bag</a></h3>
+										<span class="ktsale-dots" title="Sea Blue, Tea Green, Khaki">
+						<i style="background:#2f6f7a"></i><i style="background:#8fae8b"></i><i style="background:#b49a6a"></i>						<em>3 colours</em>
+					</span>
+										<div class="ktsale-price">
+													<span class="ktsale-now" title="11.11 price"><span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no">&#2547;&nbsp;</span>2,655</bdi></span></span>
+							<del><span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no">&#2547;&nbsp;</span>2,950</bdi></span></del>
+							<span class="ktsale-save">You save <span class="woocommerce-Price-amount amount"><span class="woocommerce-Price-currencySymbol">&#2547;&nbsp;</span>295</span></span>
+											</div>
+					<a class="ktsale-buy" rel="nofollow" href="http://127.0.0.1:8080/product/retro-artistic-style-embroidered-crossbody-bag-for-women/?kt_code=KOHTHAI1111"
+					   data-h-live="http://127.0.0.1:8080/product/retro-artistic-style-embroidered-crossbody-bag-for-women/?kt_code=KOHTHAI1111" data-h-other="http://127.0.0.1:8080/product/retro-artistic-style-embroidered-crossbody-bag-for-women/"
+					   data-t-live="Choose colour" data-t-before="From 26 Oct" data-t-ended="View bag">Choose colour</a>
+				</div>
+			</article>
+					<article class="ktsale-card" data-cat="tote-bag">
+				<a class="ktsale-media" href="http://127.0.0.1:8080/product/large-capacity-monogram-pattern-commuter-tote-bag/"><img width="300" height="300" src="http://127.0.0.1:8080/wp-content/uploads/2026/10/2094-0-300x300.jpg" class="ktsale-img" alt="Large Capacity Monogram Pattern Commuter Tote Bag" loading="lazy" decoding="async" srcset="http://127.0.0.1:8080/wp-content/uploads/2026/10/2094-0-300x300.jpg 300w, http://127.0.0.1:8080/wp-content/uploads/2026/10/2094-0-150x150.jpg 150w, http://127.0.0.1:8080/wp-content/uploads/2026/10/2094-0-768x768.jpg 768w, http://127.0.0.1:8080/wp-content/uploads/2026/10/2094-0-600x600.jpg 600w, http://127.0.0.1:8080/wp-content/uploads/2026/10/2094-0-100x100.jpg 100w, http://127.0.0.1:8080/wp-content/uploads/2026/10/2094-0.jpg 1000w" sizes="auto, (max-width: 300px) 100vw, 300px" />					<span class="ktsale-badge">−10%</span>					<span class="ktsale-left">Only 2 left</span>				</a>
+				<div class="ktsale-body">
+					<span class="ktsale-cat">Tote Bag</span>					<h3 class="ktsale-name"><a href="http://127.0.0.1:8080/product/large-capacity-monogram-pattern-commuter-tote-bag/">Large Capacity Monogram Pattern Commuter Tote Bag</a></h3>
+										<div class="ktsale-price">
+													<span class="ktsale-now" title="11.11 price"><span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no">&#2547;&nbsp;</span>2,691</bdi></span></span>
+							<del><span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no">&#2547;&nbsp;</span>2,990</bdi></span></del>
+							<span class="ktsale-save">You save <span class="woocommerce-Price-amount amount"><span class="woocommerce-Price-currencySymbol">&#2547;&nbsp;</span>299</span></span>
+											</div>
+					<a class="ktsale-buy" rel="nofollow" href="http://127.0.0.1:8080/checkout/?add-to-cart=4842&#038;kt_code=KOHTHAI1111"
+					   data-h-live="http://127.0.0.1:8080/checkout/?add-to-cart=4842&#038;kt_code=KOHTHAI1111" data-h-other="http://127.0.0.1:8080/product/large-capacity-monogram-pattern-commuter-tote-bag/"
+					   data-t-live="Buy now" data-t-before="From 26 Oct" data-t-ended="View bag">Buy now</a>
+				</div>
+			</article>
+					<article class="ktsale-card" data-cat="shoulder-bag">
+				<a class="ktsale-media" href="http://127.0.0.1:8080/product/fashionable-high-end-chain-small-square-shoulder-bag-for-women/"><img width="300" height="300" src="http://127.0.0.1:8080/wp-content/uploads/2026/10/2107-0-300x300.jpg" class="ktsale-img" alt="Fashionable High-End Chain Small Square Shoulder Bag for Women" loading="lazy" decoding="async" srcset="http://127.0.0.1:8080/wp-content/uploads/2026/10/2107-0-300x300.jpg 300w, http://127.0.0.1:8080/wp-content/uploads/2026/10/2107-0-150x150.jpg 150w, http://127.0.0.1:8080/wp-content/uploads/2026/10/2107-0-768x768.jpg 768w, http://127.0.0.1:8080/wp-content/uploads/2026/10/2107-0-600x600.jpg 600w, http://127.0.0.1:8080/wp-content/uploads/2026/10/2107-0-100x100.jpg 100w, http://127.0.0.1:8080/wp-content/uploads/2026/10/2107-0.jpg 1000w" sizes="auto, (max-width: 300px) 100vw, 300px" />					<span class="ktsale-badge">−10%</span>					<span class="ktsale-left">Only 2 left</span>				</a>
+				<div class="ktsale-body">
+					<span class="ktsale-cat">Shoulder Bag</span>					<h3 class="ktsale-name"><a href="http://127.0.0.1:8080/product/fashionable-high-end-chain-small-square-shoulder-bag-for-women/">Fashionable High-End Chain Small Square Shoulder Bag</a></h3>
+										<div class="ktsale-price">
+													<span class="ktsale-now" title="11.11 price"><span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no">&#2547;&nbsp;</span>3,825</bdi></span></span>
+							<del><span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no">&#2547;&nbsp;</span>4,250</bdi></span></del>
+							<span class="ktsale-save">You save <span class="woocommerce-Price-amount amount"><span class="woocommerce-Price-currencySymbol">&#2547;&nbsp;</span>425</span></span>
+											</div>
+					<a class="ktsale-buy" rel="nofollow" href="http://127.0.0.1:8080/checkout/?add-to-cart=4840&#038;kt_code=KOHTHAI1111"
+					   data-h-live="http://127.0.0.1:8080/checkout/?add-to-cart=4840&#038;kt_code=KOHTHAI1111" data-h-other="http://127.0.0.1:8080/product/fashionable-high-end-chain-small-square-shoulder-bag-for-women/"
+					   data-t-live="Buy now" data-t-before="From 26 Oct" data-t-ended="View bag">Buy now</a>
+				</div>
+			</article>
+					<article class="ktsale-card" data-cat="tote-bag">
+				<a class="ktsale-media" href="http://127.0.0.1:8080/product/luxurious-large-capacity-pu-leather-commuter-tote-bag-for-women/"><img width="300" height="300" src="http://127.0.0.1:8080/wp-content/uploads/2026/10/1707-0-300x300.jpg" class="ktsale-img" alt="Luxurious Large Capacity PU Leather Commuter Tote Bag for Women" loading="lazy" decoding="async" srcset="http://127.0.0.1:8080/wp-content/uploads/2026/10/1707-0-300x300.jpg 300w, http://127.0.0.1:8080/wp-content/uploads/2026/10/1707-0-150x150.jpg 150w, http://127.0.0.1:8080/wp-content/uploads/2026/10/1707-0-768x768.jpg 768w, http://127.0.0.1:8080/wp-content/uploads/2026/10/1707-0-600x600.jpg 600w, http://127.0.0.1:8080/wp-content/uploads/2026/10/1707-0-100x100.jpg 100w, http://127.0.0.1:8080/wp-content/uploads/2026/10/1707-0.jpg 1000w" sizes="auto, (max-width: 300px) 100vw, 300px" />					<span class="ktsale-badge">−10%</span>									</a>
+				<div class="ktsale-body">
+					<span class="ktsale-cat">Tote Bag</span>					<h3 class="ktsale-name"><a href="http://127.0.0.1:8080/product/luxurious-large-capacity-pu-leather-commuter-tote-bag-for-women/">Luxurious Large Capacity PU Leather Commuter Tote Bag</a></h3>
+										<div class="ktsale-price">
+													<span class="ktsale-now" title="11.11 price"><span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no">&#2547;&nbsp;</span>3,915</bdi></span></span>
+							<del><span class="woocommerce-Price-amount amount"><bdi><span class="woocommerce-Price-currencySymbol" translate="no">&#2547;&nbsp;</span>4,350</bdi></span></del>
+							<span class="ktsale-save">You save <span class="woocommerce-Price-amount amount"><span class="woocommerce-Price-currencySymbol">&#2547;&nbsp;</span>435</span></span>
+											</div>
+					<a class="ktsale-buy" rel="nofollow" href="http://127.0.0.1:8080/checkout/?add-to-cart=4859&#038;kt_code=KOHTHAI1111"
+					   data-h-live="http://127.0.0.1:8080/checkout/?add-to-cart=4859&#038;kt_code=KOHTHAI1111" data-h-other="http://127.0.0.1:8080/product/luxurious-large-capacity-pu-leather-commuter-tote-bag-for-women/"
+					   data-t-live="Buy now" data-t-before="From 26 Oct" data-t-ended="View bag">Buy now</a>
+				</div>
+			</article>
+				</div>
+	</section>
+
+	<section class="ktsale-how">
+		<h2 class="ktsale-h2">How it works</h2>
+		<ol class="ktsale-steps">
+					<li><span class="ktsale-step-n">1</span><b>Pick a bag</b><span>Choose from the bags above.</span></li>
+					<li><span class="ktsale-step-n">2</span><b>Tap Buy now</b><span>The code <b>KOHTHAI1111</b> goes on by itself. Shopping another way? Type it at checkout.</span></li>
+					<li><span class="ktsale-step-n">3</span><b>Check out</b><span>Your 10% discount shows at checkout. Pay cash when your bag arrives.</span></li>
+				</ol>
+	</section>
+
+	<section class="ktsale-faq">
+		<h2 class="ktsale-h2">Questions</h2>
+					<details open><summary>When does the offer end?</summary><p>At 5:52 pm on Thursday, 29 October (Bangladesh time). After that the code stops working.</p></details>
+					<details><summary>Where do I enter the code?</summary><p><b>Buy now</b> and <b>Choose colour</b> put it on for you. If you add a bag to the cart another way, enter <b><b>KOHTHAI1111</b></b> at checkout.</p></details>
+					<details><summary>Which bags are included?</summary><p>Every bag on this page. If the code does not apply to one of them, its card says so.</p></details>
+					<details><summary>How long does delivery take?</summary><p>Inside Dhaka 1–2 days, outside Dhaka 2–4 days. Cash on delivery is available across Bangladesh.</p></details>
+							<p class="ktsale-help">More questions? WhatsApp us: <a href="https://wa.me/8801993333496">+8801993333496</a></p>
+			</section>
+</div>
+		<script data-no-optimize="1" data-no-minify="1" data-cfasync="false">
+(function(){
+  /* ktsale: countdown + state flips + copy + category chips. Listeners carry isRocket so
+     WP Rocket's Delay JS cannot park them until the first tap. */
+  function on(el,t,f){ el.addEventListener(t,f,{isRocket:true}); }
+  var BN=['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+  function init(root){
+    if(root.getAttribute('data-ready')) return; root.setAttribute('data-ready','1');
+    var start=+root.getAttribute('data-start')||0, end=+root.getAttribute('data-end')||0, bn=root.getAttribute('data-bn')==='1';
+    var lab=root.querySelector('.ktsale-cd-l'), boxes=root.querySelectorAll('.ktsale-cd-box b');
+    function d(n){ var s=(n<10?'0':'')+n; return bn?s.replace(/[0-9]/g,function(x){return BN[+x];}):s; }
+    function tick(){
+      var now=Date.now()/1000, st=(start&&now<start)?'before':((end&&now>=end)?'ended':'live');
+      if(root.getAttribute('data-state')!==st){
+        root.setAttribute('data-state',st);
+        root.querySelectorAll('.ktsale-buy').forEach(function(a){
+          a.href = st==='live' ? a.getAttribute('data-h-live') : a.getAttribute('data-h-other');
+          a.textContent = a.getAttribute('data-t-'+st) || a.textContent;
+        });
+      }
+      if(lab){ lab.textContent = lab.getAttribute(st==='before'?'data-l-before':'data-l-live'); }
+      var target = st==='before'?start:end, left=Math.max(0,Math.floor(target-now));
+      if(boxes.length===4){
+        boxes[0].textContent=d(Math.floor(left/86400)); boxes[1].textContent=d(Math.floor(left%86400/3600));
+        boxes[2].textContent=d(Math.floor(left%3600/60)); boxes[3].textContent=d(left%60);
+      }
+      if(st!=='ended') setTimeout(tick,1000);
+    }
+    tick();
+    root.querySelectorAll('.ktsale-copy').forEach(function(b){
+      on(b,'click',function(e){
+        if(e&&e.stopPropagation) e.stopPropagation();
+        var code=b.getAttribute('data-code'), done=false;
+        function ok(){ if(done) return; done=true; b.textContent=b.getAttribute('data-t-copied'); b.classList.add('is-done'); setTimeout(function(){ b.textContent=b.getAttribute('data-t-copy'); b.classList.remove('is-done'); },2500); }
+        function legacy(){ var t=document.createElement('textarea'); t.value=code; t.style.cssText='position:fixed;opacity:0'; document.body.appendChild(t); t.select(); try{ document.execCommand('copy'); }catch(x){} document.body.removeChild(t); ok(); }
+        if(navigator.clipboard&&window.isSecureContext){ var g=setTimeout(legacy,800); navigator.clipboard.writeText(code).then(function(){ clearTimeout(g); ok(); },function(){ clearTimeout(g); legacy(); }); } else { legacy(); }
+      });
+    });
+    var chips=root.querySelectorAll('.ktsale-chip'), cards=root.querySelectorAll('.ktsale-card');
+    chips.forEach(function(c){
+      on(c,'click',function(e){
+        if(e&&e.stopPropagation) e.stopPropagation();
+        var cat=c.getAttribute('data-cat');
+        chips.forEach(function(x){ var me=x===c; x.classList.toggle('is-on',me); x.setAttribute('aria-pressed',me?'true':'false'); });
+        cards.forEach(function(k){ k.hidden = !!cat && k.getAttribute('data-cat')!==cat; });
+      });
+    });
+  }
+  function run(){ document.querySelectorAll('.ktsale').forEach(init); }
+  run();
+  /* also once the page has finished parsing, for a second copy further down */
+  if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded', run, {isRocket:true}); }
+})();
+</script>

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><title>Breo winter heat guide</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+  html, body { width: 1080px; height: 1920px; }
+  #bg { inset: 0; background: linear-gradient(180deg, #eef3f7 0%, #f7f2eb 45%, #f6e2cc 100%); }
+  #warm { inset: 0; background: radial-gradient(70% 50% at 50% 55%, rgba(243,154,84,.45), rgba(243,154,84,0)); opacity: 0; }
+  #logo { left: 465px; top: 110px; }
+  .scene { position: absolute; inset: 0; opacity: 0; }
+  #h1 { top: 330px; font-size: 104px; font-weight: 700; line-height: 1.2; }
+  #h1s { top: 600px; font-size: 64px; font-weight: 700; color: var(--accent); }
+  .thermo { width: 90px; height: 520px; border-radius: 45px; background: #fff; box-shadow: inset 0 0 0 6px #e8e2da, 0 20px 40px rgba(90,60,30,.12); }
+  .thermo i { position: absolute; left: 18px; right: 18px; bottom: 18px; border-radius: 30px; background: linear-gradient(0deg, #e8692c, #f2c27b); height: 0; }
+  .thermo::after { content: ''; position: absolute; left: -25px; bottom: -60px; width: 140px; height: 140px; border-radius: 50%; background: #e8692c;
+                   box-shadow: 0 0 0 10px #fff, 0 20px 40px rgba(232,105,44,.35); }
+  #th1 { left: 495px; top: 790px; }
+  .snow { color: #9cc3dd; font-size: 60px; }
+  .card { position: absolute; inset: 0; opacity: 0; }
+  .card .num { left: 0; right: 0; top: 330px; text-align: center; }
+  .card .num span { font-size: 40px; font-weight: 700; padding: 10px 32px; color: #fff; background: var(--accent); }
+  .card img { left: 90px; top: 520px; width: 520px; height: 560px; object-fit: contain; }
+  .card .thermo { left: 760px; top: 520px; }
+  .card .deg { left: 0; right: 0; top: 1200px; text-align: center; font-size: 150px; font-weight: 700; color: var(--accent); line-height: 1; }
+  .card .nm { left: 0; right: 0; top: 1390px; text-align: center; font-size: 72px; font-weight: 800; }
+  .card .where { left: 60px; right: 60px; top: 1490px; text-align: center; font-size: 50px; color: var(--muted); }
+  #sumT { top: 330px; font-size: 76px; font-weight: 700; }
+  .grid { left: 70px; right: 70px; top: 470px; display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+  .grid div { position: relative; background: #fff; border-radius: 30px; height: 420px; display: flex; flex-direction: column; align-items: center;
+              justify-content: flex-end; padding-bottom: 26px; opacity: 0; box-shadow: 0 18px 36px rgba(90,60,30,.09); }
+  .grid img { height: 220px; max-width: 85%; object-fit: contain; margin-bottom: 14px; }
+  .grid b { font-size: 40px; } .grid em { font-style: normal; font-size: 44px; font-weight: 700; color: var(--accent); }
+  .grid .no { position: absolute; left: 18px; top: 16px; width: 62px; height: 62px; border-radius: 50%; background: var(--accent); color: #fff;
+              display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 700; }
+  #q { top: 1420px; font-size: 54px; font-weight: 700; }
+  #url { top: 1520px; font-size: 56px; font-weight: 800; }
+</style></head>
+<body>
+<div class="abs" id="bg"></div><div class="abs" id="warm"></div><img class="abs logo" id="logo" src="assets/breo-logo.svg">
+
+<div class="scene" id="s1"><div class="abs center bn" id="h1">শীত এসে গেছে <span class="snow">❄</span></div>
+  <div class="abs center bn" id="h1s">কোন Breo কোথায় উষ্ণতা দেয়?</div>
+  <div class="abs thermo" id="th1"><i id="th1i"></i></div></div>
+
+<div id="cards"></div>
+
+<div class="scene" id="s6"><div class="abs center bn" id="sumT">৪টা Breo, ৪ রকম উষ্ণতা</div>
+  <div class="abs grid bn" id="grid"></div>
+  <div class="abs center bn" id="q">কোনটা দরকার? কমেন্টে ১–৪ লিখুন</div>
+  <div class="abs center" id="url">breo.bd</div></div>
+<script src="kit.js"></script>
+<script>
+  const B = 60 / 94, BAR = 4 * B;                   // "Pamgaea" — Kevin MacLeod
+  const P = [['cut-n6', 'Breo N6 mini', '৪০–৪৫°C', 'ঘাড়ের গোড়ায়, নিডিংয়ের সাথে', .85, '৳৮,২৯০'],
+             ['cut-p2', 'Breo P2', '৪৫°C', 'পিঠ আর কোমরে · পর্যন্ত', .95, '৳৬,৮৫০'],
+             ['cut-no7', 'Breo No.7', '৪৫°C', '৫ সেকেন্ডে গরম হয় · পেশিতে', .95, '৳৫,৯৫০'],
+             ['cut-ske', 'Breo See KE', '৩৮–৪৪°C', 'চোখের চারপাশে উষ্ণ সেঁক', .8, '৳৪,৭৫০']];
+  const S1 = 1.5 * BAR, C = k => S1 + k * BAR, S6 = S1 + 4 * BAR, END = S6 + 2.5 * BAR;
+  window.__DURATION = END;
+  $('cards').innerHTML = P.map(([f, n, d, w], k) => `<div class="card" id="c${k}"><div class="abs num bn"><span class="pill">${BN(k + 1)} / ৪</span></div>
+    <img class="abs cut" src="assets/${f}.png"><div class="abs thermo"><i></i></div>
+    <div class="abs deg bn">${d}</div><div class="abs nm">${n}</div><div class="abs where bn">${w}</div></div>`).join('');
+  $('grid').innerHTML = P.map(([f, n, d, w, l, pr], k) => `<div><span class="no">${BN(k + 1)}</span><img class="cut" src="assets/${f}.png">
+    <b>${n.replace('Breo ', '')}</b><em>${d} · ${pr}</em></div>`).join('');
+  // P2's line reads "up to 45°C": fix the wording order for that card
+  $('c1').querySelector('.where').textContent = 'পিঠ আর কোমরে · ৪৫°C পর্যন্ত';
+  window.__render = t => {
+    $('s1').style.opacity = cl((S1 - t) / .16);
+    if (t > .02) pop($('h1'), t, 0, { d: .45, y: 40 }); else { $('h1').style.opacity = 1; $('h1').style.transform = ''; }
+    $('h1s').style.opacity = t < .02 ? 1 : cl((t - B) / .2);
+    $('th1i').style.height = 20 + 440 * eio((t - B) / (3 * B)) + 'px';
+    $('warm').style.opacity = cl((t - B) / (4 * B)) * .9;
+    P.forEach((p, k) => {
+      const a = C(k), el = $('c' + k);
+      el.style.opacity = win(t, a, a + BAR, .14, .12);
+      pop(el.querySelector('.num'), t, a, { d: .3, y: -30 });
+      const im = el.querySelector('img'), s = back((t - a) / .45);
+      im.style.opacity = cl((t - a) / .12); im.style.transform = `translateX(${(1 - eo((t - a) / .35)) * -300}px) scale(${(.8 + .2 * s) * (k === 1 ? 1.45 : 1)})`;
+      el.querySelector('.thermo i').style.height = 20 + 440 * p[4] * eo((t - a - .1) / (2 * B)) + 'px';
+      pop(el.querySelector('.deg'), t, a + B, { d: .35, y: 0, s0: .5 });
+      pop(el.querySelector('.nm'), t, a + 1.5 * B, { d: .3, y: 30 });
+      el.querySelector('.where').style.opacity = cl((t - a - 2 * B) / .2);
+    });
+    $('s6').style.opacity = win(t, S6, END + 1, .15, .1);
+    pop($('sumT'), t, S6, { d: .4, y: 30 });
+    [...$('grid').children].forEach((d, k) => pop(d, t, S6 + (k + 1) * B * .5, { d: .38, y: 50, s0: .8 }));
+    $('q').style.opacity = cl((t - S6 - 3 * B) / .2);
+    const pu = (t - S6 - 4 * B) / B; pop($('url'), t, S6 + 4 * B, { d: .35, y: 20, s0: .8 });
+    if (pu > 1) $('url').style.transform = `scale(${1 + .05 * Math.pow(Math.max(0, Math.cos(pu * Math.PI)), 6)})`;
+  };
+  window.__render(0);
+</script>
+</body></html>

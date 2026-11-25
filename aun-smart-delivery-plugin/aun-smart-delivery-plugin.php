@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       AUN Smart Delivery Plugin
  * Description:       Handles intelligent, context-aware delivery estimates and backorder notices with cart splitting. Includes holiday date skipping and a configurable backorder dispatch lead time (global default + per-product override via a dedicated product meta box) with an optional per-product live countdown. A per-product ETA is a one-time setting: once the product restocks it reverts to the global default until set again. Modern card-based settings UI with live preview.
- * Version:           20.3.1
+ * Version:           20.5.1
  * Author:            Smart Living Bangladesh
  */
 
@@ -29,6 +29,7 @@ class AUN_Smart_Delivery {
         add_action( 'woocommerce_after_shipping_rate',          [ $this, 'display_estimate_after_shipping_rate' ], 20, 2 );
 
         add_action( 'woocommerce_checkout_create_order_shipping_item', [ $this, 'save_detailed_estimate_to_shipping_item' ], 10, 4 );
+        add_action( 'woocommerce_checkout_create_order_line_item',     [ $this, 'save_backorder_note_to_line_item' ], 10, 4 );
         add_action( 'woocommerce_order_details_after_order_table',     [ $this, 'display_detailed_estimate_on_order_pages' ], 20, 1 );
         add_action( 'woocommerce_email_after_order_table',             [ $this, 'display_detailed_estimate_in_emails' ], 20, 4 );
 
@@ -150,7 +151,7 @@ class AUN_Smart_Delivery {
         $best = null;
         if ( ! empty( $package['contents'] ) ) {
             foreach ( $package['contents'] as $ci ) {
-                if ( empty( $ci['data'] ) || ! $ci['data'] instanceof WC_Product || ! $ci['data']->is_on_backorder() ) continue;
+                if ( empty( $ci['data'] ) || ! $ci['data'] instanceof WC_Product || ! $ci['data']->is_on_backorder( (int) ( $ci['quantity'] ?? 0 ) ) ) continue;
                 $lt = $this->resolve_leadtime( $ci['data'] );
                 if ( $best === null
                      || $lt['max'] > $best['max']
@@ -260,6 +261,7 @@ class AUN_Smart_Delivery {
         
         $package_type = $package['package_type'] ?? 'in_stock';
         $estimate_text = '';
+        $range = null;
         $zone = WC_Shipping_Zones::get_zone_matching_package($package);
         $zone_id = is_object($zone) ? $zone->get_id() : 0;
         $rules      = $this->get_rules();
@@ -275,14 +277,18 @@ class AUN_Smart_Delivery {
             if ($is_pickup) {
                 $estimate_text = $leadtime['imminent'] ? ($pickup_message . ' — available any day now') : ($pickup_message . ' in ' . $leadtime['label']);
             } else {
-                $estimate_text = ucfirst( $this->calculate_backorder_delivery_text($rule, $leadtime) );
+                $estimate_text = ucfirst( $this->calculate_backorder_delivery_text($rule, $leadtime, $range) );
             }
         } else {
-            $estimate_date = $this->calculate_estimate_text($rule);
+            $estimate_date = $this->calculate_estimate_text($rule, true, $range);
             $estimate_text = $is_pickup ? $pickup_message . ' ' . $estimate_date : 'Get it ' . $estimate_date;
         }
 
         if ($estimate_text && !empty($product_names)) {
+            if ( is_array( $range ) ) {
+                $item->add_meta_data('_aun_delivery_from', $range['from'], true);
+                $item->add_meta_data('_aun_delivery_to', $range['to'], true);
+            }
             $item->add_meta_data('_aun_delivery_estimate', $estimate_text, true);
             $item->add_meta_data('_aun_package_contents', $product_names, true);
             $item->add_meta_data('_aun_package_type', $package_type, true);
@@ -290,54 +296,171 @@ class AUN_Smart_Delivery {
         }
     }
 
+    /**
+     * An estimate is a promise about the future. Once the order is delivered, cancelled,
+     * refunded or failed there is nothing left to estimate, and "Estimated delivery:
+     * November 14" under a cancellation or refund e-mail reads as if the parcel is coming.
+     */
+    private function estimate_is_over( $order ): bool {
+        return is_object( $order ) && method_exists( $order, 'has_status' )
+            && $order->has_status( apply_filters( 'aun_delivery_estimate_hidden_statuses', [ 'cancelled', 'refunded', 'failed', 'delivered' ] ) );
+    }
+
+    /**
+     * The estimate saved on a shipping line, as it should read NOW. Orders placed before
+     * 20.4.0 may hold "Today (if you order before 5:00 pm)": said at checkout, it is wrong
+     * in every e-mail after that day, so it is replaced by the date the order was placed.
+     */
+    private function saved_estimate_text( $item, $order ): string {
+        $estimate = (string) $item->get_meta( '_aun_delivery_estimate' );
+        if ( '' === $estimate || false === strpos( $estimate, 'Today' ) || ! method_exists( $order, 'get_date_created' ) ) {
+            return $estimate;
+        }
+        $created = $order->get_date_created();
+        if ( ! $created ) {
+            return $estimate;
+        }
+        $date = wp_date( 'l, F j', $created->getTimestamp() );
+        return (string) preg_replace( '~<strong>Today</strong>(\s*\(if you order before [^)]*\))?~', 'by <strong>' . esc_html( $date ) . '</strong>', $estimate );
+    }
+
+    /**
+     * A saved estimate as [ small label, the date in large type ]:
+     *   "Get it by Saturday, November 14"            -> [ "Arriving by", "Saturday, November 14" ]
+     *   "Between December 5 and December 12"         -> [ "Arriving between", "December 5 – December 12" ]
+     *   "Ready for pickup by Saturday, November 14"  -> [ "Ready for pickup by", "Saturday, November 14" ]
+     * Anything it does not recognise is shown whole, under "Estimated delivery".
+     */
+    private function estimate_parts( string $text ): array {
+        $plain = trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( $text ) ) );
+        if ( preg_match( '/^(.*?)\b(by|between)\s+(.+)$/iu', $plain, $m ) ) {
+            $lead = trim( $m[1] );
+            $word = strtolower( $m[2] );
+            $date = trim( $m[3] );
+            if ( 'between' === $word ) {
+                $date = preg_replace( '/\s+and\s+/i', ' – ', $date, 1 );
+            }
+            $label = ( '' === $lead || 0 === strcasecmp( $lead, 'Get it' ) ) ? 'Arriving ' . $word : $lead . ' ' . $word;
+            return [ $label, $date ];
+        }
+        return [ 'Estimated delivery', $plain ];
+    }
+
+    /**
+     * 20.5.0: one plain box per parcel, the date first. It was a three-column table, which
+     * an order e-mail (about 430px wide) squeezed until the product name was unreadable and
+     * the date sat in the last column. Drawn with the e-mail's own means only: its heading
+     * style, a light-grey box with a thin border like the shipment tracker above it, no
+     * colours of its own. Tables and inline styles, because that is what mail programs keep.
+     */
+    /**
+     * The products in each parcel AS THE ORDER STANDS NOW, keyed by shipping item id.
+     *
+     * 20.5.1: the box used to print the list saved at checkout (_aun_package_contents),
+     * so an item removed from the order afterwards (a customer who changes their mind on
+     * the phone), a changed quantity or a refunded item still appeared in every later
+     * e-mail and on the My account page. Now the order's own line items decide; the saved
+     * list is only used to tell which parcel an item was in when an order was split.
+     *
+     * A parcel whose items have all been removed or refunded gets no entry (no box).
+     */
+    private function parcel_contents( $order ): array {
+        $parcels = [];
+        foreach ( $order->get_items( 'shipping' ) as $sid => $ship ) {
+            $snap  = $ship->get_meta( '_aun_package_contents' );
+            $names = [];
+            foreach ( is_array( $snap ) ? $snap : [] as $line ) {
+                $names[] = $this->plain_name( preg_replace( '/\s*\(x\d+\)$/', '', (string) $line ) );
+            }
+            $parcels[ $sid ] = [ 'type' => ( 'backorder' === $ship->get_meta( '_aun_package_type' ) ) ? 'backorder' : 'in_stock', 'names' => $names, 'lines' => [] ];
+        }
+        if ( ! $parcels ) return [];
+        $split = count( $parcels ) > 1;
+
+        foreach ( $order->get_items() as $li ) {
+            if ( ! is_a( $li, 'WC_Order_Item_Product' ) ) continue;
+            // A partial refund keeps the line but lowers what is really being sent.
+            $qty = (int) $li->get_quantity() + (int) $order->get_qty_refunded_for_item( $li->get_id() );
+            if ( $qty <= 0 ) continue;
+            $name = $this->plain_name( $li->get_name() );
+
+            $target = null;
+            if ( ! $split ) {
+                $target = array_key_first( $parcels );
+            } else {
+                $note = (string) $li->get_meta( '_aun_backorder_note' );
+                foreach ( $parcels as $sid => $pc ) {                     // the parcel it was in at checkout
+                    if ( in_array( $name, $pc['names'], true ) ) { $target = $sid; break; }
+                }
+                if ( null === $target ) {                                  // added later: by its stock now
+                    $product = $li->get_product();
+                    $want    = ( '' !== $note ) ? ( 'none' === $note ? 'in_stock' : 'backorder' )
+                             : ( ( $product instanceof WC_Product && $product->is_on_backorder( $qty ) ) ? 'backorder' : 'in_stock' );
+                    foreach ( $parcels as $sid => $pc ) { if ( $pc['type'] === $want ) { $target = $sid; break; } }
+                    if ( null === $target ) $target = array_key_first( $parcels );
+                }
+            }
+            $parcels[ $target ]['lines'][] = $name . ' (x' . $qty . ')';
+        }
+
+        $out = [];
+        foreach ( $parcels as $sid => $pc ) {
+            if ( $pc['lines'] ) $out[ $sid ] = $pc['lines'];
+        }
+        return $out;
+    }
+
+    private function plain_name( $name ): string {
+        return trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( html_entity_decode( (string) $name, ENT_QUOTES, 'UTF-8' ) ) ) );
+    }
+
     private function display_detailed_estimate_html($order) {
+        if ( $this->estimate_is_over( $order ) ) return;
         $shipping_items = $order->get_items('shipping');
         if (empty($shipping_items) || count($shipping_items) < 1) return;
+        $live = $this->parcel_contents( $order );
 
-        $output = '';
+        $boxes = [];
         foreach ($shipping_items as $item_id => $item) {
-            $estimate = $item->get_meta('_aun_delivery_estimate');
-            $contents = $item->get_meta('_aun_package_contents');
-            $package_type = $item->get_meta('_aun_package_type');
+            $estimate = $this->saved_estimate_text( $item, $order );
+            $contents = $live[ $item_id ] ?? null;   // 20.5.1: the order's items now, not the checkout copy
+            if ( ! $estimate || ! is_array( $contents ) ) continue;
+            $boxes[] = [ $this->estimate_parts( $estimate ), $contents, (string) $item->get_name(), 'backorder' === $item->get_meta('_aun_package_type') ];
+        }
+        if ( ! $boxes ) return;
 
-            if ($estimate && is_array($contents)) {
-                $package_name = ($package_type === 'backorder') ? __('Items on Backorder', 'woocommerce') : __('Items Available Now', 'woocommerce');
-                
-                $product_list = '<small style="display: block; margin-top: 5px; color: #777;">&bull; ' . implode('<br>&bull; ', array_map('esc_html', $contents)) . '</small>';
-                
-                $output .= '<tr>
-                                <td style="text-align:left; border: 1px solid #eee; padding: 12px; vertical-align: top;"><strong>' . esc_html($package_name) . '</strong>' . $product_list . '</td>
-                                <td style="text-align:left; border: 1px solid #eee; padding: 12px; vertical-align: top;">' . esc_html($item->get_name()) . '</td>
-                                <td style="text-align:left; border: 1px solid #eee; padding: 12px; vertical-align: top;">' . wp_kses_post($estimate) . '</td>
-                            </tr>';
-            }
+        $several = count( $boxes ) > 1;
+        $output  = '';
+        foreach ( $boxes as $n => $box ) {
+            list( $parts, $contents, $method, $is_backorder ) = $box;
+            $products = implode( '<br>', array_map( function ( $line ) {
+                // Saved as "Name (x2)": shown as "Name × 2".
+                return esc_html( preg_replace( '/\s*\(x(\d+)\)$/', ' × $1', (string) $line ) );
+            }, $contents ) );
+            $tag = $is_backorder ? 'On backorder' . ( $several ? ' · sent separately' : '' ) : ( $several ? 'In stock' : '' );
+            $output .= '<table cellspacing="0" cellpadding="0" border="0" width="100%" style="width:100%;border-collapse:collapse;background-color:#f7f7f7;border:1px solid #e5e5e5;margin:0 0 10px;"><tr><td style="padding:14px 16px;text-align:left;">'
+                . ( '' !== $tag ? '<div style="font-size:11px;font-weight:bold;letter-spacing:.5px;text-transform:uppercase;color:' . ( $is_backorder ? '#8a6d1a' : '#555555' ) . ';margin:0 0 8px;">' . esc_html( $tag ) . '</div>' : '' )
+                . '<div style="font-size:12px;color:#777777;">' . esc_html( $parts[0] ) . '</div>'
+                . '<div style="font-size:20px;font-weight:bold;color:#222222;line-height:1.3;margin-top:2px;">' . esc_html( $parts[1] ) . '</div>'
+                . '<div style="font-size:12px;color:#555555;line-height:1.5;margin-top:10px;padding-top:10px;border-top:1px solid #e5e5e5;">' . $products . '</div>'
+                . ( '' !== $method ? '<div style="font-size:12px;color:#777777;margin-top:6px;">' . esc_html( $method ) . '</div>' : '' )
+                . '</td></tr></table>';
         }
 
-        if ($output) {
-            echo '<div class="aun-order-delivery-estimate" style="margin-top:20px; margin-bottom: 40px;">
-                    <h2>Shipping Details</h2>
-                    <table cellspacing="0" cellpadding="6" style="width: 100%; font-family: \'Helvetica Neue\', Helvetica, Roboto, Arial, sans-serif; border-collapse: collapse;">
-                        <thead>
-                            <tr>
-                                <th scope="col" style="text-align:left; border: 1px solid #eee; padding: 12px;">Shipment / Products</th>
-                                <th scope="col" style="text-align:left; border: 1px solid #eee; padding: 12px;">Shipping Method</th>
-                                <th scope="col" style="text-align:left; border: 1px solid #eee; padding: 12px;">Estimated Delivery</th>
-                            </tr>
-                        </thead>
-                        <tbody>' . $output . '</tbody>
-                    </table>
-                  </div>';
-        }
+        echo '<div class="aun-order-delivery-estimate" style="margin-top:20px; margin-bottom: 30px;">'
+           . '<h2>Estimated delivery</h2>' . $output . '</div>';
     }
-    
+
     private function display_detailed_estimate_plain_text($order) {
+        if ( $this->estimate_is_over( $order ) ) return;
         $shipping_items = $order->get_items('shipping');
         if (empty($shipping_items)) return;
+        $live = $this->parcel_contents( $order );
 
         $output = '';
         foreach ($shipping_items as $item_id => $item) {
-            $estimate = $item->get_meta('_aun_delivery_estimate');
-            $contents = $item->get_meta('_aun_package_contents');
+            $estimate = $this->saved_estimate_text( $item, $order );
+            $contents = $live[ $item_id ] ?? null;   // 20.5.1: the order's items now, not the checkout copy
             $package_type = $item->get_meta('_aun_package_type');
             if ($estimate && is_array($contents)) {
                  $package_name = ($package_type === 'backorder') ? __('Items on Backorder', 'woocommerce') : __('Items Available Now', 'woocommerce');
@@ -635,7 +758,7 @@ class AUN_Smart_Delivery {
         }
     }
     
-    private function calculate_backorder_delivery_text($rule, $leadtime = null) {
+    private function calculate_backorder_delivery_text($rule, $leadtime = null, &$range = null) {
         $lt = is_array($leadtime) ? $leadtime : $this->resolve_leadtime(null);
 
         if (empty($rule) || !is_array($rule) || !isset($rule['min_days']) || !isset($rule['max_days'])) {
@@ -651,7 +774,7 @@ class AUN_Smart_Delivery {
             'max_days' => $total_max_days,
             'cutoff'   => '',
         ];
-        $full_phrase = $this->calculate_estimate_text($date_rule);
+        $full_phrase = $this->calculate_estimate_text($date_rule, false, $range);
         // Keep the natural "between …/by …" wording; just drop the <strong> tags so callers can esc_html() it.
         return trim( wp_strip_all_tags( $full_phrase ) );
     }
@@ -666,7 +789,7 @@ class AUN_Smart_Delivery {
      * now a setting rather than a permanent assumption. Default 'yes' keeps the
      * behaviour this site has always had.
      */
-    public function split_cart_by_stock_status($packages) { $r = $this->get_rules(); if ( isset( $r['split_backorders'] ) && 'no' === $r['split_backorders'] ) return $packages; $instock_items = []; $backorder_items = []; if ( empty( WC()->cart->get_cart() ) ) return $packages; foreach ( WC()->cart->get_cart() as $item_key => $item ) { if ( ! isset( $item['data'] ) ) continue; $product = $item['data']; if ( $product->is_on_backorder() ) { $backorder_items[ $item_key ] = $item; } else { $instock_items[ $item_key ] = $item; } } $new_packages = []; if ( ! empty( $instock_items ) ) { $new_packages[] = [ 'contents' => $instock_items, 'contents_cost' => array_sum( wp_list_pluck( $instock_items, 'line_total' ) ), 'applied_coupons'=> WC()->cart->get_applied_coupons(), 'user' => [ 'ID' => get_current_user_id() ], 'destination' => WC()->customer->get_shipping(), 'package_type' => 'in_stock', ]; } if ( ! empty( $backorder_items ) ) { $new_packages[] = [ 'contents' => $backorder_items, 'contents_cost' => array_sum( wp_list_pluck( $backorder_items, 'line_total' ) ), 'applied_coupons'=> WC()->cart->get_applied_coupons(), 'user' => [ 'ID' => get_current_user_id() ], 'destination' => WC()->customer->get_shipping(), 'package_type' => 'backorder', ]; } return $new_packages; }
+    public function split_cart_by_stock_status($packages) { $r = $this->get_rules(); if ( isset( $r['split_backorders'] ) && 'no' === $r['split_backorders'] ) return $packages; $instock_items = []; $backorder_items = []; if ( empty( WC()->cart->get_cart() ) ) return $packages; foreach ( WC()->cart->get_cart() as $item_key => $item ) { if ( ! isset( $item['data'] ) ) continue; $product = $item['data']; if ( $product->is_on_backorder( (int) ( $item['quantity'] ?? 0 ) ) ) { $backorder_items[ $item_key ] = $item; } else { $instock_items[ $item_key ] = $item; } } $new_packages = []; if ( ! empty( $instock_items ) ) { $new_packages[] = [ 'contents' => $instock_items, 'contents_cost' => array_sum( wp_list_pluck( $instock_items, 'line_total' ) ), 'applied_coupons'=> WC()->cart->get_applied_coupons(), 'user' => [ 'ID' => get_current_user_id() ], 'destination' => WC()->customer->get_shipping(), 'package_type' => 'in_stock', ]; } if ( ! empty( $backorder_items ) ) { $new_packages[] = [ 'contents' => $backorder_items, 'contents_cost' => array_sum( wp_list_pluck( $backorder_items, 'line_total' ) ), 'applied_coupons'=> WC()->cart->get_applied_coupons(), 'user' => [ 'ID' => get_current_user_id() ], 'destination' => WC()->customer->get_shipping(), 'package_type' => 'backorder', ]; } return $new_packages; }
     
     public function rename_shipping_packages($name, $index, $package) { if (isset($package['package_type'])) { if ($package['package_type'] === 'in_stock') { return __('Items Available Now', 'woocommerce'); } if ($package['package_type'] === 'backorder') { return __('Items on Backorder', 'woocommerce'); } } return $name; }
     
@@ -1143,7 +1266,7 @@ class AUN_Smart_Delivery {
     public function backorder_notice_cart_checkout( $item_data, $cart_item ) {
         if ( isset( $cart_item['data'] )
              && is_a( $cart_item['data'], 'WC_Product' )
-             && $cart_item['data']->is_on_backorder() ) {
+             && $cart_item['data']->is_on_backorder( (int) ( $cart_item['quantity'] ?? 0 ) ) ) {
             $leadtime = $this->resolve_leadtime( $cart_item['data'] );
             $item_data[] = [
                 'key'   => 'Delivery note',
@@ -1152,18 +1275,44 @@ class AUN_Smart_Delivery {
         }
         return $item_data;
     }
-    public function backorder_notice_orders_emails( $item_id, $item, $order, $plain_text ) {
-        // Runs per line item. Only annotate backordered products.
-        // (Previously this checked '_aun_package_type', which lives on the SHIPPING item, not the
-        //  product line item — so the note never appeared. Check the product's backorder status instead.)
+    /** At checkout: note on the order line that it was a backorder, with the lead time quoted then. */
+    public function save_backorder_note_to_line_item( $item, $cart_item_key, $values, $order ) {
         if ( ! is_a( $item, 'WC_Order_Item_Product' ) ) return;
-        $product = $item->get_product();
-        if ( ! $product instanceof WC_Product || ! $product->is_on_backorder() ) return;
-
+        $product = isset( $values['data'] ) ? $values['data'] : null;
+        if ( ! $product instanceof WC_Product ) return;
+        if ( ! $product->is_on_backorder( (int) ( $values['quantity'] ?? 0 ) ) ) {
+            $item->add_meta_data( '_aun_backorder_note', 'none', true );   // checked, and it was in stock
+            return;
+        }
         $leadtime = $this->resolve_leadtime( $product );
-        $message  = $leadtime['imminent']
+        $item->add_meta_data( '_aun_backorder_note', $leadtime['imminent']
             ? 'This is a backorder item — arriving any day now.'
-            : sprintf( 'This is a backorder item. Estimated delivery time is %s.', $leadtime['label'] );
+            : sprintf( 'This is a backorder item. Estimated delivery time is %s.', $leadtime['label'] ), true );
+    }
+
+    public function backorder_notice_orders_emails( $item_id, $item, $order, $plain_text ) {
+        // Runs per line item, on the order pages and in every order e-mail.
+        if ( ! is_a( $item, 'WC_Order_Item_Product' ) ) return;
+        if ( $this->estimate_is_over( $order ) ) return;
+
+        // 20.4.0: what was true when the customer ORDERED. This used to ask the product's
+        // stock status at the moment the e-mail was written: an item bought from stock was
+        // called "a backorder item" in later e-mails once the product sold out, and a real
+        // backorder lost its note the day the stock came in.
+        $saved = (string) $item->get_meta( '_aun_backorder_note' );
+        if ( 'none' === $saved ) return;
+        if ( '' !== $saved ) {
+            $message = $saved;
+        } else {
+            // An order placed before 20.4.0: the old live check, and only while it is still open.
+            if ( ! $order->has_status( [ 'pending', 'on-hold', 'processing' ] ) ) return;
+            $product = $item->get_product();
+            if ( ! $product instanceof WC_Product || ! $product->is_on_backorder() ) return;
+            $leadtime = $this->resolve_leadtime( $product );
+            $message  = $leadtime['imminent']
+                ? 'This is a backorder item — arriving any day now.'
+                : sprintf( 'This is a backorder item. Estimated delivery time is %s.', $leadtime['label'] );
+        }
         if ( $plain_text ) {
             echo "\n" . esc_html( $message );
         } else {
@@ -1196,7 +1345,14 @@ class AUN_Smart_Delivery {
         return [ 'h' => $h, 'm' => $m ];
     }
 
-    private function calculate_estimate_text( $rule ) {
+    /**
+     * @param bool       $for_order True when the text is SAVED on an order (20.4.0). The order's
+     *                              emails and "My account" page repeat it for weeks, so it must
+     *                              name the date: "Today (if you order before 5:00 pm)" was being
+     *                              printed in e-mails sent days after the order was placed.
+     * @param array|null $range     Filled with [ 'from' => Y-m-d, 'to' => Y-m-d ].
+     */
+    private function calculate_estimate_text( $rule, $for_order = false, &$range = null ) {
         if ( empty( $rule ) || ! is_array( $rule )
              || ! isset( $rule['min_days'] ) || ! isset( $rule['max_days'] ) ) {
             return '';
@@ -1267,6 +1423,8 @@ class AUN_Smart_Delivery {
         $start_date = $add_business_days( $delivery_start, $min_days );
         $end_date   = $add_business_days( $start_date, max( 0, $max_days - $min_days ) );
 
+        $range = [ 'from' => $start_date->format( 'Y-m-d' ), 'to' => $end_date->format( 'Y-m-d' ) ];
+
         $locale = $this->current_request_locale();
 
         $cutoff_str = '';
@@ -1282,7 +1440,7 @@ class AUN_Smart_Delivery {
         // date -- so on a Friday, or on any declared holiday, the shop promised
         // same-day delivery on a day it was closed. The weekend/holiday skip above
         // had already moved $start_date forward; nothing read it.
-        if ( $min_days === 0 && $max_days === 0
+        if ( ! $for_order && $min_days === 0 && $max_days === 0
              && $start_date->format( 'Y-m-d' ) === $now->format( 'Y-m-d' ) ) {
             return '<strong>Today</strong>'
                 . ( $cutoff_str ? ' (if you order before ' . esc_html( $cutoff_str ) . ')' : '' );
@@ -1455,7 +1613,18 @@ class AUN_Smart_Delivery {
         $product_id = isset( $_POST['product_id'] ) ? absint( wp_unslash( $_POST['product_id'] ) ) : 0;
         $product    = $product_id ? wc_get_product( $product_id ) : null;
 
-        $zone    = new WC_Shipping_Zone( $zone_id );
+        // WC_Shipping_Zone THROWS for an id that does not exist ("Invalid data store"): an
+        // area deleted in WooCommerce while cached product pages still list it turned the
+        // request into a server error, and the box sat on "Calculating..." for ever.
+        $zone = null;
+        if ( ctype_digit( (string) $zone_id ) ) {
+            try { $zone = new WC_Shipping_Zone( (int) $zone_id ); } catch ( \Exception $e ) { $zone = null; }
+        }
+        if ( ! $zone ) {
+            wp_send_json_success( '<div class="aun-db-pill"><div class="aun-db-cell"><i class="fa-solid fa-truck-fast" aria-hidden="true"></i>'
+                . '<span>No delivery options for this area yet &mdash; we will confirm at checkout.</span></div></div>' );
+        }
+        $zone_id = (string) (int) $zone_id;
         $methods = $zone->get_shipping_methods( true );
         $rules   = $this->get_rules();
         $package = $this->pseudo_package( $product instanceof WC_Product ? $product : null, $zone );
