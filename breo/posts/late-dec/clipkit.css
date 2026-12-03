@@ -1,0 +1,35 @@
+html, body { width: 1080px; height: 1920px; }
+#bg { inset: 0; background: radial-gradient(90% 60% at 50% 45%, #fbf7f1 0%, var(--cream) 55%, var(--sand) 100%); }
+.night #bg { background: radial-gradient(90% 60% at 50% 45%, #2b2522 0%, #1f1c1d 60%, #161517 100%); }
+.night { color: #fff; }
+#logo { left: 465px; top: 110px; }
+#hook { left: 60px; right: 60px; top: 250px; text-align: center; font-family: "Nirmala UI"; font-weight: 700; font-size: 64px; line-height: 1.3; z-index: 6; }
+.seg { position: absolute; inset: 0; display: none; }
+.seg .win { position: absolute; left: 40px; right: 40px; top: 560px; border-radius: 34px; overflow: hidden; background: #fff;
+  box-shadow: 0 30px 70px rgba(90, 60, 30, .18), 0 0 0 1px rgba(0,0,0,.04); }
+.night .seg .win { background: #000; box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.08); }
+.seg .win video { width: 100%; height: 100%; object-fit: cover; }
+.seg .cap { position: absolute; left: 60px; right: 60px; top: 1260px; text-align: center; }
+.kick { font-size: 36px; padding: 8px 28px; color: #fff; background: var(--accent); margin-bottom: 20px; }
+.title { font-size: 76px; font-weight: 700; line-height: 1.2; }
+.sub { font-size: 44px; color: var(--muted); margin-top: 16px; line-height: 1.35; }
+.night .sub { color: #d8cabd; }
+#ribbon { left: 0; right: 0; top: 200px; text-align: center; display: none; z-index: 7; }
+#ribbon span { font-family: "Nirmala UI"; font-weight: 700; font-size: 40px; color: #fff; padding: 12px 34px; border-radius: 999px;
+  background: linear-gradient(90deg, #e8692c, #f39a54); box-shadow: 0 12px 30px rgba(232,105,44,.35); }
+#end { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; z-index: 10;
+  background: radial-gradient(90% 60% at 50% 45%, #fbf7f1 0%, var(--cream) 55%, var(--sand) 100%); }
+.night #end { background: radial-gradient(90% 60% at 50% 45%, #2b2522 0%, #1f1c1d 60%, #161517 100%); }
+#end .inner { display: flex; flex-direction: column; align-items: center; margin-top: 40px; }
+#end img.hero { height: 560px; object-fit: contain; }
+#end .name { font-size: 96px; font-weight: 800; margin-top: 20px; }
+#end .feat { font-family: "Nirmala UI"; font-size: 44px; color: var(--muted); margin-top: 16px; line-height: 1.45; }
+.night #end .feat { color: #d8cabd; }
+#end .pr { font-family: "Nirmala UI"; font-weight: 700; font-size: 84px; margin-top: 24px; display: flex; gap: 30px; align-items: baseline; }
+#end .pr s { font-size: 54px; color: #a8998c; text-decoration-color: var(--accent); text-decoration-thickness: 5px; }
+#end .btn { margin-top: 36px; font-family: "Nirmala UI"; font-size: 56px; font-weight: 700; color: #fff; padding: 22px 70px; border-radius: 999px;
+  background: linear-gradient(135deg, #e8692c, #f39a54); box-shadow: 0 18px 50px rgba(232,105,44,.4); }
+#end .fine { font-family: "Nirmala UI"; font-size: 40px; color: var(--muted); margin-top: 24px; }
+.night #end .fine { color: #cdbfb2; }
+
+.has-ribbon #hook { top: 290px; }

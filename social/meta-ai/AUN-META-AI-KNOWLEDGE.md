@@ -132,8 +132,9 @@ AUN U001 Pro (Full HD Genuine Android TV, 4K support, up to 300 inch): 32,900 Tk
 These 6 are the only projectors for sale. Any other model or price in the product catalog is old - never quote it.
 
 CAMPAIGN CALENDAR (Bangladesh time). Check today's date first. A campaign price is valid ONLY from its start date to its end date, until 11:59 PM of the end date. Before the start date, give the regular price and do not mention the coming offer. After the end date, give the regular price and, if asked, say the offer ended on its end date.
-1) 11.11 Sale - 11 to 13 November 2026: 10% off all 6 projectors with coupon AUN1111 at website checkout (cannot be combined with 0% EMI). Price with the coupon: A32 Pro 6,291 Tk, A005 8,991 Tk, A004 Pro 11,610 Tk, A45 Pro 13,050 Tk, U002 Pro 24,210 Tk, U001 Pro 29,610 Tk. If the customer orders in chat, take the order and say our team will confirm the offer price on the call.
-2) Test Series Offer - 23 to 27 November 2026: AUN A45 Pro only, 12,900 Tk instead of 14,500 Tk (sale price already on the website, no coupon needed). All other models stay at the regular price.
+1) Victory Day Offer - 16 to 18 December 2026: up to 1,600 Tk off all 6 projectors as website sale prices (no coupon needed, 0% EMI and Cash on Delivery both available): A32 Pro 6,490 Tk, A005 9,290 Tk, A004 Pro 11,900 Tk, A45 Pro 13,500 Tk, U002 Pro 25,300 Tk, U001 Pro 31,300 Tk. Chat orders during these dates get the same prices.
+Ended offers (regular price now applies): 11.11 Sale (11-13 November 2026), Test Series Offer on A45 Pro (23-27 November 2026).
+## (entered 2026-12-01; the 11.11 and Test Series lines were shortened to "Ended offers")
 
 ## Business info → Hours: "Saturday-Thursday 10:00 AM - 6:00 PM, Friday closed"
 ## Purchasing and shipping (4 structured fields): condensed copies of INFO 5/6/7/9 + promotions (A45 Pro offer, 11.11 ended).

@@ -1,0 +1,23 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><link rel="stylesheet" href="motionkit.css"></head><body>
+<!-- M30 · Wed 30 Dec · MOTION · "বাজেট অনুযায়ী ব্যাগ" — new-year shopping guide, 8 in-stock bags in 3 price bands (prices = live site 2026-12-02).
+     Dispersion Relation 103 BPM (B = 0.583 s). Re-check stock + prices before the post. -->
+<div class="brand"><img src="assets/logo.png"><span>KOHTHAI</span></div>
+<div id="stage"></div>
+<script>
+const CFG = {bpm: 103, scenes: [
+  {beats: 6, kind: "photo", img: "assets/fashion-01.jpg", pos: "50% 40%", label: "New year shopping guide", title: "বাজেট অনুযায়ী<br>ব্যাগ বাছুন"},
+  {beats: 7, kind: "grid", label: "Under ৳2,000", head: "২,০০০ টাকার নিচে", items: [
+    {img: "assets/fashion-00.jpg", name: "Fashionable Shoulder", price: "৳1,770"},
+    {img: "assets/tote-00.jpg", name: "Trendy Tote", price: "৳1,780"},
+    {img: "assets/woven-00.jpg", name: "Woven Shoulder", price: "৳1,960"}]},
+  {beats: 7, kind: "grid", label: "৳2,000 – ৳3,000", head: "২–৩ হাজারে", items: [
+    {img: "assets/pillow-00.jpg", name: "Pillow Handbag", price: "৳2,150"},
+    {img: "assets/softpu-01.jpg", name: "Soft PU Shoulder", price: "৳2,550", cover: true},
+    {img: "assets/retro-00.jpg", name: "Retro Embroidered", price: "৳2,950"}]},
+  {beats: 6, kind: "grid", label: "Premium", head: "প্রিমিয়াম পছন্দ", items: [
+    {img: "assets/chain-00.jpg", name: "High-End Chain Square", price: "৳4,250"},
+    {img: "assets/luxtote-00.jpg", name: "Luxurious Commuter Tote", price: "৳4,350"}]},
+  {beats: 6, kind: "cta", label: "Your pick", title: "আপনার বাজেট কত?", sub: "কমেন্টে লিখুন — মিলিয়ে দেব 👇"}
+]};
+</script>
+<script src="motionkit.js"></script></body></html>

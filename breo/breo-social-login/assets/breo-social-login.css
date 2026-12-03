@@ -76,3 +76,14 @@
     .breo-sl-buttons{gap:10px;}
     .breo-sl-labelled .breo-sl-btn{max-width:none;}
 }
+
+/* Checkout and cart (block) card: optional, compact, guest checkout stays the main path. */
+.breo-sl-box{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 24px;box-sizing:border-box;margin:0 auto 28px;padding:14px 18px 14px 20px;border:1px solid #e8e2da;border-radius:16px;background:#f7f2eb;font-family:inherit;}
+.breo-sl-box__t{flex:1 1 170px;min-width:0;}
+.breo-sl-box__h{margin:0;font-size:15px;font-weight:600;line-height:1.35;color:#1c1c1c;}
+.breo-sl-box__m{margin:3px 0 0;font-size:13.5px;line-height:1.5;color:#6f6a63;}
+.breo-sl-box .breo-sl{flex:none;margin:0;}
+.breo-sl-compact .breo-sl-buttons{flex-wrap:nowrap;gap:10px;}
+.breo-sl-compact .breo-sl-btn{width:var(--breo-sl-size,44px);height:var(--breo-sl-size,44px);border-radius:50%;}
+.breo-sl-compact .breo-sl-gbtn{border-radius:50%;}
+@media (max-width:480px){.breo-sl-box{padding:12px 14px 12px 16px;gap:10px 14px;}.breo-sl-box__h{font-size:14.5px;}.breo-sl-box__m{font-size:13px;}}

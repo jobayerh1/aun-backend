@@ -14,7 +14,7 @@ Files: `social/posts-2026-10/assets/real/` (website "Real Projection Photos") an
 | U002 Pro | AUN-U002-Projector_200inch-Screen-4.jpg | 200" painting | — |
 | U001 Pro | AUN-U001-Projector_200inch-Screen-1.jpg | 200" girl + dog, person standing for scale | **Nov 20 "200 ইঞ্চি কত বড়"** |
 | U001 Pro | AUN-U001-Projector_200inch-Screen-2.jpg | 200" desert | **Nov 12 offer post** |
-| U001 Pro | AUN-U001-Projector_200inch-Screen-3.jpg | 200" vegetables | — |
+| U001 Pro | AUN-U001-Projector_200inch-Screen-3.jpg | 200" vegetables | **Dec 28 "every detail" (zoomed on screen)** |
 | A45 Pro | AUN-A45-Projector-200-Inch-Demo-1.webp | 200" flamingo | **Dec 9 school holidays** |
 | A45 Pro | AUN-A45-Projector-200-Inch-Demo-2.webp | 200" vegetables | — |
 | A45 Pro | AUN-A45-Projector-200-Inch-Demo-3.webp | 200" off-road car | **Nov 27 A45 offer last day** (note: A45 Pro spec max = 150") |
@@ -36,7 +36,7 @@ Files: `social/posts-2026-10/assets/real/` (website "Real Projection Photos") an
 | A005 | 1000060400.jpg | football close-up | — |
 | A005 | 20251001_005210.jpg | kingfisher on screen | **Nov 15 #MyAUNSetup** |
 | A005 | 1000094436.jpg | Android home screen on wall | **Nov 27 apps built-in** |
-| A004 Pro | 1000015199–15204.jpg (5 near-identical) | family watching, dark room | — (use only ONE ever) |
+| A004 Pro | 1000015199–15204.jpg (5 near-identical) | bedroom at night, TV show on wall (on-screen people incl. a child → faces blurred) | **Dec 22 (1000015199)** — set used, never again |
 | — | skip: office presentation (faces), child in frame, waiting room, promo screenshots | | ✗ |
 
 ## Customer / partner photos (sent to us)
@@ -59,13 +59,13 @@ Low-res phone clips (848×480 / 480×850). Mostly World Cup 2026 screenings — 
 |---|---|---|---|
 | a32-1.mp4 (46 s) | A32 Pro | shop-front street screening, tripod, viewers from behind | **Nov 18 Reel** (0–5, 9–12.5, 15–17, 24–26, 43.5–46) |
 | a004-1.mp4 (21 s) | A004 Pro | room demo, colourful art; 0–10 s = 3rd-party YouTube review + racing game (skip) | **Nov 25 Reel** (11–21) |
-| u002-1.mp4 (33 s) | U002 Pro | classroom, ceiling-mounted: 0–1.2 AUN boot logo, 8.5–28 chemistry animation on the board, 29–33.4 ceiling mount + board; 1.5–8 students (skip) | — ⭐ best unused U002 Pro footage |
+| u002-1.mp4 (33 s) | U002 Pro | classroom, ceiling-mounted: 0–1.2 AUN boot logo, 8.5–28 chemistry animation on the board, 29–33.4 ceiling mount + board; 1.5–8 students (skip) | **Dec 20 Reel** (0–1.2, 8.6–12.3, 13–16.7, 22–24.8, 29.4–33.3) |
 | u002-2.mp4 (28 s) | U002 Pro | village roadside screening at dusk; 11–15 s faces (skip) | — |
 | u002-3.mp4 (7 s) | U002 Pro | coaching centre whiteboard + tablet mirroring; 0–2 s students (skip) | — |
 | u002-flower.mp4 (8 s) | U002 Pro | flower demo, projector in frame (beauty shot) | — |
 | a45-1.mp4 / a45-2.mp4 | A45 Pro | dark-room football screening / bedroom football | **Nov 25 Reel** (a45-1 2–4.6, 6–8.6, 17.5–20.1; a45-2 2.5–5.1, 9–11.6) |
 | a005-2.mp4 (12.5 s) | A005 | home football + projector on floor | **Dec 13 Reel** (0–5.1, 6.35–7.8, 8.5–11.3) |
-| a005-3.mp4 (14 s) | A005 | big outdoor crowd screening (faces) | — careful |
+| a005-3.mp4 (14 s) | A005 | big outdoor screening at night, crowd from behind (3–10.4 s clean) | **Dec 26 Reel** (0–2.9, 3–5.9, 5.8–8.7, 8.6–10.4) |
 | u001-1.mp4 (23 s) | U001 Pro | market screening, big crowd; 6–14 s faces + a child (skip) | **Dec 7 Reel** (0–4.1, 14.55–17.15, 20.95–23.3) |
 | u001-2.mp4 / a005-1.mp4 | U001 Pro / A005 | kids dancing (skip) / Bangla film song (copyright, skip) | ✗ |
 

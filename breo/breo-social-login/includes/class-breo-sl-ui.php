@@ -37,7 +37,11 @@ class BREO_SL_UI {
 			add_action( 'woocommerce_register_form', array( __CLASS__, 'render' ) );
 		}
 		if ( ! empty( $o['at_wc_checkout'] ) ) {
+			// Classic (shortcode) checkout.
 			add_action( 'woocommerce_checkout_before_customer_details', array( __CLASS__, 'render' ) );
+			// Checkout BLOCK, which breo.bd uses: it never fires the classic hooks, so the
+			// buttons go in front of the block (outside the part React redraws).
+			add_filter( 'render_block_woocommerce/checkout', array( __CLASS__, 'block_checkout' ), 10, 2 );
 		}
 		// The cart is the highest-intent page a logged-out shopper can be on: they
 		// have already chosen. 'woocommerce_before_cart' puts the icons above the
@@ -45,6 +49,7 @@ class BREO_SL_UI {
 		// its own for anyone already signed in, so an empty hook costs nothing.
 		if ( ! empty( $o['at_wc_cart'] ) ) {
 			add_action( 'woocommerce_before_cart', array( __CLASS__, 'render' ) );
+			add_filter( 'render_block_woocommerce/cart', array( __CLASS__, 'block_cart' ), 10, 2 );
 		}
 		if ( ! empty( $o['at_wp_login'] ) ) {
 			add_action( 'login_form', array( __CLASS__, 'render' ) );
@@ -87,17 +92,84 @@ class BREO_SL_UI {
 
 	/** Never renders for someone who is already signed in. */
 	public static function render() {
+		echo self::markup(); // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts
+	}
+
+	/** Pages already given buttons by a block filter, so one page never gets two sets. */
+	private static $block_done = array();
+
+	/**
+	 * Checkout block (breo.bd's checkout). A short, plainly optional card in front of
+	 * the checkout: guest checkout stays the obvious path.
+	 */
+	public static function block_checkout( $html, $block = array() ) {
+		if ( function_exists( 'is_wc_endpoint_url' ) && ( is_wc_endpoint_url( 'order-received' ) || is_wc_endpoint_url( 'order-pay' ) ) ) {
+			return $html;
+		}
+		return self::block_card( 'checkout', $html,
+			__( 'Sign in for a faster checkout', 'breo-social-login' ),
+			__( 'We fill in your name and email. Or carry on as a guest below.', 'breo-social-login' ) );
+	}
+
+	/** Cart block: only once there is something in the cart. */
+	public static function block_cart( $html, $block = array() ) {
+		if ( ! function_exists( 'WC' ) || ! WC()->cart || WC()->cart->is_empty() ) {
+			return $html;
+		}
+		return self::block_card( 'cart', $html,
+			__( 'Sign in for a faster checkout', 'breo-social-login' ),
+			__( 'Your cart stays as it is, and we fill in your name and email.', 'breo-social-login' ) );
+	}
+
+	/**
+	 * The card goes IN FRONT of the block's wrapper, never inside it: WooCommerce's
+	 * script replaces everything inside the wrapper when it draws the checkout, which
+	 * would wipe anything added there. It takes the block's own width class
+	 * (alignwide / alignfull), so it lines up with the checkout under it.
+	 */
+	private static function block_card( $where, $html, $heading, $message ) {
+		if ( is_admin() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || isset( self::$block_done[ $where ] ) ) {
+			return $html;
+		}
+		$buttons = self::markup( array( 'compact' => true, 'title' => '' ) );
+		if ( $buttons === '' ) {
+			return $html;
+		}
+		self::$block_done[ $where ] = true;
+
+		$align = '';
+		if ( preg_match( '/^\s*<div\b[^>]*\bclass="[^"]*\b(alignwide|alignfull)\b/', $html, $m ) ) {
+			$align = ' ' . $m[1];
+		}
+		return '<div class="breo-sl-box breo-sl-box--' . esc_attr( $where ) . esc_attr( $align ) . '">'
+			. '<div class="breo-sl-box__t"><p class="breo-sl-box__h">' . esc_html( $heading ) . '</p>'
+			. '<p class="breo-sl-box__m">' . esc_html( $message ) . '</p></div>'
+			. $buttons
+			. '</div>' . $html;
+	}
+
+	/**
+	 * The buttons, as HTML. '' for a signed-in visitor or when no provider is set up.
+	 *
+	 * $args: 'compact' => true draws round brand icons only (Google draws its icon
+	 *        button) for tight spots like the top of checkout; 'title' overrides the
+	 *        "Or continue with" caption ('' = none).
+	 */
+	public static function markup( $args = array() ) {
 		if ( is_user_logged_in() ) {
-			return;
+			return '';
 		}
 		$providers = BREO_SL_Options::active_providers();
 		if ( ! $providers ) {
-			return;
+			return '';
 		}
+		$args = is_array( $args ) ? $args : array();
 
-		$o     = BREO_SL_Options::all();
-		$label = ! empty( $o['show_label'] );
-		$here  = self::current_url();
+		$o       = BREO_SL_Options::all();
+		$compact = ! empty( $args['compact'] );
+		$label   = ! $compact && ! empty( $o['show_label'] );
+		$title   = array_key_exists( 'title', $args ) ? (string) $args['title'] : (string) $o['title'];
+		$here    = self::current_url();
 
 		/*
 		 * Facebook's wording mirrors whatever phrasing Google is set to, so the two
@@ -121,33 +193,32 @@ class BREO_SL_UI {
 			'facebook' => array( 'Facebook', sprintf( $pattern, 'Facebook' ) ),
 		);
 
-		echo '<div class="breo-sl breo-sl-align-' . esc_attr( $o['align'] ) . ( $label ? ' breo-sl-labelled' : '' ) . '">';
+		$h = '<div class="breo-sl breo-sl-align-' . esc_attr( $o['align'] ) . ( $label ? ' breo-sl-labelled' : '' ) . ( $compact ? ' breo-sl-compact' : '' ) . '">';
 
-		if ( trim( (string) $o['title'] ) !== '' ) {
-			echo '<div class="breo-sl-title"><span>' . esc_html( $o['title'] ) . '</span></div>';
+		if ( trim( $title ) !== '' ) {
+			$h .= '<div class="breo-sl-title"><span>' . esc_html( $title ) . '</span></div>';
 		}
 
-		echo '<div class="breo-sl-buttons">';
+		$h .= '<div class="breo-sl-buttons">';
 		foreach ( $providers as $p ) {
-			$name = $brands[ $p ][0];
 			$text = $brands[ $p ][1];
-			printf(
-				'<a class="breo-sl-btn breo-sl-%1$s" href="%2$s" rel="nofollow noopener" aria-label="%3$s" title="%3$s">%4$s%5$s</a>',
+			$h .= sprintf(
+				'<a class="breo-sl-btn breo-sl-%1$s" href="%2$s" rel="nofollow noopener" aria-label="%3$s" title="%3$s"%6$s>%4$s%5$s</a>',
 				esc_attr( $p ),
 				esc_url( BREO_SL_OAuth::start_url( $p, $here ) ),
 				esc_attr( $text ),
 				self::icon( $p ),
-				$label ? '<span class="breo-sl-btn-text">' . esc_html( $text ) . '</span>' : ''
+				$label ? '<span class="breo-sl-btn-text">' . esc_html( $text ) . '</span>' : '',
+				// Tells the script to ask Google for its round icon button here.
+				$compact ? ' data-breo-compact="1"' : ''
 			);
 		}
-		echo '</div></div>';
+		return $h . '</div></div>';
 	}
 
 	/** Shortcode form, e.g. [breo_social_login] on a custom page. */
 	public static function shortcode() {
-		ob_start();
-		self::render();
-		return ob_get_clean();
+		return self::markup();
 	}
 
 	/** Inline brand marks (no external requests, no icon font dependency). */

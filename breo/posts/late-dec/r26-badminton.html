@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><title>Breo No.7 winter badminton</title>
+<link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="clipkit.css">
+<style>
+  #hook { font-size: 66px; }
+  #shuttle { position: absolute; font-size: 150px; z-index: 8; left: 0; top: 0; opacity: 0; filter: drop-shadow(0 10px 20px rgba(0,0,0,.5)); }
+  #lights { position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(40% 18% at 20% 8%, rgba(255,226,170,.16), rgba(255,226,170,0)), radial-gradient(40% 18% at 80% 8%, rgba(255,226,170,.16), rgba(255,226,170,0)); }
+</style></head>
+<body class="night">
+<div class="abs" id="bg"></div><div id="lights"></div><img class="abs logo white" id="logo" src="assets/breo-logo.svg">
+<div class="abs" id="hook"></div><div class="abs" id="ribbon"></div>
+<div class="abs" id="stage" style="inset:0"></div><div id="end"></div><div id="shuttle">🏸</div>
+<script src="kit.js"></script>
+<script>
+const W = { h: 860, zoom: [1, 1] };
+const CFG = {
+  bpm: 180,                                      // "Hep Cats" — Kevin MacLeod
+  hook: 'শীতের রাত মানেই ব্যাডমিন্টন',
+  segs: [
+    { src: 'clips/no7-a.mp4', in: 0, beats: 10, ...W, kick: 'পরদিন সকালে', title: 'কাঁধে-পায়ে টান টান 😅', sub: 'কালকের স্ম্যাশগুলো মনে পড়ছে?' },
+    { src: 'clips/no7-b.mp4', in: 0, beats: 10, ...W, kick: 'Breo No.7', title: '৫ সেকেন্ডেই ৪৫°C', sub: 'গরম হেডের হিটেড ম্যাসাজ গান' },
+    { src: 'clips/no7-c.mp4', in: 0, beats: 10, ...W, kick: 'খেলার পরে ১০ মিনিট', title: 'মিনিটে ২,৮০০ স্ট্রোক', sub: '৩টা হেড · মাত্র ৪০৫ গ্রাম, র‍্যাকেট ব্যাগেই ধরে যায়' },
+  ],
+  end: { beats: 18, html: `<img class="hero cut" data-in="0" src="assets/cut-no7.png" style="height:460px">
+    <div class="name bn" data-in="1" style="font-size:80px">পরের ম্যাচের জন্য রেডি 🏸</div>
+    <div class="feat" data-in="2">Breo No.7 · হিটেড ম্যাসাজ গান</div>
+    <div class="pr" data-in="3">৳৫,৯৫০</div>
+    <div class="btn" data-in="4">অর্ডার করুন · breo.bd</div>
+    <div class="fine" data-in="5">WhatsApp 01993-333497 · ক্যাশ অন ডেলিভারি</div>` },
+};
+</script>
+<script src="clipkit.js"></script>
+<script>
+// the shuttlecock rallies across the hook twice over the first segment (one hit every 4 beats)
+const base = window.__render, HIT = 4 * 60 / CFG.bpm;
+window.__render = async t => {
+  await base(t);
+  const s = $('shuttle'), k = Math.floor(t / HIT), p = (t % HIT) / HIT;
+  if (t > .05 && k < 2) {
+    const dir = k % 2 ? -1 : 1, x = dir > 0 ? -120 + 1320 * p : 1200 - 1320 * p, y = 760 - 330 * Math.sin(Math.PI * p);
+    s.style.opacity = 1; s.style.left = x + 'px'; s.style.top = y + 'px';
+    s.style.transform = `rotate(${dir * (-60 + 120 * p)}deg) scaleX(${dir})`;
+  } else s.style.opacity = 0;
+};
+</script>
+</body></html>

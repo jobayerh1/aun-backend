@@ -29,6 +29,53 @@ Current versions: **app 2.6.0+142**, **plugin 1.116.1 (DB v24; 1.116.0 live)**, 
 📋 **Play Store: see `PLAY-STORE-READINESS.md`** — the full pre-flight list, with the Data safety
 answers already worked out and an ordered plan for what to do while D-U-N-S is pending.
 
+## 2026-11-30 — app 2.7.2+146 · app-api 1.117.3: the ERP's "Repair not done" + a declined newer quotation
+
+Owner updated the repair system (ERP 6229225/b47af27 + Repair Tracker 2.7.0, 29 Nov, another session):
+- ERP `forApi`: state **`cancelled`** = an approved repair ended by "Repair not done", with
+  `not_done {at, reason parts|unrepairable|customer|other, note, keep}`; an APPROVED quotation can carry
+  **`declined_newer {no, total, decided_at}`** (the customer declined a newer one, the earlier deal stands);
+  payState reason `not_done`, refund_due = paid - kept.
+- Tracker 2.7.0: shows both on the page; hourly `pay_sync()` completes paid orders when the job sheet is
+  complete / flags "Refund Tk X due" / holds "Check: repaired?"; admin notice + column. No app impact.
+App changes (before them the app HID a "Repair not done" quotation: shape() dropped unknown states):
+- app-api 1.117.3 `AUN_App_Repair_Quotes::shape()`: accepts `cancelled`; sends `not_done {reason, note
+  (only for "other", the website's rule), at}` (never `keep`) and `declined_newer` (approved only);
+  `pay_for()` uses the tracker's figures for cancelled too (reason `not_done`); list `quote_state` knows it.
+- App 2.7.2: `RepairNotDone` / `RepairDeclinedNewer`; card face "Repair not done" (chip, why in the
+  website's words + "Our team will contact you…", lines folded, payments + "We will refund"); approved
+  card shows "You declined the newer quotation #2 (৳6,500) on …, so your earlier approval below still
+  stands." 7 rq* strings EN/BN from the website.
+Tests: backend 66 (6 new), tracker suites 63/30/53/28 on 2.7.0, app 616 + analyze clean.
+Previews: `repair-quote-app-previews/16-20` + `new-states-not-done-declined-newer.png`. APK NOT built.
+
+## 2026-11-28 — app 2.7.1+145 · app-api 1.117.2 · Repair Tracker 2.6.1: owner's live test + audit
+
+Owner tested 2.7.0 (built 2026-11-24, APK in build/) on a DARK-mode phone: the waiting quotation card
+was a fixed pale yellow under the theme's near-white text (contrast 1.25:1). Fixes:
+- `repair_quote_card.dart`: every colour is a light/dark pair (`_RqColors`); Approve = green with
+  white words set explicitly (dark theme's button text is dark). Test measures WCAG contrast in
+  both themes (fails on 2.7.0). A line priced 0 ("Service Charge - Free") reads "Free".
+- Repair screen: a walk-in opened from a notification builds its header from the job sheet (was the
+  job number as the projector name); "Purchase date" label → "Received on" (job sheet) / "Requested
+  on" (app request); spare-parts detail had the same wrong label → "Requested on"; the payment page
+  shows the amount the SERVER put on the order.
+- app-api 1.117.2: `AUN_App_Repair_Quotes::own_address()` — before any payment the address prefill is
+  the job sheet's contact; when that contact's number is not the customer's (Walk-In / another
+  number, reachable since 1.117.1) the form starts from the customer's own name + number.
+- Tracker 2.6.1: every Pay stamps `_slb_rt_touched`; the hourly clean-up skips an order stamped in
+  the last 2 h (a REUSED old order could be deleted mid-payment → money with no order). Test fails
+  on 2.6.0.
+Checked safe: a removed (released) projector no longer counts as owned (devices row deleted;
+registration status 'released').
+Tests: app 611 + analyze clean; backend 60 (app quotes) + tracker 63/30/53 + regressions.
+Previews: `repair-quote-app-previews/` 12-15 (dark) + compare-parts-vs-repair.png.
+- 2026-11-29 (owner): the waiting repair quotation now LOOKS LIKE the spare-parts quote card: theme
+  `primaryContainer` @ .5 tint, title in primary, Decline | Approve side by side with the theme's own
+  button colours (short labels quoteDecline/quoteApprove), and the parts deadline words (quoteDaysLeft ·
+  quoteReplyBy, amber + timer only on the last day). Was: amber tint + green full-width button.
+  `final-compare-parts-vs-repair.png`. App 612 tests, analyze clean.
+
 ## 2026-11-24 — app-api 1.117.1: ONE ownership rule for ERP job sheets
 
 Owner asked why the app is so strict. Spare parts use one rule everywhere (the request's number =

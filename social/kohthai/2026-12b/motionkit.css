@@ -1,0 +1,47 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Noto+Serif+Bengali:wght@600;800&family=Hind+Siliguri:wght@500;600&family=Jost:wght@400;500&display=swap');
+:root{--choc:#4a2f17;--brown:#654321;--tan:#a08565;--gold:#c79a3e;--cream:#faf6f0;--sand:#efe6da}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--cream)}
+#stage{position:absolute;inset:0}
+.scene{position:absolute;inset:0;opacity:0;background:var(--cream)}
+.brand{position:absolute;left:60px;top:80px;z-index:9;display:flex;align-items:center;gap:14px;background:rgba(250,246,240,.94);padding:10px 30px 10px 12px;border-radius:60px}
+.brand img{width:72px;height:72px}.brand span{font:500 28px 'Jost';letter-spacing:.42em;color:var(--brown)}
+.lbl{font:500 30px 'Jost';letter-spacing:.32em;text-transform:uppercase;color:var(--tan)}
+.t{font:800 92px/1.18 'Noto Serif Bengali';color:var(--choc)}
+.s{font:600 44px/1.45 'Hind Siliguri';color:var(--brown);margin-top:20px}
+.chips{display:flex;gap:14px;margin-top:26px;flex-wrap:wrap}
+.chip{display:flex;align-items:center;gap:12px;padding:12px 28px 12px 14px;border-radius:50px;background:#fff;font:500 32px 'Jost';color:var(--brown);box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.chip i{width:38px;height:38px;border-radius:50%;border:1px solid rgba(0,0,0,.15)}
+/* photo scene */
+.k-photo .ph{position:absolute;left:0;right:0;top:0;height:1320px;overflow:hidden}
+.k-photo .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.k-photo .cap{position:absolute;left:70px;right:70px;top:1380px}
+.k-photo .lbl{margin-bottom:18px}
+.num{position:absolute;right:60px;top:80px;z-index:9;width:110px;height:110px;border-radius:50%;background:var(--brown);color:#fff;font:800 60px/110px 'Noto Serif Bengali';text-align:center}
+/* grid scene */
+.grid-wrap{position:absolute;inset:0}
+.ghead{position:absolute;left:70px;right:70px;top:400px}
+.ghead .t{font-size:84px}
+.grid{position:absolute;left:60px;right:60px;top:720px;display:grid;gap:30px}
+.grid.n2{grid-template-columns:1fr 1fr}
+.grid.n3{grid-template-columns:1fr 1fr 1fr}
+.card{background:#fff;border-radius:30px;padding:0 0 26px;box-shadow:0 20px 50px -24px rgba(60,40,20,.4);text-align:center;opacity:0;overflow:hidden}
+.cimg{height:580px;display:flex;align-items:center;justify-content:center}
+.grid.n2 .cimg{height:700px}
+.cimg img{max-width:88%;max-height:88%;object-fit:contain;mix-blend-mode:multiply}
+.cname{font:600 32px/1.25 'Hind Siliguri';color:var(--brown);padding:20px 18px 0;min-height:104px}
+.cprice{font:600 58px 'Cormorant Garamond';color:var(--choc);margin-top:6px}
+/* cta scene */
+.k-cta{background:var(--sand)}
+.disc{position:absolute;left:190px;width:700px;top:260px;height:700px;border-radius:50%;background:#fff;overflow:hidden;box-shadow:0 30px 60px -26px rgba(60,40,20,.45)}
+.disc img{width:100%;height:100%;object-fit:contain;padding:70px;mix-blend-mode:multiply}
+.ctawrap{position:absolute;left:60px;right:60px;top:1020px;text-align:center}
+.k-cta .t{font-size:88px}
+.price{font:600 84px 'Cormorant Garamond';color:var(--brown);margin-top:22px}
+.url{display:inline-block;margin-top:34px;padding:26px 60px;border-radius:60px;background:var(--brown);color:#fff;font:500 36px 'Jost';letter-spacing:.22em}
+.note{font:500 38px 'Hind Siliguri';color:var(--brown);margin-top:30px}
+.grid.n4{grid-template-columns:1fr 1fr;top:600px;left:90px;right:90px;gap:28px}
+.grid.n4 .cimg{height:470px}
+.grid.n4 .cname{min-height:0;padding-top:14px}
+.grid.n4 .cprice{font-size:44px;margin-top:0}
+.cimg.cover img{max-width:none;max-height:none;width:100%;height:100%;object-fit:cover;mix-blend-mode:normal}

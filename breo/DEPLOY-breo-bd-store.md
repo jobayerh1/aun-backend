@@ -1,5 +1,19 @@
 # Breo BD Store 2.2: install on breo.bd
 
+## Updating to 2.19.0 (shorter checkout, 2026-11-25)
+1. Plugins → Add New → Upload → `breo-bd-store.zip` → **Replace current with uploaded**.
+2. WP Rocket → **Clear and preload cache**.
+3. Check: open any product → **Buy now**. The checkout should show **"Email address (optional)"**, no Country box, and a **"Prefer to order by chat?"** box with WhatsApp + Messenger right above **Place Order**.
+4. Place **one real test order** without an email (your own phone number, Cash on Delivery), then cancel it in WooCommerce → Orders. This proves the whole order flow and the Meta "Purchase" event work end to end.
+
+What 2.19.0 changes (all switchable in Tools → Breo BD Setup → **Checkout**):
+- **Email optional.** Customers can order with name, phone and address only. Such orders are saved with no email: no customer emails are sent for them (your SMS still are), and the shop's own "new order" email still reaches you. If someone types an email, it is used as before; a badly typed email is still refused.
+- **Country hidden** (only while WooCommerce sells to Bangladesh alone). Bangladesh is still filled in automatically.
+- **"Prefer to order by chat?"** above Place Order. The WhatsApp message already lists what is in the cart; Messenger chats arrive tagged "checkout".
+- **Chat taps are counted.** Every tap on a WhatsApp or Messenger button anywhere on the site is sent to the Meta pixel as **Contact** (and to Google Analytics as `contact_click`), so Ads Manager can show how many chats the ads bring.
+- **District list says "Chapai Nawabganj"** instead of WooCommerce's "Nawabganj" (built in, no child-theme code needed; the saved district code stays BD-45).
+- First name, last name, address, city, district and phone stay required (unchanged).
+
 ## Updating from 2.1 to 2.2
 1. Plugins → Add New → Upload → `breo-bd-store.zip` → **Replace current with uploaded**.
 2. Tools → Breo BD Setup → Step 1 → **Facebook Messenger**: your Facebook Page username → **Save settings**.

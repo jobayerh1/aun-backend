@@ -419,6 +419,18 @@ html.breo-nav-open, html.breo-nav-open body { overflow: hidden; }
 .breo-chat--ms { color: #0859d6; background: #eff5ff; border-color: #cadcfc; }
 .breo-chat--ms:hover { color: #fff; background: #0866ff; border-color: #0866ff; }
 .breo-chat:focus-visible { outline: 2px solid var(--b-ink); outline-offset: 2px; }
+/* Checkout: "Prefer to order by chat?" above Place Order (moved there by breo.js) */
+.breo-co-chat { display: grid; gap: .35rem; margin: 0 0 1.5rem; padding: 1rem 1.1rem 1.1rem; border: 1px solid var(--b-line); border-radius: 14px; background: var(--b-cream); font-family: var(--b-font); }
+.breo-co-chat[hidden] { display: none; }
+.breo-co-chat p { margin: 0; }
+.breo-co-chat__h { font-size: 1rem; font-weight: 600; color: var(--b-ink); }
+.breo-co-chat__m { font-size: .9rem; line-height: 1.5; color: var(--b-muted); }
+.breo-co-chat__btns { display: flex; flex-wrap: wrap; gap: .5rem .6rem; margin-top: .4rem; }
+.breo-co-chat .breo-chat { background-clip: padding-box; }
+.breo-co-chat .breo-chat--wa { background: #fff; }
+.breo-co-chat .breo-chat--ms { background: #fff; }
+.breo-co-chat .breo-chat--wa:hover { background: #0f7a3d; }
+.breo-co-chat .breo-chat--ms:hover { background: #0866ff; }
 .breo-buy__trust { list-style: none; margin: 0; padding: 1.2rem 0 0; border-top: 1px solid var(--b-line); display: grid; grid-template-columns: 1fr 1fr; gap: .8rem 1.2rem; font-size: .9rem; }
 .breo-buy__trust li { display: flex; gap: .6rem; align-items: center; }
 .breo-buy__trust .breo-ico { color: var(--accent); }

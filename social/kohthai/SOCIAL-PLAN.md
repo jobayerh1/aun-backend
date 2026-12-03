@@ -110,7 +110,7 @@ right, copyright check passed on all 5 reels, boosts declined. FB's date picker 
 | Date (2026) | Time | Format | Content | Files | Status |
 |---|---|---|---|---|---|
 | Wed Dec 2 | 9:00 PM | **VIDEO** edit (YT LzHZwWzDOgA) 16.6 s | Fashionable PU Leather Shoulder — "অফিস থেকে আড্ডা — এক ব্যাগেই": half-leather/half-chain 62 cm strap, gold bar clasp, what fits; White on screen, White · Black, ৳1,770 | `out/v02-reel-fashionable.mp4` | ✅ SCHEDULED |
-| Fri Dec 4 | 9:00 PM | **PHOTO** | Round Pleated Dinner Clutch — "শীতের দাওয়াতে, শাড়ির সাথে": 4-colour group shot + inside circle; Silver · Black · Purple · Gold (Gold 1 left → "স্টক সীমিত"), ৳2,290 | `out/c4.jpg` | ✅ SCHEDULED |
+| Fri Dec 4 | 9:00 PM | **PHOTO** | ~~Round Pleated clutch (c4)~~ → **REPLACED 2026-12-02**: Pleated GOLD sold out and gold is the front bag in every pleated photo. Now Velvet Rhinestone Evening Clutch — "শীতের দাওয়াতে, শাড়ির সাথে": velvet-01 (black front, red behind) + velvet-05 inside; Black · Red (Red স্টক সীমিত), ৳1,950. Old FB+IG rows moved to Drafts (one "Failed to publish" placeholder row remains — ignore) | `out/c4v.jpg` | ✅ RE-SCHEDULED + verified 2026-12-02 |
 | Sun Dec 6 | 9:00 PM | **MOTION** Reel 19.2 s | High-End Chain Square — "ক্লাসিক কালো — সব দাওয়াতে মানায়": camel-coat model, quilting, chain + magnetic flap, inside, 26×17×11, ৳4,250 স্টক সীমিত (2 left) | `out/m06-reel-chain.mp4` | ✅ SCHEDULED |
 | Tue Dec 8 | 9:00 PM | **VIDEO** edit (YT SUYsyo_qkRs) 18.5 s | Trendy Tote — "শীতের কোটের সাথে নরম হোবো টোট": brown on a winter coat, 350 g, gold buckle strap, black worn; framed 'wide' card (clip is only 636×360) | `out/v08-reel-tote.mp4` | ✅ SCHEDULED |
 | **Wed Dec 9** | **10:30 AM** | **PHOTO** (day greeting, no selling) | Begum Rokeya Day — notebook-paper card, open book, "নারী জাগরণের অগ্রদূত · ১৮৮০–১৯৩২", girls' school + ‘সুলতানার স্বপ্ন’ | `out/r9.jpg` | ✅ SCHEDULED |
@@ -118,9 +118,28 @@ right, copyright check passed on all 5 reels, boosts declined. FB's date picker 
 | Sun Dec 13 | 9:00 PM | **VIDEO** edit (YT gWdqc5jpCds) 17 s + review r12 | Stylish Crossbody — "ছোট্ট পার্টি ব্যাগ": model, ruched handle, 120 cm strap, what fits + Muna's real photo (white bag with abaya) "Mashallah cute party bag 🙂"; White · Black, ৳1,580 | `out/v13-reel-stylish.mp4` | ✅ SCHEDULED |
 | **Wed Dec 16** | **10:30 AM** | **PHOTO** (day greeting, no selling) | Victory Day — green with the red disc, "মহান বিজয় দিবস · বিজয়ের ৫৫ বছর", tribute to the martyrs | `out/v16.jpg` | ✅ SCHEDULED |
 Skipped on purpose: Elegant Handbag video GXbUPPvcdto (whole clip is plain BEIGE = sold out) and Retro video tUnExtJfYdQ
-(mostly a BLACK bag we don't sell). **Next batch from Fri 18 Dec** (FB window opens ~4 weeks ahead → book from ~20 Nov onward;
-ideas: winter-wedding clutch (Velvet), Pillow coffee, Woven, New Year 1 Jan, "year in review" with real customer photos r03/r04/r13).
-Re-check stock the day before each Dec post; captions only if a colour sells out (Chain Square has 2 left, Pleated Gold 1).
+(mostly a BLACK bag we don't sell). Re-check stock the day before each Dec post; captions only if a colour sells out.
+
+**Batch 6 — 18–31 Dec (theme: winter office & coats · new-year shopping · goodbye 2026). Rotation M V P M V P M + P.**
+Made + ✅ ALL 8 SCHEDULED FB+IG 2026-12-02 in `2026-12b/` (captions `2026-12b/captions.md`, music credits
+`2026-12b/music/LICENSE-CREDITS.md`, renderer `build_reels.py`, NEW reusable motion engine `motionkit.js/.css` — photo / grid /
+cta scenes cut on beats). After-check: exactly 2 rows (FB+IG) per date 2–31 Dec, copyright check passed on all 5 reels (V20 first
+said "may have found copyrighted content", then cleared), boosts declined. ⛔ No Christmas tie-in on 24–26 Dec (plain product posts).
+⚠️ Meta's limit is **29 days from NOW**: on 2 Dec at ~2:50 PM, 31 Dec 9 PM was refused → the 31 Dec card went at 10:30 AM.
+| Date (2026) | Time | Format | Content | Files | Status |
+|---|---|---|---|---|---|
+| Fri Dec 18 | 9:00 PM | **MOTION** Reel 22.7 s | Chic Metal Lock Pillow — "ছোট্ট পিলো ব্যাগ, বড় স্টাইল": T-lock (cropped from supplier collage), inside, 4-colour grid "আপনার রঙ কোনটা?" (comment number), 26×16×9, ৳2,150 | `out/m18-reel-pillow.mp4` | ✅ SCHEDULED |
+| Sun Dec 20 | 9:00 PM | **VIDEO** edit (YT raP_1SAtY2Y) 22 s | Luxurious Commuter Tote — "অফিসের সারাদিনের সঙ্গী": worn, gold turn lock, what fits, detachable strap; black, ৳4,350 | `out/v20-reel-luxtote.mp4` | ✅ SCHEDULED |
+| Tue Dec 22 | 9:00 PM | **PHOTO** | Retro Embroidered Crossbody — "সূচিকাজের ছোঁয়া, শীতের সাজে": Sea Blue (retro-01) + embroidery close-up circle; Sea Blue · Khaki (Khaki 1 left), ৳2,950 | `out/r22.jpg` | ✅ SCHEDULED |
+| Thu Dec 24 | 9:00 PM | **MOTION** Reel 23 s | Elegant PU Handbag — "শীতের কোটে ক্লাসিক হ্যান্ডব্যাগ": red-coat model, what fits, pockets, zip, on model; Black · Flower Style Beige chips (beige print NOT shown — reads like a designer monogram), ৳2,050 | `out/m24-reel-handbag.mp4` | ✅ SCHEDULED |
+| Sat Dec 26 | 9:00 PM | **VIDEO** edit (YT v6hNGg9Ibks) 23 s + review r03 | Soft PU Shoulder — "নরম, হালকা — রোজকার সঙ্গী": black + red worn, front zip pocket, strap, compartments + Mukti's real photo “সুন্দর”; Black · Khaki · Red, ৳2,550 | `out/v26-reel-softpu.mp4` | ✅ SCHEDULED |
+| Mon Dec 28 | 9:00 PM | **PHOTO** (engagement) | Woven — "এক ডিজাইন, তিন রঙ — কোনটা নেবেন?" numbered 1-2-3 (woven-03/-01/-08), ৳1,960 | `out/w28.jpg` | ✅ SCHEDULED |
+| Wed Dec 30 | 9:00 PM | **MOTION** Reel 18.6 s | "বাজেট অনুযায়ী ব্যাগ" new-year shopping guide — under ৳2,000 (Fashionable, Trendy Tote, Woven) · ৳2–3k (Pillow, Soft PU, Retro) · premium (Chain Square, Luxurious Tote); "আপনার বাজেট কত?" | `out/m30-reel-budget.mp4` | ✅ SCHEDULED |
+| **Thu Dec 31** | **10:30 AM** | **PHOTO** (greeting, no selling) | "Goodbye 2026 · 2027 Welcome — পুরো বছর পাশে থাকার জন্য ধন্যবাদ" | `out/y31.jpg` | ✅ SCHEDULED |
+**December is fully booked (2–31 Dec). Next batch from Sat 2 Jan 2027** (book from ~4 Dec onward because of the 29-day limit).
+Re-check before posting: Chain Square (2 left) on Dec 30 guide, Pillow (2 each), Retro Khaki (1), Velvet Red (1), Stylish White (2).
+Unused footage left: none in good stock (Versatile = low stock). Ideas for Jan: winter sale only if the owner wants an offer,
+Woven/Trendy-tote customer photos r04/r13/r15, "what's in my bag" with real photos, Shab-e-Barat/Ramadan prep (Ramadan ≈ mid-Feb 2027).
 
 **11.11 offer (owner OK 2026-10-21):** 10% off ALL bags, coupon **KOHTHAI1111**, valid 11–13 Nov. Owner creates the
 coupon in WooCommerce (Percentage 10, no product limits, expiry date 14 Nov = expires 00:00 on the 14th; publish it on
@@ -218,6 +237,14 @@ Also seen: IG bio says "1–2 Day Delivery" but the Shipping Policy says 1–3 b
 | YT clip SUYsyo_qkRs (Trendy Tote) | Dec 8 video edit |
 | woven-02, woven-07, softpu-02 | Dec 11 colour guide |
 | YT clip gWdqc5jpCds (Stylish, white) + review r12 (Muna) | Dec 13 video edit |
+| velvet-01, velvet-05 (⛔ velvet-06 has a wine glass) | Dec 4 still (replacement) |
+| pillow-01, pillow-09 (T-lock crop), pillow-11, pillow-00/-04/-02/-03 | Dec 18 pillow Reel |
+| YT clip raP_1SAtY2Y (Luxurious tote) | Dec 20 video edit |
+| retro-01 (+ embroidery crop) | Dec 22 still |
+| handbag-12, -08, -09, -05, -01, -00 (⛔ handbag-13 flower coffee sold out; handbag-14 monogram-looking print) | Dec 24 handbag Reel |
+| YT clip v6hNGg9Ibks (Soft PU) + review r03 (Mukti) | Dec 26 video edit |
+| woven-03, woven-01, woven-08 | Dec 28 still |
+| fashion-01/-00, tote-00, woven-00, pillow-00, softpu-01, retro-00, chain-00, luxtote-00 (cut-outs) | Dec 30 budget Reel |
 
 ## Customer review photo registry — SCARCE, one per post, never reuse
 Found 2026-10-18 on product pages (CusRev). Files in `social/kohthai/assets-reviews/`.
@@ -229,7 +256,7 @@ don't quote that text.
 |---|---|---|---|---|
 | r00-1175 | Elegant PU Handbag, Black | Safia alam ★5 "It's really good product" | ✅ | **Oct 27 still** |
 | r01/r02-1175 | Elegant PU Handbag, Flower Coffee | Safia alam | ⛔ colour sold out | — |
-| r03-1569 | Soft PU Shoulder (dark) | Mukti ★5 "সুন্দর" | ✅ (hands only) | — |
+| r03-1569 | Soft PU Shoulder (black) with green abaya | Mukti ★5 "সুন্দর" | ✅ (hands only) | **Dec 26 Soft PU video** |
 | r04-1625 | Woven, Black | Shanta Islam ★5 "arrived quickly" | ✅ | — (Woven used Oct 21) |
 | r05-1625 | Woven, Brown/Beige on person | Shanta Islam ★5 "i got the bag, it's beautiful and arrived quickly." | ✅ face cropped | **Nov 26 Woven video** |
 | r06-1679 | Pillow handbag, Red | Mousumi mou ★5 "looks exactly like the picture" | ✅ | **Nov 3 still** |

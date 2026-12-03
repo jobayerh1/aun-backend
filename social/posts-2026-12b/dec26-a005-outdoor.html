@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><title>Dec 26 A005 outdoor</title><link rel="stylesheet" href="aunkit.css">
+<style>.hook { top: 300px !important; } #credit { top: 172px; } .title { font-size: 70px; }</style></head>
+<body>
+<div class="abs" id="bg"></div>
+<div id="stage"></div>
+<div id="end"></div>
+<div class="abs" id="ribbon"></div>
+<img class="abs" id="logo" src="assets/aun-logo-white.png">
+<div class="abs" id="credit">আসল ভিডিও · AUN A005</div>
+<script>
+// Move Forward (Kevin MacLeod) 111.05 BPM, cut from 4.016 s (phase.py best 0); every duration is in beats.
+const CFG = {
+  bpm: 111.05,
+  segs: [
+    { src: 'clips/a5-c1.mp4', in: 0, beats: 5, layout: 'win', zoom: [1.0, 1.08],
+      hook: '<div class="title" style="font-size:90px">ছোট্ট প্রজেক্টর,<br><span class="gold">খোলা মাঠে</span> বিশাল পর্দা</div>',
+      title: 'ভিডিওটা আসল —<br>রাতের খোলা মাঠে AUN A005' },
+    { src: 'clips/a5-c2.mp4', in: 0, beats: 5, layout: 'win', zoom: [1.04, 1.14], kick: 'ওজন মাত্র ০.৯ কেজি', title: 'হাতে করে নিয়ে যান,<br>যেখানে আয়োজন সেখানেই' },
+    { src: 'clips/a5-c3.mp4', in: 0, beats: 5, layout: 'win', zoom: [1.0, 1.08], title: 'নেটিভ <span class="gold">Full HD</span> 1080p' },
+    { src: 'clips/a5-c4.mp4', in: 0, beats: 3, layout: 'win', zoom: [1.03, 1.1], title: '<span class="gold">অটো ফোকাস</span> + অটো কিস্টোন' },
+  ],
+  end: { beats: 10, html: `
+    <img src="assets/a005-front.png" data-in="0">
+    <div class="name" data-in="1">AUN <span>A005</span></div>
+    <div class="feat" data-in="2">০.৯ কেজি · নেটিভ Full HD · ১৫০ ইঞ্চি পর্যন্ত<br>মাত্র <b class="gold">৳৯,৯৯০</b></div>
+    <div class="btn" data-in="3">aun-projector.com.bd</div>
+    <div class="fine" data-in="4">১ বছরের অফিসিয়াল ওয়ারেন্টি</div>` }
+};
+</script>
+<script src="aunkit.js"></script>
+</body></html>

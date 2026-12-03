@@ -11,14 +11,23 @@ White · Black — ৳1,770
 #Kohthai #ShoulderBag #OfficeBag #EverydayBag #LadiesBagBD
 🎵 Music: "Rollin at 5" by Kevin MacLeod (incompetech.com), CC BY 3.0
 
-## C04 · Fri 4 Dec, 9:00 PM · PHOTO (out/c4.jpg) · Elegant Round Pleated Dinner Clutch — winter wedding edit
+## C04V · Fri 4 Dec, 9:00 PM · PHOTO (out/c4v.jpg) · Velvet Rhinestone Evening Clutch — REPLACES C04 (2026-12-02: Pleated Gold sold out)
+শীতের দাওয়াতে, শাড়ির সাথে ✨
+নরম ভেলভেট, ক্রিস্টাল রিং ক্ল্যাস্প — চেইন খুলে শুধু ক্লাচ হিসেবেও
+লিপস্টিক, কমপ্যাক্ট — ভেতরে সব আঁটে · 19 × 10 × 5 cm
+Black · Red — ৳1,950 (Red স্টক সীমিত)
+আপনার সাজে কোন রঙ? কমেন্টে লিখুন 👇
+🛒 https://kohthaibd.com/velvet-rhinestone-evening-clutch-bag-for-women/
+#Kohthai #WeddingSeason #ClutchBag #SareeLook #LadiesBagBD
+
+~~## C04 · Fri 4 Dec, 9:00 PM · PHOTO (out/c4.jpg) · Elegant Round Pleated Dinner Clutch — winter wedding edit
 শীতের দাওয়াতে, শাড়ির সাথে ✨
 গোল্ড আর্চ হাতল — হাতে ধরুন বা কবজিতে পরুন · বল ক্ল্যাস্প, এক ক্লিকেই বন্ধ
 ফোন আর লিপস্টিক — দুটোই আঁটে · 18 × 18 × 6.5 cm
 Silver · Black · Purple · Gold — ৳2,290 (Gold স্টক সীমিত)
 আপনার সাজে কোন রঙ? কমেন্টে লিখুন 👇
 🛒 https://kohthaibd.com/elegant-round-pleated-dinner-clutch-bag-for-women/
-#Kohthai #WeddingSeason #ClutchBag #SareeLook #LadiesBagBD
+#Kohthai #WeddingSeason #ClutchBag #SareeLook #LadiesBagBD~~ (moved to Drafts 2026-12-02)
 
 ## M06 · Sun 6 Dec, 9:00 PM · MOTION (out/m06-reel-chain.mp4) · Fashionable High-End Chain Small Square Shoulder Bag
 ক্লাসিক কালো — সব দাওয়াতে মানায় 🖤

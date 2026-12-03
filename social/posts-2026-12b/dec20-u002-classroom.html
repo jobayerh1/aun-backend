@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><title>Dec 20 U002 Pro classroom</title><link rel="stylesheet" href="aunkit.css">
+<style>.hook { top: 300px !important; } #credit { top: 172px; } .title { font-size: 68px; }</style></head>
+<body>
+<div class="abs" id="bg"></div>
+<div id="stage"></div>
+<div id="end"></div>
+<div class="abs" id="ribbon"></div>
+<img class="abs" id="logo" src="assets/aun-logo-white.png">
+<div class="abs" id="credit">আসল ভিডিও · একটি ক্লাসরুমে AUN U002 Pro</div>
+<script>
+// Shiny Tech (Kevin MacLeod) 138.0 BPM, cut from 4.103 s (phase.py best 0); every duration is in beats.
+const CFG = {
+  bpm: 138.0,
+  segs: [
+    { src: 'clips/u2-c1.mp4', in: 0, beats: 2, layout: 'win', zoom: [1.0, 1.04] },
+    { src: 'clips/u2-c2.mp4', in: 0, beats: 8, layout: 'win', zoom: [1.0, 1.08],
+      hook: '<div class="title" style="font-size:90px">নতুন শিক্ষাবর্ষ<br><span class="gold">আসছে</span> 📚</div>',
+      title: 'বইয়ের পাতার রসায়ন<br>এবার বোর্ড জুড়ে <span class="gold">জীবন্ত</span>' },
+    { src: 'clips/u2-c3.mp4', in: 0, beats: 8, layout: 'win', zoom: [1.04, 1.12], kick: 'AUN U002 Pro', title: 'নেটিভ <span class="gold">Full HD</span> · 4K সাপোর্ট<br>পেছনের বেঞ্চ থেকেও স্পষ্ট' },
+    { src: 'clips/u2-c4.mp4', in: 0, beats: 6, layout: 'win', zoom: [1.0, 1.07], title: 'ল্যাপটপ থেকে সরাসরি<br><span class="gold">HDMI x2 · LAN</span>' },
+    { src: 'clips/u2-c5.mp4', in: 0, beats: 8, layout: 'win', zoom: [1.0, 1.06], title: 'সিলিংয়ে লাগানো —<br><span class="gold">TOF অটো ফোকাস</span>, সিলড ইঞ্জিন' },
+  ],
+  end: { beats: 10, html: `
+    <img src="assets/u002-pro-front.png" data-in="0">
+    <div class="name" data-in="1">AUN U002 <span>Pro</span></div>
+    <div class="feat" data-in="2">স্কুল · কোচিং · ট্রেনিং রুম<br>২০০ ইঞ্চি পর্যন্ত · মাত্র <b class="gold">৳২৬,৯০০</b></div>
+    <div class="btn" data-in="3">aun-projector.com.bd</div>
+    <div class="fine" data-in="4">১ বছরের অফিসিয়াল ওয়ারেন্টি</div>` }
+};
+</script>
+<script src="aunkit.js"></script>
+</body></html>

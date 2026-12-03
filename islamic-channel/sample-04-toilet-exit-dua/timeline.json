@@ -1,0 +1,59 @@
+{
+ "duration": 36.27,
+ "segments": [
+  {
+   "key": "intro",
+   "start": 0.5,
+   "end": 3.176,
+   "words": []
+  },
+  {
+   "key": "context",
+   "start": 3.976,
+   "end": 10.912,
+   "words": []
+  },
+  {
+   "key": "arabic2",
+   "start": 11.912,
+   "end": 13.177,
+   "words": [
+    {
+     "w": "غُفْرَانَكَ",
+     "start": 11.754,
+     "end": 13.139
+    }
+   ]
+  },
+  {
+   "key": "meaning",
+   "start": 14.777,
+   "end": 17.093,
+   "words": []
+  },
+  {
+   "key": "link",
+   "start": 18.293,
+   "end": 24.103,
+   "words": []
+  },
+  {
+   "key": "share",
+   "start": 25.003,
+   "end": 26.674,
+   "words": []
+  },
+  {
+   "key": "outro",
+   "start": 27.574,
+   "end": 30.97,
+   "words": []
+  },
+  {
+   "key": "logo",
+   "start": 31.87,
+   "end": 36.07,
+   "words": []
+  }
+ ]
+}

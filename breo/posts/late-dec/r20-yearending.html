@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><title>Breo N6 mini year-ending</title>
+<link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="clipkit.css">
+<style>
+  #hook { font-size: 66px; }
+  #hook .chip { display: inline-block; font-size: 40px; padding: 6px 26px; border-radius: 999px; background: #fff; color: var(--accent);
+                box-shadow: 0 10px 26px rgba(90,60,30,.12); margin-left: 12px; vertical-align: 10px; }
+</style></head>
+<body>
+<div class="abs" id="bg"></div><img class="abs logo" id="logo" src="assets/breo-logo.svg">
+<div class="abs" id="hook"></div><div class="abs" id="ribbon"></div>
+<div class="abs" id="stage" style="inset:0"></div><div id="end"></div>
+<script src="kit.js"></script>
+<script>
+// photo zoompans (mkzoom.py), 1000x1000 shown in an 860-tall window; the clip carries its own motion
+const W = { h: 860, zoom: [1, 1] };
+const CFG = {
+  bpm: 122.05,                                   // "Fluffing a Duck" — Kevin MacLeod
+  hook: 'ডিসেম্বর মানেই ইয়ার-এন্ডিং 📊',
+  segs: [
+    { src: 'clips/n6-desk.mp4', in: 0, beats: 7, ...W, kick: 'অফিসে', title: 'রিপোর্ট আর ডেডলাইন', sub: 'রাত পর্যন্ত ল্যাপটপে ঝুঁকে থাকা' },
+    { src: 'clips/n6-table.mp4', in: 0, beats: 7, ...W, kick: 'ঘাড় টানটান?', title: 'Breo N6 mini', sub: 'গলায় পরুন, হাত খালি থাকে' },
+    { src: 'clips/n6-sofa.mp4', in: 0, beats: 7, ...W, kick: 'বাসায় ফিরে', title: '১৫ মিনিট নিজের জন্য', sub: '৪০–৪৫°C উষ্ণ হেড, ঘাড়ের গোড়ায় নিডিং' },
+  ],
+  end: { beats: 12, html: `<img class="hero cut" data-in="0" src="assets/cut-n6.png" style="height:480px">
+    <div class="name bn" data-in="0.5" style="font-size:80px">বছরটা শেষ করুন আরামে</div>
+    <div class="feat" data-in="1">Breo N6 mini · ঘাড়, পিঠ, উরু, কাফ: ৪ জায়গায়</div>
+    <div class="pr" data-in="1.5">৳৮,২৯০</div>
+    <div class="btn" data-in="2">অর্ডার করুন · breo.bd</div>
+    <div class="fine" data-in="2.5">WhatsApp 01993-333497 · ক্যাশ অন ডেলিভারি</div>` },
+};
+</script>
+<script src="clipkit.js"></script>
+</body></html>

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><title>Breo 2026 in hours</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+  html, body { width: 1080px; height: 1920px; }
+  #bg { inset: 0; background: radial-gradient(90% 60% at 50% 40%, #fbf7f1 0%, var(--cream) 55%, var(--sand) 100%); }
+  #warm { inset: 0; background: radial-gradient(70% 45% at 50% 55%, rgba(243,154,84,.35), rgba(243,154,84,0)); opacity: 0; }
+  #logo { left: 465px; top: 110px; }
+  .scene { position: absolute; inset: 0; opacity: 0; }
+  #t1 { top: 255px; font-size: 68px; font-weight: 700; }
+  #t2 { top: 375px; font-size: 46px; color: var(--muted); }
+  .card { position: absolute; left: 90px; right: 90px; height: 230px; background: #fff; border-radius: 34px; box-shadow: 0 22px 44px rgba(90,60,30,.1);
+          display: flex; align-items: center; gap: 34px; padding: 0 44px; opacity: 0; }
+  .card .em { font-size: 96px; width: 120px; text-align: center; }
+  .card .lb { font-family: "Nirmala UI"; font-size: 44px; color: #3a2e24; font-weight: 700; }
+  .card .how { font-family: "Nirmala UI"; font-size: 30px; white-space: nowrap; color: var(--muted); margin-top: 6px; }
+  .card .n { margin-left: auto; text-align: right; font-family: "Nirmala UI"; font-weight: 700; font-size: 80px; color: var(--accent); line-height: 1; }
+  .card .n small { display: block; font-size: 32px; color: var(--muted); font-weight: 400; margin-top: 8px; }
+  #q { top: 1380px; font-size: 86px; font-weight: 700; }
+  #q2 { top: 1510px; font-size: 54px; color: var(--muted); }
+  #p1 { top: 330px; font-size: 64px; font-weight: 700; color: var(--muted); }
+  #p2 { top: 450px; font-size: 104px; font-weight: 700; line-height: 1.2; }
+  #clock { left: 340px; top: 760px; width: 400px; height: 400px; border-radius: 50%; background: #fff; box-shadow: 0 30px 60px rgba(90,60,30,.14); }
+  #clock svg { position: absolute; inset: 0; }
+  #clock b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: "Nirmala UI"; font-size: 84px; color: var(--accent); }
+  #p3 { top: 1240px; font-size: 52px; line-height: 1.45; }
+  #row { left: 60px; right: 60px; top: 420px; display: flex; justify-content: space-between; align-items: flex-end; }
+  #row div { width: 230px; text-align: center; opacity: 0; }
+  #row img { height: 230px; max-width: 230px; object-fit: contain; }
+  #row b { display: block; font-size: 34px; margin-top: 10px; } #row em { font-style: normal; font-family: "Nirmala UI"; font-weight: 700; font-size: 40px; color: var(--accent); }
+  #e1 { top: 830px; font-size: 76px; font-weight: 700; line-height: 1.3; }
+  #ebtn { top: 1080px; } #ebtn span { font-family: "Nirmala UI"; font-size: 58px; font-weight: 700; color: #fff; padding: 22px 70px; border-radius: 999px;
+    background: linear-gradient(135deg, #e8692c, #f39a54); box-shadow: 0 18px 50px rgba(232,105,44,.4); display: inline-block; }
+  #efine { top: 1230px; font-size: 40px; color: var(--muted); line-height: 1.5; }
+</style></head>
+<body>
+<div class="abs" id="bg"></div><div class="abs" id="warm"></div><img class="abs logo" id="logo" src="assets/breo-logo.svg">
+
+<div class="scene" id="s1">
+  <div class="abs center bn" id="t1">২০২৬-এর হিসাবটা করি? 📅</div>
+  <div class="abs center bn" id="t2">ধরা যাক, সাধারণ একটা অফিসের বছর…</div>
+  <div id="cards"></div>
+  <div class="abs center bn" id="q">আর নিজের যত্নে? 🤔</div>
+  <div class="abs center bn" id="q2">হিসাবটা কি শূন্যের কাছাকাছি?</div>
+</div>
+
+<div class="scene" id="s2">
+  <div class="abs center bn" id="p1">২০২৭-এ একটা ছোট প্রতিজ্ঞা</div>
+  <div class="abs center bn" id="p2">দিনে <span class="acc">১৫ মিনিট</span><br>নিজের জন্য</div>
+  <div class="abs" id="clock"><svg viewBox="0 0 400 400"><circle cx="200" cy="200" r="170" fill="none" stroke="#f1e7da" stroke-width="34"/>
+    <circle id="arc" cx="200" cy="200" r="170" fill="none" stroke="#e8692c" stroke-width="34" stroke-linecap="round" transform="rotate(-90 200 200)"
+      stroke-dasharray="0 1069"/></svg><b id="mins">০ মি.</b></div>
+  <div class="abs center bn" id="p3">মানে বছরে প্রায় <b class="acc">৯১ ঘণ্টা</b><br>শুধু আপনার ঘাড়, পিঠ আর চোখের জন্য</div>
+</div>
+
+<div class="scene" id="s3">
+  <div class="abs center bn" style="top:290px;font-size:56px;font-weight:700">নতুন বছরের সঙ্গী</div>
+  <div class="abs" id="row"></div>
+  <div class="abs center bn" id="e1">২০২৭ হোক<br><span class="acc">একটু বেশি আরামের</span></div>
+  <div class="abs center" id="ebtn"><span>অর্ডার করুন · breo.bd</span></div>
+  <div class="abs center bn" id="efine">WhatsApp 01993-333497<br>ক্যাশ অন ডেলিভারি · ১ বছরের রিপ্লেসমেন্ট ওয়ারেন্টি</div>
+</div>
+<script src="kit.js"></script>
+<script>
+  const B = 60 / 120;                                    // "Inspired" — Kevin MacLeod
+  const C = [['💻', 'অফিসে বসে', 'দিনে ৮ ঘণ্টা × ২৫০ দিন', 2000],
+             ['🚗', 'রাস্তার জ্যামে', 'দিনে ২ ঘণ্টা × ২৫০ দিন', 500],
+             ['📱', 'ফোনের স্ক্রিনে', 'দিনে ৭ ঘণ্টা × ৩৬৫ দিন', 2500]];
+  const P = [['cut-n6', 'N6 mini', 8290, 270], ['cut-p2-tight', 'P2', 6850, 150], ['cut-no7', 'No.7', 5950, 230], ['cut-ske', 'See KE', 4750, 170]];
+  const CA = k => (4 + k * 6) * B, QB = 22, S2 = 28, S3 = 40, END = 50;
+  window.__DURATION = END * B;
+  $('cards').innerHTML = C.map(([e, l, h], k) => `<div class="card" id="c${k}" style="top:${510 + k * 270}px"><div class="em">${e}</div>
+    <div><div class="lb">${l}</div><div class="how">${h}</div></div><div class="n"><span id="n${k}">০</span><small>ঘণ্টা</small></div></div>`).join('');
+  $('row').innerHTML = P.map(([f, n, p, h]) => `<div><img class="cut" src="assets/${f}.png" style="height:${h}px"><b>${n}</b><em>${tk(p)}</em></div>`).join('');
+  const fmt = n => BN(Math.round(n).toLocaleString('en-IN'));
+  window.__render = t => {
+    $('s1').style.opacity = t < S2 * B ? 1 : cl(1 - (t - S2 * B) / .3);
+    if (t < .02) ['t1', 't2'].forEach(i => { $(i).style.opacity = 1; $(i).style.transform = ''; });
+    else { pop($('t1'), t, 0, { d: .4, y: 30 }); pop($('t2'), t, 0, { d: .4, y: 30 }); }
+    C.forEach(([, , , v], k) => {
+      const a = CA(k); pop($('c' + k), t, a, { d: .4, y: 50, s0: .9 });
+      $('n' + k).textContent = '~' + fmt(v * eo((t - a - .15) / (3 * B)));
+      $('c' + k).style.filter = t > QB * B ? `saturate(${1 - .7 * cl((t - QB * B) / .4)}) opacity(${1 - .45 * cl((t - QB * B) / .4)})` : '';
+    });
+    pop($('q'), t, QB * B, { d: .4, y: 40, s0: .8 });
+    $('q2').style.opacity = cl((t - (QB + 2) * B) / .25);
+    // the promise: a clock fills to 15 minutes
+    $('s2').style.opacity = win(t, S2 * B, S3 * B, .3, .3);
+    $('warm').style.opacity = win(t, S2 * B, S3 * B, .6, .4);
+    pop($('p1'), t, S2 * B + .05, { d: .4, y: 30 });
+    pop($('p2'), t, (S2 + 1) * B, { d: .45, y: 30, s0: .8 });
+    pop($('clock'), t, (S2 + 2) * B, { d: .4, y: 40, s0: .7 });
+    const m = eio((t - (S2 + 3) * B) / (4 * B));
+    $('arc').setAttribute('stroke-dasharray', `${1068 * m * .25} 1069`); $('mins').textContent = BN(Math.round(15 * m)) + ' মি.';
+    pop($('p3'), t, (S2 + 7.5) * B, { d: .4, y: 30 });
+    // the four Breo + CTA
+    $('s3').style.opacity = win(t, S3 * B, END * B + 1, .3, .1);
+    [...$('row').children].forEach((d, k) => pop(d, t, (S3 + .5 + k * .5) * B, { d: .4, y: 60, s0: .8 }));
+    pop($('e1'), t, (S3 + 3) * B, { d: .4, y: 30 });
+    pop($('ebtn'), t, (S3 + 4.5) * B, { d: .35, y: 30, s0: .85 });
+    const pb = t / B - S3 - 6; if (pb > 0) $('ebtn').style.transform = `scale(${1 + .05 * Math.pow(Math.max(0, Math.cos(pb * Math.PI)), 6)})`;
+    $('efine').style.opacity = cl((t - (S3 + 5.5) * B) / .25);
+  };
+  window.__render(0);
+</script>
+</body></html>

@@ -355,4 +355,55 @@
 			Array.prototype.forEach.call(rev, function (el) { el.classList.add('is-in'); });
 		}
 	}
+
+	/* ---------- chat taps → Meta pixel "Contact" (+ GA "contact_click"), so ads can count WhatsApp/Messenger leads.
+	 * isRocket: WP Rocket's delay-JS parks ordinary click listeners until the first interaction. */
+	function chatPlace(a) {
+		if (a.closest('#breo-co-chat')) return 'checkout';
+		if (a.closest('.breo-buy__chat')) return 'product';
+		if (a.closest('.breo-wa')) return 'floating';
+		if (a.closest('header, .breo-hdr, .breo-nav')) return 'header';
+		if (a.closest('footer')) return 'footer';
+		return 'page';
+	}
+	d.addEventListener('click', function (e) {
+		var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+		if (!a || e.__breoChat) return;
+		var h = a.href || '', via = /(^|\/\/)(wa\.me|api\.whatsapp\.com)\//.test(h) ? 'whatsapp' : (/(^|\/\/)m\.me\//.test(h) ? 'messenger' : '');
+		if (!via) return;
+		e.__breoChat = 1;
+		var now = Date.now();
+		if (a.__breoT && now - a.__breoT < 1500) return; // a replayed or double tap counts once
+		a.__breoT = now;
+		var place = chatPlace(a);
+		try { if (typeof window.fbq === 'function') window.fbq('track', 'Contact', { content_name: via, content_category: place }); } catch (x) {}
+		try {
+			var s = window._googlesitekit, data = { method: via, location: place };
+			if (s && s.gtagEvent) s.gtagEvent('contact_click', data);
+			else if (typeof window.gtag === 'function') window.gtag('event', 'contact_click', data);
+		} catch (x) {}
+	}, { capture: true, isRocket: true });
+
+	/* ---------- checkout: put "Prefer to order by chat?" right above Place Order (block checkout renders late
+	 * and may re-render, so keep it there) */
+	var coChat = d.getElementById('breo-co-chat');
+	if (coChat) {
+		var placeChat = function () {
+			var act = d.querySelector('.wp-block-woocommerce-checkout-actions-block, .wc-block-checkout__actions, #payment .place-order');
+			if (!act || !act.parentNode) return false;
+			if (coChat.nextElementSibling !== act) act.parentNode.insertBefore(coChat, act);
+			coChat.hidden = false;
+			return true;
+		};
+		var coRoot = d.querySelector('.wp-block-woocommerce-checkout, .woocommerce-checkout') || d.body;
+		placeChat();
+		if ('MutationObserver' in window) {
+			var coBusy = false;
+			new MutationObserver(function () {
+				if (coBusy) return;
+				coBusy = true;
+				(window.requestAnimationFrame || setTimeout)(function () { coBusy = false; placeChat(); });
+			}).observe(coRoot, { childList: true, subtree: true });
+		}
+	}
 })();

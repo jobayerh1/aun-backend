@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>ঘরে প্রবেশের সুন্নাহ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Sans+Bengali:wght@400;500;600&family=Noto+Serif+Bengali:wght@500;700&family=Galada&display=block" rel="stylesheet">
+<style>
+  :root { --gold: #e8c77a; --gold-soft: rgba(232,199,122,.55); --cream: #f7efd9; --dim: rgba(247,239,217,.5); --ink: #070a14; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ink); }
+  canvas { position: absolute; inset: 0; }
+  .layer { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+           padding: 0 70px; text-align: center; color: var(--cream); opacity: 0; text-shadow: 0 2px 22px rgba(4,6,14,.95), 0 0 4px rgba(4,6,14,.8); }
+  .ar { font-family: "Amiri", serif; direction: rtl; }
+  #badge { position: absolute; top: 170px; left: 0; right: 0; display: flex; justify-content: center; opacity: 0; }
+  #badge span { font: 500 34px "Noto Sans Bengali"; color: var(--gold); letter-spacing: .5px; padding: 12px 34px;
+                border: 1.5px solid var(--gold-soft); border-radius: 60px; background: rgba(7,10,20,.55); }
+  .ornament { width: 300px; height: 28px; margin: 16px auto; }
+  .chip { font: 500 34px "Noto Sans Bengali"; color: var(--gold); padding: 10px 28px; border: 1.5px solid var(--gold-soft);
+          border-radius: 14px; background: rgba(7,10,20,.6); text-shadow: none; }
+  .pop { display: inline-block; opacity: 0; transform: translateY(16px); }
+  .g { color: var(--gold); }
+
+  #context { padding-top: 290px; }
+  #context h1 { font: 700 96px/1.3 "Noto Serif Bengali"; }
+  #context .hook { font: 600 48px/1.5 "Noto Sans Bengali"; color: var(--gold); }
+  #context .cycle { font: 500 34px/1.5 "Noto Sans Bengali"; color: var(--dim); margin-top: 10px; }
+  #context .who { font: 500 46px/1.6 "Noto Sans Bengali"; margin-top: 6px; }
+
+  .hadith { padding-top: 300px; }
+  .hadith .arS { font: 700 56px/1.8 "Amiri"; direction: rtl; color: var(--gold); opacity: .9; }
+  .hadith p { font: 600 50px/1.62 "Noto Serif Bengali"; }
+  .hadith .big { font: 700 58px/1.5 "Noto Serif Bengali"; color: var(--gold); margin-top: 14px; }
+
+  #when { padding-top: 330px; }
+  #when h2 { font: 700 84px/1.35 "Noto Serif Bengali"; color: var(--gold); }
+  #when p { font: 600 54px/1.6 "Noto Serif Bengali"; margin-top: 12px; }
+
+  #quran { padding-top: 290px; }
+  #quran .label { font: 500 40px "Noto Sans Bengali"; color: var(--gold); }
+  #quran .ayah { font: 700 60px/1.95 "Amiri"; direction: rtl; margin-top: 4px; }
+  #quran p { font: 600 50px/1.6 "Noto Serif Bengali"; margin-top: 8px; }
+  #quran .chip { margin-top: 22px; }
+
+  #outro { padding-top: 330px; }
+  #outro .share { font: 600 56px/1.5 "Noto Serif Bengali"; }
+  #outro .src { font: 500 34px/1.55 "Noto Sans Bengali"; color: var(--gold); padding: 12px 30px; border: 1.5px solid var(--gold-soft);
+                border-radius: 14px; background: rgba(7,10,20,.6); text-shadow: none; }
+  #outro .credit { font: 400 29px/1.5 "Noto Sans Bengali"; color: var(--dim); margin-top: 16px; }
+  #outro .next-l { font: 500 42px "Noto Sans Bengali"; color: var(--dim); margin-top: 40px; }
+  #outro .next { font: 700 70px/1.4 "Noto Serif Bengali"; margin-top: 4px; }
+
+  .srcTag { position: absolute; top: 250px; left: 0; right: 0; text-align: center; opacity: 0; font: 500 36px "Noto Sans Bengali"; color: var(--gold);
+            text-shadow: 0 2px 14px rgba(4,6,14,.95); }
+</style>
+</head>
+<body>
+<canvas id="bg" width="1080" height="1920"></canvas>
+<div id="badge"><span>সুন্নাহ প্রতিদিন · পর্ব ৮</span></div>
+<svg width="0" height="0" style="position:absolute"><symbol id="orn" viewBox="0 0 300 28">
+  <path d="M0 14 H118 M182 14 H300" stroke="#e8c77a" stroke-opacity=".6" stroke-width="2"/>
+  <path d="M150 2 L156 11 L167 14 L156 17 L150 26 L144 17 L133 14 L144 11 Z" fill="#e8c77a"/>
+  <circle cx="126" cy="14" r="3" fill="#e8c77a"/><circle cx="174" cy="14" r="3" fill="#e8c77a"/></symbol></svg>
+
+<div class="layer" id="context">
+  <h1>ঘরে প্রবেশের সুন্নাহ</h1>
+  <div class="hook">যাতে শয়তান আপনার ঘরে<br>রাত কাটানোর জায়গা না পায়</div>
+  <div class="cycle">পর্ব ৬-এ ছিল ঘর থেকে বের হওয়ার দোয়া</div>
+  <svg class="ornament"><use href="#orn"/></svg>
+  <!-- narrator: Hadith Academy (ihadis.com/muslim/hadith/5157 = Sahih Muslim 2018a) -->
+  <div class="who pop" id="who"><span class="g">জাবির ইবনু ‘আবদুল্লাহ (রাঃ)</span> হতে বর্ণিত,<br>তিনি নবী ﷺ কে বলতে শুনেছেন—</div>
+</div>
+
+<!-- Sahih Muslim 2018a — Arabic: sunnah.com; Bangla: Hadith Academy translation, verbatim -->
+<div class="layer hadith" id="h1">
+  <div class="arS">فَذَكَرَ اللَّهَ عِنْدَ دُخُولِهِ وَعِنْدَ طَعَامِهِ</div>
+  <p>“যখন কোন ব্যক্তি তার ঘরে প্রবেশের<br>এবং খাবার গ্রহণের সময় <span class="g">আল্লাহ্‌র নাম<br>স্মরণ করে</span>, তখন শয়তান হতাশ হয়ে<br>(তার সঙ্গীদের) বলে-</p>
+  <div class="big pop" id="h1b">তোমাদের (এখানে) রাত্রি যাপনও নেই,<br>খাওয়াও নেই।</div>
+</div>
+<div class="layer hadith" id="h2">
+  <div class="arS">وَإِذَا دَخَلَ فَلَمْ يَذْكُرِ اللَّهَ عِنْدَ دُخُولِهِ</div>
+  <p>আর যখন সে প্রবেশ করে এবং<br>প্রবেশকালে আল্লাহ্‌র নাম স্মরণ না করে,<br>তখন শয়তান বলে,</p>
+  <div class="big pop" id="h2b">তোমরা থাকার স্থান পেয়ে গেলে।</div>
+</div>
+<div class="layer hadith" id="h3">
+  <div class="arS">وَإِذَا لَمْ يَذْكُرِ اللَّهَ عِنْدَ طَعَامِهِ</div>
+  <p>আর যখন সে খাবারের সময় আল্লাহ্‌র নাম<br>স্মরণ না করে, তখন সে (শয়তান) বলে,</p>
+  <div class="big pop" id="h3b">তোমাদের নিশি যাপন ও<br>রাতের খাওয়ার আয়োজন হলো।”</div>
+</div>
+
+<div class="layer" id="when">
+  <h2>কখন ও কতবার?</h2>
+  <svg class="ornament"><use href="#orn"/></svg>
+  <p>প্রতিবার ঘরে প্রবেশের সময়।</p>
+  <p style="font-size:48px">কোনো নির্দিষ্ট শব্দ বা সংখ্যা<br>এই হাদিসে নেই —</p>
+  <p class="g">আল্লাহ্‌র নাম স্মরণ করাই সুন্নাহ।</p>
+</div>
+
+<div class="layer" id="quran">
+  <div class="label">আল্লাহ তা‘আলা বলেন</div>
+  <!-- Qur'an 24:61 (quran.com, imlaei script), the salam part only -->
+  <div class="ayah">﴿ فَإِذَا دَخَلْتُم بُيُوتًا فَسَلِّمُوا عَلَىٰ أَنفُسِكُمْ<br>تَحِيَّةً مِّنْ عِندِ اللَّهِ مُبَارَكَةً طَيِّبَةً ﴾</div>
+  <!-- Bangla: Dr. Abu Bakr Muhammad Zakaria (quran.com translation 213), verbatim from "যখন" -->
+  <p>“…যখন তোমরা কোনো ঘরে প্রবেশ করবে<br>তখন তোমরা পরস্পরের প্রতি <span class="g">সালাম</span> করবে<br>অভিবাদনস্বরূপ যা আল্লাহ্‌র কাছ থেকে<br>কল্যাণময় ও পবিত্র।”</p>
+  <div class="chip">সূরা আন-নূর ২৪:৬১</div>
+</div>
+
+<div class="layer" id="outro">
+  <div class="share">ঘরে ঢোকার সময় আল্লাহ্‌র নাম নিন<br><span class="g">প্রিয়জনদের সাথে শেয়ার করুন</span></div>
+  <svg class="ornament"><use href="#orn"/></svg>
+  <div class="src">সহীহ মুসলিম ২০১৮ · সূরা আন-নূর ২৪:৬১</div>
+  <div class="credit">হাদিসের অনুবাদ: হাদীস একাডেমী (৫১৫৭) · আয়াতের অনুবাদ: ড. আবু বকর মুহাম্মাদ যাকারিয়া</div>
+  <div class="next-l">পরের ভিডিও</div>
+  <div class="next">মসজিদে প্রবেশ ও<br>বের হওয়ার দোয়া</div>
+</div>
+
+<div class="srcTag" id="src1">সহীহ মুসলিম ২০১৮</div>
+
+<script src="../shared/figure.js"></script>
+<script src="../shared/logo-outro.js"></script>
+<script>
+const W = 1080, H = 1920;
+const cv = document.getElementById("bg"), cx = cv.getContext("2d");
+const TL = window.TL || {duration: 57, segments: []};
+window.__DURATION = TL.duration;
+const S = Object.fromEntries(TL.segments.map(s => [s.key, s]));
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const vis = (t, a, b, f = .55) => smooth(a, a + f, t) * (1 - smooth(b - f, b, t));
+function rand(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+const bwAt = (key, prefix, fallback) => { const s = S[key]; const w = s && s.bw && s.bw.find(w => w.w.startsWith(prefix)); return w ? w.start : fallback; };
+const st = (k, f) => S[k] ? S[k].start : f;
+const en = (k, f) => S[k] ? S[k].end : f;
+
+// ---------- COMING HOME AT NIGHT (episode 8 — closes episode 6's leaving-home cycle) ----------
+// Outside a Bangladeshi home after Isha: plaster façade, the same kind of carved wooden door as ep 6 with an arched jali
+// transom lit from inside, a wall lantern, lit lattice windows, palms against a starry sky with a crescent, fireflies in the
+// yard. The faceless figure walks up the path; as the hadith says "mentions Allah" the door opens on a warm room where a
+// dastarkhan is laid for dinner; he steps in and the door closes softly. Nothing of Shaytan is drawn — only the darkness at
+// the edges of the frame eases. EVERYTHING is drawn fresh each frame (no stored canvases — see ep 7's glitch).
+const ROOF = 1020, GROUND = 1665;
+const DX0 = 405, DX1 = 675, DTOP = 1215, DBOT = GROUND, RISE = 95;   // doorway (arched transom above DTOP)
+const DC = (DX0 + DX1) / 2;
+const stars = (() => { const r = rand(9); return Array.from({length: 70}, () => ({x: r() * W, y: 120 + r() * 860, s: .5 + r() * 1.5, p: r() * 6.28})); })();
+const flies = (() => { const r = rand(31); return Array.from({length: 16}, () => ({x: r() < .5 ? 40 + r() * 300 : 760 + r() * 290, y: 1560 + r() * 300, p: r() * 6.28, v: .3 + r() * .5})); })();
+
+function arch(c, x0, x1, top, bot, rise) { c.beginPath(); c.moveTo(x0, bot); c.lineTo(x0, top);
+  c.quadraticCurveTo(x0, top - rise, (x0 + x1) / 2, top - rise * 1.05); c.quadraticCurveTo(x1, top - rise, x1, top); c.lineTo(x1, bot); c.closePath(); }
+
+function crescent(x, y, r) {                    // a disc with an offset disc cut out (destination-out) — built per frame
+  const c = document.createElement("canvas"); c.width = c.height = r * 4; const g = c.getContext("2d");
+  g.fillStyle = "#fbefcf"; g.beginPath(); g.arc(r * 2, r * 2, r, 0, 7); g.fill();
+  g.globalCompositeOperation = "destination-out"; g.beginPath(); g.arc(r * 2 + r * .45, r * 2 - r * .3, r * .9, 0, 7); g.fill();
+  const gl = cx.createRadialGradient(x, y, r * .5, x, y, r * 5); gl.addColorStop(0, "rgba(255,240,200,.22)"); gl.addColorStop(1, "rgba(255,240,200,0)");
+  cx.fillStyle = gl; cx.fillRect(x - r * 5, y - r * 5, r * 10, r * 10);
+  cx.drawImage(c, x - r * 2, y - r * 2);
+}
+
+function palm(x, base, h, lean, t) {
+  cx.strokeStyle = "#0b1020"; cx.lineWidth = 14; cx.lineCap = "round";
+  const tx = x + lean, ty = base - h;
+  cx.beginPath(); cx.moveTo(x, base); cx.quadraticCurveTo(x + lean * .2, base - h * .5, tx, ty); cx.stroke();
+  cx.fillStyle = "#0b1020"; const sw = Math.sin(t * .7 + x) * .04;
+  for (let k = 0; k < 9; k++) {
+    const a = -Math.PI / 2 + (k - 4) * .38 + sw, L = 120 + (k % 2) * 30;
+    const ex = tx + Math.cos(a) * L, ey = ty + Math.sin(a) * L * .55 + Math.abs(k - 4) * 14;
+    cx.beginPath(); cx.moveTo(tx, ty); cx.quadraticCurveTo((tx + ex) / 2 + Math.sin(a) * 18, (ty + ey) / 2 - 26, ex, ey);
+    cx.quadraticCurveTo((tx + ex) / 2, (ty + ey) / 2 - 8, tx, ty + 4); cx.fill(); }
+}
+
+function jali(x0, y0, x1, y1, step, col, lw) {
+  cx.strokeStyle = col; cx.lineWidth = lw;
+  for (let x = x0 + step / 2; x < x1; x += step) for (let y = y0 + step / 2; y < y1 + step; y += step) {
+    cx.beginPath(); cx.moveTo(x, y - step * .42); cx.lineTo(x + step * .42, y); cx.lineTo(x, y + step * .42); cx.lineTo(x - step * .42, y); cx.closePath(); cx.stroke(); }
+}
+
+function windowLit(x0, x1, top, bot, warm, t) {
+  cx.fillStyle = "#1c140e"; arch(cx, x0 - 16, x1 + 16, top, bot + 14, 60); cx.fill();
+  cx.save(); arch(cx, x0, x1, top, bot, 52); cx.clip();
+  const g = cx.createLinearGradient(0, top - 60, 0, bot);
+  g.addColorStop(0, `rgba(255,196,110,${.75 * warm})`); g.addColorStop(1, `rgba(214,128,52,${.85 * warm})`);
+  cx.fillStyle = "#2a1a10"; cx.fillRect(x0, top - 60, x1 - x0, bot - top + 60);
+  cx.fillStyle = g; cx.fillRect(x0, top - 60, x1 - x0, bot - top + 60);
+  jali(x0, top - 60, x1, bot, 26, "#22160e", 5);
+  cx.restore();
+  cx.fillStyle = "#4a3a2e"; cx.fillRect(x0 - 22, bot + 10, x1 - x0 + 44, 14);           // sill
+}
+
+function interior(t, warm) {
+  // the room seen through the doorway: back wall, floor, a hanging lantern, a dastarkhan laid for dinner
+  const bx0 = 470, bx1 = 610, by0 = 1290, by1 = 1500;
+  const wg = cx.createLinearGradient(0, DTOP - RISE, 0, DBOT);
+  wg.addColorStop(0, "#7a4a24"); wg.addColorStop(.6, "#b5733a"); wg.addColorStop(1, "#5c3818");
+  cx.fillStyle = wg; cx.fillRect(DX0, DTOP - RISE - 10, DX1 - DX0, DBOT - DTOP + RISE + 10);
+  // side walls in perspective
+  cx.fillStyle = "rgba(60,30,12,.45)";
+  cx.beginPath(); cx.moveTo(DX0, DTOP - RISE); cx.lineTo(bx0, by0); cx.lineTo(bx0, by1); cx.lineTo(DX0, DBOT); cx.closePath(); cx.fill();
+  cx.beginPath(); cx.moveTo(DX1, DTOP - RISE); cx.lineTo(bx1, by0); cx.lineTo(bx1, by1); cx.lineTo(DX1, DBOT); cx.closePath(); cx.fill();
+  // back wall + a small arched niche
+  cx.fillStyle = "#c98a4c"; cx.fillRect(bx0, by0, bx1 - bx0, by1 - by0);
+  cx.fillStyle = "#a86a34"; arch(cx, 520, 560, 1380, 1440, 22); cx.fill();
+  // floor
+  const fg = cx.createLinearGradient(0, by1, 0, DBOT);
+  fg.addColorStop(0, "#8a5630"); fg.addColorStop(1, "#4a2c16");
+  cx.fillStyle = fg; cx.beginPath(); cx.moveTo(bx0, by1); cx.lineTo(bx1, by1); cx.lineTo(DX1, DBOT); cx.lineTo(DX0, DBOT); cx.closePath(); cx.fill();
+  // dastarkhan (floor cloth) with a patterned border, plates, a bowl, a water jug and a glass
+  cx.fillStyle = "#e9dcc0"; cx.beginPath(); cx.moveTo(478, 1528); cx.lineTo(602, 1528); cx.lineTo(640, 1600); cx.lineTo(440, 1600); cx.closePath(); cx.fill();
+  cx.strokeStyle = "#a3341f"; cx.lineWidth = 4; cx.beginPath(); cx.moveTo(482, 1533); cx.lineTo(598, 1533); cx.lineTo(632, 1595); cx.lineTo(448, 1595); cx.closePath(); cx.stroke();
+  for (const [x, y, rx] of [[505, 1562, 24], [575, 1562, 24]]) {
+    cx.fillStyle = "#f6f1e6"; cx.beginPath(); cx.ellipse(x, y, rx, rx * .38, 0, 0, 7); cx.fill();
+    cx.strokeStyle = "rgba(120,90,50,.5)"; cx.lineWidth = 1.5; cx.stroke(); }
+  cx.fillStyle = "#c8a04a"; cx.beginPath(); cx.ellipse(540, 1548, 20, 8, 0, 0, 7); cx.fill();                        // bowl
+  cx.fillStyle = "#e8b04a"; cx.beginPath(); cx.ellipse(540, 1545, 15, 4, 0, 0, 7); cx.fill();
+  cx.fillStyle = "#b98d3c"; cx.beginPath(); cx.moveTo(612, 1580); cx.quadraticCurveTo(596, 1560, 606, 1546);           // jug
+  cx.lineTo(604, 1536); cx.lineTo(618, 1536); cx.lineTo(616, 1546); cx.quadraticCurveTo(628, 1560, 620, 1580); cx.closePath(); cx.fill();
+  cx.fillStyle = "rgba(220,235,245,.7)"; cx.fillRect(468, 1566, 9, 15);                                               // glass
+  // hanging lantern
+  const f = .9 + .06 * Math.sin(t * 8.3) + .04 * Math.sin(t * 13.1);
+  cx.strokeStyle = "#3a2410"; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(540, DTOP - RISE); cx.lineTo(540, 1300); cx.stroke();
+  cx.fillStyle = "#d8a24a"; cx.beginPath(); cx.moveTo(528, 1300); cx.lineTo(552, 1300); cx.lineTo(558, 1330); cx.lineTo(522, 1330); cx.closePath(); cx.fill();
+  cx.save(); cx.globalCompositeOperation = "lighter";
+  const lg = cx.createRadialGradient(540, 1318, 4, 540, 1318, 220);
+  lg.addColorStop(0, `rgba(255,214,140,${.55 * f * warm})`); lg.addColorStop(1, "rgba(255,170,80,0)");
+  cx.fillStyle = lg; cx.fillRect(DX0, DTOP - RISE, DX1 - DX0, DBOT - DTOP + RISE);
+  cx.restore();
+}
+
+function doorLeaf(xh, w, dir, shade) {         // xh = hinge x, w = visible width, dir = +1 opens to the right side
+  if (w < 1) return;
+  const x0 = dir > 0 ? xh - w : xh, x1 = dir > 0 ? xh : xh + w;
+  const g = cx.createLinearGradient(x0, 0, x1, 0);
+  g.addColorStop(0, `rgb(${92 * shade | 0},${52 * shade | 0},${26 * shade | 0})`); g.addColorStop(1, `rgb(${70 * shade | 0},${38 * shade | 0},${18 * shade | 0})`);
+  cx.fillStyle = g; cx.fillRect(x0, DTOP, x1 - x0, DBOT - DTOP);
+  cx.strokeStyle = `rgba(30,16,8,${.8})`; cx.lineWidth = 3; cx.strokeRect(x0 + 1, DTOP + 1, x1 - x0 - 2, DBOT - DTOP - 2);
+  if (w > 30) {                                  // carved panels
+    const ins = Math.min(16, w * .14);
+    cx.strokeStyle = `rgba(200,150,80,${.35 * shade})`; cx.lineWidth = 2.5;
+    for (const [a, b] of [[DTOP + 22, DTOP + 180], [DTOP + 200, DTOP + 330], [DTOP + 350, DBOT - 22]]) {
+      cx.strokeRect(x0 + ins, a, x1 - x0 - 2 * ins, b - a);
+      cx.beginPath(); cx.arc((x0 + x1) / 2, (a + b) / 2, Math.min(18, (x1 - x0) * .18), 0, 7); cx.stroke(); }
+  }
+}
+
+function drawBg(t) {
+  // every frame starts from a clean canvas with default state — nothing may carry over between frames
+  cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.globalCompositeOperation = "source-over"; cx.filter = "none";
+  cx.shadowBlur = 0; cx.shadowColor = "transparent"; cx.fillStyle = "#070a14"; cx.fillRect(0, 0, W, H);
+  const zoom = 1 + .06 * smooth(0, TL.duration, t);
+  cx.setTransform(zoom, 0, 0, zoom, DC * (1 - zoom), 1450 * (1 - zoom));
+
+  const open = smooth(bwAt("h1", "আল্লাহর", 10) - .2, bwAt("h1", "আল্লাহর", 10) + 1.6, t) * (1 - smooth(en("h1", 16) + 2.6, en("h1", 16) + 4.6, t));
+  const warm = .75 + .35 * smooth(bwAt("h1", "আল্লাহর", 10) - .3, bwAt("h1", "আল্লাহর", 10) + 1.2, t);
+
+  // sky
+  const sg = cx.createLinearGradient(0, 0, 0, ROOF);
+  sg.addColorStop(0, "#050816"); sg.addColorStop(.7, "#0d1532"); sg.addColorStop(1, "#1b2148");
+  cx.fillStyle = sg; cx.fillRect(-80, -80, W + 160, ROOF + 90);
+  for (const s of stars) { cx.globalAlpha = .35 + .45 * Math.sin(t * 1.2 + s.p); cx.fillStyle = "#fff4d8"; cx.beginPath(); cx.arc(s.x, s.y, s.s, 0, 7); cx.fill(); }
+  cx.globalAlpha = 1;
+  crescent(930, 905, 30);
+  palm(70, ROOF + 40, 300, 30, t); palm(1015, ROOF + 40, 260, -40, t); palm(150, ROOF + 40, 210, -20, t);
+
+  // façade
+  const fw = cx.createLinearGradient(0, ROOF, 0, GROUND);
+  fw.addColorStop(0, "#232838"); fw.addColorStop(1, "#2e2a30");
+  cx.fillStyle = fw; cx.fillRect(-80, ROOF, W + 160, GROUND - ROOF + 4);
+  cx.fillStyle = "#1a1d2a"; cx.fillRect(-80, ROOF - 30, W + 160, 34);                                   // parapet
+  for (let x = -60; x < W + 80; x += 60) { cx.beginPath(); cx.arc(x + 30, ROOF - 30, 22, Math.PI, 0); cx.fill(); }
+  cx.fillStyle = "rgba(255,255,255,.04)"; for (let y = ROOF + 60; y < GROUND; y += 64) cx.fillRect(-80, y, W + 160, 2);
+  windowLit(150, 300, 1250, 1450, warm, t); windowLit(780, 930, 1250, 1450, warm, t);
+
+  // doorway: frame, lit transom, interior (when open), leaves
+  cx.fillStyle = "#3b2a1e"; arch(cx, DX0 - 34, DX1 + 34, DTOP, DBOT, RISE + 30); cx.fill();
+  cx.strokeStyle = "rgba(232,199,122,.45)"; cx.lineWidth = 3; arch(cx, DX0 - 34, DX1 + 34, DTOP, DBOT, RISE + 30); cx.stroke();
+  cx.save(); arch(cx, DX0, DX1, DTOP, DBOT, RISE); cx.clip();
+  interior(t, warm);
+  // transom jali over the door (always lit from inside)
+  cx.save(); cx.beginPath(); cx.rect(DX0, DTOP - RISE - 20, DX1 - DX0, RISE + 20); cx.clip();
+  cx.fillStyle = `rgba(255,190,100,${.15 + .25 * (1 - open)})`; cx.fillRect(DX0, DTOP - RISE - 20, DX1 - DX0, RISE + 20);
+  jali(DX0, DTOP - RISE - 20, DX1, DTOP, 24, "#2a1a10", 5);
+  cx.restore();
+  cx.fillStyle = "#2a1a10"; cx.fillRect(DX0, DTOP - 6, DX1 - DX0, 8);                                   // lintel
+  const half = (DX1 - DX0) / 2, ang = open * 1.35;
+  const vw = half * Math.cos(ang), shade = .75 + .25 * Math.cos(ang);
+  doorLeaf(DX0, vw, -1, shade);                // left leaf hinged at the left jamb
+  doorLeaf(DX1, vw, 1, shade);                 // right leaf hinged at the right jamb
+  if (open < .02) { cx.fillStyle = "#c9a04e"; for (const x of [DC - 14, DC + 14]) { cx.beginPath(); cx.arc(x, 1450, 6, 0, 7); cx.fill(); } }
+  cx.restore();
+
+  // wall lantern beside the door
+  const lf = .88 + .07 * Math.sin(t * 9.4) + .05 * Math.sin(t * 15.2 + 1);
+  cx.fillStyle = "#1a1410"; cx.fillRect(728, 1262, 6, 30);
+  cx.fillStyle = "#c9933e"; cx.beginPath(); cx.moveTo(716, 1290); cx.lineTo(746, 1290); cx.lineTo(742, 1336); cx.lineTo(720, 1336); cx.closePath(); cx.fill();
+  cx.fillStyle = "#fff0c8"; cx.beginPath(); cx.ellipse(731, 1314, 6, 11 * lf, 0, 0, 7); cx.fill();
+
+  // steps + yard + path
+  cx.fillStyle = "#3a3436"; cx.fillRect(DX0 - 70, GROUND - 2, DX1 - DX0 + 140, 26);
+  cx.fillStyle = "#2c2729"; cx.fillRect(DX0 - 110, GROUND + 24, DX1 - DX0 + 220, 26);
+  const yg = cx.createLinearGradient(0, GROUND + 50, 0, H + 80);
+  yg.addColorStop(0, "#141a16"); yg.addColorStop(1, "#070a08");
+  cx.fillStyle = yg; cx.fillRect(-80, GROUND + 50, W + 160, H - GROUND + 40);
+  cx.fillStyle = "#2a2622"; cx.beginPath(); cx.moveTo(DX0 - 40, GROUND + 50); cx.lineTo(DX1 + 40, GROUND + 50); cx.lineTo(820, H + 80); cx.lineTo(260, H + 80); cx.closePath(); cx.fill();
+  cx.strokeStyle = "rgba(0,0,0,.35)"; cx.lineWidth = 2;
+  for (let k = 1; k < 9; k++) { const y = GROUND + 50 + k * k * 4.5; const sp = (y - GROUND - 50) / (H + 80 - GROUND - 50);
+    cx.beginPath(); cx.moveTo(DX0 - 40 - sp * 105, y); cx.lineTo(DX1 + 40 + sp * 105, y); cx.stroke(); }
+  // potted plant left of the door
+  cx.fillStyle = "#6a3a22"; cx.beginPath(); cx.moveTo(300, GROUND - 2); cx.lineTo(352, GROUND - 2); cx.lineTo(344, GROUND - 54); cx.lineTo(308, GROUND - 54); cx.closePath(); cx.fill();
+  cx.fillStyle = "#16301e";
+  for (let k = 0; k < 7; k++) { const a = -Math.PI / 2 + (k - 3) * .4 + Math.sin(t * .9 + k) * .03;
+    cx.beginPath(); cx.ellipse(326 + Math.cos(a) * 34, GROUND - 70 + Math.sin(a) * 40, 12, 30, a + Math.PI / 2, 0, 7); cx.fill(); }
+
+  // the figure (walks up the path, waits at the door, steps inside)
+  const F = figureAt(t, open);
+  if (F.inside > 0) { cx.save(); arch(cx, DX0, DX1, DTOP, DBOT, RISE); cx.clip(); drawFigure(cx, F); cx.restore(); }
+  else drawFigure(cx, F);
+
+  // light: warm spill from the open door + lantern glow + window glows (additive)
+  cx.save(); cx.globalCompositeOperation = "lighter";
+  if (open > 0) {
+    const sp = cx.createLinearGradient(0, GROUND, 0, H);
+    sp.addColorStop(0, `rgba(255,180,90,${.32 * open * warm})`); sp.addColorStop(1, "rgba(255,160,70,0)");
+    cx.fillStyle = sp; cx.beginPath(); cx.moveTo(DX0, GROUND); cx.lineTo(DX1, GROUND); cx.lineTo(DX1 + 260, H); cx.lineTo(DX0 - 260, H); cx.closePath(); cx.fill();
+    const dg = cx.createRadialGradient(DC, 1450, 30, DC, 1450, 520);
+    dg.addColorStop(0, `rgba(255,190,100,${.22 * open * warm})`); dg.addColorStop(1, "rgba(255,170,80,0)");
+    cx.fillStyle = dg; cx.fillRect(DC - 560, 900, 1120, 1100);
+  }
+  const lg = cx.createRadialGradient(731, 1314, 6, 731, 1314, 260);
+  lg.addColorStop(0, `rgba(255,200,120,${.38 * lf})`); lg.addColorStop(1, "rgba(255,170,80,0)");
+  cx.fillStyle = lg; cx.fillRect(470, 1050, 520, 520);
+  for (const [x0, x1] of [[150, 300], [780, 930]]) {
+    const wgl = cx.createRadialGradient((x0 + x1) / 2, 1360, 20, (x0 + x1) / 2, 1360, 230);
+    wgl.addColorStop(0, `rgba(255,180,90,${.14 * warm})`); wgl.addColorStop(1, "rgba(255,160,70,0)");
+    cx.fillStyle = wgl; cx.fillRect(x0 - 200, 1130, x1 - x0 + 400, 460); }
+  for (const f of flies) {                      // fireflies in the yard (jonaki)
+    const a = .5 + .5 * Math.sin(t * 2.1 * f.v + f.p); if (a < .35) continue;
+    const x = f.x + Math.sin(t * .6 + f.p) * 18, y = f.y + Math.sin(t * .45 + f.p * 2) * 12;
+    const g = cx.createRadialGradient(x, y, 0, x, y, 12); g.addColorStop(0, `rgba(230,255,150,${.8 * (a - .35)})`); g.addColorStop(1, "rgba(230,255,150,0)");
+    cx.fillStyle = g; cx.fillRect(x - 12, y - 12, 24, 24); }
+  cx.restore();
+
+  // the darkness at the edges eases when Allah is remembered; a little heavier while the hadith describes forgetting
+  const neg = vis(t, st("h2", 16.4), en("h3", 29), 1.2);
+  const edge = .62 - .16 * smooth(bwAt("h1", "আল্লাহর", 10), bwAt("h1", "আল্লাহর", 10) + 1.5, t) + .1 * neg;
+  const vg = cx.createRadialGradient(DC, 1420, 300, DC, 1420, 1250);
+  vg.addColorStop(0, "rgba(3,4,10,0)"); vg.addColorStop(1, `rgba(3,4,10,${edge})`);
+  cx.fillStyle = vg; cx.fillRect(-80, -80, W + 160, H + 160);
+  // text scrim over the sky
+  const sc = cx.createLinearGradient(0, 240, 0, 1100);
+  sc.addColorStop(0, "rgba(4,6,14,.45)"); sc.addColorStop(.85, "rgba(4,6,14,.3)"); sc.addColorStop(1, "rgba(4,6,14,0)");
+  cx.fillStyle = sc; cx.fillRect(-80, 240, W + 160, 860);
+  cx.setTransform(1, 0, 0, 1, 0, 0);
+}
+
+function figureAt(t, open) {
+  const ease = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; };
+  const A0 = 0.8, A1 = st("h1", 7) + .6;                            // up the path to the door
+  const E0 = en("h1", 16) - .4, E1 = E0 + 2.4;                       // then in through the open door
+  const a = ease(A0, A1, t), e = ease(E0, E1, t);
+  const x = 590 - 50 * a, y = 2150 - 478 * a - 40 * e;   // stays on the threshold, never over the dastarkhan
+  const scale = 1.5 - .7 * a - .22 * e;
+  const phase = (a * 10 + e * 3) * Math.PI;
+  const walking = smooth(A0, A0 + .6, t) * (1 - smooth(A1 - .7, A1, t)) + smooth(E0, E0 + .4, t) * (1 - smooth(E1 - .5, E1, t));
+  const rim = 1 + .8 * open;
+  const alpha = smooth(0, .6, t) * (1 - smooth(E0 + .3, E1 - .4, t));
+  return {x, y, scale, phase, walking, bow: 0, rim, alpha, breathe: t, inside: e};
+}
+
+const $ = id => document.getElementById(id);
+function setLayer(el, o, lift = 0) { el.style.opacity = o.toFixed(3); el.style.transform = `translateY(${(1 - o) * lift}px)`; }
+function pop(id, at, t) { const o = smooth(at - .15, at + .35, t); $(id).style.opacity = o.toFixed(3); $(id).style.transform = `translateY(${(1 - o) * 16}px)`; }
+
+window.seek = function (t) {
+  drawBg(t);
+  const logoAt = S.logo ? S.logo.start : TL.duration + 1;
+  setLayer($("badge"), vis(t, .3, logoAt + .2, .8));
+  setLayer($("context"), vis(t, .3, st("h1", 7) - .2), 30);
+  pop("who", st("context", .4) + .2, t);
+  setLayer($("h1"), vis(t, st("h1", 7) - .25, st("h2", 16.4) - .15), 20);
+  pop("h1b", bwAt("h1", "তোমাদের", 13.5), t);
+  setLayer($("h2"), vis(t, st("h2", 16.4) - .2, st("h3", 22.9) - .15), 20);
+  pop("h2b", bwAt("h2", "তোমরা", 21), t);
+  setLayer($("h3"), vis(t, st("h3", 22.9) - .2, st("when", 29.7) - .2), 20);
+  pop("h3b", bwAt("h3", "তোমাদের", 27), t);
+  setLayer($("src1"), vis(t, st("h1", 7) - .25, st("when", 29.7) - .2));
+  setLayer($("when"), vis(t, st("when", 29.7) - .2, st("quran", 38) - .15), 20);
+  setLayer($("quran"), vis(t, st("quran", 38) - .2, st("outro", 47) - .15), 20);
+  setLayer($("outro"), vis(t, st("outro", 47) - .2, logoAt + .3), 30);
+  $("bg").style.filter = `brightness(${(1 - .35 * smooth(logoAt, logoAt + .6, t)).toFixed(3)})`;
+  if (window.logoOutro) logoOutro(t - logoAt);
+};
+</script>
+</body>
+</html>

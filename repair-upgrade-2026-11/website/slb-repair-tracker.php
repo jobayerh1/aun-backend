@@ -2,9 +2,14 @@
 /**
  * Plugin Name: AUN Repair Tracker
  * Description: Repair status for customers: one search box (job sheet, mobile or serial number), a clear progress view, and a secure connection to the ERP.
- * Version: 2.6.0
+ * Version: 2.7.0
  * Author: Smart Living Bangladesh
  *
+ * v2.6.1 (2026-11-28) — audit: the hourly clean-up deleted an unpaid order by its AGE alone, but
+ *           "Pay online" (page or app) REUSES the job sheet's unpaid order, so a customer who
+ *           pressed Pay again on a 2-hour-old order could lose it while paying at the gateway
+ *           (the money then has no order to land on). Every Pay now stamps the order
+ *           (_slb_rt_touched); the clean-up leaves an order stamped in the last 2 hours alone.
  * v2.6.0 (2026-11-24) — the AUN Care app pays repairs through THIS plugin. The app (aun-app-api
  *           1.117.0) shows the quotation and its owner pays an approved one in the app; the order,
  *           its checks, the report to the ERP, the muted SMS and the clean-up are this plugin's,
@@ -33,6 +38,18 @@
  *   SPEED     Photos were the full-size originals pulled through WordPress on every view;
  *             now small saved thumbnails. The SMS link (?job=) is served from the page
  *             cache. "Not found" answers are remembered briefly.
+ *   v2.7.0  Audit of the repair money flow (owner, 29 Nov 2026): "approved but we could not source the
+ *           parts / Delivered / Unrepairable: what happens to the WooCommerce order?" Before, nothing:
+ *           a paid repair order stayed "Processing" for ever. Now the hourly job asks the ERP about
+ *           every paid repair order still Processing: the job sheet complete with nothing due back ->
+ *           the order is marked COMPLETED (quietly: the customer hears from the ERP); money due back
+ *           (repair not done, paid too much, a free repair) -> the order is flagged "Refund Tk X due"
+ *           (a note, the Repair job column, a notice for the team). Complete in a status that reads "not
+ *           repaired" (Unrepairable, Returned Without Repair...) with nothing due back: never completed,
+ *           held "Check: repaired?" (staff probably forgot "Repair not done"). Money is NEVER refunded by itself:
+ *           the team presses Refund in WooCommerce, which the ERP records (as before).
+ *           The customer's page shows the ERP's new "Repair not done" (why, and the refund), and, when
+ *           they declined a newer quotation, that the earlier approval still stands.
  *   v2.1.0  "Parts we replaced": the parts added on the job sheet in the ERP (needs the ERP file).
  *   v2.2.0  A part that has a picture in the ERP (its variation's own, else the product's) shows
  *           that picture in place of the icon. Not clickable. No picture: the icon, as before.
@@ -95,7 +112,7 @@ if (!defined('ABSPATH')) { exit; }
 
 class SLB_Repair_Tracker {
 
-    const VERSION      = '2.6.0';
+    const VERSION      = '2.7.0';
     // Online payment (2.5.0): our WooCommerce orders, their hidden product, the ERP reports not yet delivered.
     const PAY_VIA      = 'slb-repair-tracker';
     const PAY_PRODUCT  = 'slb_rt_pay_product';
@@ -599,7 +616,7 @@ class SLB_Repair_Tracker {
         }
         // The repair quotation: the owner gets it to answer; a stranger only learns that one waits.
         $q     = (isset($d['quote']) && is_array($d['quote'])) ? $d['quote'] : null;
-        $state = $q && in_array($q['state'] ?? '', ['waiting', 'approved', 'declined'], true) ? (string) $q['state'] : '';
+        $state = $q && in_array($q['state'] ?? '', ['waiting', 'approved', 'declined', 'cancelled'], true) ? (string) $q['state'] : '';
         if ('' !== $state && $full) {
             $lines = [];
             foreach ((array) ($q['lines'] ?? []) as $l) {
@@ -616,10 +633,23 @@ class SLB_Repair_Tracker {
                 'decided' => self::pretty_date((string) ($q['decided_at'] ?? ''), $lang),
                 'by' => self::pretty_date((string) ($q['deadline'] ?? ''), $lang, false), 'via' => (string) ($q['via'] ?? '')];
             $out['quote']['payon'] = $this->pay_on();
+            // a newer quotation the customer declined: their earlier approval (this one) still stands
+            $nw = (isset($q['declined_newer']) && is_array($q['declined_newer'])) ? $q['declined_newer'] : null;
+            if ($nw && 'approved' === $state) {
+                $out['quote']['newer'] = ['no' => (int) ($nw['no'] ?? 0), 'total' => self::money((float) ($nw['total'] ?? 0), $lang),
+                    'when' => self::pretty_date((string) ($nw['decided_at'] ?? ''), $lang)];
+            }
+            // the approved repair could not be done (ERP "Repair not done")
+            if ('cancelled' === $state) {
+                $nd = (isset($q['not_done']) && is_array($q['not_done'])) ? $q['not_done'] : [];
+                $out['quote']['nd'] = ['why' => in_array($nd['reason'] ?? '', ['parts', 'unrepairable', 'customer'], true) ? (string) $nd['reason'] : 'other',
+                    'note' => trim((string) ($nd['note'] ?? '')), 'when' => self::pretty_date((string) ($nd['at'] ?? ''), $lang)];
+            }
             if ('approved' === $state && $this->pay_on()) { $out['quote']['pay'] = $this->pay_view($d, $lang); }
-            if ('declined' === $state && $this->pay_on()) {
+            if (in_array($state, ['declined', 'cancelled'], true) && $this->pay_on()) {
                 $pv = $this->pay_view($d, $lang);
-                if ($pv['rows']) { $out['quote']['pay'] = ['open' => false, 'reason' => 'declined', 'rows' => $pv['rows'], 'refund' => $pv['refund']]; }
+                // the payments made, and what the ERP says is due back (shown even if this site's orders are gone)
+                if ($pv['rows'] || '' !== $pv['refund']) { $out['quote']['pay'] = ['open' => false, 'reason' => 'declined', 'rows' => $pv['rows'], 'refund' => $pv['refund']]; }
             }
         } elseif ('waiting' === $state) {
             $out['quote'] = ['waiting' => true];
@@ -812,6 +842,7 @@ class SLB_Repair_Tracker {
             if (function_exists('wc_get_order') && !wp_next_scheduled('slb_rt_pay_cron')) { wp_schedule_event(time() + 300, 'hourly', 'slb_rt_pay_cron'); }
         });
         if (is_admin()) {
+            add_action('admin_notices', [$this, 'pay_due_notice']);
             add_filter('manage_edit-shop_order_columns', [$this, 'pay_column']);
             add_action('manage_shop_order_posts_custom_column', [$this, 'pay_column_value'], 10, 2);
             add_filter('manage_woocommerce_page_wc-orders_columns', [$this, 'pay_column']);
@@ -1119,6 +1150,8 @@ class SLB_Repair_Tracker {
             $order->set_address($wcad, 'shipping');
             $order->update_meta_data('_slb_rt_address', (string) wp_json_encode($addr));
             $order->update_meta_data('_slb_rt_back', $back);
+            // Pressed Pay now: the hourly clean-up must not delete it under a customer still paying.
+            $order->update_meta_data('_slb_rt_touched', time());
             $order->save();
             $this->mute_off();
             return $order;
@@ -1313,10 +1346,119 @@ class SLB_Repair_Tracker {
             update_option(self::PAY_QUEUE, $q, false);
         }
         if (!function_exists('wc_get_orders')) { return; }
+        $this->pay_sync();
         $old = wc_get_orders(['limit' => 100, 'type' => 'shop_order', 'status' => ['pending', 'failed', 'cancelled'],
             'date_created' => '<' . (time() - self::PAY_HOURS * HOUR_IN_SECONDS)]);
         foreach ((array) $old as $o) {
+            // an old order Pay was pressed on again (it is reused) may be at the gateway right now
+            if ((int) $o->get_meta('_slb_rt_touched') > time() - self::PAY_HOURS * HOUR_IN_SECONDS) { continue; }
             if (self::pay_is_ours($o) && !self::pay_has_been_paid($o)) { $o->delete(true); }
+        }
+    }
+
+    /**
+     * Paid repair orders follow the ERP (hourly, from pay_cron). For each job sheet with a paid order
+     * still "Processing": nothing due back and the job sheet complete (Delivered, Unrepairable...) ->
+     * the order is COMPLETED (muted like every status change of ours); money due back (repair not done,
+     * paid too much, declined, a free repair) -> flagged "_slb_rt_due" + one note per amount, shown in
+     * the Repair job column and a notice. Never refunds anything itself: refunding is the team's
+     * decision (pressing Refund in WooCommerce, which reports it to the ERP as before).
+     * @return array{completed:int, flagged:int, asked:int}
+     */
+    public function pay_sync(): array {
+        $done = ['completed' => 0, 'flagged' => 0, 'held' => 0, 'asked' => 0];
+        if (!$this->pay_on() || !function_exists('wc_get_orders')) { return $done; }
+        $jobs = [];
+        foreach ((array) wc_get_orders(['limit' => 300, 'type' => 'shop_order', 'status' => ['processing'], 'orderby' => 'date', 'order' => 'ASC']) as $o) {
+            if (self::pay_is_ours($o) && self::pay_money_in($o)) { $jobs[(string) $o->get_meta('_slb_rt_job')][] = $o; }
+        }
+        foreach ($jobs as $job => $orders) {
+            if ($done['asked'] >= 40) { break; }   // a slow ERP never holds the cron: the rest next hour
+            $done['asked']++;
+            $r = $this->erp(['search_by' => 'job_sheet', 'query' => $job], true);
+            if (empty($r['ok']) || !empty($r['stale'])) { continue; }   // the ERP is not answering: next hour
+            $d = $r['data'];
+            if ((string) ($d['job_sheet_no'] ?? '') !== $job || self::plain_serial((string) ($d['serial_number'] ?? '')) !== self::plain_serial((string) $orders[0]->get_meta('_slb_rt_serial'))) { continue; }
+            $pay = (isset($d['quote']['pay']) && is_array($d['quote']['pay'])) ? $d['quote']['pay'] : null;
+            if (!$pay) { continue; }   // an ERP without the Nov 2026 files: nothing to go by
+            $due  = round(max(0, (float) ($pay['refund_due'] ?? 0)), 2);
+            $what = ['not_done' => 'the repair was not done', 'replaced' => 'the repair became free', 'not_approved' => 'the quotation was declined'][(string) ($pay['reason'] ?? '')] ?? 'more was paid than the approved cost';
+            foreach ($orders as $o) {
+                if ($due > 0) {
+                    if ($o->get_meta('_slb_rt_check')) { $o->delete_meta_data('_slb_rt_check'); $o->save(); }
+                    if (abs((float) $o->get_meta('_slb_rt_due') - $due) >= 0.01) {
+                        $o->update_meta_data('_slb_rt_due', $due);
+                        $o->save();
+                        $o->add_order_note(sprintf('Repair job %s: Tk %s is due back to the customer (%s, says the ERP). Refund it with the Refund button: the ERP records it by itself.', $job, number_format($due, 2), $what));
+                        $done['flagged']++;
+                    }
+                    continue;
+                }
+                if ($o->get_meta('_slb_rt_due')) { $o->delete_meta_data('_slb_rt_due'); $o->save(); }
+                // complete in a status that reads "not repaired" (Unrepairable, Returned Without Repair...) but
+                // nothing due back: staff probably closed it without "Repair not done". Never completed:
+                // held for a person to look at (the paid money may have to go back).
+                $sname = (string) ($d['status'] ?? '');
+                if (!empty($d['status_completed']) && 'approved' === (string) ($d['quote']['state'] ?? '') && preg_match('/unrepair|not\s*repair|without\s*repair|not\s*available|unavailable|cancel|declin|not\s*authori|unresponsive|not\s*possible/i', $sname)) {
+                    if ($sname !== (string) $o->get_meta('_slb_rt_check')) {
+                        $o->update_meta_data('_slb_rt_check', $sname);
+                        $o->save();
+                        $o->add_order_note(sprintf('Repair job %s is complete in the ERP as "%s", but the ERP has no refund due: if the repair was NOT done, press "Repair not done" on the job sheet in the ERP (the refund due then shows here). If it was done, complete this order yourself.', $job, $sname));
+                        $done['held']++;
+                    }
+                    continue;
+                }
+                if ($o->get_meta('_slb_rt_check')) { $o->delete_meta_data('_slb_rt_check'); $o->save(); }
+                if (!empty($d['status_completed'])) {
+                    // quiet: an SMS plugin listening for "completed" runs before the status-change mute starts
+                    $this->mute_on((string) $o->get_billing_phone());
+                    try {
+                        $o->update_status('completed', sprintf('Repair job %s is complete in the ERP ("%s"): completed by the Repair Tracker.', $job, (string) ($d['status'] ?? '')));
+                    } finally {
+                        $this->mute_off();
+                    }
+                    $done['completed']++;
+                }
+            }
+        }
+        update_option('slb_rt_pay_sync', ['at' => time()] + $done, false);
+        return $done;
+    }
+
+    /** Paid repair orders with money due back (for the notice). */
+    private function pay_due_orders(): array {
+        global $wpdb;
+        $out = [];
+        if (!function_exists('wc_get_order')) { return $out; }
+        // the meta table itself (wc_get_orders ignores a meta query on the classic posts storage)
+        $hpos = class_exists('\Automattic\WooCommerce\Utilities\OrderUtil') && \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled();
+        $ids  = $hpos
+            ? $wpdb->get_col("SELECT order_id FROM {$wpdb->prefix}wc_orders_meta WHERE meta_key IN ('_slb_rt_due', '_slb_rt_check') AND meta_value <> '' LIMIT 100")
+            : $wpdb->get_col("SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key IN ('_slb_rt_due', '_slb_rt_check') AND meta_value <> '' LIMIT 100");
+        foreach (array_unique(array_map('intval', (array) $ids)) as $id) {
+            $o = wc_get_order($id);
+            if (self::pay_is_ours($o) && !$o->has_status(['refunded', 'trash']) && ((float) $o->get_meta('_slb_rt_due') > 0 || ($o->has_status('processing') && '' !== (string) $o->get_meta('_slb_rt_check')))) { $out[] = $o; }
+        }
+        return $out;
+    }
+
+    /** A notice for the team on the dashboard and the orders screen: refunds the ERP says are due. */
+    public function pay_due_notice() {
+        if (!current_user_can('manage_woocommerce')) { return; }
+        $screen = function_exists('get_current_screen') ? get_current_screen() : null;
+        if (!$screen || !in_array($screen->id, ['dashboard', 'edit-shop_order', 'woocommerce_page_wc-orders'], true)) { return; }
+        $all = $this->pay_due_orders();
+        if (!$all) { return; }
+        $link = function ($o, $tail) { return '<a href="' . esc_url($o->get_edit_order_url()) . '">#' . esc_html((string) $o->get_order_number()) . '</a> (job ' . esc_html((string) $o->get_meta('_slb_rt_job')) . ', ' . $tail . ')'; };
+        $due = array_values(array_filter($all, function ($o) { return (float) $o->get_meta('_slb_rt_due') > 0; }));
+        $chk = array_values(array_filter($all, function ($o) { return (float) $o->get_meta('_slb_rt_due') <= 0; }));
+        if ($due) {
+            $links = array_map(function ($o) use ($link) { return $link($o, 'Tk ' . esc_html(number_format((float) $o->get_meta('_slb_rt_due'), 2))); }, array_slice($due, 0, 8));
+            echo '<div class="notice notice-warning"><p><strong>Repair payments to refund:</strong> the ERP says money is due back to ' . count($due) . ' customer' . (1 === count($due) ? '' : 's') . ' (repair not done, paid too much, or declined): ' . implode(', ', $links) . '. Open the order and press Refund; the ERP records it by itself.</p></div>';
+        }
+        if ($chk) {
+            $links = array_map(function ($o) use ($link) { return $link($o, 'ERP: "' . esc_html((string) $o->get_meta('_slb_rt_check')) . '"'); }, array_slice($chk, 0, 8));
+            echo '<div class="notice notice-warning"><p><strong>Paid repairs to check:</strong> closed in the ERP as not repaired, but no refund is recorded: ' . implode(', ', $links) . '. If the repair was not done, press "Repair not done" on the job sheet in the ERP; if it was done, complete the order yourself.</p></div>';
         }
     }
 
@@ -1402,7 +1544,11 @@ class SLB_Repair_Tracker {
     public function pay_column_value($column, $order_or_id) {
         if ('slb_rt_job' !== $column) { return; }
         $o = $order_or_id instanceof WC_Order ? $order_or_id : wc_get_order($order_or_id);
-        echo self::pay_is_ours($o) ? '<strong>' . esc_html((string) $o->get_meta('_slb_rt_job')) . '</strong>' : '<span style="color:#c3c4c7">—</span>';
+        if (!self::pay_is_ours($o)) { echo '<span style="color:#c3c4c7">—</span>'; return; }
+        echo '<strong>' . esc_html((string) $o->get_meta('_slb_rt_job')) . '</strong>';
+        $due = (float) $o->get_meta('_slb_rt_due');
+        if ($due > 0) { echo '<br><span style="color:#b32d2e;font-weight:600">Refund Tk ' . esc_html(number_format($due, 2)) . ' due</span>'; }
+        elseif ($o->has_status('processing') && '' !== (string) $o->get_meta('_slb_rt_check')) { echo '<br><span style="color:#b26200;font-weight:600">Check: repaired?</span>'; }
     }
 
     /* ------------------------------------------------------------------ the customer's answer to a quotation */
@@ -1717,6 +1863,13 @@ class SLB_Repair_Tracker {
             'q_by'       => ['Please answer by {date}.', 'অনুগ্রহ করে {date}-এর মধ্যে উত্তর দিন।'],
             'q_closed'   => ['Closed: no answer', 'বন্ধ: উত্তর পাওয়া যায়নি'],
             'q_see'      => ['See the quotation ({total})', 'কোটেশন দেখুন ({total})'],
+            'q_nd'       => ['Repair not done', 'মেরামত করা হয়নি'],
+            'nd_parts'   => ['We could not repair your projector: the spare parts are not available.', 'আপনার প্রজেক্টরটি মেরামত করা সম্ভব হয়নি: প্রয়োজনীয় স্পেয়ার পার্টস পাওয়া যাচ্ছে না।'],
+            'nd_unrepairable' => ['We could not repair your projector: it cannot be repaired.', 'আপনার প্রজেক্টরটি মেরামত করা সম্ভব হয়নি: এটি আর মেরামতযোগ্য নয়।'],
+            'nd_customer' => ['As you asked, we did not go ahead with the repair.', 'আপনার অনুরোধে মেরামতের কাজ করা হয়নি।'],
+            'nd_other'   => ['We could not repair your projector.', 'আপনার প্রজেক্টরটি মেরামত করা সম্ভব হয়নি।'],
+            'nd_next'    => ['Our team will contact you about returning your projector.', 'আপনার প্রজেক্টর ফেরত দেওয়ার বিষয়ে আমাদের টিম যোগাযোগ করবে।'],
+            'q_newer'    => ['You declined the newer quotation #{no} ({total}) on {when}, so your earlier approval below still stands.', '{when} আপনি নতুন কোটেশন #{no} ({total}) বাতিল করেছেন, তাই নিচের আগের অনুমোদনটিই বহাল থাকছে।'],
             'qg_h'       => ['Your repair cost is ready.', 'আপনার মেরামতের খরচ প্রস্তুত।'],
             'pay_h'      => ['Pay online now', 'এখনই অনলাইনে পেমেন্ট করুন'],
             'pay_rest_h' => ['Pay the rest online', 'বাকি টাকা অনলাইনে দিন'],
@@ -2209,8 +2362,16 @@ EOD;
         (q.note ? '<div class="slb-rt-tn"><b>' + esc(T.q_note) + ':</b> ' + noteHtml(q.note) + '</div>' : '');
       /* Approved: the quotation IS this repair's parts and service (one card, prices kept). */
       if (st === 'approved') {
-        return card('slb-rt-quote is-approved', top + '<div class="slb-rt-qhead"><div class="slb-rt-h" style="margin:0">' + esc(T.parts_svc) + '</div><span class="slb-rt-qstate">' + esc(T.q_ok) + '</span></div>' +
+        var newer = q.newer ? '<div class="slb-rt-qnotice" role="status">' + esc(T.q_newer.replace('{no}', q.newer.no).replace('{total}', q.newer.total).replace('{when}', q.newer.when || '')) + '</div>' : '';
+        return card('slb-rt-quote is-approved', top + newer + '<div class="slb-rt-qhead"><div class="slb-rt-h" style="margin:0">' + esc(T.parts_svc) + '</div><span class="slb-rt-qstate">' + esc(T.q_ok) + '</span></div>' +
           '<p class="slb-rt-lead" style="margin:6px 0 12px">' + esc(lead) + '</p>' + list + payHtml(q.pay));
+      }
+      /* The approved repair could not be done: why, what happens next, the money; the lines on request. */
+      if (st === 'cancelled') {
+        var nd = q.nd || {}, why = T['nd_' + (nd.why || 'other')] || T.nd_other;
+        return card('slb-rt-quote is-declined', top + '<div class="slb-rt-qhead"><div class="slb-rt-h" style="margin:0">' + esc(T.q_h) + '</div><span class="slb-rt-qstate">' + esc(T.q_nd) + '</span></div>' +
+          '<p class="slb-rt-lead" style="margin:6px 0 0">' + esc(why) + (nd.why === 'other' && nd.note ? ' ' + esc(nd.note) : '') + ' ' + esc(T.nd_next) + '</p>' +
+          '<details class="slb-rt-qmore"><summary>' + esc(T.q_see.replace('{total}', q.total)) + '</summary>' + list + '</details>' + payHtml(q.pay));
       }
       /* Declined / closed: what happens next first; the lines only on request. */
       if (st === 'declined') {

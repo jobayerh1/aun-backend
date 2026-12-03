@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>ঘর থেকে বের হওয়ার দোয়া</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Sans+Bengali:wght@400;500;600&family=Noto+Serif+Bengali:wght@500;700&family=Galada&display=block" rel="stylesheet">
+<style>
+  :root { --gold: #e8c77a; --gold-soft: rgba(232,199,122,.55); --cream: #f7efd9; --dim: rgba(247,239,217,.45); --ink: #070b1f; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ink); }
+  canvas { position: absolute; inset: 0; }
+  .layer { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+           padding: 0 80px; text-align: center; color: var(--cream); opacity: 0; text-shadow: 0 2px 22px rgba(8,6,14,.85), 0 0 4px rgba(8,6,14,.6); }
+  .ar { font-family: "Amiri", serif; direction: rtl; }
+  #badge { position: absolute; top: 170px; left: 0; right: 0; display: flex; justify-content: center; opacity: 0; }
+  #badge span { font: 500 34px "Noto Sans Bengali"; color: var(--gold); letter-spacing: .5px; padding: 12px 34px;
+                border: 1.5px solid var(--gold-soft); border-radius: 60px; background: rgba(7,11,31,.5); }
+  .ornament { width: 300px; height: 28px; margin: 22px auto; }
+
+  #context { padding-top: 360px; }
+  #context h1 { font: 700 100px/1.3 "Noto Serif Bengali"; }
+  #context .hook { font: 600 48px/1.5 "Noto Sans Bengali"; color: var(--gold); }
+  #context p { font: 500 52px/1.6 "Noto Sans Bengali"; margin-top: 8px; }
+  #context .who { color: var(--gold); }
+
+  #ar1 { padding-top: 430px; }
+  .ar-line { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 22px; direction: rtl; font: 700 92px/1.75 "Amiri"; }
+  .br { flex-basis: 100%; height: 0; }
+  .tr-label { font: 500 36px "Noto Sans Bengali"; color: var(--gold); margin-top: 14px; }
+  .tr-line { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 14px; font: 600 48px/1.55 "Noto Sans Bengali"; margin-top: 6px; }
+
+  .meaning { padding-top: 820px; }
+  .meaning .label { font: 500 38px "Noto Sans Bengali"; color: var(--gold); margin-bottom: 10px; }
+  .meaning p { font: 600 52px/1.55 "Noto Serif Bengali"; }
+
+  /* the promise — Abu Dawud 5095, Tawheed Publications translation, verbatim */
+  .virtue { padding-top: 400px; }
+  .virtue .label { font: 500 40px "Noto Sans Bengali"; color: var(--gold); margin-bottom: 18px; }
+  .virtue p { font: 600 58px/1.6 "Noto Serif Bengali"; }
+  .virtue .g { color: var(--gold); display: inline-block; opacity: 0; transform: translateY(16px); }
+  .virtue .tr { font: 400 30px "Noto Sans Bengali"; color: var(--dim); margin-top: 26px; }
+
+  #outro { padding-top: 430px; }
+  #outro .share { font: 600 56px/1.5 "Noto Serif Bengali"; }
+  #outro .src { font: 500 36px/1.55 "Noto Sans Bengali"; color: var(--gold); padding: 12px 30px; border: 1.5px solid var(--gold-soft);
+                border-radius: 14px; background: rgba(7,11,31,.55); text-shadow: none; }
+  #outro .credit { font: 400 29px/1.5 "Noto Sans Bengali"; color: var(--dim); margin-top: 16px; }
+  #outro .next-l { font: 500 42px "Noto Sans Bengali"; color: var(--dim); margin-top: 46px; }
+  #outro .next { font: 700 76px/1.4 "Noto Serif Bengali"; margin-top: 4px; }
+
+  .srcTag { position: absolute; top: 250px; left: 0; right: 0; text-align: center; opacity: 0; font: 500 36px "Noto Sans Bengali"; color: var(--gold);
+            text-shadow: 0 2px 14px rgba(8,6,14,.9); }
+</style>
+</head>
+<body>
+<canvas id="bg" width="1080" height="1920"></canvas>
+<div id="badge"><span>সুন্নাহ প্রতিদিন · পর্ব ৬</span></div>
+<svg width="0" height="0" style="position:absolute"><symbol id="orn" viewBox="0 0 300 28">
+  <path d="M0 14 H118 M182 14 H300" stroke="#e8c77a" stroke-opacity=".6" stroke-width="2"/>
+  <path d="M150 2 L156 11 L167 14 L156 17 L150 26 L144 17 L133 14 L144 11 Z" fill="#e8c77a"/>
+  <circle cx="126" cy="14" r="3" fill="#e8c77a"/><circle cx="174" cy="14" r="3" fill="#e8c77a"/></symbol></svg>
+
+<div class="layer" id="context">
+  <h1>ঘর থেকে বের<br>হওয়ার দোয়া</h1>
+  <div class="hook">যে কথায় শয়তানরা দূর হয়ে যায়</div>
+  <svg class="ornament"><use href="#orn"/></svg>
+  <!-- Abu Dawud 5095, Tawheed Publications Bangla (ihadis.com) -->
+  <p><span class="who">আনাস ইবনু মালিক (রাঃ)</span> থেকে বর্ণিত,<br>রাসূলুল্লাহ ﷺ বলেছেনঃ যখন কোন ব্যক্তি<br>তার ঘর হতে বের হওয়ার সময় বলবে—</p>
+</div>
+
+<div class="layer" id="ar1">
+  <!-- EXACT text of Sunan Abi Dawud 5095 (sunnah.com, ihadis.com): no وَ before لاَ حَوْلَ -->
+  <div class="ar-line ar" id="arLine1"><span>بِسْمِ</span><span>اللَّهِ</span><span>تَوَكَّلْتُ</span><span>عَلَى</span><span>اللَّهِ</span><i class="br"></i><span>لاَ</span><span>حَوْلَ</span><span>وَلاَ</span><span>قُوَّةَ</span><span>إِلاَّ</span><span>بِاللَّهِ</span></div>
+  <div id="trBlock1">
+    <div class="tr-label">উচ্চারণ</div>
+    <!-- Hisnul Muslim 16 minus the وَ; book's misprint "হাওয়া" → "হাওলা"; তাওয়াক্‌কালতু as Tawheed -->
+    <div class="tr-line" id="trLine1"><span>বিসমিল্লাহি,</span><span>তাওয়াক্‌কালতু</span><span>‘আলাল্লা-হি,</span><i class="br"></i><span>লা হাওলা</span><span>ওয়ালা কুওয়াতা</span><span>ইল্লা বিল্লাহ</span></div>
+  </div>
+</div>
+
+<div class="layer meaning" id="meaning1">
+  <div class="label">অর্থ</div>
+  <!-- Hisnul Muslim 16, Bangla: Dr. Abu Bakr Muhammad Zakaria (leading "আর" dropped to match the collection's text) -->
+  <p style="font-size:48px">আল্লাহর নামে (বের হচ্ছি)।<br>আল্লাহর ওপর ভরসা করলাম।<br>আল্লাহর সাহায্য ছাড়া (পাপ কাজ থেকে<br>দূরে থাকার) কোনো উপায় এবং<br>(সৎকাজ করার) কোনো শক্তি কারো নেই।</p>
+</div>
+
+<div class="layer virtue" id="virtueA">
+  <div class="label">তখন তাকে বলা হয়—</div>
+  <p><span class="g" id="v1">তুমি হেদায়েত প্রাপ্ত হয়েছো,</span><br><span class="g" id="v2">রক্ষা পেয়েছো</span> <span class="g" id="v3">ও নিরাপত্তা লাভ করেছো।</span></p>
+  <svg class="ornament"><use href="#orn"/></svg>
+  <p style="font-size:54px"><span class="g" id="v4" style="color:var(--cream)">সুতরাং শয়তানরা তার থেকে<br>দূর হয়ে যায়।</span></p>
+</div>
+
+<div class="layer virtue" id="virtueB">
+  <p style="font-size:52px">এবং অন্য এক শয়তান বলে,<br><span style="color:var(--gold)">তুমি ঐ ব্যক্তিকে কি করতে পারবে</span><br><span style="color:var(--gold)">যাকে পথ দেখানো হয়েছে, নিরাপত্তা দেয়া<br>হয়েছে এবং রক্ষা করা হয়েছে!</span></p>
+  <div class="tr">হাদিসের অনুবাদ: তাওহীদ পাবলিকেশন্স</div>
+</div>
+
+<div class="layer" id="outro">
+  <div class="share">দোয়াটি মুখস্থ করে নিন<br><span style="color:var(--gold)">প্রিয়জনদের সাথে শেয়ার করুন</span></div>
+  <svg class="ornament"><use href="#orn"/></svg>
+  <div class="src">সুনান আবু দাউদ ৫০৯৫ · সহীহ (আলবানী)<br>জামে তিরমিযী ৩৪২৬ · হাসান সহীহ (তিরমিযী)</div>
+  <div class="credit">দোয়ার অর্থ: হিসনুল মুসলিম (ড. আবু বকর মুহাম্মাদ যাকারিয়া)<br>হাদিসের অনুবাদ: তাওহীদ পাবলিকেশন্স</div>
+  <div class="next-l">পরের ভিডিও</div>
+  <div class="next">দুটি ছোট বাক্য —<br>মিজানে অনেক ভারী</div>
+</div>
+
+<div class="srcTag" id="src1">সুনান আবু দাউদ ৫০৯৫ · সহীহ (আলবানী)</div>
+
+<script src="../shared/figure.js"></script>
+<script src="../shared/logo-outro.js"></script>
+<script>
+const W = 1080, H = 1920;
+const cv = document.getElementById("bg"), cx = cv.getContext("2d");
+const TL = window.TL || {duration: 58.4, segments: []};
+window.__DURATION = TL.duration;
+const S = Object.fromEntries(TL.segments.map(s => [s.key, s]));
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const vis = (t, a, b, f = .55) => smooth(a, a + f, t) * (1 - smooth(b - f, b, t));
+function rand(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+const bwAt = (key, prefix, fallback) => { const s = S[key]; const w = s && s.bw && s.bw.find(w => w.w.startsWith(prefix)); return w ? w.start : fallback; };
+
+// ---------- LEAVING HOME AT DAWN (episode 6) ----------
+// Inside a Bangladeshi home before sunrise: carved wooden front door with an arched jali transom. It swings open on a
+// quiet lane at dawn — low houses, palms, morning haze, the sun about to rise. The faceless figure walks to the door, says
+// the dua on the threshold; on "হেদায়েত / রক্ষা / নিরাপত্তা" three rings of light form around him, the darkness at the room's
+// edges draws back ("শয়তানরা দূর হয়ে যায়" — nothing is depicted, only darkness receding), and he walks out into the light.
+const DX0 = 300, DX1 = 780, DTOP = 880, DBOT = 1770, HOR = 1360;      // doorway + horizon seen through it
+const VP = {x: 540, y: HOR - 40};
+const r1 = rand(7);
+const motes = Array.from({length: 50}, () => ({x: DX0 + r1() * (DX1 - DX0), o: r1(), v: .02 + r1() * .03, s: 1 + r1() * 2.4, p: r1() * 6.28}));
+const r2 = rand(13);
+const stars = Array.from({length: 40}, () => ({x: DX0 + r2() * (DX1 - DX0), y: DTOP + r2() * 260, s: .5 + r2() * 1.3, p: r2() * 6.28}));
+
+// lane seen through the doorway (drawn once; colour washes animate on top)
+const lane = document.createElement("canvas"); lane.width = W; lane.height = H;
+{ const g = lane.getContext("2d");
+  // ground + path
+  const gg = g.createLinearGradient(0, HOR, 0, DBOT);
+  gg.addColorStop(0, "#5b4a40"); gg.addColorStop(1, "#2d241e"); g.fillStyle = gg; g.fillRect(0, HOR, W, DBOT - HOR + 10);
+  g.fillStyle = "#6e5a4a"; g.beginPath(); g.moveTo(VP.x - 14, HOR); g.lineTo(VP.x + 14, HOR); g.lineTo(DX1 + 40, DBOT); g.lineTo(DX0 - 40, DBOT); g.closePath(); g.fill();
+  // houses on both sides of the lane (perspective blocks)
+  const house = (x, y, w, h, c, win) => { g.fillStyle = c; g.fillRect(x, y - h, w, h);
+    g.fillStyle = "rgba(0,0,0,.18)"; g.fillRect(x, y - h, w, 8);
+    if (win) { g.fillStyle = win; for (let k = 0; k < 2; k++) g.fillRect(x + w * (.2 + .4 * k), y - h * .62, w * .18, h * .26); } };
+  house(DX0 - 40, HOR + 120, 150, 230, "#3a3140", "rgba(255,200,130,.45)");
+  house(DX0 + 70, HOR + 40, 90, 150, "#43384a", "rgba(255,200,130,.35)");
+  house(DX0 + 150, HOR + 8, 50, 90, "#4b3f52", null);
+  house(DX1 - 110, HOR + 120, 160, 240, "#3a3140", "rgba(255,200,130,.4)");
+  house(DX1 - 160, HOR + 40, 80, 150, "#43384a", null);
+  house(DX1 - 200, HOR + 8, 46, 92, "#4b3f52", "rgba(255,200,130,.3)");
+  // palms
+  const palm = (x, base, h, s) => { g.strokeStyle = "#1e2a22"; g.lineWidth = 7 * s; g.beginPath(); g.moveTo(x, base);
+    g.quadraticCurveTo(x + 12 * s, base - h * .5, x + 4 * s, base - h); g.stroke();
+    g.fillStyle = "#1c2a20";
+    for (let k = 0; k < 7; k++) { const a = -Math.PI / 2 + (k - 3) * .45; g.save(); g.translate(x + 4 * s, base - h); g.rotate(a);
+      g.beginPath(); g.ellipse(34 * s, 0, 38 * s, 7 * s, 0, 0, 7); g.fill(); g.restore(); } };
+  palm(DX0 + 40, HOR + 60, 300, 1); palm(DX1 - 60, HOR + 50, 260, .9); palm(VP.x - 60, HOR + 6, 120, .45); }
+
+const doorPath = (c) => { c.beginPath(); c.moveTo(DX0, DBOT); c.lineTo(DX0, DTOP); c.lineTo(DX1, DTOP); c.lineTo(DX1, DBOT); c.closePath(); };
+
+function drawBg(t) {
+  const open = smooth(.6, 3.2, t);                                     // door swings open
+  const gaze = smooth(0, TL.duration, t);                               // dawn brightening over the video
+  const v1 = bwAt("virtue", "হেদায়েত", 29.4), v2 = bwAt("virtue", "রক্ষা", 30.6), v3 = bwAt("virtue", "নিরাপত্তা", 31.6);
+  const away = bwAt("virtue", "দূর", 35.2);
+  const rings = [smooth(v1 - .1, v1 + .5, t), smooth(v2 - .1, v2 + .5, t), smooth(v3 - .1, v3 + .5, t)];
+  const ringFade = 1 - smooth((S.outro ? S.outro.start : 45) - 1, (S.outro ? S.outro.start : 45) + 1, t);
+  const recede = smooth(away - .3, away + 2.5, t);                      // darkness at the edges draws back
+  const dawn = clamp(.35 + .35 * gaze + .3 * smooth(v1, v3 + 2, t));
+  const zoom = 1 + .03 * (t / TL.duration);
+  cx.setTransform(zoom, 0, 0, zoom, W / 2 * (1 - zoom), H * .62 * (1 - zoom));
+
+  // ---- interior wall: deep plum-brown plaster with a tile frieze ----
+  const wg = cx.createLinearGradient(0, 0, 0, H);
+  wg.addColorStop(0, "#120c14"); wg.addColorStop(.6, "#1d1420"); wg.addColorStop(1, "#22171c");
+  cx.fillStyle = wg; cx.fillRect(-60, -60, W + 120, H + 120);
+  cx.save(); cx.globalAlpha = .07; cx.strokeStyle = "#e8c77a"; cx.lineWidth = 2;
+  for (let y = 40; y < DTOP - 120; y += 120) for (let x = -20; x < W + 60; x += 120) {
+    cx.beginPath(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + Math.PI / 8; cx[k ? "lineTo" : "moveTo"](x + 44 * Math.cos(a), y + 44 * Math.sin(a)); } cx.closePath(); cx.stroke(); }
+  cx.restore();
+
+  // ---- the view outside (clipped to the doorway) ----
+  cx.save(); doorPath(cx); cx.clip();
+  const sky = cx.createLinearGradient(0, DTOP, 0, HOR);
+  sky.addColorStop(0, `rgb(${18 + 30 * dawn | 0},${28 + 40 * dawn | 0},${58 + 50 * dawn | 0})`);
+  sky.addColorStop(.65, `rgb(${70 + 90 * dawn | 0},${60 + 60 * dawn | 0},${90 + 30 * dawn | 0})`);
+  sky.addColorStop(1, `rgb(${160 + 80 * dawn | 0},${110 + 70 * dawn | 0},${80 + 40 * dawn | 0})`);
+  cx.fillStyle = sky; cx.fillRect(DX0, DTOP, DX1 - DX0, HOR - DTOP + 2);
+  for (const s of stars) { cx.globalAlpha = (1 - dawn) * .7 * (.5 + .5 * Math.sin(t * 1.4 + s.p)); cx.fillStyle = "#fff6dc";
+    cx.beginPath(); cx.arc(s.x, s.y, s.s, 0, 7); cx.fill(); }
+  cx.globalAlpha = 1;
+  const sunY = HOR + 30 - 70 * dawn;
+  const sun = cx.createRadialGradient(VP.x + 60, sunY, 5, VP.x + 60, sunY, 420);
+  sun.addColorStop(0, `rgba(255,236,190,${.55 + .4 * dawn})`); sun.addColorStop(.3, `rgba(255,200,130,${.25 + .25 * dawn})`); sun.addColorStop(1, "rgba(255,180,110,0)");
+  cx.fillStyle = sun; cx.fillRect(DX0, DTOP, DX1 - DX0, DBOT - DTOP);
+  cx.drawImage(lane, 0, 0);
+  cx.fillStyle = `rgba(255,210,160,${.08 + .16 * dawn})`; cx.fillRect(DX0, HOR - 200, DX1 - DX0, 260);   // morning haze
+  // path catching the light
+  const pl = cx.createLinearGradient(0, HOR, 0, DBOT);
+  pl.addColorStop(0, `rgba(255,220,170,${.25 + .3 * dawn})`); pl.addColorStop(1, "rgba(255,220,170,0)");
+  cx.fillStyle = pl; cx.beginPath(); cx.moveTo(VP.x - 10, HOR); cx.lineTo(VP.x + 10, HOR); cx.lineTo(VP.x + 160, DBOT); cx.lineTo(VP.x - 160, DBOT); cx.closePath(); cx.fill();
+  for (const m of motes) { const k = (m.o + t * m.v) % 1, y = DBOT - k * (DBOT - DTOP);
+    cx.globalAlpha = .35 * Math.sin(Math.PI * k) * open; cx.fillStyle = "#ffe8c0"; cx.beginPath(); cx.arc(m.x + Math.sin(t * .6 + m.p) * 14, y, m.s, 0, 7); cx.fill(); }
+  cx.globalAlpha = 1;
+  cx.restore();
+
+  // ---- the door leaf, hinged on the right, swinging in toward us ----
+  if (open < .999) {
+    const a = open * Math.PI * .47, w = (DX1 - DX0) * Math.cos(a), grow = 70 * Math.sin(a);
+    const xL = DX1 - w;
+    cx.fillStyle = "#3b2516";
+    cx.beginPath(); cx.moveTo(DX1, DTOP); cx.lineTo(xL, DTOP - grow * .6); cx.lineTo(xL, DBOT + grow * .4); cx.lineTo(DX1, DBOT); cx.closePath(); cx.fill();
+    cx.strokeStyle = "rgba(232,199,122,.35)"; cx.lineWidth = 3;
+    for (const f of [.15, .5]) { const yA = DTOP + (DBOT - DTOP) * f, yB = yA + (DBOT - DTOP) * .3;
+      cx.beginPath(); cx.moveTo(DX1 - w * .12, yA); cx.lineTo(xL + w * .12, yA - grow * .3); cx.lineTo(xL + w * .12, yB + grow * .2); cx.lineTo(DX1 - w * .12, yB); cx.closePath(); cx.stroke(); }
+    cx.fillStyle = "#c79a4a"; cx.beginPath(); cx.arc(xL + w * .1, (DTOP + DBOT) / 2, 8, 0, 7); cx.fill();
+  }
+  // ---- door frame + arched jali transom ----
+  const fr = cx.createLinearGradient(DX0 - 40, 0, DX1 + 40, 0);
+  fr.addColorStop(0, "#2a1a10"); fr.addColorStop(.5, "#4a2f1c"); fr.addColorStop(1, "#2a1a10");
+  cx.fillStyle = fr; cx.fillRect(DX0 - 38, DTOP - 160, 38, DBOT - DTOP + 160); cx.fillRect(DX1, DTOP - 160, 38, DBOT - DTOP + 160);
+  cx.fillRect(DX0 - 38, DTOP - 22, DX1 - DX0 + 76, 22);
+  cx.save(); cx.beginPath(); cx.moveTo(DX0, DTOP - 22); cx.lineTo(DX0, DTOP - 90); cx.quadraticCurveTo(540, DTOP - 230, DX1, DTOP - 90); cx.lineTo(DX1, DTOP - 22); cx.closePath();
+  cx.fillStyle = "#24160e"; cx.fill(); cx.clip();
+  cx.strokeStyle = `rgba(255,214,150,${.25 + .35 * open})`; cx.lineWidth = 2;
+  for (let x = DX0; x < DX1 + 40; x += 40) for (let y = DTOP - 230; y < DTOP; y += 40) { cx.beginPath(); cx.arc(x + ((y / 40) % 2) * 20, y, 14, 0, 7); cx.stroke(); }
+  cx.restore();
+  cx.strokeStyle = "rgba(232,199,122,.6)"; cx.lineWidth = 4;
+  cx.beginPath(); cx.moveTo(DX0 - 38, DBOT); cx.lineTo(DX0 - 38, DTOP - 160); cx.quadraticCurveTo(540, DTOP - 330, DX1 + 38, DTOP - 160); cx.lineTo(DX1 + 38, DBOT); cx.stroke();
+
+  // ---- interior floor + light spilling in through the open door ----
+  cx.fillStyle = "#140e10"; cx.fillRect(-60, DBOT, W + 120, H);
+  const sp = cx.createLinearGradient(0, DBOT, 0, H);
+  sp.addColorStop(0, `rgba(255,205,150,${(.22 + .22 * dawn) * open})`); sp.addColorStop(1, "rgba(255,205,150,0)");
+  cx.fillStyle = sp; cx.beginPath(); cx.moveTo(DX0, DBOT); cx.lineTo(DX1, DBOT); cx.lineTo(DX1 + 300, H + 60); cx.lineTo(DX0 - 300, H + 60); cx.closePath(); cx.fill();
+  cx.fillStyle = "#b8893f"; cx.fillRect(DX0 - 38, DBOT - 5, DX1 - DX0 + 76, 10);           // gold threshold
+
+  // ---- the faceless figure + the three rings of the promise ----
+  const f = figureAt(t);
+  const ringsOn = rings[0] + rings[1] + rings[2];
+  if (ringsOn > 0 && f.alpha > 0) {
+    const cxF = f.x, cyF = f.y - 190 * f.scale;
+    rings.forEach((r, k) => { if (r <= 0) return;
+      const R = (150 + 70 * k) * f.scale * (.85 + .15 * r);
+      cx.save(); cx.globalAlpha = r * ringFade * f.alpha * (.75 - .15 * k);
+      cx.strokeStyle = "#f3d38b"; cx.lineWidth = 3; cx.shadowColor = "rgba(255,214,140,.9)"; cx.shadowBlur = 18;
+      cx.beginPath(); cx.ellipse(cxF, cyF, R * .7, R, 0, 0, 7); cx.stroke(); cx.restore(); });
+    const hg = cx.createRadialGradient(cxF, cyF, 10, cxF, cyF, 260 * f.scale);
+    hg.addColorStop(0, `rgba(255,226,170,${.22 * Math.min(1, ringsOn) * ringFade * f.alpha})`); hg.addColorStop(1, "rgba(255,226,170,0)");
+    cx.fillStyle = hg; cx.beginPath(); cx.arc(cxF, cyF, 260 * f.scale, 0, 7); cx.fill();
+  }
+  if (window.drawFigure) drawFigure(cx, f);
+
+  // ---- darkness at the room's edges: it draws back after "দূর হয়ে যায়" (nothing is depicted) ----
+  const edge = .62 - .42 * recede;
+  const vg = cx.createRadialGradient(W / 2, 1150, 360 + 260 * recede, W / 2, 1150, 1250);
+  vg.addColorStop(0, "rgba(4,3,8,0)"); vg.addColorStop(1, `rgba(4,3,8,${edge})`);
+  cx.fillStyle = vg; cx.fillRect(-60, -60, W + 120, H + 120);
+  // text scrim at the top so cream/gold stays readable over the dawn sky
+  const sc = cx.createLinearGradient(0, 300, 0, 1350);
+  sc.addColorStop(0, "rgba(8,6,12,.35)"); sc.addColorStop(.8, "rgba(8,6,12,.25)"); sc.addColorStop(1, "rgba(8,6,12,0)");
+  cx.fillStyle = sc; cx.fillRect(-60, 300, W + 120, 1050);
+  cx.setTransform(1, 0, 0, 1, 0, 0);
+}
+
+function figureAt(t) {
+  const ease = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; };
+  const A0 = 3.0, A1 = 8.2;                          // walks to the open door
+  const away = bwAt("virtue", "এবং", 36.8);
+  const E0 = away + .4, E1 = E0 + 5.5;               // then out into the lane
+  const a = ease(A0, A1, t), e = ease(E0, E1, t);
+  const x = 600 - 60 * a, y = 2130 - 370 * a - 330 * e;
+  const scale = 1.45 - .5 * a - .5 * e;
+  const phase = (a * 9 + e * 7) * Math.PI;
+  const walking = smooth(A0, A0 + .6, t) * (1 - smooth(A1 - .7, A1, t)) + smooth(E0, E0 + .6, t) * (1 - smooth(E1 - .6, E1, t));
+  const seg = S.arabic1 || {start: 1e9, end: 1e9};
+  const bow = smooth(seg.start - .6, seg.start + .3, t) * (1 - smooth(seg.end + .6, seg.end + 1.4, t));
+  const v1 = bwAt("virtue", "হেদায়েত", 29.4);
+  const rim = 1 + .7 * smooth(v1 - .2, v1 + 1, t);
+  const alpha = smooth(0, .6, t) * (1 - smooth(E1 - 1.5, E1, t));
+  return {x, y, scale, phase, walking, bow, rim, alpha, breathe: t};
+}
+
+const $ = id => document.getElementById(id);
+const AW1 = [...$("arLine1").querySelectorAll("span")], TW1 = [...$("trLine1").querySelectorAll("span")];
+const MAP1 = [0, 0, 1, 2, 2, 3, 3, 4, 4, 5, 5];
+function highlight(t, seg, ar, tr, trMap) {
+  if (!seg) return;
+  const on = t >= seg.start - .05 && t <= seg.end + .15;
+  let wi = -1;
+  if (on) seg.words.forEach((w, i) => { if (t >= w.start - .04) wi = i; });
+  ar.forEach((w, i) => { w.style.color = !on ? "var(--cream)" : (i === wi ? "var(--gold)" : "var(--dim)");
+    w.style.textShadow = i === wi ? "0 0 34px rgba(232,199,122,.75)" : "0 0 28px rgba(232,199,122,.18)"; });
+  tr.forEach((w, j) => { w.style.color = !on ? "var(--cream)" : (wi >= 0 && trMap[wi] === j ? "var(--gold)" : "var(--dim)"); });
+}
+function setLayer(el, o, lift = 0) { el.style.opacity = o.toFixed(3); el.style.transform = `translateY(${(1 - o) * lift}px)`; }
+function pop(id, at, t) { const o = smooth(at - .15, at + .35, t); $(id).style.opacity = o.toFixed(3); $(id).style.transform = `translateY(${(1 - o) * 16}px)`; }
+
+window.seek = function (t) {
+  drawBg(t);
+  const st = k => S[k].start;
+  const logoAt = S.logo ? S.logo.start : TL.duration + 1;
+  setLayer($("badge"), vis(t, .3, logoAt + .2, .8));
+  setLayer($("context"), vis(t, .3, st("arabic1") - .55), 30);
+  const out1 = st("virtue") - .2;
+  const o = vis(t, st("arabic1") - .9, out1);
+  $("ar1").style.opacity = o.toFixed(3);
+  $("ar1").style.transform = `translateY(${(1 - smooth(st("arabic1") - .9, st("arabic1") - .1, t)) * 30}px)`;
+  const up = smooth(st("meaning1") - .6, st("meaning1") + .2, t);
+  $("arLine1").style.transform = `translateY(${-90 * up}px) scale(${1 - .14 * up})`;
+  $("trBlock1").style.opacity = (1 - up).toFixed(3);
+  highlight(t, S.arabic1, AW1, TW1, MAP1);
+  setLayer($("meaning1"), vis(t, st("meaning1") - .15, out1), 30);
+  const bAt = bwAt("virtue", "এবং", 36.8);
+  setLayer($("virtueA"), vis(t, st("virtue") - .25, bAt - .1), 20);
+  pop("v1", bwAt("virtue", "তুমি", 29.1), t); pop("v2", bwAt("virtue", "রক্ষা", 30.6), t);
+  pop("v3", bwAt("virtue", "ও", 31.4), t); pop("v4", bwAt("virtue", "সুতরাং", 33.7), t);
+  setLayer($("virtueB"), vis(t, bAt - .1, st("outro") - .15), 20);
+  setLayer($("src1"), vis(t, st("arabic1") - .9, st("outro") - .15));
+  setLayer($("outro"), vis(t, st("outro") - .2, logoAt + .3), 30);
+  $("bg").style.filter = `brightness(${(1 - .35 * smooth(logoAt, logoAt + .6, t)).toFixed(3)})`;
+  if (window.logoOutro) logoOutro(t - logoAt);
+};
+</script>
+</body>
+</html>

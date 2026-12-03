@@ -1125,13 +1125,13 @@ class AUN_App_REST {
 		if ( null === $detail ) {
 			return $this->err( 'not_found', 'That repair was not found on your account.', 404 );
 		}
-		return $this->ok( self::with_live_pay( $detail ) );
+		return $this->ok( self::with_live_pay( $detail, $me ) );
 	}
 
 	/** The quotation's money as the website counts it now (this site's own orders at once). */
-	private static function with_live_pay( $detail ) {
+	private static function with_live_pay( $detail, array $me ) {
 		if ( is_array( $detail ) && isset( $detail['erp']['quote'] ) && is_array( $detail['erp']['quote'] ) && class_exists( 'AUN_App_Repair_Quotes' ) ) {
-			$pay = AUN_App_Repair_Quotes::pay_for( $detail['erp'] );
+			$pay = AUN_App_Repair_Quotes::pay_for( $detail['erp'], (string) $me['phone'], (int) $me['user_id'] );
 			if ( is_array( $pay ) ) {
 				$detail['erp']['quote']['pay'] = $pay;
 			}
@@ -1180,7 +1180,7 @@ class AUN_App_REST {
 			if ( in_array( $code, array( 'replaced', 'already', 'closed' ), true ) ) {
 				$fresh = AUN_App_Services::repair_detail( (string) $request->get_param( 'ref' ), $me['phone'], $me['user_id'] );
 				if ( $fresh ) {
-					$extra['detail'] = self::with_live_pay( $fresh );
+					$extra['detail'] = self::with_live_pay( $fresh, $me );
 				}
 			}
 			return $this->err( $code, $m[1], $m[0], $extra );
@@ -1189,7 +1189,7 @@ class AUN_App_REST {
 		$fresh = AUN_App_Services::repair_detail( (string) $request->get_param( 'ref' ), $me['phone'], $me['user_id'] );
 		return $this->ok( array(
 			'result' => 'ok',
-			'detail' => $fresh ? self::with_live_pay( $fresh ) : null,
+			'detail' => $fresh ? self::with_live_pay( $fresh, $me ) : null,
 		) );
 	}
 

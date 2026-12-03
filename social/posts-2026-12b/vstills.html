@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><title>AUN Victory stills</title>
+<!-- ?s=story16 (1080x1920 Dec 16 offer story) | last18 (1080x1350 Dec 18 last-day photo) -->
+<style>
+  :root { --gold: #ffd34d; --green: #006a4e; --red: #f42a41; --muted: #b8d4c6; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: var(--H); overflow: hidden; background: #021a10; }
+  body { font-family: 'Nirmala UI', 'Segoe UI', sans-serif; color: #fff; position: relative; }
+  .abs { position: absolute; } .center { left: 50px; right: 50px; text-align: center; } .gold { color: var(--gold); }
+  .slide { position: absolute; inset: 0; display: none; background: radial-gradient(85% 55% at 50% 30%, #0d6b4b 0%, #07422e 45%, #03261a 78%, #01140d 100%); }
+  .slide.on { display: block; }
+  .rays { left: 50%; width: 1600px; height: 1600px; margin-left: -800px; border-radius: 50%;
+          background: repeating-conic-gradient(from 0deg, rgba(255,211,77,.07) 0deg 5deg, transparent 5deg 15deg);
+          -webkit-mask: radial-gradient(circle, #000 0%, #000 30%, transparent 62%); mask: radial-gradient(circle, #000 0%, #000 30%, transparent 62%); }
+  .sun { left: 50%; border-radius: 50%; background: radial-gradient(circle at 50% 45%, #ff4a5e 0%, #f42a41 55%, #c4122a 100%); box-shadow: 0 0 120px 30px rgba(244,42,65,.35); }
+  .pill { display: inline-flex; align-items: center; gap: 16px; padding: 12px 34px 14px 22px; border-radius: 18px; background: #fff; color: #063d2a; font-weight: 800; font-size: 46px; box-shadow: 0 12px 34px rgba(0,0,0,.35); }
+  .flag { width: 58px; height: 35px; background: var(--green); border-radius: 4px; position: relative; }
+  .flag::after { content: ''; position: absolute; left: 25%; top: 16.6%; width: 40%; height: 66.6%; border-radius: 50%; background: var(--red); }
+  .big { font-weight: 700; line-height: 1.05; background: linear-gradient(180deg, #fffbe6 0%, #ffe48a 35%, #ffd34d 60%, #ffad00 100%);
+         -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 8px 22px rgba(80,0,10,.55)); }
+  .sub { font-size: 44px; color: #e6f2ec; line-height: 1.45; }
+  .rows { left: 70px; right: 70px; }
+  .row { display: flex; align-items: center; gap: 22px; padding: 18px 30px; margin-bottom: 16px; border-radius: 24px; background: rgba(255,255,255,.07); border: 2px solid rgba(255,255,255,.12); }
+  .row img { width: 150px; height: 96px; object-fit: contain; filter: drop-shadow(0 10px 12px rgba(0,0,0,.5)); }
+  .row .n { flex: 1; font-family: 'Segoe UI'; font-weight: 800; font-size: 46px; }
+  .row .o { font-size: 36px; color: #a9c2b5; text-decoration: line-through; text-decoration-color: #ff5a6b; margin-right: 14px; }
+  .row .v { font-size: 56px; font-weight: 700; color: var(--gold); }
+  .strip { display: inline-block; padding: 14px 44px 16px; border-radius: 999px; border: 2px solid rgba(255,211,77,.75); background: rgba(2,26,16,.75); font-weight: 700; font-size: 44px; }
+  .strip b { color: var(--gold); }
+  .chips { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .chips span { font-size: 34px; font-weight: 700; padding: 10px 26px; border-radius: 999px; background: rgba(255,211,77,.12); border: 2px solid rgba(255,211,77,.5); }
+  .lineup img { position: absolute; transform: translateX(-50%); filter: drop-shadow(0 24px 20px rgba(0,0,0,.55)); }
+</style></head>
+<body>
+
+<!-- Wed Dec 16, 2 PM — offer STORY 1080x1920 (the 9 AM feed post stays a pure tribute) -->
+<div class="slide" id="story16">
+  <div class="abs rays" style="top:-380px"></div>
+  <div class="abs sun" style="top:250px;width:360px;height:360px;margin-left:-180px"></div>
+  <img class="abs" src="assets/aun-logo-white.png" style="left:50%;transform:translateX(-50%);top:110px;height:64px">
+  <div class="abs center" style="top:205px"><span class="pill"><span class="flag"></span>বিজয় দিবস অফার</span></div>
+  <div class="abs center" style="top:330px"><div class="big" style="font-size:200px">৳১,৬০০</div>
+    <div class="sub" style="font-size:52px;margin-top:6px"><b class="gold">পর্যন্ত ছাড়</b> · সব AUN প্রজেক্টরে</div></div>
+  <div class="abs rows" style="top:660px">
+    <div class="row"><img src="assets/a32-pro-front.png"><div class="n">A32 Pro</div><span class="o">৬,৯৯০</span><span class="v">৳৬,৪৯০</span></div>
+    <div class="row"><img src="assets/a005-front.png"><div class="n">A005</div><span class="o">৯,৯৯০</span><span class="v">৳৯,২৯০</span></div>
+    <div class="row"><img src="assets/a004-pro-front.png"><div class="n">A004 Pro</div><span class="o">১২,৯০০</span><span class="v">৳১১,৯০০</span></div>
+    <div class="row"><img src="assets/a45-pro-front.png"><div class="n">A45 Pro</div><span class="o">১৪,৫০০</span><span class="v">৳১৩,৫০০</span></div>
+    <div class="row"><img src="assets/u002-pro-front.png"><div class="n">U002 Pro</div><span class="o">২৬,৯০০</span><span class="v">৳২৫,৩০০</span></div>
+    <div class="row"><img src="assets/u001-pro-front.png"><div class="n">U001 Pro</div><span class="o">৩২,৯০০</span><span class="v">৳৩১,৩০০</span></div>
+  </div>
+  <div class="abs center" style="top:1690px"><span class="strip">শুধু <b>১৬ – ১৮ ডিসেম্বর</b></span>
+    <div class="sub" style="font-size:36px;margin-top:22px">0% EMI · ক্যাশ অন ডেলিভারি · ১ বছরের ওয়ারেন্টি</div></div>
+</div>
+
+<!-- Fri Dec 18, 10 AM — LAST DAY feed photo 1080x1350 -->
+<div class="slide" id="last18">
+  <div class="abs rays" style="top:-420px"></div>
+  <div class="abs sun" style="top:150px;width:380px;height:380px;margin-left:-190px"></div>
+  <img class="abs" src="assets/aun-logo-white.png" style="left:56px;top:54px;height:60px">
+  <div class="abs center" style="top:92px"><span class="pill" style="font-size:40px"><span class="flag" style="width:50px;height:30px"></span>বিজয় দিবস অফার</span></div>
+  <div class="abs center" style="top:200px"><div class="big" style="font-size:132px;white-space:nowrap">আজই শেষ দিন</div>
+    <div class="sub" style="font-size:50px;margin-top:20px">সব AUN প্রজেক্টরে <b class="gold">৳১,৬০০ পর্যন্ত ছাড়</b></div>
+    <div class="sub" style="font-size:38px;margin-top:6px">অফার শেষ আজ রাত ১২টায়</div></div>
+  <div class="lineup" id="lu"></div>
+  <div class="abs center" style="top:1190px"><div class="chips"><span>0% EMI</span><span>ক্যাশ অন ডেলিভারি</span><span>aun-projector.com.bd</span></div></div>
+</div>
+
+<script>
+  const id = new URLSearchParams(location.search).get('s') || 'story16';
+  document.documentElement.style.setProperty('--H', id === 'story16' ? '1920px' : '1350px');
+  document.getElementById(id).classList.add('on');
+  // last-day line-up, bottom-aligned
+  const P = [ ['a32-pro-front', 225, 820, 250], ['a004-pro-front', 540, 806, 310], ['a005-front', 855, 820, 240],
+              ['a45-pro-front', 205, 1105, 330], ['u002-pro-front', 875, 1105, 320], ['u001-pro-front', 540, 1140, 420] ];
+  document.getElementById('lu').innerHTML = P.map(([f, x, y, w]) => `<img data-y="${y}" style="left:${x}px;width:${w}px" src="assets/${f}.png">`).join('');
+  Promise.all([...document.images].map(i => i.complete ? 1 : new Promise(r => i.onload = i.onerror = r))).then(() => {
+    document.querySelectorAll('#lu img').forEach(i => { i.style.top = (+i.dataset.y - i.getBoundingClientRect().height) + 'px'; });
+    document.body.dataset.ready = '1';
+  });
+</script>
+</body></html>

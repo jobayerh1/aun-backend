@@ -1,0 +1,30 @@
+{
+ "pinball-spring.mp3": {
+  "title": "Pinball Spring",
+  "commons_file": "File:Pinball Spring (ISRC USUAN1100741).mp3",
+  "page": "https://commons.wikimedia.org/wiki/File:Pinball_Spring_(ISRC_USUAN1100741).mp3",
+  "license": "CC BY 3.0",
+  "artist": "Kevin MacLeod"
+ },
+ "hep-cats.mp3": {
+  "title": "Hep Cats",
+  "commons_file": "File:Hep Cats (ISRC USUAN1500022).mp3",
+  "page": "https://commons.wikimedia.org/wiki/File:Hep_Cats_(ISRC_USUAN1500022).mp3",
+  "license": "CC BY 3.0",
+  "artist": "Kevin MacLeod"
+ },
+ "funk-game-loop.mp3": {
+  "title": "Funk Game Loop",
+  "commons_file": "File:Funk Game Loop (ISRC USUAN1100839).mp3",
+  "page": "https://commons.wikimedia.org/wiki/File:Funk_Game_Loop_(ISRC_USUAN1100839).mp3",
+  "license": "CC BY 3.0",
+  "artist": "Kevin MacLeod"
+ },
+ "pixel-peeker-polka-faster.mp3": {
+  "title": "Pixel Peeker Polka - faster",
+  "commons_file": "File:Pixel Peeker Polka - faster (ISRC USUAN1100833).mp3",
+  "page": "https://commons.wikimedia.org/wiki/File:Pixel_Peeker_Polka_-_faster_(ISRC_USUAN1100833).mp3",
+  "license": "CC BY 3.0",
+  "artist": "Kevin MacLeod"
+ }
+}

@@ -26,8 +26,14 @@ if ( ! defined( 'WPINC' ) ) {
 
 class AUN_App_Repair_Quotes {
 
-	/** The states the app shows a card for. 'closed' / 'replaced' quotations are not shown (as on the website). */
-	const SHOWN = array( 'waiting', 'approved', 'declined' );
+	/**
+	 * The states the app shows a card for. 'closed' / 'replaced' quotations are not shown (as on the
+	 * website). 'cancelled' (ERP Nov 2026 "Repair not done"): the approved repair could not be done.
+	 */
+	const SHOWN = array( 'waiting', 'approved', 'declined', 'cancelled' );
+
+	/** Why a repair was not done (the ERP's codes); anything else reads as 'other'. */
+	const NOT_DONE_WHY = array( 'parts', 'unrepairable', 'customer', 'other' );
 
 	/** Service lines ("Service Charge - Standard") get a tools icon, not a part picture — the website's rule. */
 	const SERVICE_RE = '/\b(service|servicing|charges?|labou?r|fees?|repairing)\b/i';
@@ -43,7 +49,7 @@ class AUN_App_Repair_Quotes {
 			return null;
 		}
 		$state = (string) ( $q['state'] ?? '' );
-		if ( ! in_array( $state, array( 'waiting', 'approved', 'declined', 'closed', 'replaced' ), true ) ) {
+		if ( ! in_array( $state, array( 'waiting', 'approved', 'declined', 'cancelled', 'closed', 'replaced' ), true ) ) {
 			return null;
 		}
 		$tracker = self::tracker();
@@ -86,9 +92,40 @@ class AUN_App_Repair_Quotes {
 			'total'      => round( (float) ( $q['total'] ?? 0 ), 2 ),
 			'note'       => trim( (string) ( $q['note'] ?? '' ) ),
 			'lines'      => $lines,
+			// "Repair not done" (state cancelled): why, and when. The note is the words the
+			// customer is shown for "other" (the website's rule); the amount kept stays internal.
+			'not_done'   => self::not_done( 'cancelled' === $state ? ( $q['not_done'] ?? null ) : null ),
+			// The customer declined a NEWER quotation, so this earlier approval still stands (the
+			// ERP sends the approved one, with the declined one's number, total and date).
+			'declined_newer' => self::declined_newer( 'approved' === $state ? ( $q['declined_newer'] ?? null ) : null ),
 			// What the ERP itself knows about the money; the detail screen replaces it with the
 			// website's live figures (pay_for) when the tracker plugin can give them.
 			'pay'        => self::erp_pay( isset( $q['pay'] ) && is_array( $q['pay'] ) ? $q['pay'] : array() ),
+		);
+	}
+
+	/** "Repair not done" for the app: {reason, note, at}, or null. */
+	private static function not_done( $nd ) {
+		if ( ! is_array( $nd ) ) {
+			return null;
+		}
+		$why = (string) ( $nd['reason'] ?? '' );
+		return array(
+			'reason' => in_array( $why, self::NOT_DONE_WHY, true ) ? $why : 'other',
+			'note'   => 'other' === $why || ! in_array( $why, self::NOT_DONE_WHY, true ) ? trim( (string) ( $nd['note'] ?? '' ) ) : '',
+			'at'     => (string) ( $nd['at'] ?? '' ),
+		);
+	}
+
+	/** The declined newer quotation, for the "your earlier approval still stands" line, or null. */
+	private static function declined_newer( $nw ) {
+		if ( ! is_array( $nw ) ) {
+			return null;
+		}
+		return array(
+			'no'         => (int) ( $nw['no'] ?? 0 ),
+			'total'      => round( (float) ( $nw['total'] ?? 0 ), 2 ),
+			'decided_at' => (string) ( $nw['decided_at'] ?? '' ),
 		);
 	}
 
@@ -142,17 +179,19 @@ class AUN_App_Repair_Quotes {
 	 * The live pay block for the detail screen: the website's own figures (this site's orders count
 	 * at once), or the ERP's when the tracker cannot say.
 	 *
-	 * @param array $erp Normalised job sheet (AUN_App_ERP), with 'quote' shaped.
+	 * @param array  $erp       Normalised job sheet (AUN_App_ERP), with 'quote' shaped.
+	 * @param string $canonical The signed-in customer's phone (8801…).
+	 * @param int    $user_id   The signed-in customer.
 	 * @return array|null The pay block, or null when there is no quotation.
 	 */
-	public static function pay_for( array $erp ) {
+	public static function pay_for( array $erp, $canonical = '', $user_id = 0 ) {
 		$q = $erp['quote'] ?? null;
 		if ( ! is_array( $q ) ) {
 			return null;
 		}
 		$t = self::tracker();
-		if ( ! $t || ! in_array( $q['state'], array( 'approved', 'declined' ), true ) ) {
-			return $q['pay'];
+		if ( ! $t || ! in_array( $q['state'], array( 'approved', 'declined', 'cancelled' ), true ) ) {
+			return self::own_address( $q['pay'], $canonical, $user_id );
 		}
 		try {
 			$info = $t->app_pay_info( (string) $erp['job_sheet_no'], (string) $erp['serial_number'] );
@@ -161,7 +200,7 @@ class AUN_App_Repair_Quotes {
 			$info = null;
 		}
 		if ( ! is_array( $info ) ) {
-			return $q['pay'];
+			return self::own_address( $q['pay'], $canonical, $user_id );
 		}
 		$rows = array();
 		foreach ( (array) ( $info['rows'] ?? array() ) as $x ) {
@@ -172,19 +211,51 @@ class AUN_App_Repair_Quotes {
 				'at'     => (string) ( $x['at'] ?? '' ),
 			);
 		}
-		return array(
+		return self::own_address( array(
 			// Online payment needs WooCommerce + the switch in Settings → Repair Tracker.
 			'online'     => ! empty( $info['online'] ),
 			// Only an APPROVED quotation can be paid; a declined one only shows money already taken.
 			'open'       => 'approved' === $q['state'] && ! empty( $info['open'] ),
-			'reason'     => 'declined' === $q['state'] ? 'declined' : (string) ( $info['reason'] ?? '' ),
+			'reason'     => 'declined' === $q['state'] ? 'declined' : ( 'cancelled' === $q['state'] ? 'not_done' : (string) ( $info['reason'] ?? '' ) ),
 			'total'      => round( (float) ( $info['total'] ?? 0 ), 2 ),
 			'paid'       => round( (float) ( $info['paid'] ?? 0 ), 2 ),
 			'balance'    => round( (float) ( $info['balance'] ?? 0 ), 2 ),
 			'refund_due' => round( max( 0, (float) ( $info['refund_due'] ?? 0 ) ), 2 ),
 			'rows'       => $rows,
 			'address'    => self::address( isset( $info['address'] ) && is_array( $info['address'] ) ? $info['address'] : array() ),
+		), $canonical, $user_id );
+	}
+
+	/**
+	 * The delivery address the app fills in, never someone else's.
+	 *
+	 * Before anything is paid the address is the job sheet's CONTACT (the ERP record). Since
+	 * 1.117.1 a customer may pay for their registered projector on a job sheet that is under
+	 * another contact ("Walk-In Customer", a relative's number): they must not be shown that
+	 * contact's name and address, and a hurried "Continue" must not send their projector there.
+	 * When the contact's number is not theirs, the form starts from their own name and number.
+	 *
+	 * @param array  $pay       Pay block.
+	 * @param string $canonical Customer phone (8801…).
+	 * @param int    $user_id   Customer.
+	 * @return array
+	 */
+	private static function own_address( array $pay, $canonical, $user_id ) {
+		if ( '' === (string) $canonical || ! empty( $pay['rows'] ) ) {
+			return $pay;
+		}
+		$a    = isset( $pay['address'] ) && is_array( $pay['address'] ) ? $pay['address'] : array();
+		$them = '' !== (string) ( $a['phone'] ?? '' ) ? AUN_App_Phone::normalize( (string) $a['phone'] ) : '';
+		if ( $them && $them === (string) $canonical ) {
+			return $pay;
+		}
+		$pay['address'] = array(
+			'name'  => $user_id && class_exists( 'AUN_App_Profile' ) ? (string) AUN_App_Profile::get_name( (int) $user_id ) : '',
+			'phone' => '0' . substr( (string) $canonical, 3 ),
+			'line'  => '',
+			'city'  => '',
 		);
+		return $pay;
 	}
 
 	/* --------------------------------------------------------------------- *

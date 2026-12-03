@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>টয়লেটে প্রবেশের দোয়া</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Sans+Bengali:wght@400;500;600&family=Noto+Serif+Bengali:wght@500;700&family=Galada&display=block" rel="stylesheet">
+<style>
+  :root {
+    --gold: #e8c77a;
+    --gold-soft: rgba(232, 199, 122, .55);
+    --cream: #f7efd9;
+    --dim: rgba(247, 239, 217, .45);
+    --ink: #070b1f;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ink); }
+  canvas { position: absolute; inset: 0; }
+  .layer { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+           padding: 0 90px; text-align: center; color: var(--cream); opacity: 0; }
+  .bn  { font-family: "Noto Sans Bengali", "Amiri", sans-serif; }
+  .bns { font-family: "Noto Serif Bengali", "Amiri", serif; }
+  .ar  { font-family: "Amiri", serif; direction: rtl; }
+
+  /* top badge: series name (placeholder) */
+  #badge { position: absolute; top: 170px; left: 0; right: 0; display: flex; justify-content: center; opacity: 0; }
+  #badge span { font: 500 34px "Noto Sans Bengali"; color: var(--gold); letter-spacing: .5px; padding: 12px 34px;
+                border: 1.5px solid var(--gold-soft); border-radius: 60px; background: rgba(7, 11, 31, .45); }
+
+  .ornament { width: 300px; height: 28px; margin: 34px auto; }
+
+  /* intro */
+  #intro h1 { font: 700 112px/1.35 "Noto Serif Bengali"; color: var(--cream); text-shadow: 0 0 40px rgba(232,199,122,.35); }
+  #intro p  { font: 500 52px/1.5 "Noto Sans Bengali"; color: var(--gold); }
+
+  /* context */
+  #context p { font: 500 62px/1.65 "Noto Sans Bengali"; }
+  #context .who { color: var(--gold); }
+
+  /* arabic block */
+  .layer { text-shadow: 0 2px 22px rgba(10, 12, 40, .45); }
+  #arabic { justify-content: flex-start; padding-top: 560px; }
+  #arabic .ar-line { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 28px; direction: rtl;
+                     font: 700 108px/1.9 "Amiri"; }
+  #arabic .br { flex-basis: 100%; height: 0; }
+  #arabic .tr-label { font: 500 38px "Noto Sans Bengali"; color: var(--gold); margin-top: 26px; }
+  #arabic .tr-line { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 18px; font: 600 54px/1.55 "Noto Sans Bengali"; margin-top: 8px; }
+
+  /* meaning */
+  #meaning { justify-content: flex-start; padding-top: 940px; }
+  #meaning .label { font: 500 40px "Noto Sans Bengali"; color: var(--gold); margin-bottom: 14px; }
+  #meaning p { font: 600 58px/1.55 "Noto Serif Bengali"; }
+
+  /* link back to episode 1: both duas come from the same hadith */
+  #link .label { font: 500 44px "Noto Sans Bengali"; color: var(--gold); }
+  #link .ep { margin-top: 34px; padding: 30px 44px; border: 1.5px solid var(--gold-soft); border-radius: 26px; background: rgba(7,11,31,.42); }
+  #link .ep-t { font: 500 38px "Noto Sans Bengali"; color: var(--dim); }
+  #link .ep-n { font: 700 64px/1.5 "Noto Serif Bengali"; }
+  #link .ep-ar { font: 700 64px/1.9 "Amiri"; direction: rtl; color: var(--gold); }
+  #link .ref { font: 500 36px "Noto Sans Bengali"; color: var(--gold); margin-top: 34px; }
+  .br { flex-basis: 100%; height: 0; }
+
+  /* share */
+  #share p { font: 600 70px/1.6 "Noto Serif Bengali"; }
+  #share .small { font: 500 46px/1.6 "Noto Sans Bengali"; color: var(--gold); margin-top: 28px; }
+
+  /* outro */
+  #outro .src { font: 500 40px "Noto Sans Bengali"; color: var(--gold); padding: 14px 36px; border: 1.5px solid var(--gold-soft);
+                border-radius: 14px; background: rgba(7,11,31,.45); }
+  #outro .credit { font: 400 32px/1.5 "Noto Sans Bengali"; color: var(--dim); margin-top: 22px; }
+  #outro .next-l { font: 500 44px "Noto Sans Bengali"; color: var(--dim); margin-top: 90px; }
+  #outro .next { font: 700 80px/1.45 "Noto Serif Bengali"; margin-top: 10px; }
+
+  /* source tag shown under the dua */
+  #srcTag { position: absolute; top: 250px; left: 0; right: 0; text-align: center; opacity: 0;
+            font: 500 36px "Noto Sans Bengali"; color: var(--gold); }
+</style>
+</head>
+<body>
+<canvas id="bg" width="1080" height="1920"></canvas>
+
+<div id="badge"><span>সুন্নাহ প্রতিদিন · পর্ব ৩</span></div>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="orn" viewBox="0 0 300 28">
+    <path d="M0 14 H118 M182 14 H300" stroke="#e8c77a" stroke-opacity=".6" stroke-width="2"/>
+    <path d="M150 2 L156 11 L167 14 L156 17 L150 26 L144 17 L133 14 L144 11 Z" fill="#e8c77a"/>
+    <circle cx="126" cy="14" r="3" fill="#e8c77a"/><circle cx="174" cy="14" r="3" fill="#e8c77a"/>
+  </symbol>
+</svg>
+
+<div class="layer" id="intro">
+  <h1>টয়লেটে প্রবেশের<br>দোয়া</h1>
+  <svg class="ornament"><use href="#orn"/></svg>
+  <p>ঢোকার আগেই পড়ুন</p>
+</div>
+
+<div class="layer" id="context">
+  <p><span class="who">আনাস (রাঃ)</span> বলেন,<br>নবী ﷺ যখন পায়খানায়<br>প্রবেশ করতেন, তখন বলতেন—</p>
+</div>
+
+<div class="layer" id="arabic">
+  <!-- Arabic: the Sahih al-Bukhari 142 / Muslim 375 wording (no بِسْمِ اللَّهِ — owner's decision 2026-11-26: that addition is
+       only in Sa'id ibn Mansur's narration). الْخُبْثِ with sukun = hisnmuslim.com 10 and the book's pronunciation খুব্‌সি
+       (Bukhari's print الْخُبُثِ is the other accepted reading) -->
+  <div class="ar-line ar" id="arLine"><span>اللَّهُمَّ</span><span>إِنِّي</span><span>أَعُوذُ</span><span>بِكَ</span><i class="br"></i><span>مِنَ</span><span>الْخُبْثِ</span><span>وَالْخَبَائِثِ</span></div>
+  <div id="trBlock">
+    <div class="tr-label">উচ্চারণ</div>
+    <!-- Hisnul Muslim 10 (Bangla edition, p.16), without the bracketed বিসমিল্লাহি -->
+    <div class="tr-line bn" id="trLine"><span>আল্লা-হুম্মা</span><span>ইন্নী</span><span>আ‘উযু</span><span>বিকা</span><i class="br"></i><span>মিনাল</span><span>খুব্‌সি</span><span>ওয়াল খাবা-ইসি</span></div>
+  </div>
+</div>
+
+<div class="layer" id="meaning">
+  <div class="label">অর্থ</div>
+  <!-- Hisnul Muslim 10, Bangla: Dr. Abu Bakr Muhammad Zakaria -->
+  <p>হে আল্লাহ! আমি আপনার নিকট<br>অপবিত্র নর জিন্ন ও<br>নারী জিন্ন থেকে আশ্রয় চাই।</p>
+</div>
+
+<div class="layer" id="link">
+  <div class="label">ছোট্ট একটি সুন্নাহ</div>
+  <div class="ep">
+    <div class="ep-n">টয়লেটে ঢোকার <span style="color:var(--gold)">আগেই</span><br>দোয়াটি পড়ুন</div>
+    <div class="ep-t" style="margin-top:14px">বুখারীর এক বর্ণনায়: “যখন প্রবেশ করতে চাইতেন”</div>
+  </div>
+  <div class="ref">সহীহ বুখারী ১৪২ · সহীহ মুসলিম ৩৭৫</div>
+</div>
+
+<div class="layer" id="share">
+  <p>দোয়াটি মুখস্থ করে নিন</p>
+  <svg class="ornament"><use href="#orn"/></svg>
+  <p class="small">প্রিয়জনদের সাথে শেয়ার করুন</p>
+</div>
+
+<div class="layer" id="outro">
+  <div class="src">সহীহ বুখারী ১৪২ · সহীহ মুসলিম ৩৭৫</div>
+  <div class="credit">বাংলা অর্থ: হিসনুল মুসলিম<br>(অনুবাদ: ড. আবু বকর মুহাম্মাদ যাকারিয়া)</div>
+  <div class="next-l">পরের ভিডিও</div>
+  <div class="next">টয়লেট থেকে বের হওয়ার দোয়া</div>
+</div>
+
+<div id="srcTag">সহীহ বুখারী ১৪২ · মুসলিম ৩৭৫</div>
+
+<script src="../shared/figure.js"></script>
+<script src="../shared/logo-outro.js"></script>
+
+<script>
+const W = 1080, H = 1920;
+const cv = document.getElementById("bg"), cx = cv.getContext("2d");
+const TL = window.TL || {duration: 41.4, segments: []};
+window.__DURATION = TL.duration;
+const S = Object.fromEntries(TL.segments.map(s => [s.key, s]));
+
+// ---------- helpers ----------
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const vis = (t, a, b, f = .55) => smooth(a, a + f, t) * (1 - smooth(b - f, b, t));
+function rand(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+
+// ---------- static scene data ----------
+const r1 = rand(11);
+const stars = Array.from({length: 260}, () => ({x: r1() * W, y: r1() * 1500, s: .6 + r1() * 1.9, p: r1() * 6.28, f: .4 + r1() * 1.4}));
+const r2 = rand(23);
+const motes = Array.from({length: 46}, () => ({x: r2() * W, y: r2() * H, s: 1.5 + r2() * 3.5, v: 14 + r2() * 26, p: r2() * 6.28, w: 10 + r2() * 30}));
+
+// crescent drawn once to an offscreen canvas
+const moon = document.createElement("canvas"); moon.width = moon.height = 420;
+{ const m = moon.getContext("2d"), c = 210, R = 92;
+  const g = m.createRadialGradient(c, c, R * .6, c, c, 205);
+  g.addColorStop(0, "rgba(246,231,184,.28)"); g.addColorStop(1, "rgba(246,231,184,0)");
+  m.fillStyle = g; m.beginPath(); m.arc(c, c, 205, 0, 7); m.fill();
+  const body = document.createElement("canvas"); body.width = body.height = 420;
+  const b = body.getContext("2d");
+  b.fillStyle = "#f6e7b8"; b.shadowColor = "rgba(246,231,184,.9)"; b.shadowBlur = 30;
+  b.beginPath(); b.arc(c, c, R, 0, 7); b.fill();
+  b.globalCompositeOperation = "destination-out"; b.shadowBlur = 0;
+  b.beginPath(); b.arc(c + 42, c - 26, R * .86, 0, 7); b.fill();
+  m.drawImage(body, 0, 0); }
+
+// mosque silhouettes (two depths) drawn once
+function mosque(ctx, base, scale, ox, color, windows) {
+  ctx.save(); ctx.translate(ox, base); ctx.scale(scale, scale); ctx.fillStyle = color;
+  const dome = (x, w, h, y) => { // onion dome with finial
+    ctx.beginPath(); ctx.moveTo(x - w / 2, y);
+    ctx.bezierCurveTo(x - w / 2, y - h * .55, x - w * .18, y - h * .78, x, y - h);
+    ctx.bezierCurveTo(x + w * .18, y - h * .78, x + w / 2, y - h * .55, x + w / 2, y);
+    ctx.fill(); ctx.fillRect(x - 3, y - h - 34, 6, 36);
+    ctx.beginPath(); ctx.arc(x, y - h - 40, 7, 0, 7); ctx.fill(); };
+  const minaret = (x, h) => {
+    ctx.fillRect(x - 20, -h, 40, h);
+    ctx.fillRect(x - 32, -h * .62, 64, 14); ctx.fillRect(x - 28, -h * .86, 56, 12);
+    ctx.beginPath(); ctx.moveTo(x - 24, -h); ctx.lineTo(x, -h - 90); ctx.lineTo(x + 24, -h); ctx.fill(); };
+  ctx.fillRect(-560, -150, 1120, 400);       // hall
+  ctx.fillRect(-250, -250, 500, 110);        // drum
+  dome(0, 380, 300, -248); dome(-330, 170, 150, -148); dome(330, 170, 150, -148);
+  minaret(-470, 470); minaret(470, 470);
+  if (windows) { ctx.fillStyle = windows;
+    for (const x of [-420, -300, -180, 120, 240, 360]) { ctx.beginPath(); ctx.moveTo(x, -40); ctx.lineTo(x, -95);
+      ctx.arc(x + 22, -95, 22, Math.PI, 0); ctx.lineTo(x + 44, -40); ctx.fill(); }
+    for (const x of [-120, -40, 40]) { ctx.beginPath(); ctx.moveTo(x, -150); ctx.lineTo(x, -200);
+      ctx.arc(x + 20, -200, 20, Math.PI, 0); ctx.lineTo(x + 40, -150); ctx.fill(); } }
+  ctx.restore(); }
+const sil = document.createElement("canvas"); sil.width = W; sil.height = H;
+{ const s = sil.getContext("2d");
+  mosque(s, 1830, .62, 170, "#0d1433", null);
+  mosque(s, 1830, .62, 930, "#0d1433", null);
+  mosque(s, 1960, .92, 540, "#050816", "rgba(255,196,110,.55)");
+  s.fillStyle = "#050816"; s.fillRect(0, 1900, W, 20); }
+
+// 8-point star lattice (girih-like)
+function pattern(ctx, t) {
+  const R = 74, step = R * 2;
+  ctx.save();
+  ctx.translate(W / 2, H / 2); ctx.rotate(t * .004); ctx.translate(-W / 2, -H / 2 + (t * 6) % step);
+  ctx.strokeStyle = "rgba(232,199,122,.075)"; ctx.lineWidth = 2;
+  for (let gy = -2; gy < H / step + 3; gy++) for (let gx = -2; gx < W / step + 3; gx++) {
+    const x = gx * step, y = gy * step;
+    ctx.beginPath();
+    for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, r = k % 2 ? R * .54 : R;
+      ctx[k ? "lineTo" : "moveTo"](x + r * Math.cos(a), y + r * Math.sin(a)); }
+    ctx.closePath(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + R, y); ctx.lineTo(x + step - R, y); ctx.moveTo(x, y + R); ctx.lineTo(x, y + step - R); ctx.stroke();
+    ctx.strokeRect(x + R - 6, y + R - 6, step - 2 * R + 12, step - 2 * R + 12);
+  }
+  ctx.restore(); }
+
+// ---------- frame ----------
+// THRESHOLD theme (episode 3, dua before entering): a tall Islamic arched doorway framing the text, warm light from
+// beyond the threshold, two hanging lanterns, jali lattice on the walls, and — while the dua is recited — a golden
+// 8-point "shield of refuge" that draws itself around the doorway and then keeps glowing softly.
+function drawBg(t) {
+  const AX = W / 2, ATOP = 330, AW = 900, ABOT = 1760, SPRING = 700;     // arch geometry
+  const rec = S.arabic2 || {start: 1e9, end: 1e9};
+  const shield = smooth(rec.start - .6, rec.start + 1.6, t);            // draws in with the recitation
+  const pulse = Math.exp(-Math.pow((t - (rec.start + 1.7)) / .5, 2));   // bright moment when it completes
+  const zoom = 1 + .035 * (t / TL.duration);
+  cx.setTransform(zoom, 0, 0, zoom, W / 2 * (1 - zoom), H * .5 * (1 - zoom));
+
+  // walls: deep emerald
+  const g = cx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, "#03100f"); g.addColorStop(.5, "#06201f"); g.addColorStop(1, "#0a2a28");
+  cx.fillStyle = g; cx.fillRect(-60, -60, W + 120, H + 120);
+  pattern(cx, t * .3);                                                   // jali lattice, barely moving
+
+  // the arch opening (pointed), filled with a calm night-teal that warms towards the threshold
+  const arch = (inset) => {
+    const l = AX - AW / 2 + inset, r = AX + AW / 2 - inset, top = ATOP + inset * 1.25, s = SPRING;
+    cx.beginPath(); cx.moveTo(l, ABOT); cx.lineTo(l, s);
+    cx.bezierCurveTo(l, s - (s - top) * .62, AX - (AW / 2 - inset) * .28, top + 40, AX, top);
+    cx.bezierCurveTo(AX + (AW / 2 - inset) * .28, top + 40, r, s - (s - top) * .62, r, s);
+    cx.lineTo(r, ABOT); cx.closePath(); };
+  cx.save(); arch(0); cx.clip();
+  const ig = cx.createLinearGradient(0, ATOP, 0, ABOT);
+  ig.addColorStop(0, "#051a22"); ig.addColorStop(.55, "#0b2730"); ig.addColorStop(1, "#3a2a1c");
+  cx.fillStyle = ig; cx.fillRect(0, 0, W, H);
+  const warm = cx.createRadialGradient(AX, ABOT + 40, 30, AX, ABOT + 40, 900);
+  warm.addColorStop(0, `rgba(255,196,120,${.42 + .06 * Math.sin(t * 1.7)})`); warm.addColorStop(1, "rgba(255,196,120,0)");
+  cx.fillStyle = warm; cx.fillRect(0, 0, W, H);
+  // soft rays rising from the threshold
+  cx.save(); cx.translate(AX, ABOT);
+  for (let i = -5; i <= 5; i++) { cx.save(); cx.rotate(i * .13 + Math.sin(t * .2) * .02);
+    const rg = cx.createLinearGradient(0, 0, 0, -1300);
+    rg.addColorStop(0, "rgba(255,210,150,.09)"); rg.addColorStop(1, "rgba(255,210,150,0)");
+    cx.fillStyle = rg; cx.beginPath(); cx.moveTo(-30, 0); cx.lineTo(0, -1300); cx.lineTo(30, 0); cx.fill(); cx.restore(); }
+  cx.restore();
+  // dust motes drifting in the light
+  for (const m of motes) {
+    const y = ABOT - (((ABOT - m.y) + t * m.v * .6) % 1300), x = AX + (m.x - W / 2) * .8 + Math.sin(t * .4 + m.p) * m.w;
+    cx.globalAlpha = (.2 + .45 * (.5 + .5 * Math.sin(t * 1.3 + m.p))) * smooth(ATOP, ATOP + 300, y);
+    cx.fillStyle = "#ffd9a0"; cx.shadowColor = "#ffcf7a"; cx.shadowBlur = 10;
+    cx.beginPath(); cx.arc(x, y, m.s * .8, 0, 7); cx.fill(); }
+  cx.globalAlpha = 1; cx.shadowBlur = 0;
+  cx.restore();
+
+  // the arch frame: outer line, thick gold band, inner line
+  const gold = cx.createLinearGradient(0, ATOP, 0, ABOT);
+  gold.addColorStop(0, "#f6dd9c"); gold.addColorStop(1, "#b8893f");
+  cx.lineJoin = "round";
+  cx.strokeStyle = "rgba(232,199,122,.35)"; cx.lineWidth = 2; arch(-26); cx.stroke();
+  cx.shadowColor = "rgba(232,199,122,.5)"; cx.shadowBlur = 18;
+  cx.strokeStyle = gold; cx.lineWidth = 9; arch(0); cx.stroke();
+  cx.shadowBlur = 0;
+  cx.strokeStyle = "rgba(232,199,122,.45)"; cx.lineWidth = 2; arch(18); cx.stroke();
+  // small 8-point stars in the spandrels
+  for (const sx of [AX - AW / 2 - 4, AX + AW / 2 + 4]) star(sx, ATOP + 110, 26, "rgba(232,199,122,.55)");
+
+  // threshold step + floor tiles in perspective
+  cx.fillStyle = "#081a19"; cx.fillRect(-60, ABOT, W + 120, H);
+  cx.strokeStyle = "rgba(232,199,122,.16)"; cx.lineWidth = 2;
+  for (let i = -8; i <= 8; i++) { cx.beginPath(); cx.moveTo(AX + i * 40, ABOT); cx.lineTo(AX + i * 260, H + 60); cx.stroke(); }
+  for (let k = 1; k < 6; k++) { const y = ABOT + Math.pow(k / 6, 1.6) * 260; cx.beginPath(); cx.moveTo(-60, y); cx.lineTo(W + 60, y); cx.stroke(); }
+  cx.fillStyle = gold; cx.fillRect(AX - AW / 2 - 30, ABOT - 6, AW + 60, 12);         // gold threshold line
+
+  // two hanging lanterns, gently swaying and flickering
+  for (const [lx, ph] of [[132, 0], [948, 1.7]]) lantern(lx, ph, t);
+
+  // the faceless figure (shared/figure.js): walks up to the threshold, stops BEFORE it, lowers his head while the
+  // dua is recited, waits through the meaning, then — on the tip "read it before entering" — steps into the light
+  if (window.drawFigure) drawFigure(cx, figureAt(t, rec));
+
+  // shield of refuge around the doorway
+  if (shield > 0) {
+    // big enough to surround the doorway rather than cross the text; bright while forming, then a soft glow
+    const R = 660, cyS = 960, rot = t * .04;
+    const after = smooth(rec.end + .4, rec.end + 2.2, t);
+    cx.save(); cx.translate(AX, cyS); cx.rotate(rot);
+    cx.globalAlpha = (.6 - .46 * after) * shield + .25 * pulse;
+    cx.strokeStyle = gold; cx.lineWidth = 3; cx.shadowColor = "rgba(255,214,140,.9)"; cx.shadowBlur = 20 + 30 * pulse;
+    const side = R * 1.414, per = side * 4;
+    for (const a of [0, Math.PI / 4]) {
+      cx.save(); cx.rotate(a); cx.setLineDash([per * shield, per]); cx.strokeRect(-side / 2, -side / 2, side, side); cx.restore(); }
+    cx.setLineDash([2 * Math.PI * R * 1.08 * shield, 1e5]);
+    cx.beginPath(); cx.arc(0, 0, R * 1.08, -Math.PI / 2, 1.5 * Math.PI); cx.stroke();
+    cx.setLineDash([]); cx.restore(); cx.globalAlpha = 1; cx.shadowBlur = 0;
+    // sparks running along the ring while it forms
+    const sp = smooth(rec.start, rec.end + .5, t) * (1 - smooth(rec.end + .5, rec.end + 1.5, t));
+    for (let i = 0; i < 18; i++) {
+      const a = i / 18 * 6.283 + t * .9, rr = R * 1.08 + Math.sin(t * 3 + i) * 10;
+      cx.globalAlpha = sp * (.4 + .4 * Math.sin(t * 4 + i)); cx.fillStyle = "#ffe2a0"; cx.shadowColor = "#ffcf7a"; cx.shadowBlur = 12;
+      cx.beginPath(); cx.arc(AX + Math.cos(a) * rr, cyS + Math.sin(a) * rr, 3, 0, 7); cx.fill(); }
+    cx.globalAlpha = 1; cx.shadowBlur = 0;
+  }
+
+  // vignette keeps the edges calm
+  const v = cx.createRadialGradient(W / 2, 900, 300, W / 2, 900, 1250);
+  v.addColorStop(0, "rgba(2,10,10,0)"); v.addColorStop(1, "rgba(2,10,10,.55)");
+  cx.fillStyle = v; cx.fillRect(-60, -60, W + 120, H + 120);
+  cx.setTransform(1, 0, 0, 1, 0, 0);
+}
+
+
+// choreography for the figure in this episode
+function figureAt(t, rec) {
+  const ease = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; };
+  const tip = S.link ? S.link.start : rec.end + 8;
+  const A0 = .3, A1 = 5.6;                        // approach: from the near foreground up to the threshold
+  const E0 = tip + 3.6, E1 = E0 + 2.6;            // enter: through the doorway into the light
+  const a = ease(A0, A1, t), e = ease(E0, E1, t);
+  const x = 330 + 210 * a, y = 2110 - 362 * a - 70 * e;
+  const scale = 1.5 - .5 * a - .2 * e;
+  // walk phase follows distance travelled so feet never slide
+  const phase = (a * 9.5 + e * 3.2) * Math.PI;
+  const walking = smooth(A0, A0 + .6, t) * (1 - smooth(A1 - .7, A1, t)) + smooth(E0 - .1, E0 + .5, t) * (1 - smooth(E1 - .4, E1, t));
+  const bow = smooth(rec.start - .5, rec.start + .4, t) * (1 - smooth(rec.end + .3, rec.end + 1.2, t));
+  const rim = 1 + .6 * smooth(rec.start, rec.start + 1.5, t) * (1 - smooth(rec.end + .5, rec.end + 2.5, t));
+  const alpha = smooth(0, .5, t) * (1 - smooth(E1 - 1.1, E1, t));
+  return {x, y, scale, phase, walking, bow, rim, alpha, breathe: t};
+}
+
+function star(x, y, r, color) {
+  cx.save(); cx.fillStyle = color; cx.beginPath();
+  for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8 - Math.PI / 2, rr = k % 2 ? r * .45 : r;
+    cx[k ? "lineTo" : "moveTo"](x + rr * Math.cos(a), y + rr * Math.sin(a)); }
+  cx.closePath(); cx.fill(); cx.restore(); }
+
+function lantern(x, ph, t) {
+  const swing = Math.sin(t * .9 + ph) * .05, flick = .85 + .15 * Math.sin(t * 7 + ph * 3) * Math.sin(t * 2.3 + ph);
+  cx.save(); cx.translate(x, 0); cx.rotate(swing);
+  cx.strokeStyle = "rgba(232,199,122,.6)"; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(0, 300); cx.stroke();
+  const ly = 300;
+  const glow = cx.createRadialGradient(0, ly + 90, 10, 0, ly + 90, 230);
+  glow.addColorStop(0, `rgba(255,196,110,${.55 * flick})`); glow.addColorStop(1, "rgba(255,196,110,0)");
+  cx.fillStyle = glow; cx.beginPath(); cx.arc(0, ly + 90, 230, 0, 7); cx.fill();
+  cx.fillStyle = "#c79a4a";                                       // cap
+  cx.beginPath(); cx.moveTo(-34, ly + 30); cx.lineTo(0, ly); cx.lineTo(34, ly + 30); cx.closePath(); cx.fill();
+  cx.fillStyle = `rgba(255,214,150,${.75 * flick})`;              // glass body
+  cx.beginPath(); cx.moveTo(-40, ly + 34); cx.lineTo(40, ly + 34); cx.lineTo(48, ly + 110); cx.lineTo(0, ly + 160);
+  cx.lineTo(-48, ly + 110); cx.closePath(); cx.fill();
+  cx.strokeStyle = "#c79a4a"; cx.lineWidth = 4; cx.stroke();
+  cx.beginPath(); cx.moveTo(0, ly + 34); cx.lineTo(0, ly + 160); cx.moveTo(-44, ly + 72); cx.lineTo(44, ly + 72); cx.stroke();
+  cx.restore(); }
+
+const $ = id => document.getElementById(id);
+const arWords = [...$("arLine").querySelectorAll("span")], trWords = [...$("trLine").querySelectorAll("span")];
+
+// each Arabic word → its pronunciation span
+const TR_MAP = [0, 1, 2, 3, 4, 5, 6];
+
+// gold glow on the word being spoken; trMap maps each Arabic word to its pronunciation span
+function highlight(t, seg, ar, tr, trMap) {
+  const on = t >= seg.start - .05 && t <= seg.end + .15;
+  let wi = -1;
+  if (on) seg.words.forEach((w, i) => { if (t >= w.start - .04) wi = i; });
+  ar.forEach((w, i) => { w.style.color = !on ? "var(--cream)" : (i === wi ? "var(--gold)" : "var(--dim)");
+    w.style.textShadow = i === wi ? "0 0 34px rgba(232,199,122,.7)" : "0 0 30px rgba(232,199,122,.18)"; });
+  tr.forEach((w, j) => { w.style.color = !on ? "var(--cream)" : (wi >= 0 && trMap[wi] === j ? "var(--gold)" : "var(--dim)"); });
+}
+
+function setLayer(el, o, lift = 0) { el.style.opacity = o.toFixed(3); el.style.transform = `translateY(${(1 - o) * lift}px)`; }
+
+window.seek = function (t) {
+  drawBg(t);
+  const end = TL.duration;
+  const st = k => S[k].start;
+  const logoAt = S.logo ? S.logo.start : end + 1;
+  setLayer($("badge"), vis(t, .3, logoAt + .2, .8));
+  setLayer($("intro"),   vis(t, .4, st("context") - .15), 30);
+  setLayer($("context"), vis(t, st("context") - .2, st("arabic2") - .55), 30);
+
+  // arabic + pronunciation fade in together just before the single (slow) recitation; the spoken word
+  // glows gold in both lines; afterwards the dua rises and stays above the meaning
+  const aOut = st("link") - .15;
+  const aIn = vis(t, st("arabic2") - .9, aOut);
+  $("arabic").style.opacity = aIn.toFixed(3);
+  $("arabic").style.transform = `translateY(${(1 - smooth(st("arabic2") - .9, st("arabic2") - .1, t)) * 30}px)`;
+  const up = smooth(st("meaning") - .6, st("meaning") + .2, t);
+  $("arLine").style.transform = `translateY(${-150 * up}px) scale(${1 - .2 * up})`;
+  $("trBlock").style.opacity = (1 - up).toFixed(3);
+  $("trBlock").style.transform = `translateY(${-150 * up}px)`;
+  highlight(t, S.arabic2, arWords, trWords, TR_MAP);
+
+  setLayer($("meaning"), vis(t, st("meaning") - .15, aOut), 30);
+  setLayer($("srcTag"),  vis(t, st("arabic2") - .9, aOut));
+  setLayer($("link"),    vis(t, st("link") - .2, st("share") - .15), 30);
+  setLayer($("share"),   vis(t, st("share") - .2, st("outro") - .15), 30);
+  setLayer($("outro"),   vis(t, st("outro") - .2, logoAt + .3), 30);
+  // background dims a little under the logo so the gold reads
+  $("bg").style.filter = `brightness(${(1 - .35 * smooth(logoAt, logoAt + .6, t)).toFixed(3)})`;
+  if (window.logoOutro) logoOutro(t - logoAt);
+};
+</script>
+</body>
+</html>

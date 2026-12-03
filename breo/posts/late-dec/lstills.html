@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><title>Breo late-December stills</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+  html, body { width: 1080px; height: 1350px; }
+  .page { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(180deg, #f7f1e9, #eddcc6); }
+  .photo { position: absolute; overflow: hidden; border-radius: 36px; box-shadow: 0 30px 60px rgba(90,60,30,.18); }
+  .photo img { width: 100%; height: 100%; object-fit: cover; }
+  .h1 { font-family: "Nirmala UI"; font-weight: 700; line-height: 1.25; }
+  .foot { left: 0; right: 0; bottom: 46px; text-align: center; font-family: "Nirmala UI"; font-size: 34px; color: #6a5844; }
+  .tagp { font-family: "Nirmala UI"; font-weight: 700; font-size: 36px; padding: 10px 30px; border-radius: 999px; color: #fff; background: var(--accent); display: inline-block; }
+  .dots { left: 0; right: 0; bottom: 50px; display: flex; justify-content: center; gap: 14px; }
+  .dots span { width: 16px; height: 16px; border-radius: 50%; background: rgba(90,60,30,.18); }
+  .dots span.on { background: var(--accent); width: 44px; border-radius: 8px; }
+  .bul { font-family: "Nirmala UI"; font-size: 42px; display: flex; gap: 22px; align-items: center; margin-top: 22px; color: #3a2e24; }
+  .bul i { flex: none; width: 54px; height: 54px; border-radius: 50%; background: var(--accent); color: #fff; font-style: normal;
+           display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 30px; }
+  .glow { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,255,255,.95), rgba(255,255,255,0)); }
+  table.cmp { position: absolute; left: 60px; right: 60px; top: 330px; border-collapse: separate; border-spacing: 0; font-family: "Nirmala UI";
+              background: #fff; border-radius: 30px; overflow: hidden; box-shadow: 0 24px 50px rgba(90,60,30,.12); width: 960px; }
+  .cmp th, .cmp td { padding: 26px 22px; font-size: 36px; text-align: center; border-bottom: 2px solid #f1e7da; line-height: 1.3; }
+  .cmp th { font-size: 40px; background: #fbf6f0; } .cmp th img { height: 110px; display: block; margin: 0 auto 8px; object-fit: contain; }
+  .cmp td:first-child { text-align: left; color: var(--muted); font-size: 32px; width: 230px; }
+  .cmp tr:last-child td { border-bottom: 0; font-weight: 700; font-size: 44px; color: var(--accent); }
+  .pick { position: absolute; left: 60px; right: 60px; background: #fff; border-radius: 30px; padding: 34px 40px; box-shadow: 0 24px 50px rgba(90,60,30,.12); }
+  .pick b { font-family: "Nirmala UI"; font-size: 46px; display: flex; align-items: center; gap: 20px; }
+  .pick b img { height: 90px; width: 120px; object-fit: contain; }
+  .pick p { font-family: "Nirmala UI"; font-size: 38px; color: #4a3d32; margin: 14px 0 0; line-height: 1.5; }
+</style></head>
+<body>
+<div id="root"></div>
+<script src="kit.js"></script>
+<script>
+const S = {};
+const LOGO = (x = 465, y = 60) => `<img class="abs logo" src="assets/breo-logo.svg" style="left:${x}px;top:${y}px">`;
+const dots = (n, k) => `<div class="abs dots">${Array.from({ length: n }, (_, i) => `<span class="${i === k ? 'on' : ''}"></span>`).join('')}</div>`;
+
+// Tue 22 Dec · P2 · after the evening traffic jam
+S.p22 = () => `<div class="page">${LOGO()}
+  <div class="abs center" style="top:150px"><span class="tagp">🚗 অফিস ফেরত সন্ধ্যা</span></div>
+  <div class="abs center h1" style="top:240px;font-size:60px">জ্যামে ২ ঘণ্টা বসে থাকার পর<br><span class="acc">কোমরটা কেমন আছে?</span></div>
+  <div class="abs photo" style="left:170px;right:170px;top:440px;height:600px"><img src="assets/p2-g-rug.jpg" style="object-position:50% 55%"></div>
+  <div class="abs center bn" style="top:1075px;font-size:46px;font-weight:700;color:#2e241c">বাসায় ফিরে Breo P2 রাখুন কোমরের পেছনে</div>
+  <div class="abs center bn" style="top:1145px;font-size:36px;color:#6a5844">৩D নিডিং হেড · ৪৫°C পর্যন্ত উষ্ণতা · তারবিহীন</div>
+  <div class="abs foot">Breo P2 · ৳৬,৮৫০ · ক্যাশ অন ডেলিভারি · breo.bd</div></div>`;
+
+// Mon 28 Dec · carousel: N6 mini or P2?
+const N = 5;
+S.c1 = () => `<div class="page">${LOGO()}
+  <div class="abs center h1" style="top:170px;font-size:96px">N6 mini <span class="acc">নাকি</span> P2?</div>
+  <div class="abs center bn" style="top:310px;font-size:42px;color:#6a5844">দুটোই উষ্ণ নিডিং ম্যাসাজার। আপনার জন্য কোনটা?</div>
+  <div class="glow" style="left:20px;top:430px;width:560px;height:560px"></div><div class="glow" style="left:500px;top:430px;width:560px;height:560px"></div>
+  <img class="abs cut" src="assets/cut-n6.png" style="left:70px;top:470px;width:440px;height:470px;object-fit:contain">
+  <img class="abs cut" src="assets/cut-p2-tight.png" style="left:560px;top:520px;width:470px;height:420px;object-fit:contain">
+  <div class="abs" style="left:480px;top:640px;width:120px;height:120px;border-radius:50%;background:var(--accent);color:#fff;font:800 48px 'Noto Sans Display',sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 14px 30px rgba(232,105,44,.4)">VS</div>
+  <div class="abs" style="left:70px;width:440px;top:960px;text-align:center"><div style="font-weight:800;font-size:52px">N6 mini</div><div class="bn" style="font-size:36px;color:#6a5844">গলায় পরে নেওয়ার</div></div>
+  <div class="abs" style="left:575px;width:440px;top:960px;text-align:center"><div style="font-weight:800;font-size:52px">P2</div><div class="bn" style="font-size:36px;color:#6a5844">হেলান দিয়ে বসার পিলো</div></div>
+  <div class="abs center bn" style="top:1145px;font-size:38px;color:var(--accent);font-weight:700">সোয়াইপ করে মিলিয়ে নিন 👉</div>${dots(N, 0)}</div>`;
+const CARD = (k, img, w, name, kind, pts, price) => `<div class="page">${LOGO()}
+  <div class="glow" style="left:190px;top:110px;width:700px;height:620px"></div>
+  <img class="abs cut" src="assets/${img}.png" style="left:${(1080 - w) / 2}px;top:150px;width:${w}px;height:520px;object-fit:contain">
+  <div class="abs" style="left:90px;right:90px;top:700px">
+    <div style="display:flex;align-items:baseline;justify-content:space-between"><div style="font-weight:800;font-size:76px">${name}</div><div class="price acc" style="font-size:66px">${price}</div></div>
+    <div class="bn" style="font-size:40px;color:#6a5844;margin-top:2px">${kind}</div>
+    ${pts.map(x => `<div class="bul"><i>✓</i><span>${x}</span></div>`).join('')}</div>${dots(N, k)}</div>`;
+S.c2 = () => CARD(1, 'cut-n6', 480, 'Breo N6 mini', 'ঘাড় ও কাঁধের ম্যাসাজার, গলায় পরুন',
+  ['হাত খালি থাকে, বসে কাজ বা পড়া চলে', '৪০–৪৫°C উষ্ণ হেড, নিডিং ম্যাসাজ', 'ঘাড়-কাঁধ, পিঠ, উরু, কাফ: ৪ জায়গায়'], '৳৮,২৯০');
+S.c3 = () => CARD(2, 'cut-p2-tight', 700, 'Breo P2', 'ঘাড় ও কোমরের ম্যাসাজ পিলো',
+  ['ঘাড়ের নিচে বা কোমরের পেছনে রাখুন', '৩D নিডিং হেড, ৪৫°C পর্যন্ত উষ্ণতা', 'তারবিহীন, গ্রে রঙে'], '৳৬,৮৫০');
+S.c4 = () => `<div class="page">${LOGO()}
+  <div class="abs center h1" style="top:170px;font-size:76px">পাশাপাশি <span class="acc">মিলিয়ে দেখুন</span></div>
+  <table class="cmp"><tr><th></th><th><img src="assets/cut-n6.png">N6 mini</th><th><img src="assets/cut-p2-tight.png" style="height:90px;margin-top:20px">P2</th></tr>
+    <tr><td>কীভাবে</td><td>গলায় পরে</td><td>পিঠ বা ঘাড় ঠেকিয়ে</td></tr>
+    <tr><td>কোথায়</td><td>ঘাড়-কাঁধ, পিঠ,<br>উরু, কাফ</td><td>ঘাড় ও কোমর</td></tr>
+    <tr><td>উষ্ণতা</td><td>৪০–৪৫°C</td><td>৪৫°C পর্যন্ত</td></tr>
+    <tr><td>দাম</td><td>৳৮,২৯০</td><td>৳৬,৮৫০</td></tr></table>${dots(N, 3)}</div>`;
+S.c5 = () => `<div class="page">${LOGO()}
+  <div class="abs center h1" style="top:160px;font-size:76px">কোনটা <span class="acc">আপনার জন্য?</span></div>
+  <div class="pick" style="top:300px"><b><img src="assets/cut-n6.png">N6 mini নিন, যদি…</b>
+    <p>বসে কাজ করতে করতে বা পড়তে পড়তে ম্যাসাজ চান, আর ঘাড়ের পাশাপাশি উরু-কাফেও চান</p></div>
+  <div class="pick" style="top:640px"><b><img src="assets/cut-p2-tight.png">P2 নিন, যদি…</b>
+    <p>সোফায় বা বিছানায় হেলান দিয়ে আরাম চান, আর কোমরের পেছনটাই বেশি দরকার</p></div>
+  <div class="abs center bn" style="top:990px;font-size:40px;color:#3a2e24;line-height:1.5">এখনও দ্বিধায়? WhatsApp করুন, আমরা মিলিয়ে দেবো</div>
+  <div class="abs center" style="top:1075px"><span class="tagp" style="font-size:44px;padding:14px 44px">01993-333497 · breo.bd</span></div>
+  <div class="abs center bn" style="top:1180px;font-size:32px;color:#6a5844">ক্যাশ অন ডেলিভারি · ১ বছরের রিপ্লেসমেন্ট ওয়ারেন্টি</div>${dots(N, 4)}</div>`;
+
+const key = new URLSearchParams(location.search).get('s') || 'p22';
+document.getElementById('root').innerHTML = S[key]();
+</script>
+</body></html>

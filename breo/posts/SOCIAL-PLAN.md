@@ -141,6 +141,31 @@ cricket 87); photos ≈ 0. So this batch is 4 Reels + 3 photos. Meta's 29-day wi
 Dec 14 = Martyred Intellectuals Day → no post. Next batch from Fri Dec 18 (book from ~Nov 20+), lead with VIDEO or MOTION
 (Dec 16 is a photo). Hooks: winter picnics, school holidays, year-end/New Year, BPL (verify dates).
 
+## Victory Month offer (16–18 Dec): BUILT 2026-11-30, ✅ ALL 6 SCHEDULED FB+IG + verified in Planner + Scheduled list 2026-11-30 (stories: swipe-up link on FB only; IG has no link sticker). Files in `victory/out/`, captions + owner checklist in `victory/CAMPAIGN.md`
+10% off all + free delivery, Wed 16 00:00 → Fri 18 23:59, automated by plugin `breo/breo-victory-offer.zip` (owner installs; no manual sale prices).
+| Date | Time | Format | Post | File |
+|---|---|---|---|---|
+| Tue 15 Dec | 9:00 PM | REEL | Announcement "আজ রাত ১২টা থেকে" (Pinball Spring) | `v1-announce.mp4` |
+| Wed 16 Dec | 12:05 AM | STORY | "অফার শুরু হয়ে গেছে!" + link sticker breo.bd | `story-s1.png` |
+| Wed 16 Dec | 9:00 AM | PHOTO | D16 tribute (already booked) | — |
+| Wed 16 Dec | 1:00 PM | CAROUSEL 6 | price slides + how to order | `v16-c1…c6.png` |
+| Thu 17 Dec | 9:00 PM | REEL | "অফার চলছে, কাল শেষ" (Pixel Peeker Polka faster) | `v2-offer-on.mp4` |
+| Fri 18 Dec | 12:05 AM | STORY | "আজই শেষ দিন!" + link sticker | `story-s2.png` |
+| Fri 18 Dec | 10:00 AM | REEL | last day (Funk Game Loop) | `v3-lastday.mp4` |
+Regular batch then resumes from ~Sat 19/Sun 20 Dec (not Dec 18, which is now the offer's last day).
+
+## Late December (20–31 Dec): BUILT + ✅ ALL 6 SCHEDULED FB+IG 2026-12-03 (owner approved; verified in Scheduled list), files in `late-dec/out/`, captions in `late-dec/captions.md`
+Strict rotation V → P → M → V → P → M after the Dec 18 Reel. No post on Dec 25 (rule 9). Footage is used up, so VIDEO = Ken Burns edits of unused model photos (`late-dec/mkzoom.py`).
+| Date | Time | Format | Post | File |
+|---|---|---|---|---|
+| Sun 20 Dec | 9:00 PM | VIDEO | N6 mini "ডিসেম্বর মানেই ইয়ার-এন্ডিং" (Fluffing a Duck) | `r20-yearending.mp4` |
+| Tue 22 Dec | 9:00 PM | PHOTO | P2 after the evening jam | `p22.png` |
+| Thu 24 Dec | 9:00 PM | MOTION | See KE winter-holiday packing list (Carefree) | `r24-packing.mp4` |
+| Sat 26 Dec | 9:00 PM | VIDEO | No.7 winter-night badminton (Hep Cats) | `r26-badminton.mp4` |
+| Mon 28 Dec | 9:00 PM | CAROUSEL ×5 | N6 mini vs P2 | `c1…c5.png` |
+| Thu 31 Dec | 12:00 PM | MOTION | "২০২৬-এর হিসাব" year in hours → 15 min a day in 2027 (Inspired) | `r31-yearcount.mp4` |
+Next batch: from ~Sat 2 Jan 2027 (book it from ~Dec 5 onward, inside the 29-day window). BPL 2026-27 has no official date yet (likely mid-January): check before planning a cricket hook.
+
 ## Rules
 0. ⭐ **Meta scheduling window = 20 minutes to 29 days from creation** (Business Suite error text, 2026-10-27). Book a month in two passes; Instagram Reels cannot be saved as drafts, posts/carousels can ("Finish later").
 1. **Original or new edit only.** Never re-post a factory video as it is. All 4 have been used (N6 twice).
@@ -190,8 +215,11 @@ Dec 14 = Martyred Intellectuals Day → no post. Next batch from Fri Dec 18 (boo
 | N6 film shots rotate/tech/explode + 4-split quadrants | D08 (8 Dec) — the N6 film is now fully used |
 | No.7 model 1 (`no7-stand`) | D03 (3 Dec) |
 | See KE main 4.jpg (`ske-dry`) | D10 (10 Dec) |
-Still unused (Oct 27, minus December): N6 model 6 (sofa reading), 8, 9 (product shots); No.7 model 1, 2, 4, 6, 7, 10, 11, 12; P2 `p2-g-rug`,
-`p2-hug`, `p2-neck`, P2 grey studio; See KE `ske-dry`, `ske-inside`. ⛔ No.7 black-colour photos (colour not sold), P2 orange
+| N6 model 8 + 9 (`n6-desk-product`, `n6-table`) + model 6 (`n6-sofa-read`) | L20 zoompans (20 Dec) |
+| P2 `p2-g-rug` | L22 photo (22 Dec) |
+| No.7 model 10, 11, 12 (10 = hi-res of `no7-sit`) | L26 zoompans (26 Dec) |
+Still unused (after late December): No.7 model 2, 4, 6, 7 (check colour: cream only) + `no7-desk`; P2 `p2-neck`, P2 grey studio;
+N6 `n6-couple` was used (B10). (`p2-hug` + `ske-inside` → zoompan clips in the Victory Reel v2, 17 Dec.) ⛔ No.7 black-colour photos (colour not sold), P2 orange
 model photos (rule 3). Factory N6 film: every shot now used once in an edit.
 
 ## Open questions for the owner

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><title>Breo Victory stills</title>
+<link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="vtheme.css">
+<style>
+  html, body { width: 1080px; height: 1350px; }
+  .page { position: absolute; inset: 0; overflow: hidden; }
+  .lg { left: 465px; top: 60px; }
+  .dots { left: 0; right: 0; bottom: 50px; display: flex; justify-content: center; gap: 14px; }
+  .dots span { width: 16px; height: 16px; border-radius: 50%; background: rgba(255,255,255,.25); }
+  .dots span.on { background: var(--vgold); width: 44px; border-radius: 8px; }
+  .h1 { font-family: "Nirmala UI"; font-weight: 700; line-height: 1.2; }
+  .bul { font-family: "Nirmala UI"; font-size: 44px; display: flex; gap: 22px; align-items: center; margin-top: 22px; }
+  .bul i { flex: none; width: 56px; height: 56px; border-radius: 50%; background: var(--vgold); color: #2a1606; font-style: normal;
+           display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 32px; }
+</style></head>
+<body class="vt">
+<div id="root"></div>
+<script src="kit.js"></script>
+<script>
+const P = { n6: ['cut-n6', 'Breo N6 mini', 'ঘাড় ও কাঁধের ম্যাসাজার', 8290, ['গলায় পরুন, হাত খালি', '৪০–৪৫°C উষ্ণ হেড ঘাড়ের গোড়ায়', 'ঘাড়, পিঠ, উরু, কাফ: ৪ জায়গায়']],
+            p2: ['cut-p2', 'Breo P2', 'ঘাড় ও কোমরের ম্যাসাজ পিলো', 6850, ['ঘাড়ের নিচে বা কোমরের পেছনে', '৩D নিডিং হেড, ৪৫°C পর্যন্ত উষ্ণতা', 'তারবিহীন, গ্রে রঙে']],
+            no7: ['cut-no7', 'Breo No.7', 'হিটেড ম্যাসাজ গান', 5950, ['৫ সেকেন্ডে ৪৫°C গরম হেড', 'মিনিটে ২,৮০০ স্ট্রোক, ৩টা হেড', 'মাত্র ৪০৫ গ্রাম']],
+            ske: ['cut-ske', 'Breo See KE', 'চোখের ম্যাসাজার', 4750, ['উষ্ণ সেঁক, চোখের চারপাশে', 'এয়ারব্যাগের হালকা চাপ', 'ভাঁজ করে ব্যাগে নিন']] };
+const LOGO = '<img class="abs logo white lg" src="assets/breo-logo.svg">';
+const dots = (n, k) => `<div class="abs dots">${Array.from({ length: n }, (_, i) => `<span class="${i === k ? 'on' : ''}"></span>`).join('')}</div>`;
+const BG = '<div class="abs" id="bg"></div><div class="grain"></div>';
+const S = {};
+S.c1 = () => `<div class="page">${BG}${LOGO}
+  <div class="sun" style="left:390px;top:170px;width:300px;height:300px"></div>
+  <div class="abs center h1 gold" style="top:510px;font-size:88px">বিজয়ের মাসের অফার</div>
+  <div class="abs center h1" style="top:660px;font-size:150px">১০% ছাড়</div>
+  <div class="abs center h1" style="top:860px;font-size:62px">+ <span class="gold">ফ্রি ডেলিভারি</span> সারা দেশে</div>
+  <div class="abs center" style="top:990px"><span class="vpill">১৬–১৮ ডিসেম্বর · আজ থেকে শুরু</span></div>
+  <div class="abs center vfine" style="top:1110px;font-size:38px">সোয়াইপ করে দাম দেখুন 👉</div>${dots(6, 0)}</div>`;
+['n6', 'p2', 'no7', 'ske'].forEach((k, i) => { const [f, n, d, p, pts] = P[k];
+  S['c' + (i + 2)] = () => `<div class="page">${BG}${LOGO}
+  <div class="abs" style="right:60px;top:150px"><span class="vpill" style="background:var(--vred);border-color:var(--vred);color:#fff">-১০% · ফ্রি ডেলিভারি</span></div>
+  <div class="abs" style="left:140px;top:240px;width:800px;height:440px;border-radius:50%;background:radial-gradient(closest-side,rgba(245,207,142,.25),rgba(245,207,142,0))"></div>
+  <img class="abs" src="assets/${f}.png" style="left:${k === 'p2' ? 140 : 290}px;top:230px;width:${k === 'p2' ? 800 : 500}px;height:460px;object-fit:contain;filter:drop-shadow(0 30px 40px rgba(0,0,0,.5))">
+  <div class="abs" style="left:90px;right:90px;top:720px">
+    <div style="font-weight:800;font-size:72px">${n}</div><div class="vfine" style="font-size:40px;margin-top:4px">${d}</div>
+    <div style="display:flex;align-items:baseline;gap:28px;margin-top:18px"><s class="price" style="font-size:52px;color:#b9c9bd;text-decoration-color:var(--vred);text-decoration-thickness:5px">${tk(p)}</s>
+      <span class="price gold" style="font-size:100px">${tk(Math.round(p * .9))}</span></div>
+    ${pts.map(x => `<div class="bul"><i>✓</i><span>${x}</span></div>`).join('')}</div>${dots(6, i + 1)}</div>`; });
+S.c6 = () => `<div class="page">${BG}${LOGO}
+  <div class="abs center h1" style="top:190px;font-size:84px">অর্ডার করবেন <span class="gold">কীভাবে?</span></div>
+  <div class="abs" style="left:110px;right:90px;top:380px">
+    <div class="bul" style="font-size:44px"><i>১</i><span>breo.bd-তে "Buy now", দাম আগেই কমানো</span></div>
+    <div class="bul" style="font-size:44px;margin-top:36px"><i>২</i><span>অথবা WhatsApp / Messenger-এ লিখুন, একই দাম</span></div>
+    <div class="bul" style="font-size:44px;margin-top:36px"><i>৩</i><span>পণ্য হাতে পেয়ে টাকা দিন (ক্যাশ অন ডেলিভারি)</span></div></div>
+  <div class="abs center" style="top:900px"><span class="vbtn" style="font-size:54px">WhatsApp: 01993-333497</span></div>
+  <div class="abs center vfine" style="top:1060px;font-size:36px;line-height:1.5">ঢাকায় ২, সারা দেশে ৪ কার্যদিবসে ডেলিভারি<br>১ বছরের রিপ্লেসমেন্ট ওয়ারেন্টি · অথরাইজড ডিস্ট্রিবিউটর</div>${dots(6, 5)}</div>`;
+// Stories, 1080 x 1920
+const STORY = (top, big, sub) => `<div class="page">${BG}<img class="abs logo white" src="assets/breo-logo.svg" style="left:465px;top:150px">
+  <div class="sun" style="left:340px;top:330px;width:400px;height:400px"></div>
+  <div class="abs center" style="top:800px"><span class="vpill">${top}</span></div>
+  <div class="abs center h1 gold" style="top:900px;font-size:130px;line-height:1.15">${big}</div>
+  <div class="abs center h1" style="top:1210px;font-size:60px">১০% ছাড় + ফ্রি ডেলিভারি</div>
+  <div class="abs" style="left:80px;right:80px;top:1330px;display:flex;justify-content:space-between;align-items:flex-end">
+    ${['n6', 'p2', 'no7', 'ske'].map(k => `<div style="text-align:center"><img src="assets/${P[k][0]}.png" style="height:${k === 'n6' ? 220 : 160}px;max-width:210px;object-fit:contain;filter:drop-shadow(0 20px 24px rgba(0,0,0,.5))">
+      <div class="price gold" style="font-size:40px;margin-top:8px">${tk(Math.round(P[k][3] * .9))}</div></div>`).join('')}</div>
+  <div class="abs center vfine" style="top:1640px;font-size:44px">${sub}</div></div>`;
+S.s1 = () => STORY('বিজয়ের মাসের অফার · ১৬–১৮ ডিসেম্বর', 'অফার শুরু<br>হয়ে গেছে!', 'breo.bd · WhatsApp 01993-333497');
+S.s2 = () => STORY('বিজয়ের মাসের অফার', 'আজই<br>শেষ দিন!', 'আজ রাত ১২টা পর্যন্ত · breo.bd');
+// Website popup (Breo Campaign Bar): square for computers + 4:5 for phones. No button in the art:
+// the popup adds its own button and countdown under the image.
+const ROW = (top, h) => `<div class="abs" style="left:70px;right:70px;top:${top}px;display:flex;justify-content:space-between;align-items:flex-end">
+  ${['n6', 'p2', 'no7', 'ske'].map(k => `<div style="text-align:center;width:220px"><img src="assets/${P[k][0]}.png" style="height:${k === 'n6' ? h + 40 : h}px;max-width:220px;object-fit:contain;filter:drop-shadow(0 20px 24px rgba(0,0,0,.5))">
+    <div class="vfine" style="font-size:30px;margin-top:6px">${P[k][1].replace('Breo ', '')}</div>
+    <div style="font-family:'Nirmala UI';font-size:30px;color:#c9d6cc;text-decoration:line-through;text-decoration-color:var(--vred);text-decoration-thickness:2px">${tk(P[k][3])}</div>
+    <div class="price gold" style="font-size:46px;line-height:1.1">${tk(Math.round(P[k][3] * .9))}</div></div>`).join('')}</div>`;
+S.pop = () => `<div class="page">${BG}<img class="abs logo white" src="assets/breo-logo.svg" style="left:465px;top:40px">
+  <div class="sun" style="left:465px;top:110px;width:150px;height:150px"></div>
+  <div class="abs center h1 gold" style="top:280px;font-size:78px">বিজয়ের মাসের অফার</div>
+  <div class="abs center h1" style="top:370px;font-size:140px;line-height:1.1">১০% ছাড়</div>
+  <div class="abs center h1" style="top:545px;font-size:54px">+ <span class="gold">ফ্রি ডেলিভারি</span> সারা দেশে</div>
+  <div class="abs center" style="top:635px"><span class="vpill">১৬–১৮ ডিসেম্বর · মাত্র ৩ দিন</span></div>
+  ${ROW(735, 115)}</div>`;
+S.popm = () => `<div class="page">${BG}<img class="abs logo white" src="assets/breo-logo.svg" style="left:465px;top:60px">
+  <div class="sun" style="left:410px;top:150px;width:260px;height:260px"></div>
+  <div class="abs center h1 gold" style="top:450px;font-size:88px">বিজয়ের মাসের অফার</div>
+  <div class="abs center h1" style="top:560px;font-size:160px;line-height:1.1">১০% ছাড়</div>
+  <div class="abs center h1" style="top:760px;font-size:60px">+ <span class="gold">ফ্রি ডেলিভারি</span> সারা দেশে</div>
+  <div class="abs center" style="top:860px"><span class="vpill">১৬–১৮ ডিসেম্বর · মাত্র ৩ দিন</span></div>
+  ${ROW(970, 150)}</div>`;
+const key = new URLSearchParams(location.search).get('s') || 'c1';
+if (key.startsWith('s')) { document.documentElement.style.height = '1920px'; document.body.style.height = '1920px'; }
+document.getElementById('root').innerHTML = S[key]();
+</script>
+</body></html>

@@ -1,10 +1,69 @@
+REPAIR MONEY FLOW AUDIT (29 Nov 2026)  -  "Repair not done", refunds, WooCommerce follows the ERP
+=================================================================================================
+ERP      Downloads\erp-deploy-2026-11-29-repair-not-done.zip  (commit 6229225, 22 files)
+         = every repair-module file at its latest version: it ALSO carries the technician comments
+           (25 Nov) and round 5, so it is safe to extract whatever is on the ERP now.
+Website  repair-upgrade-2026-11\website\slb-repair-tracker.php  (Repair Tracker 2.7.0)
+
+ 1. ERP: upload + extract the zip in the ERP folder (overwrite). If bootstrap/cache/routes-v7.php exists,
+    delete it (new routes).
+ 2. Website (aun-projector.com.bd): replace wp-content/plugins/slb-repair-tracker.php with the 2.7.0 file,
+    then WP Rocket > Clear cache.
+ 3. Optional: Repair > Settings > Status: a status for repairs that could not be done, e.g.
+       "Unrepairable – Parts Not Available" (complete), with its own SMS. "Repair not done" picks it by itself.
+
+ What changed
+  - Customer DECLINES (or no answer): the quotation's parts are taken off the job sheet's parts list
+    again (they were never fitted), so they no longer show as used, in the device history, or on the
+    invoice you make from the job sheet. A list you changed by hand is left alone.
+  - Approved, but the repair could not be done (parts never came, cannot be repaired, customer cancelled):
+    press "Repair not done…" in the job sheet's quotation box. Choose why, how much to keep for work
+    already done (if paid online), the status (+ its SMS). The quotation shows "Approved, but the repair
+    was not done" and "Refund due: Tk X". The customer's page says why and "We will refund Tk X".
+  - Customer approved #1, then declined a NEW quotation #2: #1 still stands (no more "refund everything").
+  - WooCommerce: every hour a paid repair order follows the ERP. Job sheet complete (Delivered...) and
+    nothing due back -> the order becomes "Completed" (no SMS/email to the customer: they hear from the
+    ERP). Money due back -> the order is flagged "Refund Tk X due" (a note, the "Repair job" column, a
+    notice on the WordPress dashboard). Nothing is refunded by itself: open the order and press Refund;
+    the ERP records the refund and texts the customer, as before.
+    Safety net: a paid order whose job sheet was closed as "not repaired" (Unrepairable, Returned Without
+    Repair...) WITHOUT pressing "Repair not done" is never completed: it is held as "Check: repaired?"
+    (column + dashboard notice). Press "Repair not done" in the ERP (the refund due then shows), or, if it
+    was repaired, complete the order yourself.
+
+ How to refund an online repair payment
+   WooCommerce > Orders > the order (column "Repair job" shows the job sheet number and "Refund Tk X due")
+   > Refund > amount > "Refund via <gateway>" (or "Refund manually" if you send the money yourself, e.g. bKash)
+   The ERP job sheet then shows "Refunded Tk X" and the customer gets the refund SMS.
+
+
+TECHNICIAN COMMENTS EDITABLE IN SETTINGS (25 Nov 2026)
+======================================================
+ERP      (replaced by erp-deploy-2026-11-29-repair-not-done.zip above, which includes it)
+         = every repair-module file at its latest version (includes round 5 below), so it is
+           safe to extract whether or not round 5 is already on the ERP.
+
+ 1. Upload + extract the zip in the ERP folder (overwrite). If bootstrap/cache/routes-v7.php exists,
+    delete it (two new routes).
+ 2. Repair > Settings > Technician comments (new tab, after "Quotation messages").
+    It starts with your 43 comments (19 groups), exactly as before. Change a comment, "+ Add a comment",
+    "+ Add a group", the arrows move a comment or a group, x deletes a comment, "Delete group",
+    the search box finds a comment. Press "Save comments" (the bar at the bottom stays on screen and
+    says "Unsaved changes" until you save). "Restore the original list" brings the 43 back.
+ 3. The job sheet's "Insert a standard technician comment" shows the saved list at once.
+
+ Tags you can use in a comment: {model} = the job sheet's device model, {previous_job_sheet} = the
+ previous job sheet of the same projector. A [part in square brackets] is selected after inserting,
+ ready to type over.
+
+
 THE AUN CARE APP (24 Nov 2026): quotations answered and paid IN THE APP
 ========================================================================
-Website  website\slb-repair-tracker.php  (Repair Tracker 2.6.0 = 2.5.2 + a door for the app; the
+Website  website\slb-repair-tracker.php  (Repair Tracker 2.7.0 = 2.5.2 + a door for the app; the
          page itself is unchanged)
-Website  Claude session\aun-app-api.zip  (AUN App API 1.117.1)  > Plugins > Add New > Upload >
+Website  Claude session\aun-app-api.zip  (AUN App API 1.117.3)  > Plugins > Add New > Upload >
          "Replace current with uploaded"
-App      AUN Care 2.7.0 (build 144)  -  needs a build + release (it also carries 2.6.1's changes)
+App      AUN Care 2.7.2 (build 146)  -  needs a build + release ("Repair not done"; carries 2.6.1-2.7.1)
 ERP      nothing new (the round 5 zip above is all the ERP needs)
 
  1. Upload BOTH website files (any order: each works without the other), WP Rocket > Clear cache.

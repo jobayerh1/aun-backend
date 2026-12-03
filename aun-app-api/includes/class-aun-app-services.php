@@ -1448,7 +1448,7 @@ class AUN_App_Services {
 	 */
 	private static function quote_summary( $erp ) {
 		$q = is_array( $erp ) && isset( $erp['quote'] ) && is_array( $erp['quote'] ) ? $erp['quote'] : null;
-		$shown = $q && in_array( $q['state'], array( 'waiting', 'approved', 'declined' ), true );
+		$shown = $q && in_array( $q['state'], array( 'waiting', 'approved', 'declined', 'cancelled' ), true );
 		return array(
 			'quote_state' => $shown ? (string) $q['state'] : '',
 			'quote_total' => $shown ? (float) $q['total'] : 0.0,

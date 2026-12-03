@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>দুটি ছোট বাক্য — মীযানে ভারী</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Sans+Bengali:wght@400;500;600&family=Noto+Serif+Bengali:wght@500;700&family=Galada&display=block" rel="stylesheet">
+<style>
+  :root { --gold: #e8c77a; --gold-soft: rgba(232,199,122,.55); --cream: #f7efd9; --dim: rgba(247,239,217,.45); --ink: #0d0806; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ink); }
+  canvas { position: absolute; inset: 0; }
+  .layer { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+           padding: 0 80px; text-align: center; color: var(--cream); opacity: 0; text-shadow: 0 2px 22px rgba(10,6,3,.9), 0 0 4px rgba(10,6,3,.7); }
+  .ar { font-family: "Amiri", serif; direction: rtl; }
+  #badge { position: absolute; top: 170px; left: 0; right: 0; display: flex; justify-content: center; opacity: 0; }
+  #badge span { font: 500 34px "Noto Sans Bengali"; color: var(--gold); letter-spacing: .5px; padding: 12px 34px;
+                border: 1.5px solid var(--gold-soft); border-radius: 60px; background: rgba(13,8,6,.55); }
+  .ornament { width: 300px; height: 28px; margin: 18px auto; }
+  .chip { font: 500 34px "Noto Sans Bengali"; color: var(--gold); padding: 10px 28px; border: 1.5px solid var(--gold-soft);
+          border-radius: 14px; background: rgba(13,8,6,.6); text-shadow: none; }
+
+  #context { padding-top: 290px; }
+  #context h1 { font: 700 96px/1.3 "Noto Serif Bengali"; }
+  #context .hook { font: 600 50px/1.5 "Noto Sans Bengali"; color: var(--gold); }
+  #context .lastChip { margin-top: 18px; }
+  #context p { font: 500 46px/1.6 "Noto Sans Bengali"; }
+  #context .who { color: var(--gold); }
+  #context .q { font: 600 54px/1.55 "Noto Serif Bengali"; margin-top: 10px; }
+  .pop { display: inline-block; opacity: 0; transform: translateY(16px); }
+  .q .g { color: var(--gold); }
+
+  #ar1 { padding-top: 430px; }
+  .ar-line { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 24px; direction: rtl; font: 700 100px/1.75 "Amiri"; }
+  .br { flex-basis: 100%; height: 0; }
+  .tr-label { font: 500 36px "Noto Sans Bengali"; color: var(--gold); margin-top: 14px; }
+  .tr-line { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 16px; font: 600 52px/1.55 "Noto Sans Bengali"; margin-top: 6px; }
+
+  .meaning { padding-top: 760px; }
+  .meaning .label { font: 500 38px "Noto Sans Bengali"; color: var(--gold); margin-bottom: 10px; }
+  .meaning p { font: 600 50px/1.6 "Noto Serif Bengali"; }
+
+  /* when + how many */
+  #when { padding-top: 380px; }
+  #when h2 { font: 700 84px/1.35 "Noto Serif Bengali"; color: var(--gold); }
+  #when p { font: 600 54px/1.6 "Noto Serif Bengali"; margin-top: 18px; }
+  .count { padding-top: 330px; }
+  #count2 { padding-top: 300px; }
+  .count .label { font: 500 40px "Noto Sans Bengali"; color: var(--gold); }
+  .count .arS { font: 700 78px/1.7 "Amiri"; direction: rtl; }
+  .count .big { font: 700 92px/1.3 "Noto Serif Bengali"; color: var(--gold); }
+  .count .big small { font: 600 52px "Noto Serif Bengali"; color: var(--cream); }
+  .count p { font: 600 52px/1.6 "Noto Serif Bengali"; margin-top: 16px; }
+  .count .chip { margin-top: 26px; }
+
+  #outro { padding-top: 430px; }
+  #outro .share { font: 600 56px/1.5 "Noto Serif Bengali"; }
+  #outro .src { font: 500 34px/1.55 "Noto Sans Bengali"; color: var(--gold); padding: 12px 30px; border: 1.5px solid var(--gold-soft);
+                border-radius: 14px; background: rgba(13,8,6,.6); text-shadow: none; }
+  #outro .credit { font: 400 29px/1.5 "Noto Sans Bengali"; color: var(--dim); margin-top: 16px; }
+  #outro .next-l { font: 500 42px "Noto Sans Bengali"; color: var(--dim); margin-top: 46px; }
+  #outro .next { font: 700 76px/1.4 "Noto Serif Bengali"; margin-top: 4px; }
+
+  .srcTag { position: absolute; top: 250px; left: 0; right: 0; text-align: center; opacity: 0; font: 500 36px "Noto Sans Bengali"; color: var(--gold);
+            text-shadow: 0 2px 14px rgba(10,6,3,.95); }
+</style>
+</head>
+<body>
+<canvas id="bg" width="1080" height="1920"></canvas>
+<div id="badge"><span>সুন্নাহ প্রতিদিন · পর্ব ৭</span></div>
+<svg width="0" height="0" style="position:absolute"><symbol id="orn" viewBox="0 0 300 28">
+  <path d="M0 14 H118 M182 14 H300" stroke="#e8c77a" stroke-opacity=".6" stroke-width="2"/>
+  <path d="M150 2 L156 11 L167 14 L156 17 L150 26 L144 17 L133 14 L144 11 Z" fill="#e8c77a"/>
+  <circle cx="126" cy="14" r="3" fill="#e8c77a"/><circle cx="174" cy="14" r="3" fill="#e8c77a"/></symbol></svg>
+
+<div class="layer" id="context">
+  <div id="head"><h1>দুটি ছোট বাক্য</h1>
+  <div class="hook">যা মীযানের পাল্লায় ভারী</div>
+  <div class="chip lastChip">সহীহ বুখারীর সর্বশেষ হাদিস · ৭৫৬৩</div>
+  <svg class="ornament"><use href="#orn"/></svg></div>
+  <div id="qwrap">
+  <!-- narrator: Tawheed Publications (ihadis.com, Bukhari 7563); words of the Prophet ﷺ: Hisnul Muslim 256 Bangla, verbatim -->
+  <p><span class="who">আবূ হুরায়রা (রাঃ)</span> থেকে বর্ণিত,<br>রাসূলুল্লাহ ﷺ বলেছেন—</p>
+  <div class="q">“দুটি বাক্য এমন রয়েছে,<br><span class="pop g" id="q1">যা যবানে সহজ,</span><br><span class="pop g" id="q2">মীযানের পাল্লায় ভারী</span><br><span class="pop" id="q3">এবং করুণাময় আল্লাহর নিকট<br>অতি প্রিয়।</span><br><span class="pop" id="q4">আর তা হচ্ছে,</span></div>
+  </div>
+</div>
+
+<div class="layer" id="ar1">
+  <!-- Sahih al-Bukhari 6682 / 7563, Sahih Muslim 2694 (sunnah.com) = Hisnul Muslim 256 -->
+  <div class="ar-line ar" id="arLine1"><span>سُبْحَانَ</span><span>اللَّهِ</span><span>وَبِحَمْدِهِ،</span><i class="br"></i><span>سُبْحَانَ</span><span>اللَّهِ</span><span>الْعَظِيمِ</span></div>
+  <div id="trBlock1">
+    <div class="tr-label">উচ্চারণ</div>
+    <!-- Hisnul Muslim 256 (book p.134), verbatim -->
+    <div class="tr-line" id="trLine1"><span>সুব্‌হানাল্লা-হি</span><span>ওয়া বিহামদিহী,</span><i class="br"></i><span>সুব্‌হানাল্লা-হিল</span><span>‘আযীম</span></div>
+  </div>
+</div>
+
+<div class="layer meaning" id="meaning1">
+  <div class="label">অর্থ</div>
+  <!-- Hisnul Muslim 256, Bangla: Dr. Abu Bakr Muhammad Zakaria, verbatim -->
+  <p>আল্লাহর প্রশংসাসহকারে তাঁর পবিত্রতা<br>ও মহিমা বর্ণনা করছি।<br>মহান আল্লাহর পবিত্রতা ও মহিমা<br>ঘোষণা করছি।</p>
+</div>
+
+<div class="layer" id="when">
+  <h2>কখন ও কতবার?</h2>
+  <svg class="ornament"><use href="#orn"/></svg>
+  <p>এই হাদিসে নির্দিষ্ট কোনো<br>সময় বা সংখ্যা নেই —<br><span style="color:var(--gold)">যেকোনো সময় বলা যায়।</span></p>
+</div>
+
+<div class="layer count" id="count1">
+  <div class="label">শুধু প্রথম বাক্যটি</div>
+  <div class="arS">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ</div>
+  <div class="big pop" id="c1n">দৈনিক <span id="c1num">১০০</span> <small>বার</small></div>
+  <!-- Hisnul Muslim 254 (book p.133) = Bukhari 6405 / Muslim 2691, verbatim -->
+  <p class="pop" id="c1t">তার পাপসমূহ মুছে ফেলা হয়,<br>যদিও তা সাগরের ফেনারাশির<br>সমান হয়ে থাকে।</p>
+  <div class="chip">সহীহ বুখারী ৬৪০৫ · সহীহ মুসলিম ২৬৯১</div>
+</div>
+
+<div class="layer count" id="count2">
+  <div class="big"><span class="pop" id="c2a">সকালে ১০০ <small>বার</small></span><br><span class="pop" id="c2b">বিকালে ১০০ <small>বার</small></span></div>
+  <!-- Hisnul Muslim footnote 126 (book p.64) = Muslim 2692, verbatim -->
+  <p class="pop" id="c2t" style="font-size:48px">কিয়ামতের দিন তার চেয়ে বেশি উৎকৃষ্ট<br>কিছু কেউ নিয়ে আসতে পারবে না,<br>তবে সে ব্যক্তি যে তার মত বলবে,<br>বা তার চেয়ে বেশি আমল করবে।</p>
+  <div class="chip">সহীহ মুসলিম ২৬৯২</div>
+</div>
+
+<div class="layer" id="outro">
+  <div class="share">বাক্য দুটি মুখস্থ করে নিন<br><span style="color:var(--gold)">প্রিয়জনদের সাথে শেয়ার করুন</span></div>
+  <svg class="ornament"><use href="#orn"/></svg>
+  <div class="src">সহীহ বুখারী ৬৬৮২, ৭৫৬৩ · সহীহ মুসলিম ২৬৯৪<br>বুখারী ৬৪০৫ · মুসলিম ২৬৯১, ২৬৯২</div>
+  <div class="credit">উচ্চারণ ও অর্থ: হিসনুল মুসলিম ২৫৪, ২৫৬ (ড. আবু বকর মুহাম্মাদ যাকারিয়া)</div>
+  <div class="next-l">পরের ভিডিও</div>
+  <div class="next">ঘরে প্রবেশের সুন্নাহ</div>
+</div>
+
+<div class="srcTag" id="src1">সহীহ বুখারী ৬৬৮২ · সহীহ মুসলিম ২৬৯৪</div>
+
+<script src="../shared/figure.js"></script>
+<script src="../shared/logo-outro.js"></script>
+<script>
+const W = 1080, H = 1920;
+const cv = document.getElementById("bg"), cx = cv.getContext("2d");
+const TL = window.TL || {duration: 59.2, segments: []};
+window.__DURATION = TL.duration;
+const S = Object.fromEntries(TL.segments.map(s => [s.key, s]));
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const lerp = (a, b, k) => a + (b - a) * k;
+const vis = (t, a, b, f = .55) => smooth(a, a + f, t) * (1 - smooth(b - f, b, t));
+function rand(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+const bwAt = (key, prefix, fallback) => { const s = S[key]; const w = s && s.bw && s.bw.find(w => w.w.startsWith(prefix)); return w ? w.start : fallback; };
+const st = (k, f) => S[k] ? S[k].start : f;
+
+// ---------- A LAMP-LIT STUDY AT NIGHT (episode 7) ----------
+// A scholar's room after Isha: bookshelves, a carved arched window with the crescent outside, and on the table a copy
+// of Sahih al-Bukhari open on a wooden rehal beside a brass oil lamp. A page turns as the video opens — we arrive at the
+// LAST page (the left stack thick, the right one thin), since this is the last hadith of the book. While the two phrases
+// are recited they write themselves in gold on the open pages. The faceless figure stands at the window.
+// The Mizan (ghayb) is never drawn.
+const WX0 = 690, WX1 = 990, WTOP = 1030, WSILL = 1440;        // window
+const TB = 1475, TF = 1640;                                      // table back / front edge
+const BK = {cx: 540, top: 1355, bot: 1540, half: 250};         // open book on the rehal
+const LAMP = {x: 955, y: 1560};
+const FIG = {x: 800, y: 1500, s: .92};
+
+// crescent, the right way: a disc with an offset disc cut OUT of it (destination-out).
+// Rebuilt every frame: a stored offscreen canvas can be dropped by Chrome (it was, in one render worker -> glitch frames).
+function makeMoon() { const c = document.createElement("canvas"); c.width = c.height = 200; const g = c.getContext("2d");
+  g.fillStyle = "#fbefcf"; g.beginPath(); g.arc(100, 100, 40, 0, 7); g.fill();
+  g.globalCompositeOperation = "destination-out"; g.beginPath(); g.arc(118, 88, 36, 0, 7); g.fill(); return c; }
+
+const arch = (c, x0, x1, top, bot, rise) => { c.beginPath(); c.moveTo(x0, bot); c.lineTo(x0, top + rise);
+  c.quadraticCurveTo(x0, top, (x0 + x1) / 2, top - rise * .2); c.quadraticCurveTo(x1, top, x1, top + rise); c.lineTo(x1, bot); c.closePath(); };
+
+// room (static parts): wall tiles, shelves with books, window frame — drawn straight onto the frame every time
+function drawRoom(g) { const r = rand(21); g.save();
+  const wg = g.createLinearGradient(0, 0, 0, TB);
+  wg.addColorStop(0, "#120b08"); wg.addColorStop(.7, "#22150d"); wg.addColorStop(1, "#2c1b10");
+  g.fillStyle = wg; g.fillRect(0, 0, W, TB + 4);
+  // carved plaster frieze: interlaced 8-point stars
+  g.save(); g.globalAlpha = .06; g.strokeStyle = "#e8c77a"; g.lineWidth = 2;
+  for (let y = 60; y < 980; y += 110) for (let x = ((y / 110) % 2) * 55 - 20; x < W + 60; x += 110) {
+    g.beginPath(); for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, rr = k % 2 ? 22 : 40; g[k ? "lineTo" : "moveTo"](x + rr * Math.cos(a), y + rr * Math.sin(a)); } g.closePath(); g.stroke(); }
+  g.restore();
+  g.fillStyle = "rgba(232,199,122,.12)"; g.fillRect(0, 985, W, 3);       // dado rail
+  // bookshelf on the left
+  const SX0 = 60, SX1 = 380, SY0 = 1010, SY1 = TB;
+  g.fillStyle = "#1d120a"; g.fillRect(SX0 - 18, SY0 - 22, SX1 - SX0 + 36, SY1 - SY0 + 22);
+  g.fillStyle = "#120b06"; g.fillRect(SX0, SY0, SX1 - SX0, SY1 - SY0);
+  const cols = ["#5c1f17", "#21402f", "#1f2c4d", "#5a3a1a", "#3b1f33", "#6b4a22", "#2c3a2a"];
+  for (const [y0, y1] of [[SY0 + 8, SY0 + 140], [SY0 + 158, SY0 + 296], [SY0 + 314, SY1 - 8]]) {
+    g.fillStyle = "#2a1a0e"; g.fillRect(SX0, y1, SX1 - SX0, 14);
+    let x = SX0 + 8;
+    while (x < SX1 - 20) {
+      if (r() < .12 && x < SX1 - 110) {                                // a short stack lying flat
+        for (let k = 0; k < 3; k++) { const w = 70 + r() * 30, h = 14; g.fillStyle = cols[(r() * cols.length) | 0];
+          g.fillRect(x, y1 - h * (k + 1), w, h - 1); g.fillStyle = "rgba(232,199,122,.45)"; g.fillRect(x + 4, y1 - h * (k + 1) + 5, w - 8, 2); }
+        x += 104; continue; }
+      const w = 18 + r() * 16, h = (y1 - y0) * (.72 + r() * .26);
+      g.fillStyle = cols[(r() * cols.length) | 0]; g.fillRect(x, y1 - h, w, h);
+      g.fillStyle = "rgba(0,0,0,.25)"; g.fillRect(x + w - 3, y1 - h, 3, h);
+      g.fillStyle = "rgba(232,199,122,.55)"; g.fillRect(x + 2, y1 - h + 10, w - 4, 2); g.fillRect(x + 2, y1 - 16, w - 4, 2);
+      if (r() < .5) g.fillRect(x + 4, y1 - h * .55, w - 8, 5);
+      x += w + 2; } }
+  // window: carved frame + sill (the opening itself is painted per frame)
+  g.fillStyle = "#1a100a"; arch(g, WX0 - 30, WX1 + 30, WTOP - 30, WSILL + 26, 120); g.fill();
+  g.strokeStyle = "rgba(232,199,122,.5)"; g.lineWidth = 3; arch(g, WX0 - 30, WX1 + 30, WTOP - 30, WSILL + 26, 120); g.stroke();
+  g.fillStyle = "#3a2515"; g.fillRect(WX0 - 40, WSILL, WX1 - WX0 + 80, 26);
+  g.restore(); }
+
+const motes = (() => { const r = rand(4); return Array.from({length: 60}, () => ({x: r(), y: r(), v: .01 + r() * .025, s: .8 + r() * 2, p: r() * 6.28})); })();
+const stars = (() => { const r = rand(9); return Array.from({length: 26}, () => ({x: WX0 + r() * (WX1 - WX0), y: WTOP - 40 + r() * 300, s: .6 + r() * 1.4, p: r() * 6.28})); })();
+
+function flame(t) { return .86 + .07 * Math.sin(t * 9.1) + .05 * Math.sin(t * 13.7 + 1) + .03 * Math.sin(t * 23.3 + 2); }
+
+function drawBook(t) {
+  const {cx: X, top, bot, half} = BK;
+  // rehal: two crossing slats under the book
+  cx.fillStyle = "#4a2c16";
+  for (const s of [-1, 1]) { cx.beginPath(); cx.moveTo(X - s * 300, bot + 10); cx.lineTo(X - s * 270, bot - 6); cx.lineTo(X + s * 150, TF + 6); cx.lineTo(X + s * 110, TF + 10); cx.closePath(); cx.fill(); }
+  cx.strokeStyle = "rgba(232,199,122,.35)"; cx.lineWidth = 2;
+  cx.beginPath(); cx.moveTo(X - 300, bot + 10); cx.lineTo(X + 110, TF + 10); cx.moveTo(X + 300, bot + 10); cx.lineTo(X - 110, TF + 10); cx.stroke();
+  // leather cover
+  cx.fillStyle = "#5a1c14";
+  cx.beginPath(); cx.moveTo(X - half - 16, bot + 14); cx.lineTo(X - half - 12, top + 18); cx.quadraticCurveTo(X - half * .5, top - 6, X, top + 18);
+  cx.quadraticCurveTo(X + half * .5, top - 6, X + half + 12, top + 18); cx.lineTo(X + half + 16, bot + 14); cx.closePath(); cx.fill();
+  // page stacks: thick on the left, thin on the right — the last page
+  for (let k = 0; k < 9; k++) { cx.strokeStyle = `rgba(120,96,60,${.5 - k * .04})`; cx.lineWidth = 1.5;
+    cx.beginPath(); cx.moveTo(X - half - 10 + k, bot + 8 - k); cx.lineTo(X - 8, bot + 8 - k); cx.stroke(); }
+  for (let k = 0; k < 2; k++) { cx.strokeStyle = "rgba(120,96,60,.45)"; cx.beginPath(); cx.moveTo(X + 8, bot + 5 - k * 2); cx.lineTo(X + half + 8, bot + 5 - k * 2); cx.stroke(); }
+  // the two open pages (curved tops), shaded into the gutter
+  const pg = cx.createLinearGradient(X - half, 0, X + half, 0);
+  pg.addColorStop(0, "#d9c59b"); pg.addColorStop(.46, "#f1e3c2"); pg.addColorStop(.5, "#c9b388"); pg.addColorStop(.54, "#f1e3c2"); pg.addColorStop(1, "#e6d3ab");
+  cx.fillStyle = pg;
+  cx.beginPath(); cx.moveTo(X - half, bot); cx.lineTo(X - half, top + 14); cx.quadraticCurveTo(X - half * .5, top - 8, X, top + 16);
+  cx.quadraticCurveTo(X + half * .5, top - 8, X + half, top + 14); cx.lineTo(X + half, bot); cx.quadraticCurveTo(X + half * .5, bot - 10, X, bot + 6);
+  cx.quadraticCurveTo(X - half * .5, bot - 10, X - half, bot); cx.closePath(); cx.fill();
+  // ruled lines of text (abstract); a band kept free for the gold calligraphy
+  cx.strokeStyle = "rgba(70,50,30,.32)"; cx.lineWidth = 2.2;
+  const r = rand(17);
+  for (const side of [-1, 1]) for (let y = top + 44; y < bot - 18; y += 15) {
+    if (y > top + 66 && y < top + 128) continue;
+    const x0 = side < 0 ? X - half + 28 : X + 24, x1 = side < 0 ? X - 26 : X + half - 28;
+    let x = x1 - r() * 10; cx.beginPath();
+    while (x > x0 + 8) { const w = 10 + r() * 26; cx.moveTo(x, y); cx.lineTo(Math.max(x0, x - w), y); x -= w + 6; }
+    cx.stroke(); }
+  // a small gold rosette near the foot of the left page — the end of the book
+  cx.fillStyle = "rgba(190,140,50,.75)"; cx.beginPath();
+  for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, rr = k % 2 ? 5 : 11; cx[k ? "lineTo" : "moveTo"](X - half * .5 + rr * Math.cos(a), bot - 26 + rr * Math.sin(a)); }
+  cx.closePath(); cx.fill();
+  // gold calligraphy, written while recited: phrase 1 on the right page, phrase 2 on the left (Arabic reads right→left)
+  const seg = S.arabic1;
+  const phrases = [["سُبْحَانَ اللَّهِ وَبِحَمْدِهِ", 0, 2, X + half / 2 - 4], ["سُبْحَانَ اللَّهِ الْعَظِيمِ", 3, 5, X - half / 2 + 4]];
+  cx.save(); cx.textAlign = "center"; cx.textBaseline = "middle"; cx.direction = "rtl"; cx.font = '700 44px "Amiri"';
+  for (const [txt, w0, w1, px] of phrases) {
+    if (!seg || !seg.words[w0]) continue;
+    const a = seg.words[w0].start - .1, b = seg.words[w1].end + .05;
+    const k = clamp((t - a) / (b - a)); if (k <= 0) continue;
+    const full = cx.measureText(txt).width, tw = Math.min(full, half - 44), sc = tw / full;
+    cx.save(); cx.beginPath(); cx.rect(px + tw / 2 - tw * k - 6, top + 56, tw * k + 14, 84); cx.clip();       // reveal right→left
+    cx.translate(px, top + 97); cx.scale(sc, sc);
+    const glow = .6 + .4 * Math.sin(Math.PI * smooth(a, b + 1.2, t));
+    cx.shadowColor = `rgba(255,200,90,${.6 * glow})`; cx.shadowBlur = 12;
+    cx.fillStyle = "#a8741c"; cx.fillText(txt, 0, 0); cx.restore(); }
+  cx.restore();
+}
+
+function drawPageTurn(t) {
+  const k = smooth(.9, 2.6, t); if (k <= 0 || k >= 1) return;
+  const {cx: X, top, bot, half} = BK;
+  const ang = Math.PI * k, ex = X + half * Math.cos(ang), lift = 120 * Math.sin(ang);
+  const shade = .78 + .22 * Math.abs(Math.cos(ang));
+  cx.fillStyle = `rgb(${241 * shade | 0},${227 * shade | 0},${194 * shade | 0})`;
+  cx.beginPath(); cx.moveTo(X, bot + 4); cx.lineTo(X, top + 16); cx.quadraticCurveTo((X + ex) / 2, top - 8 - lift, ex, top + 14 - lift * .6);
+  cx.lineTo(ex, bot - lift * .45); cx.quadraticCurveTo((X + ex) / 2, bot - 10 - lift * .3, X, bot + 4); cx.closePath(); cx.fill();
+  cx.strokeStyle = "rgba(90,70,40,.35)"; cx.lineWidth = 1.5; cx.stroke();
+}
+
+function drawLamp(t) {
+  const {x, y} = LAMP, f = flame(t);
+  const br = cx.createLinearGradient(x - 70, 0, x + 70, 0);
+  br.addColorStop(0, "#6b4a1a"); br.addColorStop(.45, "#e0b45c"); br.addColorStop(.7, "#a77a2e"); br.addColorStop(1, "#5a3c12");
+  cx.fillStyle = br;
+  cx.beginPath(); cx.ellipse(x, y + 10, 46, 12, 0, 0, 7); cx.fill();                 // foot
+  cx.fillRect(x - 10, y - 30, 20, 40);                                                // stem
+  cx.beginPath(); cx.ellipse(x, y - 44, 70, 26, 0, 0, 7); cx.fill();                 // bowl
+  cx.beginPath(); cx.moveTo(x - 60, y - 50); cx.quadraticCurveTo(x - 110, y - 56, x - 122, y - 70);   // spout
+  cx.lineTo(x - 108, y - 74); cx.quadraticCurveTo(x - 90, y - 60, x - 50, y - 62); cx.fill();
+  cx.strokeStyle = "#a77a2e"; cx.lineWidth = 8; cx.beginPath(); cx.arc(x + 74, y - 44, 18, -1.3, 1.3); cx.stroke();   // handle
+  cx.fillStyle = "rgba(255,240,200,.35)"; cx.beginPath(); cx.ellipse(x - 14, y - 52, 30, 6, 0, 0, 7); cx.fill();
+  const fx = x - 116, fy = y - 78, h = 58 * f, sway = Math.sin(t * 5.3) * 3;     // flame at the spout
+  const fg = cx.createRadialGradient(fx, fy - h * .35, 2, fx, fy - h * .35, h * .8);
+  fg.addColorStop(0, "#fffbe8"); fg.addColorStop(.4, "#ffd27a"); fg.addColorStop(1, "rgba(255,140,40,0)");
+  cx.fillStyle = fg; cx.beginPath(); cx.moveTo(fx - 10, fy); cx.quadraticCurveTo(fx - 12, fy - h * .5, fx + sway, fy - h);
+  cx.quadraticCurveTo(fx + 12, fy - h * .5, fx + 10, fy); cx.quadraticCurveTo(fx, fy + 6, fx - 10, fy); cx.fill();
+  return {fx, fy: fy - h * .4, f};
+}
+
+function drawBg(t) {
+  // every frame starts from a clean canvas with default state — nothing may carry over from the previous frame
+  cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.globalCompositeOperation = "source-over"; cx.filter = "none";
+  cx.shadowBlur = 0; cx.shadowColor = "transparent"; cx.fillStyle = "#0d0806"; cx.fillRect(0, 0, W, H);
+  const zoom = 1 + .05 * smooth(0, TL.duration, t);
+  cx.setTransform(zoom, 0, 0, zoom, W / 2 * (1 - zoom), 1450 * (1 - zoom));
+  const pr = bwAt("context", "প্রি", 11.5);
+  const warm = .8 + .25 * smooth(pr - .2, pr + 1.4, t);
+
+  // ---- the room, then the night sky inside the window opening ----
+  drawRoom(cx);
+  cx.save(); arch(cx, WX0, WX1, WTOP, WSILL, 110); cx.clip();
+  const sk = cx.createLinearGradient(0, WTOP - 40, 0, WSILL);
+  sk.addColorStop(0, "#0a1030"); sk.addColorStop(.7, "#1b2453"); sk.addColorStop(1, "#33305a");
+  cx.fillStyle = sk; cx.fillRect(WX0, WTOP - 60, WX1 - WX0, WSILL - WTOP + 60);
+  for (const s of stars) { cx.globalAlpha = .45 + .45 * Math.sin(t * 1.3 + s.p); cx.fillStyle = "#fff6dc"; cx.beginPath(); cx.arc(s.x, s.y, s.s, 0, 7); cx.fill(); }
+  cx.globalAlpha = 1;
+  const mx = 905, my = 1110;
+  const mg = cx.createRadialGradient(mx, my, 10, mx, my, 160); mg.addColorStop(0, "rgba(255,240,200,.28)"); mg.addColorStop(1, "rgba(255,240,200,0)");
+  cx.fillStyle = mg; cx.fillRect(WX0, WTOP - 60, WX1 - WX0, 400);
+  cx.drawImage(makeMoon(), mx - 100, my - 100);
+  // distant minaret, dome and rooftops
+  cx.fillStyle = "#121530"; cx.fillRect(WX0, WSILL - 70, WX1 - WX0, 80);
+  cx.fillRect(740, WSILL - 210, 18, 160); cx.beginPath(); cx.moveTo(736, WSILL - 210); cx.lineTo(749, WSILL - 245); cx.lineTo(762, WSILL - 210); cx.fill();
+  cx.beginPath(); cx.arc(860, WSILL - 70, 46, Math.PI, 0); cx.fill();
+  cx.restore();
+
+  cx.save(); arch(cx, WX0, WX1, WTOP, WSILL, 110); cx.clip();               // window: mullions + a jali in the arch
+  cx.strokeStyle = "#1a100a"; cx.lineWidth = 7;
+  cx.beginPath(); cx.moveTo((WX0 + WX1) / 2, WTOP + 140); cx.lineTo((WX0 + WX1) / 2, WSILL); cx.moveTo(WX0, WTOP + 140); cx.lineTo(WX1, WTOP + 140); cx.stroke();
+  cx.fillStyle = "#1a100a"; cx.fillRect(WX0, WTOP - 80, WX1 - WX0, 6 + 0);
+  cx.lineWidth = 4;
+  for (let x = WX0 + 17; x < WX1; x += 34) for (let y = WTOP - 50; y < WTOP + 140; y += 34) {
+    cx.beginPath(); cx.moveTo(x, y - 14); cx.lineTo(x + 14, y); cx.lineTo(x, y + 14); cx.lineTo(x - 14, y); cx.closePath(); cx.stroke(); }
+  cx.restore();
+
+  // ---- the figure at the window, looking out ----
+  drawFigure(cx, figureAt(t));
+
+  // ---- table ----
+  const tg = cx.createLinearGradient(0, TB, 0, TF);
+  tg.addColorStop(0, "#3a2414"); tg.addColorStop(1, "#4d301a");
+  cx.fillStyle = tg; cx.fillRect(-60, TB, W + 120, TF - TB);
+  cx.fillStyle = "rgba(232,199,122,.25)"; cx.fillRect(-60, TF - 3, W + 120, 3);
+  const ff = cx.createLinearGradient(0, TF, 0, H);
+  ff.addColorStop(0, "#21140b"); ff.addColorStop(1, "#0c0704"); cx.fillStyle = ff; cx.fillRect(-60, TF, W + 120, H - TF + 60);
+  cx.strokeStyle = "rgba(255,220,160,.05)"; cx.lineWidth = 2;
+  for (let y = TF + 40; y < H; y += 46) { cx.beginPath(); cx.moveTo(-60, y); cx.lineTo(W + 60, y + 6); cx.stroke(); }
+
+  // ---- the book on its rehal, a page turning at the start ----
+  drawBook(t);
+  drawPageTurn(t);
+
+  // ---- the lamp and its light ----
+  const L = drawLamp(t);
+  cx.save(); cx.globalCompositeOperation = "lighter";
+  const lg = cx.createRadialGradient(L.fx, L.fy, 10, L.fx, L.fy, 900);
+  lg.addColorStop(0, `rgba(255,190,110,${.32 * L.f * warm})`); lg.addColorStop(.35, `rgba(255,160,80,${.12 * L.f * warm})`); lg.addColorStop(1, "rgba(255,150,70,0)");
+  cx.fillStyle = lg; cx.fillRect(-60, 600, W + 120, H);
+  for (const m of motes) { const k = (m.y + t * m.v) % 1, x = L.fx - 420 + m.x * 700 + Math.sin(t * .5 + m.p) * 20, y = 1650 - k * 650;
+    cx.globalAlpha = .28 * Math.sin(Math.PI * k); cx.fillStyle = "#ffe2b0"; cx.beginPath(); cx.arc(x, y, m.s, 0, 7); cx.fill(); }
+  cx.restore();
+  // moonlight falling from the window onto the table
+  cx.save(); cx.filter = "blur(24px)";
+  const ml = cx.createLinearGradient(WX0, WTOP, 500, TF);
+  ml.addColorStop(0, "rgba(160,180,255,.10)"); ml.addColorStop(1, "rgba(160,180,255,0)");
+  cx.fillStyle = ml; cx.beginPath(); cx.moveTo(WX0, WTOP + 60); cx.lineTo(WX1, WTOP + 60); cx.lineTo(650, TF); cx.lineTo(300, TF); cx.closePath(); cx.fill();
+  cx.restore();
+
+  // ---- vignette + text scrim ----
+  const vg = cx.createRadialGradient(W / 2, 1300, 380, W / 2, 1300, 1300);
+  vg.addColorStop(0, "rgba(6,3,2,0)"); vg.addColorStop(1, "rgba(6,3,2,.6)");
+  cx.fillStyle = vg; cx.fillRect(-60, -60, W + 120, H + 120);
+  const sc = cx.createLinearGradient(0, 260, 0, 1330);
+  sc.addColorStop(0, "rgba(8,5,3,.4)"); sc.addColorStop(.8, "rgba(8,5,3,.28)"); sc.addColorStop(1, "rgba(8,5,3,0)");
+  cx.fillStyle = sc; cx.fillRect(-60, 260, W + 120, 1070);
+  cx.setTransform(1, 0, 0, 1, 0, 0);
+}
+
+function figureAt(t) {
+  const seg = S.arabic1 || {start: 1e9, end: 1e9};
+  const bow = smooth(seg.start - .6, seg.start + .3, t) * (1 - smooth(seg.end + .6, seg.end + 1.4, t));
+  const pr = bwAt("context", "প্রি", 11.5);
+  return {x: FIG.x, y: FIG.y, scale: FIG.s, phase: 0, walking: 0, bow, rim: 1.1 + .5 * smooth(pr - .2, pr + 1, t), alpha: smooth(0, .8, t), breathe: t};
+}
+
+const $ = id => document.getElementById(id);
+const AW1 = [...$("arLine1").querySelectorAll("span")], TW1 = [...$("trLine1").querySelectorAll("span")];
+const MAP1 = [0, 0, 1, 2, 2, 3];
+function highlight(t, seg, ar, tr, trMap) {
+  if (!seg) return;
+  const on = t >= seg.start - .05 && t <= seg.end + .15;
+  let wi = -1;
+  if (on) seg.words.forEach((w, i) => { if (t >= w.start - .04) wi = i; });
+  ar.forEach((w, i) => { w.style.color = !on ? "var(--cream)" : (i === wi ? "var(--gold)" : "var(--dim)");
+    w.style.textShadow = i === wi ? "0 0 34px rgba(232,199,122,.75)" : "0 0 28px rgba(232,199,122,.18)"; });
+  tr.forEach((w, j) => { w.style.color = !on ? "var(--cream)" : (wi >= 0 && trMap[wi] === j ? "var(--gold)" : "var(--dim)"); });
+}
+function setLayer(el, o, lift = 0) { el.style.opacity = o.toFixed(3); el.style.transform = `translateY(${(1 - o) * lift}px)`; }
+function pop(id, at, t) { const o = smooth(at - .15, at + .35, t); $(id).style.opacity = o.toFixed(3); $(id).style.transform = `translateY(${(1 - o) * 16}px)`; }
+const BND = "০১২৩৪৫৬৭৮৯", bn = n => String(n).replace(/\d/g, d => BND[d]);
+
+window.seek = function (t) {
+  drawBg(t);
+  const logoAt = S.logo ? S.logo.start : TL.duration + 1;
+  setLayer($("badge"), vis(t, .3, logoAt + .2, .8));
+  setLayer($("context"), vis(t, .3, st("arabic1") - .55), 30);
+  const d0 = bwAt("context", "দুটি", 6);
+  const hk = smooth(d0 - .5, d0 + .3, t);                               // the title gives way to the quote
+  $("head").style.opacity = (1 - hk).toFixed(3);
+  $("qwrap").style.transform = `translateY(${(-$("head").offsetHeight * hk).toFixed(1)}px)`;
+  pop("q1", bwAt("context", "যা", 7.5), t); pop("q2", bwAt("context", "মীজানের", 8.6), t);
+  pop("q3", bwAt("context", "এবং", 9.9), t); pop("q4", bwAt("context", "আর", 12.9), t);
+  const out1 = st("when") - .2;
+  const o = vis(t, st("arabic1") - .9, out1);
+  $("ar1").style.opacity = o.toFixed(3);
+  $("ar1").style.transform = `translateY(${(1 - smooth(st("arabic1") - .9, st("arabic1") - .1, t)) * 30}px)`;
+  const up = smooth(st("meaning1") - .6, st("meaning1") + .2, t);
+  $("arLine1").style.transform = `translateY(${-90 * up}px) scale(${1 - .14 * up})`;
+  $("trBlock1").style.opacity = (1 - up).toFixed(3);
+  highlight(t, S.arabic1, AW1, TW1, MAP1);
+  setLayer($("meaning1"), vis(t, st("meaning1") - .15, out1), 30);
+  setLayer($("src1"), vis(t, st("arabic1") - .9, out1));
+  setLayer($("when"), vis(t, st("when") - .25, st("count1") - .15), 20);
+  setLayer($("count1"), vis(t, st("count1") - .2, st("count2") - .15), 20);
+  const n0 = bwAt("count1", "দৈনিক", 33.8);
+  pop("c1n", n0, t); $("c1num").textContent = bn(Math.round(1 + 99 * smooth(n0, n0 + 1.1, t)));
+  pop("c1t", bwAt("count1", "তার", 34.9), t);
+  setLayer($("count2"), vis(t, st("count2") - .2, st("outro") - .15), 20);
+  pop("c2a", bwAt("count2", "সকালে", 40), t); pop("c2b", bwAt("count2", "বিকালে", 41), t); pop("c2t", bwAt("count2", "কিয়ামতের", 42.3) - .2, t);
+  setLayer($("outro"), vis(t, st("outro") - .2, logoAt + .3), 30);
+  $("bg").style.filter = `brightness(${(1 - .35 * smooth(logoAt, logoAt + .6, t)).toFixed(3)})`;
+  if (window.logoOutro) logoOutro(t - logoAt);
+};
+</script>
+</body>
+</html>

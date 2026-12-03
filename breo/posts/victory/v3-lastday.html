@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><title>Breo Victory offer last day</title>
+<link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="vtheme.css">
+<style>
+  html, body { width: 1080px; height: 1920px; }
+  #logo { left: 465px; top: 110px; }
+  .scene { position: absolute; inset: 0; opacity: 0; }
+  #p1 { top: 330px; }
+  #clock { left: 340px; top: 470px; width: 400px; height: 400px; border-radius: 50%; border: 14px solid var(--vgold); box-shadow: 0 0 60px rgba(242,194,123,.35); }
+  #clock .hand { position: absolute; left: 50%; bottom: 50%; width: 14px; margin-left: -7px; border-radius: 7px; background: var(--vcream); transform-origin: 50% 100%; }
+  #hh { height: 110px; } #mh { height: 160px; background: var(--vred) !important; width: 10px !important; margin-left: -5px !important; }
+  #clock .dot { position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px; border-radius: 50%; background: var(--vcream); }
+  #last { top: 960px; font-size: 130px; font-weight: 700; line-height: 1.15; }
+  #lasts { top: 1290px; font-size: 52px; }
+  #pct { top: 440px; font-size: 300px; font-weight: 700; line-height: 1; }
+  #plus { top: 790px; font-size: 90px; font-weight: 700; }
+  #till { top: 960px; } #till span { font-size: 54px; }
+  .rows { left: 80px; right: 80px; top: 400px; display: flex; flex-direction: column; gap: 26px; }
+  .row { display: flex; align-items: center; gap: 30px; padding: 22px 34px; border-radius: 30px; background: rgba(255,255,255,.07); border: 2px solid rgba(242,194,123,.25); opacity: 0; }
+  .row img { width: 170px; height: 150px; object-fit: contain; flex: none; filter: drop-shadow(0 16px 20px rgba(0,0,0,.45)); }
+  .row .nm { flex: 1; font-size: 50px; font-weight: 800; }
+  .row .pr { text-align: right; font-family: "Nirmala UI"; font-weight: 700; }
+  .row s { display: block; font-size: 36px; color: #b9c9bd; text-decoration-color: var(--vred); text-decoration-thickness: 4px; }
+  .row b { font-size: 66px; color: var(--vgold); }
+  #free { top: 1320px; font-size: 50px; font-weight: 700; }
+  #e1 { top: 470px; font-size: 86px; font-weight: 700; line-height: 1.2; }
+  #btn { left: 0; right: 0; top: 780px; display: flex; justify-content: center; }
+  #url { top: 960px; font-size: 64px; font-weight: 800; }
+  #wa { top: 1070px; font-size: 42px; }
+  #fine { top: 1150px; font-size: 36px; }
+</style></head>
+<body class="vt">
+<div class="abs" id="bg"></div><div class="grain"></div><img class="abs logo white" id="logo" src="assets/breo-logo.svg">
+
+<div class="scene" id="s1"><div class="abs center" id="p1"><span class="vpill">বিজয়ের মাসের অফার</span></div>
+  <div class="abs" id="clock"><div class="hand" id="hh"></div><div class="hand" id="mh"></div><div class="dot"></div></div>
+  <div class="abs center bn gold" id="last">আজই<br>শেষ দিন!</div>
+  <div class="abs center vfine" id="lasts">অফার শেষ আজ রাত ১২টায়</div></div>
+
+<div class="scene" id="s2"><div class="abs center bn gold" id="pct">১০%</div>
+  <div class="abs center bn" id="plus">ছাড় + ফ্রি ডেলিভারি</div>
+  <div class="abs center" id="till"><span class="vpill">⏳ শেষ সুযোগ, আজ রাত ১২টা পর্যন্ত</span></div></div>
+
+<div class="scene" id="s3"><div class="abs rows bn" id="rows"></div>
+  <div class="abs center bn" id="free">🚚 ফ্রি ডেলিভারি · ক্যাশ অন ডেলিভারি</div></div>
+
+<div class="scene" id="s4"><div class="abs center bn" id="e1">মিস করবেন না,<br><span class="gold">আজই অর্ডার করুন</span></div>
+  <div class="abs" id="btn"><span class="vbtn">অর্ডার করুন</span></div>
+  <div class="abs center" id="url">breo.bd</div>
+  <div class="abs center vfine" id="wa">WhatsApp 01993-333497 · একই দাম</div>
+  <div class="abs center vfine" id="fine">১ বছরের রিপ্লেসমেন্ট ওয়ারেন্টি · অথরাইজড ডিস্ট্রিবিউটর</div></div>
+<script src="kit.js"></script>
+<script>
+  const B = 60 / 105, BAR = 4 * B;                  // "Funk Game Loop" — Kevin MacLeod
+  const S = [0, 1.5 * BAR, 3 * BAR, 5 * BAR, 7.5 * BAR];
+  window.__DURATION = S[4];
+  const P = [['cut-n6', 'N6 mini', 8290], ['cut-p2', 'P2', 6850], ['cut-no7', 'No.7', 5950], ['cut-ske', 'See KE', 4750]];
+  $('rows').innerHTML = P.map(([f, n, p]) => `<div class="row"><img src="assets/${f}.png"><div class="nm">Breo ${n}</div>
+    <div class="pr"><s>${tk(p)}</s><b>${tk(Math.round(p * .9))}</b></div></div>`).join('');
+  window.__render = t => {
+    for (let i = 0; i < 4; i++) $('s' + (i + 1)).style.opacity = i === 0 ? cl((S[1] - t) / .15) : win(t, S[i], S[i + 1] + (i === 3 ? 1 : 0), .15, .14);
+    // 1: the clock ticks one step per beat toward midnight (title on screen from frame 0 for the thumbnail)
+    const tick = Math.floor(t / B) + eo((t / B) % 1 / .25);
+    $('mh').style.transform = `rotate(${-150 + tick * 30}deg)`; $('hh').style.transform = `rotate(${-40 + tick * 7}deg)`;
+    $('last').style.transform = `scale(${1 + .04 * Math.pow(Math.max(0, Math.cos(t / B * Math.PI)), 8)})`;
+    $('lasts').style.opacity = cl((t - B) / .25);
+    // 2
+    $('pct').style.transform = `scale(${.4 + .6 * back((t - S[1]) / .45, 1.8)})`;
+    pop($('plus'), t, S[1] + B, { d: .35, y: 30 }); pop($('till'), t, S[1] + 2 * B, { d: .35, y: 0, s0: .6 });
+    // 3: one product per beat
+    [...$('rows').children].forEach((r, k) => pop(r, t, S[2] + k * B, { d: .38, y: 0, x: 160, s0: 1 }));
+    $('free').style.opacity = cl((t - S[2] - 4 * B) / .2);
+    // 4
+    pop($('e1'), t, S[3], { d: .42, y: 40, s0: .85 });
+    const pb = (t - S[3] - 2 * B) / B; $('btn').style.opacity = cl((t - S[3] - B) / .12);
+    $('btn').style.transform = `scale(${pb > 0 ? 1 + .06 * Math.pow(Math.max(0, Math.cos(pb * Math.PI)), 6) : back((t - S[3] - B) / .35)})`;
+    $('url').style.opacity = cl((t - S[3] - 2 * B) / .2); $('wa').style.opacity = cl((t - S[3] - 3 * B) / .2); $('fine').style.opacity = cl((t - S[3] - 4 * B) / .2);
+  };
+  window.__render(0);
+</script>
+</body></html>

@@ -1,0 +1,37 @@
+{
+ "fluffing-a-duck.mp3": {
+  "title": "Fluffing a Duck",
+  "commons_file": "File:Fluffing a Duck (ISRC USUAN1100768).mp3",
+  "page": "https://commons.wikimedia.org/wiki/File:Fluffing_a_Duck_(ISRC_USUAN1100768).mp3",
+  "license": "CC BY 3.0",
+  "artist": "Kevin MacLeod"
+ },
+ "carefree.mp3": {
+  "title": "Carefree",
+  "commons_file": "File:Carefree (ISRC USUAN1400037).mp3",
+  "page": "https://commons.wikimedia.org/wiki/File:Carefree_(ISRC_USUAN1400037).mp3",
+  "license": "CC BY 3.0",
+  "artist": "Kevin MacLeod"
+ },
+ "hep-cats.mp3": {
+  "title": "Hep Cats",
+  "commons_file": "File:Hep Cats (ISRC USUAN1500022).mp3",
+  "page": "https://commons.wikimedia.org/wiki/File:Hep_Cats_(ISRC_USUAN1500022).mp3",
+  "license": "CC BY 3.0",
+  "artist": "Kevin MacLeod"
+ },
+ "inspired.mp3": {
+  "title": "Inspired",
+  "commons_file": "File:Inspired (ISRC USUAN1600022).mp3",
+  "page": "https://commons.wikimedia.org/wiki/File:Inspired_(ISRC_USUAN1600022).mp3",
+  "license": "CC BY 3.0",
+  "artist": "Kevin MacLeod"
+ },
+ "daily-beetle.mp3": {
+  "title": "Daily Beetle",
+  "commons_file": "File:Daily Beetle (ISRC USUAN1500025).mp3",
+  "page": "https://commons.wikimedia.org/wiki/File:Daily_Beetle_(ISRC_USUAN1500025).mp3",
+  "license": "CC BY 3.0",
+  "artist": "Kevin MacLeod"
+ }
+}

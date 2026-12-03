@@ -35,6 +35,11 @@ function breo_bd_settings_fields() {
 			'email'    => array( 'Email', 'text', '' ),
 			'hours'    => array( 'Support hours', 'text', '' ),
 		),
+		'Checkout' => array(
+			'checkout_email_optional' => array( 'Email optional at checkout', 'check', 'Customers can order with just name, phone and address. Orders placed without an email are saved with no email, so no customer emails are sent for them (SMS still are).' ),
+			'checkout_hide_country'   => array( 'Hide the Country field', 'check', 'Only when the store sells and ships to one country (WooCommerce → Settings → General → Selling location). The country is still filled in automatically.' ),
+			'checkout_chat'           => array( 'Chat buttons above Place Order', 'check', '"Prefer to order by chat?" with WhatsApp and Messenger buttons. The WhatsApp message lists what is in the cart.' ),
+		),
 		'Social links' => array(
 			'facebook'  => array( 'Facebook page URL', 'url', '' ),
 			'instagram' => array( 'Instagram URL', 'url', '' ),

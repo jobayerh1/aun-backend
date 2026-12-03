@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>সুন্নাহ প্রতিদিন</title>
+<link href="https://fonts.googleapis.com/css2?family=Galada&family=Noto+Sans+Bengali:wght@500;600&display=block" rel="stylesheet">
+<style>
+  :root { --gold: #e8c77a; --gold2: #f6dd9c; --cream: #f7efd9; --ink: #070b1f; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--ink); overflow: hidden; }
+  body.clear { background: transparent; }
+  canvas { position: absolute; inset: 0; }
+  .stage { position: absolute; inset: 0; }
+  /* padding: background-clip:text only paints inside the box, and Galada's ি / ী loops rise far above the line box */
+  .wordmark { font-family: "Galada", serif; color: var(--gold); line-height: 1.25; padding: .32em .08em .12em;
+              margin: -.32em 0 -.12em;
+              background: linear-gradient(180deg, var(--gold2), #d9ae5c); -webkit-background-clip: text; background-clip: text;
+              -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 30px rgba(232,199,122,.28)); white-space: nowrap; }
+  .tagline { font-family: "Noto Sans Bengali"; font-weight: 500; color: var(--cream); white-space: nowrap; }
+  .rule { display: flex; align-items: center; gap: 18px; }
+  .rule i { height: 2px; background: linear-gradient(90deg, transparent, rgba(232,199,122,.8)); flex: 1; }
+  .rule i:last-child { transform: scaleX(-1); }
+  .rule b { width: 14px; height: 14px; background: var(--gold); transform: rotate(45deg); }
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div class="stage" id="stage"></div>
+
+<!-- emblem: 8-point star frame, open book, crescent rising from it -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f8e2a6"/><stop offset="1" stop-color="#d4a552"/>
+    </linearGradient>
+    <radialGradient id="inner" cx=".5" cy=".42" r=".6">
+      <stop offset="0" stop-color="#1d2a66"/><stop offset="1" stop-color="#0a1233"/>
+    </radialGradient>
+  </defs>
+  <mask id="cres" maskUnits="userSpaceOnUse" x="-100" y="-100" width="200" height="200">
+    <rect x="-100" y="-100" width="200" height="200" fill="#fff"/>
+    <circle cx="-2" cy="-34" r="19" fill="#000"/>
+  </mask>
+  <symbol id="emblem" viewBox="-100 -100 200 200">
+    <!-- octagram (like ۞): fill both squares first, then stroke both, so every edge shows -->
+    <rect x="-70" y="-70" width="140" height="140" fill="url(#inner)"/>
+    <rect x="-70" y="-70" width="140" height="140" fill="url(#inner)" transform="rotate(45)"/>
+    <g fill="none" stroke="url(#g)" stroke-width="4.5" stroke-linejoin="round">
+      <rect x="-70" y="-70" width="140" height="140"/>
+      <rect x="-70" y="-70" width="140" height="140" transform="rotate(45)"/>
+    </g>
+    <circle r="63" fill="url(#inner)"/>
+    <circle r="63" fill="none" stroke="url(#g)" stroke-width="2" opacity=".75"/>
+    <circle r="57" fill="none" stroke="url(#g)" stroke-width="1" opacity=".45"/>
+    <!-- crescent rising over the book -->
+    <circle cx="-12" cy="-26" r="22" fill="url(#g)" mask="url(#cres)"/>
+    <!-- small 4-point star beside the crescent -->
+    <path d="M 22 -36 l 3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 Z" fill="url(#g)"/>
+    <!-- open book -->
+    <g fill="none" stroke="url(#g)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 0 40 C -12 32 -30 30 -46 33 L -46 8 C -30 5 -12 7 0 15 Z" fill="url(#g)" fill-opacity=".16"/>
+      <path d="M 0 40 C 12 32 30 30 46 33 L 46 8 C 30 5 12 7 0 15 Z" fill="url(#g)" fill-opacity=".16"/>
+      <path d="M 0 15 L 0 40"/>
+      <path d="M -50 14 L -50 39 C -32 36 -14 38 0 46 C 14 38 32 36 50 39 L 50 14" stroke-width="3" opacity=".8"/>
+    </g>
+  </symbol>
+</svg>
+
+<script>
+const A = new URLSearchParams(location.search).get("a") || "avatar";
+const SIZES = { avatar: [1080, 1080], avatar2: [1080, 1080], banner: [2560, 1440], fb: [1640, 624], lockup: [1800, 640], watermark: [300, 300] };
+const [W, H] = SIZES[A];
+document.documentElement.style.width = document.body.style.width = W + "px";
+document.documentElement.style.height = document.body.style.height = H + "px";
+const cv = document.getElementById("bg"); cv.width = W; cv.height = H;
+const cx = cv.getContext("2d");
+const stage = document.getElementById("stage");
+
+function rand(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+
+function sky({moon = null, mosque = null, pattern = .07, starsN = 300, horizon = .25}) {
+  const g = cx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, "#050819"); g.addColorStop(.5, "#0b1436"); g.addColorStop(.85, "#1a2154"); g.addColorStop(1, "#2a2350");
+  cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+  const hz = cx.createRadialGradient(W / 2, H, 50, W / 2, H, Math.max(W, H) * .6);
+  hz.addColorStop(0, `rgba(255,170,90,${horizon})`); hz.addColorStop(1, "rgba(255,170,90,0)");
+  cx.fillStyle = hz; cx.fillRect(0, 0, W, H);
+  const r = rand(11);
+  for (let i = 0; i < starsN; i++) {
+    const x = r() * W, y = r() * H * .85, s = .6 + r() * 2.2, a = .3 + r() * .7;
+    cx.globalAlpha = a * (1 - y / H); cx.fillStyle = "#fff8e6"; cx.beginPath(); cx.arc(x, y, s, 0, 7); cx.fill(); }
+  cx.globalAlpha = 1;
+  if (pattern) { // 8-point star lattice
+    const R = 74, step = R * 2;
+    cx.strokeStyle = `rgba(232,199,122,${pattern})`; cx.lineWidth = 2;
+    for (let gy = -1; gy < H / step + 2; gy++) for (let gx = -1; gx < W / step + 2; gx++) {
+      const x = gx * step, y = gy * step; cx.beginPath();
+      for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, rr = k % 2 ? R * .54 : R; cx[k ? "lineTo" : "moveTo"](x + rr * Math.cos(a), y + rr * Math.sin(a)); }
+      cx.closePath(); cx.stroke();
+      cx.beginPath(); cx.moveTo(x + R, y); cx.lineTo(x + step - R, y); cx.moveTo(x, y + R); cx.lineTo(x, y + step - R); cx.stroke();
+      cx.strokeRect(x + R - 6, y + R - 6, step - 2 * R + 12, step - 2 * R + 12); }
+  }
+  if (moon) { const [mx, my, R] = moon;
+    const gl = cx.createRadialGradient(mx, my, R * .6, mx, my, R * 2.3);
+    gl.addColorStop(0, "rgba(246,231,184,.28)"); gl.addColorStop(1, "rgba(246,231,184,0)");
+    cx.fillStyle = gl; cx.beginPath(); cx.arc(mx, my, R * 2.3, 0, 7); cx.fill();
+    const m = document.createElement("canvas"); m.width = m.height = R * 4; const c2 = m.getContext("2d");
+    c2.fillStyle = "#f6e7b8"; c2.shadowColor = "rgba(246,231,184,.9)"; c2.shadowBlur = R / 3;
+    c2.beginPath(); c2.arc(R * 2, R * 2, R, 0, 7); c2.fill();
+    c2.globalCompositeOperation = "destination-out"; c2.shadowBlur = 0;
+    c2.beginPath(); c2.arc(R * 2 + R * .46, R * 2 - R * .28, R * .86, 0, 7); c2.fill();
+    cx.drawImage(m, mx - R * 2, my - R * 2); }
+  if (mosque) mosqueRow(...mosque);
+  const v = cx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .2, W / 2, H / 2, Math.max(W, H) * .75);
+  v.addColorStop(0, "rgba(5,8,25,0)"); v.addColorStop(1, "rgba(5,8,25,.5)");
+  cx.fillStyle = v; cx.fillRect(0, 0, W, H);
+}
+
+function mosque(base, scale, ox, color, windows) {
+  cx.save(); cx.translate(ox, base); cx.scale(scale, scale); cx.fillStyle = color;
+  const dome = (x, w, h, y) => { cx.beginPath(); cx.moveTo(x - w / 2, y);
+    cx.bezierCurveTo(x - w / 2, y - h * .55, x - w * .18, y - h * .78, x, y - h);
+    cx.bezierCurveTo(x + w * .18, y - h * .78, x + w / 2, y - h * .55, x + w / 2, y); cx.fill();
+    cx.fillRect(x - 3, y - h - 34, 6, 36); cx.beginPath(); cx.arc(x, y - h - 40, 7, 0, 7); cx.fill(); };
+  const minaret = (x, h) => { cx.fillRect(x - 20, -h, 40, h); cx.fillRect(x - 32, -h * .62, 64, 14); cx.fillRect(x - 28, -h * .86, 56, 12);
+    cx.beginPath(); cx.moveTo(x - 24, -h); cx.lineTo(x, -h - 90); cx.lineTo(x + 24, -h); cx.fill(); };
+  cx.fillRect(-560, -150, 1120, 400); cx.fillRect(-250, -250, 500, 110);
+  dome(0, 380, 300, -248); dome(-330, 170, 150, -148); dome(330, 170, 150, -148);
+  minaret(-470, 470); minaret(470, 470);
+  if (windows) { cx.fillStyle = windows;
+    for (const x of [-420, -300, -180, 120, 240, 360]) { cx.beginPath(); cx.moveTo(x, -40); cx.lineTo(x, -95); cx.arc(x + 22, -95, 22, Math.PI, 0); cx.lineTo(x + 44, -40); cx.fill(); } }
+  cx.restore(); }
+function mosqueRow(base, s) {
+  mosque(base, s * .62, W / 2 - 760 * s, "#0d1433"); mosque(base, s * .62, W / 2 + 760 * s, "#0d1433");
+  mosque(base + 130 * s, s * .92, W / 2, "#050816", "rgba(255,196,110,.55)");
+  cx.fillStyle = "#050816"; cx.fillRect(0, base + 70 * s, W, H); }
+
+const emblem = (size) => `<svg width="${size}" height="${size}" style="filter:drop-shadow(0 0 ${size / 14}px rgba(232,199,122,.35))"><use href="#emblem"/></svg>`;
+const rule = (w) => `<div class="rule" style="width:${w}px"><i></i><b></b><i></i></div>`;
+
+if (A === "avatar" || A === "avatar2") {
+  sky({pattern: .06, starsN: 140, horizon: .18});
+  stage.style.cssText = "display:flex;flex-direction:column;align-items:center;justify-content:center";
+  stage.innerHTML = A === "avatar" ? emblem(860)
+    : `${emblem(600)}<div class="wordmark" style="font-size:150px;margin-top:-10px">সুন্নাহ</div>`;
+}
+if (A === "banner") {
+  // YouTube: full 2560x1440 on TV; desktop shows the middle 2560x423 band; text must sit inside 1546x423 centre
+  sky({moon: [2190, 610, 70], mosque: [1270, 1.0], pattern: .05, starsN: 520});
+  stage.innerHTML = `<div style="position:absolute;left:507px;top:508px;width:1546px;height:423px;display:flex;align-items:center;justify-content:center;gap:56px">
+      ${emblem(330)}
+      <div style="display:flex;flex-direction:column;align-items:center">
+        <div class="wordmark" style="font-size:176px">সুন্নাহ প্রতিদিন</div>
+        ${rule(780)}
+        <div class="tagline" style="font-size:54px;margin-top:22px">সহীহ দোয়া ও হাদিস — প্রতিটি দলিলসহ</div>
+      </div></div>`;
+}
+if (A === "fb") {
+  // Facebook cover (2025+ layout): the profile picture sits CENTRED over the lower half of the cover,
+  // so the text lives in the top half only, and no emblem (the profile picture already shows it)
+  // On phones the picture covers the middle ~35% of the width at almost full height, so: name on the LEFT third,
+  // tagline on the RIGHT third, centre kept clear
+  sky({moon: [1330, 120, 46], mosque: [640, .62], pattern: .05, starsN: 360});
+  stage.innerHTML = `
+      <div style="position:absolute;left:60px;width:500px;top:0;bottom:60px;display:flex;flex-direction:column;align-items:center;justify-content:center">
+        <div class="wordmark" style="font-size:128px;line-height:1.15">সুন্নাহ</div>
+        <div class="wordmark" style="font-size:128px;line-height:1.15">প্রতিদিন</div>
+      </div>
+      <div style="position:absolute;right:60px;width:500px;top:190px;bottom:60px;display:flex;flex-direction:column;align-items:center;justify-content:center">
+        <div class="tagline" style="font-size:46px;line-height:1.5">সহীহ দোয়া ও হাদিস</div>
+        ${rule(330)}
+        <div class="tagline" style="font-size:46px;line-height:1.5;margin-top:6px;color:var(--gold)">প্রতিটি দলিলসহ</div>
+      </div>`;
+}
+if (A === "lockup" || A === "watermark") {
+  document.body.classList.add("clear"); cv.style.display = "none";
+  stage.style.cssText = "display:flex;align-items:center;justify-content:center;gap:50px";
+  stage.innerHTML = A === "watermark" ? emblem(280)
+    : `${emblem(440)}<div style="display:flex;flex-direction:column;align-items:center">
+        <div class="wordmark" style="font-size:190px">সুন্নাহ প্রতিদিন</div>${rule(820)}
+        <div class="tagline" style="font-size:56px;margin-top:20px">সহীহ দোয়া ও হাদিস — প্রতিটি দলিলসহ</div></div>`;
+}
+window.__SIZE = [W, H];
+</script>
+</body>
+</html>

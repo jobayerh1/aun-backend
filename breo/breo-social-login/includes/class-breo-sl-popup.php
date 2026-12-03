@@ -164,6 +164,12 @@ class BREO_SL_Popup {
       try {
         a.parentNode.insertBefore(host, a);
         var cfg = Object.assign({}, GBTN);
+        /* Compact spots (the top of checkout and cart) show round brand icons, so ask
+           Google for its own round icon button there. */
+        if (a.getAttribute('data-breo-compact') === '1') {
+          cfg.type = 'icon'; cfg.shape = 'circle';
+          delete cfg.width; delete cfg.text; delete cfg.logo_alignment;
+        }
         // Google draws a fixed-width iframe: fit it to the row (200–400px, their limits) so it never overflows a phone.
         if (cfg.width) { var avail = (host.parentNode && host.parentNode.clientWidth) || 400; cfg.width = String(Math.max(200, Math.min(400, avail))); }
         google.accounts.id.renderButton(host, cfg);

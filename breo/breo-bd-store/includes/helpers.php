@@ -20,6 +20,9 @@ function breo_bd_defaults() {
 		'wa_float'              => 'yes', // floating WhatsApp button, bottom-right
 		'wa_header'             => 'yes', // WhatsApp icon in the header / mobile menu
 		'email_design'          => 'yes', // Breo design for WooCommerce emails
+		'checkout_email_optional' => 'yes', // checkout: email not required (COD buyers often have none)
+		'checkout_hide_country'   => 'yes', // checkout: hide Country when the store sells to one country
+		'checkout_chat'           => 'yes', // checkout: WhatsApp / Messenger buttons above Place Order
 		'media_webp'            => 'yes', // convert imported photos to WebP
 		'email'                 => '',
 		'hours'                 => 'Saturday to Thursday, except public holidays',

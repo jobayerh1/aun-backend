@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>দুটি ছোট বাক্য — মীযানে ভারী</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Sans+Bengali:wght@400;500;600&family=Noto+Serif+Bengali:wght@500;700&family=Galada&display=block" rel="stylesheet">
+<style>
+  :root { --gold: #e8c77a; --gold-soft: rgba(232,199,122,.55); --cream: #f7efd9; --dim: rgba(247,239,217,.45); --ink: #070b1f; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ink); }
+  canvas { position: absolute; inset: 0; }
+  .layer { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+           padding: 0 80px; text-align: center; color: var(--cream); opacity: 0; text-shadow: 0 2px 22px rgba(8,6,14,.85), 0 0 4px rgba(8,6,14,.6); }
+  .ar { font-family: "Amiri", serif; direction: rtl; }
+  #badge { position: absolute; top: 170px; left: 0; right: 0; display: flex; justify-content: center; opacity: 0; }
+  #badge span { font: 500 34px "Noto Sans Bengali"; color: var(--gold); letter-spacing: .5px; padding: 12px 34px;
+                border: 1.5px solid var(--gold-soft); border-radius: 60px; background: rgba(7,11,31,.5); }
+  .ornament { width: 300px; height: 28px; margin: 18px auto; }
+
+  #context { padding-top: 300px; }
+  #context h1 { font: 700 96px/1.3 "Noto Serif Bengali"; }
+  #context .hook { font: 600 50px/1.5 "Noto Sans Bengali"; color: var(--gold); }
+  #context p { font: 500 46px/1.6 "Noto Sans Bengali"; }
+  #context .who { color: var(--gold); }
+  #context .q { font: 600 54px/1.55 "Noto Serif Bengali"; margin-top: 10px; }
+  .pop { display: inline-block; opacity: 0; transform: translateY(16px); }
+  .q .g { color: var(--gold); }
+
+  #ar1 { padding-top: 440px; }
+  .ar-line { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 24px; direction: rtl; font: 700 100px/1.75 "Amiri"; }
+  .br { flex-basis: 100%; height: 0; }
+  .tr-label { font: 500 36px "Noto Sans Bengali"; color: var(--gold); margin-top: 14px; }
+  .tr-line { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 16px; font: 600 52px/1.55 "Noto Sans Bengali"; margin-top: 6px; }
+
+  .meaning { padding-top: 760px; }
+  .meaning .label { font: 500 38px "Noto Sans Bengali"; color: var(--gold); margin-bottom: 10px; }
+  .meaning p { font: 600 50px/1.6 "Noto Serif Bengali"; }
+
+  #fact { padding-top: 400px; }
+  #fact .label { font: 500 40px "Noto Sans Bengali"; color: var(--gold); margin-bottom: 18px; }
+  #fact p { font: 600 54px/1.6 "Noto Serif Bengali"; }
+  #fact .big { font: 700 84px/1.35 "Noto Serif Bengali"; color: var(--gold); }
+  #fact .chip { font: 500 38px "Noto Sans Bengali"; color: var(--gold); padding: 12px 30px; border: 1.5px solid var(--gold-soft);
+                border-radius: 14px; background: rgba(7,11,31,.55); text-shadow: none; margin-top: 26px; }
+
+  #outro { padding-top: 430px; }
+  #outro .share { font: 600 56px/1.5 "Noto Serif Bengali"; }
+  #outro .src { font: 500 36px/1.55 "Noto Sans Bengali"; color: var(--gold); padding: 12px 30px; border: 1.5px solid var(--gold-soft);
+                border-radius: 14px; background: rgba(7,11,31,.55); text-shadow: none; }
+  #outro .credit { font: 400 29px/1.5 "Noto Sans Bengali"; color: var(--dim); margin-top: 16px; }
+  #outro .next-l { font: 500 42px "Noto Sans Bengali"; color: var(--dim); margin-top: 46px; }
+  #outro .next { font: 700 76px/1.4 "Noto Serif Bengali"; margin-top: 4px; }
+
+  .srcTag { position: absolute; top: 250px; left: 0; right: 0; text-align: center; opacity: 0; font: 500 36px "Noto Sans Bengali"; color: var(--gold);
+            text-shadow: 0 2px 14px rgba(8,6,14,.9); }
+</style>
+</head>
+<body>
+<canvas id="bg" width="1080" height="1920"></canvas>
+<div id="badge"><span>সুন্নাহ প্রতিদিন · পর্ব ৭</span></div>
+<svg width="0" height="0" style="position:absolute"><symbol id="orn" viewBox="0 0 300 28">
+  <path d="M0 14 H118 M182 14 H300" stroke="#e8c77a" stroke-opacity=".6" stroke-width="2"/>
+  <path d="M150 2 L156 11 L167 14 L156 17 L150 26 L144 17 L133 14 L144 11 Z" fill="#e8c77a"/>
+  <circle cx="126" cy="14" r="3" fill="#e8c77a"/><circle cx="174" cy="14" r="3" fill="#e8c77a"/></symbol></svg>
+
+<div class="layer" id="context">
+  <div id="head"><h1>দুটি ছোট বাক্য</h1>
+  <div class="hook">যা মীযানের পাল্লায় ভারী</div>
+  <svg class="ornament"><use href="#orn"/></svg></div>
+  <div id="qwrap">
+  <!-- narrator: Tawheed Publications (ihadis.com, Bukhari 7563); words of the Prophet ﷺ: Hisnul Muslim 256 Bangla, verbatim -->
+  <p><span class="who">আবূ হুরায়রা (রাঃ)</span> থেকে বর্ণিত,<br>রাসূলুল্লাহ ﷺ বলেছেন—</p>
+  <div class="q">“দুটি বাক্য এমন রয়েছে,<br><span class="pop g" id="q1">যা যবানে সহজ,</span><br><span class="pop g" id="q2">মীযানের পাল্লায় ভারী</span><br><span class="pop" id="q3">এবং করুণাময় আল্লাহর নিকট<br>অতি প্রিয়।</span><br><span class="pop" id="q4">আর তা হচ্ছে,</span></div>
+  </div>
+</div>
+
+<div class="layer" id="ar1">
+  <!-- Sahih al-Bukhari 6682 / 7563, Sahih Muslim 2694 (sunnah.com) = Hisnul Muslim 256 -->
+  <div class="ar-line ar" id="arLine1"><span>سُبْحَانَ</span><span>اللَّهِ</span><span>وَبِحَمْدِهِ،</span><i class="br"></i><span>سُبْحَانَ</span><span>اللَّهِ</span><span>الْعَظِيمِ</span></div>
+  <div id="trBlock1">
+    <div class="tr-label">উচ্চারণ</div>
+    <!-- Hisnul Muslim 256 (book p.134), verbatim -->
+    <div class="tr-line" id="trLine1"><span>সুব্‌হানাল্লা-হি</span><span>ওয়া বিহামদিহী,</span><i class="br"></i><span>সুব্‌হানাল্লা-হিল</span><span>‘আযীম</span></div>
+  </div>
+</div>
+
+<div class="layer meaning" id="meaning1">
+  <div class="label">অর্থ</div>
+  <!-- Hisnul Muslim 256, Bangla: Dr. Abu Bakr Muhammad Zakaria, verbatim -->
+  <p>আল্লাহর প্রশংসাসহকারে তাঁর পবিত্রতা<br>ও মহিমা বর্ণনা করছি।<br>মহান আল্লাহর পবিত্রতা ও মহিমা<br>ঘোষণা করছি।</p>
+</div>
+
+<div class="layer" id="fact">
+  <div class="label">জানেন কি?</div>
+  <p>ইমাম বুখারী (রহঃ) তাঁর সহীহ গ্রন্থ<br>শেষ করেছেন এই হাদিস দিয়েই</p>
+  <svg class="ornament"><use href="#orn"/></svg>
+  <div class="pop" id="f1"><div class="big">সহীহ বুখারীর<br>সর্বশেষ হাদিস</div></div>
+  <div class="chip pop" id="f2">সহীহ বুখারী · হাদিস ৭৫৬৩</div>
+</div>
+
+<div class="layer" id="outro">
+  <div class="share">বাক্য দুটি মুখস্থ করে নিন<br><span style="color:var(--gold)">প্রিয়জনদের সাথে শেয়ার করুন</span></div>
+  <svg class="ornament"><use href="#orn"/></svg>
+  <div class="src">সহীহ বুখারী ৬৬৮২, ৭৫৬৩<br>সহীহ মুসলিম ২৬৯৪ · হিসনুল মুসলিম ২৫৬</div>
+  <div class="credit">উচ্চারণ ও অর্থ: হিসনুল মুসলিম (ড. আবু বকর মুহাম্মাদ যাকারিয়া)</div>
+  <div class="next-l">পরের ভিডিও</div>
+  <div class="next">মসজিদে প্রবেশের দোয়া</div>
+</div>
+
+<div class="srcTag" id="src1">সহীহ বুখারী ৬৬৮২ · সহীহ মুসলিম ২৬৯৪</div>
+
+<script src="../shared/figure.js"></script>
+<script src="../shared/logo-outro.js"></script>
+<script>
+const W = 1080, H = 1920;
+const cv = document.getElementById("bg"), cx = cv.getContext("2d");
+const TL = window.TL || {duration: 49.9, segments: []};
+window.__DURATION = TL.duration;
+const S = Object.fromEntries(TL.segments.map(s => [s.key, s]));
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const lerp = (a, b, k) => a + (b - a) * k;
+const vis = (t, a, b, f = .55) => smooth(a, a + f, t) * (1 - smooth(b - f, b, t));
+function rand(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+const bwAt = (key, prefix, fallback) => { const s = S[key]; const w = s && s.bw && s.bw.find(w => w.w.startsWith(prefix)); return w ? w.start : fallback; };
+const arAt = (i, fallback) => { const s = S.arabic1; return s && s.words[i] ? s.words[i].start : fallback; };
+
+// ---------- EVENING ROOFTOP (episode 7: two words light on the tongue, heavy on the scale) ----------
+// A flat Bangladeshi rooftop at dusk: the town below with lit windows, a mosque dome and minaret, a young crescent.
+// The faceless figure stands at the parapet. "যবানে সহজ" — a tiny light floats up from him, light as a feather;
+// "মীযানের পাল্লায় ভারী" — it grows and settles down with weight onto the parapet, a ripple runs over the rooftops;
+// "অতি প্রিয়" — soft light falls from above. During the recitation the light parts into two — one for each phrase.
+// The Mizan itself (unseen, ghayb) is never drawn.
+const HOR = 1390, PAR = 1585, ROOF = 1655;
+const FX = 540, FY = 1835, FS = 1.08;                      // figure's resting place
+const r1 = rand(11);
+const stars = Array.from({length: 120}, () => ({x: r1() * W, y: r1() * 1150, s: .5 + r1() * 1.6, p: r1() * 6.28, k: r1()}));
+
+// town skyline (drawn once)
+const town = document.createElement("canvas"); town.width = W; town.height = H;
+{ const g = town.getContext("2d"), r = rand(5);
+  const back = (y0, hMin, hMax, col, winA) => { let x = -20;
+    while (x < W + 20) { const w = 60 + r() * 110, h = hMin + r() * (hMax - hMin);
+      g.fillStyle = col; g.fillRect(x, y0 - h, w + 2, h + 400);
+      if (r() < .5) { g.fillRect(x + w * .25, y0 - h - 26, w * .3, 26); }            // water tank
+      g.fillStyle = `rgba(255,205,130,${winA})`;
+      for (let yy = y0 - h + 22; yy < y0 + 120; yy += 34) for (let xx = x + 12; xx < x + w - 14; xx += 26) if (r() < .22) g.fillRect(xx, yy, 9, 13);
+      x += w + 4 + r() * 10; } };
+  back(HOR + 40, 40, 120, "#231c33", .35);
+  // mosque: drum + dome + finial crescent, minaret with a balcony
+  const mx = 330, my = HOR + 70;
+  g.fillStyle = "#1b1528"; g.fillRect(mx - 120, my - 130, 240, 300);
+  g.beginPath(); g.arc(mx, my - 130, 95, Math.PI, 0); g.fill();
+  g.fillRect(mx - 4, my - 260, 8, 40);
+  g.strokeStyle = "#e8c77a"; g.lineWidth = 4; g.beginPath(); g.arc(mx + 3, my - 272, 11, Math.PI * .65, Math.PI * 1.75); g.stroke();
+  g.fillStyle = "rgba(255,210,140,.55)"; for (let k = -2; k <= 2; k++) { g.beginPath(); g.ellipse(mx + k * 40, my - 70, 9, 20, 0, 0, 7); g.fill(); }
+  const nx = 520; g.fillStyle = "#1b1528"; g.fillRect(nx - 14, my - 320, 28, 420);
+  g.fillRect(nx - 26, my - 265, 52, 12); g.beginPath(); g.moveTo(nx - 16, my - 320); g.lineTo(nx, my - 372); g.lineTo(nx + 16, my - 320); g.fill();
+  g.fillStyle = "rgba(255,210,140,.7)"; g.fillRect(nx - 4, my - 300, 8, 16);
+  back(HOR + 150, 30, 140, "#17121f", .45);
+  back(HOR + 240, 20, 90, "#110d17", .4); }
+
+function drawBg(t) {
+  const night = smooth(0, TL.duration, t);                              // dusk deepening into night
+  const ya = bwAt("context", "যবানে", 8.2), mz = bwAt("context", "মীজানের", 9.17), vh = bwAt("context", "ভারী", 10.06);
+  const pr = bwAt("context", "প্রি", 12.5);
+  const land = vh + .28;                                                 // the light lands on the parapet
+  const shake = t > land && t < land + .45 ? Math.sin((t - land) * 60) * 6 * (1 - (t - land) / .45) : 0;
+  const zoom = 1 + .025 * (t / TL.duration);
+  cx.setTransform(zoom, 0, 0, zoom, W / 2 * (1 - zoom), H * .7 * (1 - zoom) + shake);
+
+  // ---- sky: indigo above, a last band of warm dusk at the horizon ----
+  const sky = cx.createLinearGradient(0, 0, 0, HOR + 60);
+  sky.addColorStop(0, "#060a20"); sky.addColorStop(.45, `rgb(${22 - 8 * night | 0},${22 - 6 * night | 0},${58 - 14 * night | 0})`);
+  sky.addColorStop(.8, `rgb(${74 - 30 * night | 0},${48 - 18 * night | 0},${86 - 20 * night | 0})`);
+  sky.addColorStop(1, `rgb(${196 - 70 * night | 0},${112 - 40 * night | 0},${78 - 20 * night | 0})`);
+  cx.fillStyle = sky; cx.fillRect(-60, -60, W + 120, HOR + 120);
+  const love = smooth(pr - .2, pr + 1.2, t) * (1 - smooth(S.outro ? S.outro.start : 40, (S.outro ? S.outro.start : 40) + 2, t));
+  for (const s of stars) { cx.globalAlpha = clamp(.25 + .55 * night + .25 * love) * (.55 + .45 * Math.sin(t * (1 + s.k) + s.p));
+    cx.fillStyle = "#fff6dc"; cx.beginPath(); cx.arc(s.x, s.y, s.s, 0, 7); cx.fill(); }
+  cx.globalAlpha = 1;
+  // young crescent low in the west
+  const mxm = 880, mym = 1215;
+  const mg = cx.createRadialGradient(mxm, mym, 10, mxm, mym, 230); mg.addColorStop(0, "rgba(255,236,190,.22)"); mg.addColorStop(1, "rgba(255,236,190,0)");
+  cx.fillStyle = mg; cx.beginPath(); cx.arc(mxm, mym, 230, 0, 7); cx.fill();
+  cx.save(); cx.beginPath(); cx.arc(mxm, mym, 46, 0, 7); cx.arc(mxm + 20, mym - 12, 42, 0, 7, true); cx.fillStyle = "#fbefcf"; cx.fill("evenodd"); cx.restore();
+
+  // ---- the town ----
+  cx.drawImage(town, 0, 0);
+  const haze = cx.createLinearGradient(0, HOR - 80, 0, HOR + 200);
+  haze.addColorStop(0, "rgba(220,140,100,0)"); haze.addColorStop(.5, `rgba(220,140,100,${.12 - .07 * night})`); haze.addColorStop(1, "rgba(220,140,100,0)");
+  cx.fillStyle = haze; cx.fillRect(-60, HOR - 80, W + 120, 280);
+
+  // ---- the ripple when the light lands: a warm wave running out across the rooftops ----
+  const LX = 735, LY = PAR - 8;
+  if (t > land) { const k = clamp((t - land) / 2.4);
+    cx.save(); cx.globalAlpha = (1 - k) * .8; cx.strokeStyle = "#f3d38b"; cx.lineWidth = 3 * (1 - k) + 1;
+    cx.shadowColor = "rgba(255,214,140,.9)"; cx.shadowBlur = 16;
+    for (const d of [0, .18]) { const kk = clamp(k - d); if (kk <= 0) continue;
+      cx.beginPath(); cx.ellipse(LX, LY, 40 + 900 * kk, 8 + 140 * kk, 0, 0, 7); cx.stroke(); }
+    cx.restore(); }
+
+  // ---- our rooftop: parapet with a jali band, then the roof floor ----
+  const pg = cx.createLinearGradient(0, PAR, 0, ROOF);
+  pg.addColorStop(0, "#2a2033"); pg.addColorStop(1, "#1a1422"); cx.fillStyle = pg; cx.fillRect(-60, PAR, W + 120, ROOF - PAR);
+  cx.fillStyle = "rgba(232,199,122,.35)"; cx.fillRect(-60, PAR, W + 120, 3);
+  cx.fillStyle = "#0f0b14"; for (let x = 20; x < W; x += 56) { cx.beginPath(); cx.ellipse(x, PAR + 36, 9, 16, 0, 0, 7); cx.fill(); }
+  const fg = cx.createLinearGradient(0, ROOF, 0, H);
+  fg.addColorStop(0, "#1d1724"); fg.addColorStop(1, "#0a080d"); cx.fillStyle = fg; cx.fillRect(-60, ROOF, W + 120, H - ROOF + 60);
+  cx.strokeStyle = "rgba(255,255,255,.03)"; cx.lineWidth = 2;
+  for (let k = -8; k <= 8; k++) { cx.beginPath(); cx.moveTo(W / 2 + k * 60, ROOF); cx.lineTo(W / 2 + k * 260, H + 60); cx.stroke(); }
+
+  // ---- light from above on "অতি প্রিয়" ----
+  if (love > 0) { const bg = cx.createLinearGradient(0, 0, 0, FY);
+    bg.addColorStop(0, `rgba(255,232,180,${.0})`); bg.addColorStop(.55, `rgba(255,232,180,${.16 * love})`); bg.addColorStop(1, `rgba(255,232,180,${.26 * love})`);
+    cx.save(); cx.filter = "blur(38px)";
+    cx.fillStyle = bg; cx.beginPath(); cx.moveTo(FX - 90, -80); cx.lineTo(FX + 90, -80); cx.lineTo(FX + 280, FY + 40); cx.lineTo(FX - 280, FY + 40); cx.closePath(); cx.fill();
+    cx.restore(); }
+
+  // ---- the figure ----
+  const f = figureAt(t);
+  const headY = f.y - 365 * f.scale;
+  drawFigure(cx, f);
+
+  // ---- the light: a feather-light mote → grows heavy and settles → parts into two during the recitation ----
+  const ar0 = arAt(0, 15.5), ar3 = arAt(3, 18.1);
+  const fadeAll = 1 - smooth((S.outro ? S.outro.start : 40) - .3, (S.outro ? S.outro.start : 40) + 1.2, t);
+  const glow = (x, y, r, a) => { if (a <= 0) return;
+    const g = cx.createRadialGradient(x, y, 0, x, y, r * 4); g.addColorStop(0, `rgba(255,236,190,${.55 * a})`); g.addColorStop(1, "rgba(255,214,140,0)");
+    cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, r * 4, 0, 7); cx.fill();
+    cx.fillStyle = `rgba(255,246,222,${a})`; cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.fill(); };
+  if (t >= ya - .1 && t < ar0 + 1.6) {
+    // 1) rises from him, drifting like a feather (ya → mz)
+    const u = smooth(ya - .1, mz + .2, t);
+    let x = lerp(FX + 10, 630, u) + Math.sin(t * 3.1) * 14 * u, y = lerp(headY + 20, 1230, u), r = 6;
+    // 2) gains weight and comes down onto the parapet, accelerating (mz → land)
+    const d = clamp((t - (mz + .2)) / (land - mz - .2));
+    if (t > mz + .2) { const e = d * d * d; x = lerp(630, LX, e); y = lerp(1230, LY - 28, e); r = lerp(6, 26, smooth(0, .6, d)); }
+    // 3) resting, breathing (land → ar0)
+    if (t > land) { x = LX; y = LY - 28 + Math.sin((t - land) * 2.2) * 2; r = 26 * (1 - .05 * Math.sin(t * 2)); }
+    // 4) parts into two as the recitation begins
+    const sp = smooth(ar0 - .2, ar0 + 1.2, t);
+    glow(x, y, r * (1 - sp), smooth(ya - .1, ya + .4, t) * (1 - sp));
+  }
+  // the two lights — one per phrase — rise to stand beside him
+  const lightAt = (k, at, tx) => { const a = smooth(at - .2, at + .5, t);
+    if (a <= 0) return;
+    const m = smooth(at - .2, at + 1.6, t), lift = smooth(S.meaning1 ? S.meaning1.start : 21, (S.fact ? S.fact.end : 36), t);
+    const x = lerp(LX, tx, m), y = lerp(LY - 28, 1300, m) - 110 * lift + Math.sin(t * 1.7 + k) * 5;
+    const words = S.arabic1 ? S.arabic1.words.slice(k * 3, k * 3 + 3) : [];
+    const pulse = words.some(w => t >= w.start - .05 && t <= w.end + .1) ? 1 : 0;
+    glow(x, y, 15 + 4 * pulse, a * fadeAll * (.8 + .2 * pulse)); };
+  lightAt(0, ar0, 360); lightAt(1, ar3, 720);
+
+  // ---- vignette + text scrim ----
+  const vg = cx.createRadialGradient(W / 2, 1250, 420, W / 2, 1250, 1250);
+  vg.addColorStop(0, "rgba(4,3,8,0)"); vg.addColorStop(1, "rgba(4,3,8,.55)");
+  cx.fillStyle = vg; cx.fillRect(-60, -60, W + 120, H + 120);
+  const sc = cx.createLinearGradient(0, 260, 0, 1320);
+  sc.addColorStop(0, "rgba(8,6,12,.35)"); sc.addColorStop(.8, "rgba(8,6,12,.22)"); sc.addColorStop(1, "rgba(8,6,12,0)");
+  cx.fillStyle = sc; cx.fillRect(-60, 260, W + 120, 1060);
+  cx.setTransform(1, 0, 0, 1, 0, 0);
+}
+
+function figureAt(t) {
+  const ease = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; };
+  const A0 = .8, A1 = 4.6;                           // walks in from the right to the parapet
+  const a = ease(A0, A1, t);
+  const x = lerp(820, FX, a), y = FY;
+  const walking = smooth(A0, A0 + .6, t) * (1 - smooth(A1 - .7, A1, t));
+  const seg = S.arabic1 || {start: 1e9, end: 1e9};
+  const bow = smooth(seg.start - .6, seg.start + .3, t) * (1 - smooth(seg.end + .6, seg.end + 1.4, t));
+  const pr = bwAt("context", "প্রি", 12.5);
+  const rim = 1 + .6 * smooth(pr - .2, pr + 1, t);
+  return {x, y, scale: FS, phase: a * 8 * Math.PI, walking, bow, rim, alpha: smooth(0, .8, t), breathe: t};
+}
+
+const $ = id => document.getElementById(id);
+const AW1 = [...$("arLine1").querySelectorAll("span")], TW1 = [...$("trLine1").querySelectorAll("span")];
+const MAP1 = [0, 0, 1, 2, 2, 3];
+function highlight(t, seg, ar, tr, trMap) {
+  if (!seg) return;
+  const on = t >= seg.start - .05 && t <= seg.end + .15;
+  let wi = -1;
+  if (on) seg.words.forEach((w, i) => { if (t >= w.start - .04) wi = i; });
+  ar.forEach((w, i) => { w.style.color = !on ? "var(--cream)" : (i === wi ? "var(--gold)" : "var(--dim)");
+    w.style.textShadow = i === wi ? "0 0 34px rgba(232,199,122,.75)" : "0 0 28px rgba(232,199,122,.18)"; });
+  tr.forEach((w, j) => { w.style.color = !on ? "var(--cream)" : (wi >= 0 && trMap[wi] === j ? "var(--gold)" : "var(--dim)"); });
+}
+function setLayer(el, o, lift = 0) { el.style.opacity = o.toFixed(3); el.style.transform = `translateY(${(1 - o) * lift}px)`; }
+function pop(id, at, t) { const o = smooth(at - .15, at + .35, t); $(id).style.opacity = o.toFixed(3); $(id).style.transform = `translateY(${(1 - o) * 16}px)`; }
+
+window.seek = function (t) {
+  drawBg(t);
+  const st = k => S[k].start;
+  const logoAt = S.logo ? S.logo.start : TL.duration + 1;
+  setLayer($("badge"), vis(t, .3, logoAt + .2, .8));
+  setLayer($("context"), vis(t, .3, st("arabic1") - .55), 30);
+  const hk = smooth(bwAt("context", "দুটি", 6.3) - .5, bwAt("context", "দুটি", 6.3) + .3, t);   // title gives way to the quote
+  $("head").style.opacity = (1 - hk).toFixed(3);
+  $("qwrap").style.transform = `translateY(${(-$("head").offsetHeight * hk).toFixed(1)}px)`;
+  pop("q1", bwAt("context", "যা", 7.9), t); pop("q2", bwAt("context", "মীজানের", 9.17), t);
+  pop("q3", bwAt("context", "এবং", 10.5), t); pop("q4", bwAt("context", "আর", 13.85), t);
+  const out1 = st("fact") - .2;
+  const o = vis(t, st("arabic1") - .9, out1);
+  $("ar1").style.opacity = o.toFixed(3);
+  $("ar1").style.transform = `translateY(${(1 - smooth(st("arabic1") - .9, st("arabic1") - .1, t)) * 30}px)`;
+  const up = smooth(st("meaning1") - .6, st("meaning1") + .2, t);
+  $("arLine1").style.transform = `translateY(${-90 * up}px) scale(${1 - .14 * up})`;
+  $("trBlock1").style.opacity = (1 - up).toFixed(3);
+  highlight(t, S.arabic1, AW1, TW1, MAP1);
+  setLayer($("meaning1"), vis(t, st("meaning1") - .15, out1), 30);
+  setLayer($("fact"), vis(t, st("fact") - .25, st("outro") - .15), 20);
+  pop("f1", bwAt("fact", "এটি", 34.1), t); pop("f2", bwAt("fact", "সর্বশেষ", 35.2) + .3, t);
+  setLayer($("src1"), vis(t, st("arabic1") - .9, st("fact") - .2));
+  setLayer($("outro"), vis(t, st("outro") - .2, logoAt + .3), 30);
+  $("bg").style.filter = `brightness(${(1 - .35 * smooth(logoAt, logoAt + .6, t)).toFixed(3)})`;
+  if (window.logoOutro) logoOutro(t - logoAt);
+};
+</script>
+</body>
+</html>

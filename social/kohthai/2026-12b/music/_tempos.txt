@@ -1,0 +1,15 @@
+== vibe-ace
+bpm 64.95 phase 0.750s score 185.9
+bpm 65.00 phase 0.750s score 181.1
+== feelin-good
+bpm 65.50 phase 0.610s score 270.9
+bpm 65.45 phase 0.600s score 263.2
+== carpe-diem
+bpm 96.00 phase 0.020s score 73.9
+bpm 64.00 phase 0.020s score 73.5
+== dispersion-relation
+bpm 102.95 phase 0.380s score 91.7
+bpm 103.00 phase 0.380s score 90.9
+== merry-go
+bpm 66.00 phase 0.110s score 129.7
+bpm 65.95 phase 0.110s score 125.6

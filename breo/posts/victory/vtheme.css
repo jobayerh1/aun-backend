@@ -1,0 +1,21 @@
+/* Victory Month offer theme: deep green + red sun (flag colours, used softly) + Breo gold/cream */
+:root { --vg1: #0d5a3c; --vg2: #073624; --vg3: #04241a; --vred: #e2323a; --vgold: #f2c27b; --vcream: #fbf4e8; }
+body.vt { background: var(--vg3); color: var(--vcream); }
+.vt #bg { position: absolute; inset: 0; background: radial-gradient(90% 55% at 50% 40%, var(--vg1) 0%, var(--vg2) 55%, var(--vg3) 100%); }
+.vt .grain { position: absolute; inset: 0; opacity: .08; background-image: radial-gradient(rgba(255,255,255,.6) 1px, transparent 1px); background-size: 6px 6px; }
+.sun { position: absolute; border-radius: 50%; background: radial-gradient(circle at 42% 38%, #ff6a62 0%, var(--vred) 55%, #b51f28 100%);
+       box-shadow: 0 0 120px rgba(226,50,58,.55), 0 0 260px rgba(226,50,58,.25); }
+.gold { background: linear-gradient(180deg, #fff3da 0%, #f5cf8e 50%, #e0a24e 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.vpill { display: inline-block; font-family: "Nirmala UI"; font-weight: 700; border-radius: 999px; padding: 12px 36px; font-size: 40px;
+         color: var(--vcream); background: rgba(255,255,255,.08); border: 2px solid rgba(242,194,123,.45); }
+.vbtn { display: inline-block; font-family: "Nirmala UI"; font-weight: 700; border-radius: 999px; padding: 24px 72px; font-size: 60px; color: #2a1606;
+        background: linear-gradient(135deg, #ffe0a8, #f2b45c); box-shadow: 0 20px 60px rgba(242,180,92,.35); }
+.vcard { position: relative; border-radius: 30px; background: rgba(255,255,255,.07); border: 2px solid rgba(242,194,123,.25);
+         display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 22px; }
+.vcard img { object-fit: contain; filter: drop-shadow(0 24px 30px rgba(0,0,0,.45)); }
+.vcard .n { font-family: "Breo Sans"; font-weight: 800; font-size: 40px; margin-top: 10px; }
+.vcard s { font-family: "Nirmala UI"; font-size: 34px; color: #b9c9bd; text-decoration-color: var(--vred); text-decoration-thickness: 4px; }
+.vcard b { font-family: "Nirmala UI"; font-size: 54px; color: var(--vgold); }
+.vcard .off { position: absolute; top: 14px; right: 14px; font-family: "Nirmala UI"; font-weight: 700; font-size: 30px; color: #fff;
+              background: var(--vred); border-radius: 12px; padding: 4px 14px; }
+.vfine { font-family: "Nirmala UI"; color: #cfe0d4; }

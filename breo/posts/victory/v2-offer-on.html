@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><title>Breo Victory offer is on</title>
+<link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="clipkit.css"><link rel="stylesheet" href="vtheme.css">
+<style>
+  /* green Victory theme over the clip engine */
+  .vt #bg { background: radial-gradient(90% 55% at 50% 40%, var(--vg1) 0%, var(--vg2) 55%, var(--vg3) 100%); }
+  .vt #end { background: radial-gradient(90% 55% at 50% 42%, var(--vg1) 0%, var(--vg2) 55%, var(--vg3) 100%); }
+  .vt .seg .win { background: #fff; box-shadow: 0 30px 80px rgba(0,0,0,.5), 0 0 0 3px rgba(242,194,123,.5); }
+  .vt .kick { background: var(--vred); }
+  .vt .title { color: var(--vcream); } .vt .sub { color: var(--vgold); font-family: "Nirmala UI"; font-weight: 700; font-size: 56px; }
+  .vt #ribbon span { background: linear-gradient(90deg, #e2323a, #f0604f); }
+  .vt #hook { color: var(--vcream); }
+  #end .row { display: flex; gap: 22px; align-items: flex-end; margin-bottom: 30px; }
+  #end .row img { height: 190px; max-width: 220px; object-fit: contain; filter: drop-shadow(0 20px 24px rgba(0,0,0,.5)); }
+  #end .big { font-family: "Nirmala UI"; font-weight: 700; font-size: 96px; line-height: 1.2; }
+  #end .btn { color: #2a1606; background: linear-gradient(135deg, #ffe0a8, #f2b45c); box-shadow: 0 20px 60px rgba(242,180,92,.35); }
+  #end .fine { color: #cfe0d4; }
+</style></head>
+<body class="night vt">
+<div class="abs" id="bg"></div><div class="grain"></div><img class="abs logo white" id="logo" src="assets/breo-logo.svg">
+<div class="abs" id="hook"></div><div class="abs" id="ribbon"></div>
+<div class="abs" id="stage" style="inset:0"></div><div id="end"></div>
+<script src="kit.js"></script>
+<script>
+const Z = { h: 562, zoom: [1.45, 1.52], origin: '50% 0%' };   // N6 factory film: crop off its burned-in captions
+const CFG = {
+  bpm: 145,                                                   // "Pixel Peeker Polka - faster" — Kevin MacLeod
+  hook: 'বিজয়ের মাসের অফার চলছে',
+  ribbon: '<span>১০% ছাড় + ফ্রি ডেলিভারি · কাল শেষ</span>',
+  segs: [
+    { src: 'clips/no7-power-1.mp4', in: 0, beats: 5, h: 700, kick: '-১০%', title: 'Breo No.7', sub: '<s style="color:#b9c9bd;font-size:44px">৳৫,৯৫০</s> ৳৫,৩৫৫' },
+    { src: 'clips/n6-rollers.mp4', in: 0.2, beats: 5, ...Z, kick: '-১০%', title: 'Breo N6 mini', sub: '<s style="color:#b9c9bd;font-size:44px">৳৮,২৯০</s> ৳৭,৪৬১' },
+    { src: 'clips/p2-hug.mp4', in: 0, beats: 5, h: 700, kick: '-১০%', title: 'Breo P2', sub: '<s style="color:#b9c9bd;font-size:44px">৳৬,৮৫০</s> ৳৬,১৬৫' },
+    { src: 'clips/ske-inside.mp4', in: 0, beats: 5, h: 700, kick: '-১০%', title: 'Breo See KE', sub: '<s style="color:#b9c9bd;font-size:44px">৳৪,৭৫০</s> ৳৪,২৭৫' },
+    { src: 'clips/no7-heat.mp4', in: 0, beats: 5, h: 700, kick: '🚚', title: 'সাথে ফ্রি ডেলিভারি', sub: 'সারা বাংলাদেশে' },
+  ],
+  end: { beats: 10, html: `<div class="row" data-in="0"><img src="assets/cut-n6.png" style="height:240px"><img src="assets/cut-p2.png"><img src="assets/cut-no7.png"><img src="assets/cut-ske.png"></div>
+    <div class="big" data-in="1">কাল রাত ১২টায়<br><span class="gold">অফার শেষ</span></div>
+    <div class="btn" data-in="2">অর্ডার করুন · breo.bd</div>
+    <div class="fine" data-in="3" style="font-size:36px">WhatsApp-এ অর্ডারেও একই দাম · 01993-333497</div>` },
+};
+</script>
+<script src="clipkit.js"></script>
+</body></html>
