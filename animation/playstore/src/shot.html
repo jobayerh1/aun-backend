@@ -1,0 +1,38 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;width:1080px;height:1920px;overflow:hidden}
+  body{background:var(--bg);font-family:"Segoe UI Semibold","Segoe UI","Nirmala UI",sans-serif;position:relative}
+  .hl{position:absolute;left:0;right:0;top:124px;text-align:center;font-size:79px;line-height:88px;letter-spacing:-1px}
+  .hl .a{color:var(--ink)} .hl .b{color:var(--ink2)}
+  .glow{position:absolute;left:50%;top:1040px;width:1100px;height:1100px;transform:translate(-50%,-50%);
+    background:radial-gradient(closest-side,var(--glow),transparent 70%);pointer-events:none}
+  .phone{position:absolute;left:180px;top:391px;width:720px;height:1640px;border-radius:72px;
+    background:linear-gradient(103deg,#7E8EA6 0%,#47536B 6%,#333D51 16%,#2A3446 50%,#333D51 84%,#4C5870 94%,#8291AA 100%);
+    box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),inset 1.5px 0 0 rgba(255,255,255,.28),0 0 0 1px rgba(150,170,196,.75),
+      0 30px 80px rgba(0,0,0,var(--shadow))}
+  .btn{position:absolute;right:-8px;width:8px;border-radius:0 3px 3px 0;background:linear-gradient(180deg,#93A2B8,#485672 50%,#2A3446)}
+  .pwr{top:345px;height:104px} .vol{top:493px;height:180px}
+  .screen{position:absolute;left:12px;top:12px;right:12px;bottom:0;border-radius:60px 60px 0 0;overflow:hidden;background:#EDF4FB}
+  .screen img{display:block;width:100%}
+  .cam{position:absolute;left:50%;top:24px;width:26px;height:26px;margin-left:-13px;border-radius:50%;z-index:3;
+    background:radial-gradient(circle at 38% 32%,#38414F,#10151F 42%,#05070C);box-shadow:0 0 0 1px rgba(255,255,255,.16)}
+</style></head>
+<body>
+<div class="glow"></div>
+<div class="hl"><div class="a" id="l1"></div><div class="b" id="l2"></div></div>
+<div class="phone"><div class="btn pwr"></div><div class="btn vol"></div>
+  <div class="screen"><img id="img" alt=""></div><div class="cam"></div></div>
+<script>
+const q=new URLSearchParams(location.search);
+const r=document.documentElement.style;
+r.setProperty('--bg',q.get('bg')||'#0A1B2E');
+r.setProperty('--ink',q.get('ink')||'#FFFFFF');
+r.setProperty('--ink2',q.get('ink2')||'#E6EAF0');
+r.setProperty('--glow',q.get('glow')||'rgba(1,136,254,.18)');
+r.setProperty('--shadow',q.get('shadow')||'.55');
+document.getElementById('l1').textContent=q.get('l1')||'';
+document.getElementById('l2').textContent=q.get('l2')||'';
+document.getElementById('img').src=q.get('img');
+</script>
+</body></html>

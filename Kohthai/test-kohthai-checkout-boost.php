@@ -64,6 +64,35 @@ t( 'no postcode error', ! in_array( 'billing_postcode_required', $codes, true ) 
 t( 'no country error', ! in_array( 'billing_country_required', $codes, true ) && ! in_array( 'billing_country_validation', $codes, true ) );
 if ( $codes ) { echo '  (validation codes seen: ' . implode( ', ', $codes ) . ")\n"; }
 
+// 1.2.0: WooCommerce's password-strength meter is not printed on shop pages
+update_option( KT_Checkout_Boost::OPT, array( 'hide_country' => 1, 'hide_postcode' => 1, 'email_optional' => 1 ) ); // saved by 1.1.0
+t( 'pw: switch is on for settings saved before 1.2.0', 1 === (int) KT_Checkout_Boost::get( 'no_pw_meter' ) );
+function kt_pw_print( $when, $also = '' ) { // $when: 'early' (wp_enqueue_scripts) or 'late' (footer popup)
+	$GLOBALS['wp_scripts'] = new WP_Scripts();
+	do_action( 'wp_enqueue_scripts' ); // WooCommerce registers its scripts here
+	if ( 'early' === $when ) { wp_enqueue_script( 'wc-password-strength-meter' ); }
+	if ( $also ) { wp_enqueue_script( $also ); }
+	ob_start(); wp_print_scripts(); $h = ob_get_clean();
+	if ( 'late' === $when ) { wp_enqueue_script( 'wc-password-strength-meter' ); }
+	ob_start(); do_action( 'wp_print_footer_scripts' ); $f = ob_get_clean();
+	return $h . $f;
+}
+$out = kt_pw_print( 'early' );
+t( 'pw: queued early -> no /wp-admin/js/ meter', false === strpos( $out, 'wp-admin/js/password-strength-meter' ) );
+t( 'pw: queued early -> no WooCommerce meter, no zxcvbn', false === strpos( $out, 'frontend/password-strength-meter' ) && false === strpos( $out, 'zxcvbn' ) );
+$out = kt_pw_print( 'late' );
+t( 'pw: queued late from the footer -> still not printed', false === strpos( $out, 'password-strength-meter' ) && false === strpos( $out, 'zxcvbn' ) );
+t( 'pw: other scripts still print (jquery)', false !== strpos( $out, 'jquery' ) );
+$out = kt_pw_print( 'early', 'user-profile' );
+t( 'pw: WordPress\'s own meter still prints when a core script needs it', false !== strpos( $out, 'wp-admin/js/password-strength-meter' ) );
+$GLOBALS['pagenow'] = 'wp-login.php';
+$out = kt_pw_print( 'early' );
+t( 'pw: wp-login.php left alone', false !== strpos( $out, 'frontend/password-strength-meter' ) );
+$GLOBALS['pagenow'] = 'index.php';
+update_option( KT_Checkout_Boost::OPT, array( 'hide_country' => 1, 'hide_postcode' => 1, 'email_optional' => 1, 'no_pw_meter' => 0 ) );
+$out = kt_pw_print( 'early' );
+t( 'pw: switch off -> stock WooCommerce (meter + zxcvbn printed)', false !== strpos( $out, 'wp-admin/js/password-strength-meter' ) && false !== strpos( $out, 'zxcvbn' ) );
+
 // Switches off = stock WooCommerce
 update_option( KT_Checkout_Boost::OPT, array( 'hide_country' => 0, 'hide_postcode' => 0, 'email_optional' => 0 ) );
 $f = kt_fields(); $b = $f['billing'];
@@ -76,7 +105,7 @@ t( 'off: no css', false === strpos( $css, 'kt-cb-hidden' ) );
 
 // Sanitize
 $s = KT_Checkout_Boost::sanitize( array( 'hide_country' => '1', 'evil' => 'x', 'wa_number' => '1' ) );
-t( 'sanitize keeps only 3 keys', array( 'hide_country', 'hide_postcode', 'email_optional' ) === array_keys( $s ) );
+t( 'sanitize keeps only the 4 keys', array( 'hide_country', 'hide_postcode', 'email_optional', 'no_pw_meter' ) === array_keys( $s ) );
 t( 'sanitize unchecked = 0', 0 === $s['hide_postcode'] && 1 === $s['hide_country'] );
 
 delete_option( KT_Checkout_Boost::OPT );

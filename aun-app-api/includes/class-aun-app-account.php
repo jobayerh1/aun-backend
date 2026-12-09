@@ -92,7 +92,20 @@ class AUN_App_Account {
 		$deleted['notifications'] = (int) $wpdb->delete( $t_notice, array( 'user_id' => $user_id ), array( '%d' ) );
 		$deleted['notice_state']  = (int) $wpdb->delete( $t_state, array( 'user_id' => $user_id ), array( '%d' ) );
 
-		// 6. Bug reports they filed from Settings (free text they wrote).
+		// 6. Bug reports they filed from Settings (free text they wrote), and
+		//    the private screenshots attached to them (1.120.0).
+		$shots = (array) $wpdb->get_col( $wpdb->prepare(
+			"SELECT image_url FROM {$wpdb->prefix}aun_app_feedback WHERE user_id = %d AND image_url LIKE %s",
+			$user_id,
+			'private:%'
+		) );
+		$shot_dir = $shots ? AUN_App_Content::private_dir() : '';
+		foreach ( $shots as $shot ) {
+			$name = substr( (string) $shot, 8 );
+			if ( '' !== $shot_dir && preg_match( '/^bug-[a-f0-9]{24}\.(jpg|png|webp|gif)$/', $name ) && is_file( $shot_dir . '/' . $name ) ) {
+				wp_delete_file( $shot_dir . '/' . $name );
+			}
+		}
 		$deleted['feedback'] = (int) $wpdb->delete(
 			$wpdb->prefix . 'aun_app_feedback',
 			array( 'user_id' => $user_id ),

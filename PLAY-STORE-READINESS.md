@@ -5,7 +5,7 @@ remaining work is uploading._
 
 **Status legend:** ✅ done · 🟡 needs a decision or a file from you · ⛔ blocked on D-U-N-S
 
-Last updated: 2026-08-10 · app **1.87.0+91** · package **`bd.com.aunprojector.aun_app`**
+Last updated: 2026-12-06 · app **2.8.0+147** (phone remote) · **D-U-N-S received** · package **`bd.com.aunprojector.aun_app`**
 (verified in `android/app/build.gradle.kts`). **The package name can never be changed after the
 first release** — this is the one you are committing to.
 
@@ -29,7 +29,7 @@ not after.
 | Item | Status | Notes |
 |---|---|---|
 | Google Play Developer account (organisation) | ⛔ | $25 one-off. Needs the D-U-N-S number. |
-| D-U-N-S number | ⛔ | Free from Dun & Bradstreet; typically 7–30 days. Business name/address must match your Google Play entry **exactly**. |
+| D-U-N-S number | ✅ | **Received 2026-12-06.** Business name/address in the Play account must match the D-U-N-S record **exactly**. |
 | Organisation legal name + address | 🟡 | Must match the D-U-N-S record character for character. Mismatch is the usual rejection cause. |
 | Public contact email + phone | 🟡 | Shown on the store listing. Use a role address (support@…), not a personal one. |
 | Developer website URL | ✅ | aun-projector.com.bd |
@@ -40,6 +40,11 @@ Have the certificate of incorporation and a utility bill ready — they are ofte
 ---
 
 ## 2. Privacy policy 🟡 — live, but one sentence is now out of date
+
+> **2026-12-06 (app 2.8.0): paste the file again.** It now also has a bullet "Bluetooth stays
+> between your phone and your projector" for the phone remote (Android's "Nearby devices"
+> permission). Publish it BEFORE the 2.8.0 release — Play checks the policy against the
+> permissions in the bundle.
 
 The policy exists and is good: **`aun-projector.com.bd/app-privacy-policy/`** — verified live, and
 it already covers the phone number, profile, serials, service requests and push tokens.
@@ -120,21 +125,31 @@ Also declare, and all three are true:
 
 ---
 
-## 5. Permissions ✅ — audited, and genuinely clean
+## 5. Permissions ✅ — re-audited 2026-12-06 on the MERGED manifest of 2.8.0
 
 Every permission must be explainable, and broad ones trigger separate slow reviews.
 
-**Audited against the manifest: the app declares exactly three, and nothing else.**
+⚠️ The old line here said "the app declares exactly three". That was the SOURCE manifest; plugins
+merge in more. The real list, read from the 2.8.0 build's merged manifest:
 
-| Permission | Why | Play form |
-|---|---|---|
-| INTERNET | Everything | No declaration needed |
-| CAMERA | Barcode scan, fault photos, AR preview | Explain in the listing |
-| POST_NOTIFICATIONS | Push (Android 13+) | No declaration needed |
+| Permission | From | Why | Play form |
+|---|---|---|---|
+| INTERNET, ACCESS_NETWORK_STATE | app / Flutter | Everything; the offline banner | None |
+| CAMERA | app | Barcode scan, fault photos, AR preview | Explain in the listing |
+| POST_NOTIFICATIONS | app | Push (Android 13+) + the remote's Stop notification | None |
+| WAKE_LOCK, RECEIVE_BOOT_COMPLETED, FOREGROUND_SERVICE | Firebase / WorkManager / downloader | Push delivery, scheduled work, firmware downloads | None |
+| USE_BIOMETRIC, USE_FINGERPRINT | flutter_secure_storage (AndroidX biometric) | Pulled in by the login-token storage library; the app never asks for a fingerprint | None |
+| c2dm RECEIVE, DYNAMIC_RECEIVER_NOT_EXPORTED | Firebase / AndroidX | Push; internal | None |
+| READ_EXTERNAL_STORAGE ≤ Android 12, WRITE_EXTERNAL_STORAGE ≤ Android 9 | image/file plugins | Legacy phones only | None — capped, not the "photos and videos" policy |
+| BLUETOOTH_CONNECT, BLUETOOTH_ADVERTISE; BLUETOOTH + BLUETOOTH_ADMIN ≤ Android 11 | **phone remote** | Be the projector's keyboard/remote | None — runtime "Nearby devices", asked only when the remote opens |
+| FOREGROUND_SERVICE_CONNECTED_DEVICE | **phone remote** | Keep the link with the screen off | **§5b declaration + video** |
 
-There is **no** storage permission, no `READ_MEDIA_IMAGES`, no `MANAGE_EXTERNAL_STORAGE`, no
-`QUERY_ALL_PACKAGES`, and no location. That avoids every one of the permission declarations that
-slow a review down.
+There is **no** `READ_MEDIA_IMAGES`/`VIDEO`, no `MANAGE_EXTERNAL_STORAGE`, no
+`QUERY_ALL_PACKAGES`, no `BLUETOOTH_SCAN`, no `REQUEST_INSTALL_PACKAGES` and no location.
+
+The downloader's `UIDTJobService` carries `foregroundServiceType="dataSync"`, but it is a
+user-initiated JOB, and the app holds no `FOREGROUND_SERVICE_DATA_SYNC` permission — so the only
+foreground-service type Play asks about is **connectedDevice** (§5b).
 
 Two reasons it is clean, worth not breaking later:
 
@@ -147,6 +162,56 @@ source manifest is not the truth. The merged list after a release build is at:
 ```
 build/app/intermediates/merged_manifests/release/AndroidManifest.xml
 ```
+
+
+## 5b. Foreground service declaration 🟡 — NEW with the phone remote (app 2.8.0)
+
+The phone remote keeps its Bluetooth link to the projector alive while the phone is locked, using a
+**foreground service of type `connectedDevice`** (`bd.com.aunprojector.remote.KeepAliveService`).
+Since Android 14, Play asks every app with a typed foreground service to declare it, **with a
+video**. Without the declaration the release is rejected at review.
+
+**Play Console → App content → Foreground service permissions → Connected device:**
+
+- **Which feature uses it?** "Phone remote for the customer's AUN projector."
+- **Description (paste):**
+  > AUN Care turns the customer's phone into a Bluetooth remote (keyboard, mouse and media keys)
+  > for the AUN projector they own. The foreground service keeps the Bluetooth HID connection to
+  > that projector open while the phone screen is off or the app is in the background, so the
+  > remote keeps working. It runs only after the user opens the remote and connects; an ongoing
+  > notification with a Stop button is shown the whole time, and the service stops when the user
+  > taps Stop, disconnects, or the projector is not found for 10 minutes.
+- **User impact if deferred / interrupted:** "The projector stops responding to the phone in the
+  middle of use (volume, pause, typing), and must be re-paired on the projector."
+
+**The video (30–60 s, unlisted YouTube link, screen recording of a REAL phone + projector):**
+
+1. AUN Care Home → tap the projector → **Use your phone as the remote**.
+2. Allow **Nearby devices** when asked.
+3. It connects (the status says Connected); press a few keys — the projector reacts.
+4. Pull down the notification shade: the **AUN Remote** notification with **Stop** is visible.
+5. Lock the phone, unlock, press keys again — still connected.
+6. Tap **Stop** in the notification → the notification disappears, the link ends.
+
+> ⚠️ Google TV models (A45 Pro, U001 Pro, U001) never start this service — they are sent to
+> Google's own remote. Record the video on an **A32 Pro or U002 Pro** (BLE) or **A005 / A004 Pro**.
+
+**Permissions the remote adds** (all from the `aun_remote` module's own manifest):
+
+| Permission | Why | Play form |
+|---|---|---|
+| BLUETOOTH_CONNECT + BLUETOOTH_ADVERTISE | "Nearby devices" (Android 12+): be the projector's keyboard/remote | None — runtime permission, asked only when the remote opens |
+| BLUETOOTH + BLUETOOTH_ADMIN (`maxSdkVersion 30`) | The same on Android 11 and older | None |
+| FOREGROUND_SERVICE_CONNECTED_DEVICE | Keep the link while the screen is off | **This section's declaration** |
+| POST_NOTIFICATIONS | Already declared for push; also shows the remote's Stop notification | None |
+
+There is **no BLUETOOTH_SCAN and no location**: the remote never scans for devices (the projector
+finds the phone, or the customer picks it from the phone's already-paired list), so the Bluetooth
+permissions do not imply location and need no "neverForLocation" flag.
+
+**Data safety: nothing new to declare.** The projector's Bluetooth name/address stay on the phone
+(SharedPreferences), are never sent to our server, and are forgotten on logout. Data that never
+leaves the device is not "collected" in Play's definition.
 
 ---
 
@@ -199,6 +264,8 @@ matters commercially in this market.
 4. Firmware with the What's new block
 5. A spare-parts quote with Approve/Decline
 6. The projector planner or AR preview
+7. **The phone remote** — on a real phone, connected to a projector (it is the one feature no other
+   projector brand's app has; also the source of the 5b video)
 
 ⚠️ Screenshots must show the REAL app. Mock-ups with invented data are a policy violation.
 
@@ -224,7 +291,7 @@ matters commercially in this market.
 | `targetSdkVersion` current | Play enforces a minimum target each August–November. Check before upload. |
 | ProGuard/R8 + Crashlytics mapping upload | Already handled by the Crashlytics Gradle plugin added in 1.87.0 — without it release stack traces are unreadable. |
 | ~~Delete `update_sheet.dart`~~ **DONE differently, 1.95.0 — do not delete it** | The real problem was not the prompt, it was the DESTINATION: sending a Play install to a website APK breaks Play's Device and Network Abuse policy. Deleting the sheet would also have stripped the update path from every side-loaded copy the website still distributes. `AppState.updateUrl` now routes by `PackageInfo.installerStore` — Play listing for a Play install, APK for a side-loaded one — so one binary serves both. Three call sites (update sheet, force-update screen, **Settings**) all go through it. |
-| Remove/repoint the APK-download band on the website | Once the listing is live it should point at Play, not a direct APK. |
+| ~~Remove/repoint the APK-download band on the website~~ **BUILT 2026-12-08 — aun-care-promo 1.7.0** | One launch-day tick: Settings → AUN Care App → "The app is live on Google Play". It redirects `/get-aun-care-app/` to Play (302; since 1.7.1 NO APK bypass — owner: everyone moves to Play), turns every site button/badge/install bar into Google Play, swaps the FAQ to the reinstall answer and points the structured data at Play. Website users must uninstall once (Play cannot update a website copy — owner saw only "Uninstall"); told via the UPDATE NOTICE (release note — only older versions see it), NOT the Announcement card (everyone sees that, Play users too): `aun-app-reinstall-announcement.md`. Deploy guide: `aun-care-promo-1.7.1-DEPLOY.md`. |
 | **Backups ✅ done, 1.95.0** | `allowBackup="false"` + `aun_backup_rules.xml` (≤11) + `aun_data_extraction_rules.xml` (12+). The login token's Keystore key is never backed up, so a restored copy is undecryptable ciphertext and the customer looks signed in while being signed out. ⚠️ `allowBackup="false"` alone does NOT stop `<device-transfer>` — the new-phone copy people actually use. |
 | **Verify the AAB is signed with the upload key ✅ automatic** | `key.properties` absent ⇒ the release build REFUSES to run (the one-way-door guard in `build.gradle.kts`); `build-aun-app-aab.cmd` stops a second earlier with a friendlier message. Neither is the last line of defence: `build-aun-app-aab.cmd` now reads the certificate back **out of the finished file** — the only check a stale `key.properties` or a Gradle cache cannot fool — prints Owner + SHA-256, and hard-stops if it says `Android Debug`. ⚠️ Note the same command does **not** work on the APK: `keytool -printcert -jarfile AUN-Care-Bangladesh.apk` answers *"Not a signed jar file"*, because modern APKs carry only signature scheme v2/v3 and keytool reads v1 JAR signatures. Bundles are JAR-signed, so it works there. For an APK use `apksigner verify --print-certs`. |
 
@@ -300,7 +367,13 @@ burst, and they survive being offline. Do not expect a tap to appear in the dash
 6. Switch the build script to also produce an **AAB** (§9).
 7. Confirm the delete-account page still matches what deletion actually does (§6).
 
-**The day D-U-N-S arrives:**
+**Now — D-U-N-S arrived 2026-12-06:**
+
+7a. **Deploy app-api 1.119.0** (1.119.0 = per-SKU remote keys; 1.118.2 adds AUN App → Play review login for Play "Sign in details") (wp-admin → Plugins → Add New → Upload → *Replace current*) — 1.118.0
+    gave directly bought projectors no Remote button (no SKU link), then
+    check **AUN App → Phone remote** shows the projector products with the tested models
+    pre-filled. Without it 2.8.0 shows no Remote button anywhere (old servers send no `remote`).
+7b. Record the **foreground-service video** and write the declaration (§5b).
 
 8. Register the organisation Developer account; complete identity verification.
 9. Create the app and **enrol in Play App Signing** (§3).
@@ -308,7 +381,7 @@ burst, and they survive being offline. Do not expect a tap to appear in the dash
 11. Upload the AAB to **internal testing**; read the pre-launch report (§10).
 12. Closed testing with staff and a few dealers.
 13. Staged production rollout, 20% → 100%, watching Android vitals.
-14. Delete `update_sheet.dart` and repoint the website's APK band at Play (§9).
+14. On launch day: tick "The app is live on Google Play" (aun-care-promo 1.7.1) and follow `aun-app-reinstall-announcement.md` (§9). Do NOT delete `update_sheet.dart`.
 
 **Realistically:** items 1–7 are about **1–2 days** of work now that deletion turned out to be
 built. Items 8–13 take 3–7 days, mostly Google's review time. The app can be live roughly a week

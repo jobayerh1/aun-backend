@@ -126,8 +126,16 @@
 .aun-promo-layer2{position:absolute;top:0;left:0;opacity:0}
 .aun-promo-full{position:absolute;inset:0}
 .aun-promo-full img{width:100%;height:100%;object-fit:cover;object-position:top center}
+.aun-promo-full .aun-promo-pad{position:absolute;inset:0;opacity:0}
 
-.aun-promo-tap{position:absolute;left:68.2%;top:30.2%;width:16%;aspect-ratio:1;z-index:3;
+/* phone-remote scene: key presses and the touchpad finger */
+.aun-promo-rtap{position:absolute;width:14%;aspect-ratio:1;z-index:3;opacity:0;
+  transform:translate(-50%,-50%) scale(0);border-radius:50%;
+  border:1.5px solid rgba(1,136,254,.9);background:rgba(1,136,254,.16)}
+.aun-promo-finger{position:absolute;left:34%;top:30%;width:7%;aspect-ratio:1;z-index:3;opacity:0;border-radius:50%;
+  transform:translate(-50%,-50%);background:rgba(1,136,254,.35);box-shadow:0 0 0 6px rgba(1,136,254,.12)}
+
+.aun-promo-tap{position:absolute;left:68.4%;top:37.8%;width:16%;aspect-ratio:1;z-index:3;
   transform:translate(-50%,-50%) scale(0);opacity:0;border-radius:50%;
   border:1.5px solid rgba(1,136,254,.9);background:rgba(1,136,254,.14)}
 

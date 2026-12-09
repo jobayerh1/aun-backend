@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DARK (the phone's dark mode, which AUN Care follows too). -->
+<resources>
+    <style name="RemoteTheme" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/remote_bg</item>
+        <item name="android:colorAccent">@color/remote_accent</item>
+        <item name="android:colorPrimary">@color/remote_accent</item>
+        <item name="android:colorControlActivated">@color/remote_accent</item>
+        <item name="android:colorControlHighlight">@color/remote_ripple</item>
+        <item name="android:statusBarColor">@color/remote_bg</item>
+        <item name="android:navigationBarColor">@color/remote_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:textColorPrimary">@color/remote_text</item>
+        <item name="android:textColorSecondary">@color/remote_muted</item>
+        <item name="android:alertDialogTheme">@style/RemoteDialog</item>
+    </style>
+
+    <style name="RemoteDialog" parent="android:Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">@color/remote_accent</item>
+        <item name="android:colorBackground">@color/remote_sheet</item>
+        <item name="android:textColorPrimary">@color/remote_text</item>
+        <item name="android:textColorSecondary">@color/remote_muted</item>
+    </style>
+</resources>

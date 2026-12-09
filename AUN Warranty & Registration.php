@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AUN Warranty Registration
  * Description: Warranty registration for AUN projectors. Customers enter the serial number; the model and shop come from your dealer records (shortcode [aun_warranty_form]). Auto-approval, SMS and email; distributors, products and serials.
- * Version:     3.0.5
+ * Version:     3.1.1
  * Author:      Smart Living Bangladesh
  * License:     GPLv2 or later
  */
@@ -1940,6 +1940,7 @@ function slb_register( array $in ) {
         }
     }
 
+    slb_pull_serial_from_erp( $serial ); // step A4: not listed yet → ask the ERP now
     $row = $wpdb->get_row( $wpdb->prepare( "SELECT s.*, d.name as distributor_name, p.name as product_name FROM $t_serials s LEFT JOIN $t_dist d ON s.distributor_id=d.id LEFT JOIN $t_prods p ON s.product_id=p.id WHERE s.serial=%s", $serial ) );
 
     $status      = 'pending';
@@ -1990,6 +1991,10 @@ function slb_register( array $in ) {
         $system_note = trim( $system_note . ' [HELD FOR REVIEW] ' . $why );
     };
 
+    $unmapped = slb_erp_live_unmapped( $row, $auto_rule );
+    if ( '' !== $unmapped ) {
+        $hold( $unmapped );
+    }
     // A shop the dropdown cannot send. Stale cached form, or an edited request.
     if ( '' !== $dealer_name && ! slb_is_known_distributor( $dealer_name ) ) {
         $hold( 'Shop "' . $dealer_name . '" is not in the shop list, so the form could not have offered it. Check the invoice.' );
@@ -2204,6 +2209,99 @@ function slb_cf7_process_warranty_registration_v2( $contact_form ) {
    @param  int         $limit   Max registrations to process in a sweep (batch).
    @return int                  Number of registrations auto-approved.
    ----------------------------------------------------------------------- */
+/**
+ * Step A4 (3.1.0): a serial that is not in the Serials list yet is looked up in the ERP
+ * LIVE, at the moment someone registers it (and by the daily sweep). A dealer sale that
+ * was not returned is added to the list exactly as the ERP sync would add it, and the
+ * normal approval rules then run unchanged (model + shop check, late-date hold, HELD FOR
+ * REVIEW). Before this, a registration waited until the next sync run (once a day).
+ *
+ * Nothing is ever decided from a guess: ERP down, not a dealer sale, returned, or no ERP
+ * connection all leave the serial unlisted, so the registration waits as before
+ * ('not_found', never rejected) and the daily sweep asks again.
+ *
+ * @param string $serial
+ * @return string listed | added | none | down | off
+ */
+function slb_pull_serial_from_erp( $serial ) {
+    global $wpdb;
+    $serial = trim( (string) $serial );
+    $t      = $wpdb->prefix . 'slb_serials';
+    if ( '' === $serial ) {
+        return 'none';
+    }
+    if ( $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $t WHERE serial=%s", $serial ) ) ) {
+        return 'listed';
+    }
+    if ( ! class_exists( 'AUN_App_ERP' ) || ! AUN_App_ERP::configured() ) {
+        return 'off';
+    }
+    $sale = AUN_App_ERP::lookup_serial( $serial );
+    if ( is_wp_error( $sale ) ) {
+        return 'down';
+    }
+    if ( ! is_array( $sale ) || ! empty( $sale['returned'] ) || ! AUN_App_ERP::is_dealer_sale( $sale ) ) {
+        return 'none';
+    }
+    $map = function () use ( $serial, $sale ) {
+        return [
+            method_exists( 'AUN_App_Warranty', 'distributor_for' ) ? (int) AUN_App_Warranty::distributor_for( $serial, (int) $sale['contact_id'] ) : 0,
+            method_exists( 'AUN_App_Warranty', 'wp_product_id_from_erp' ) ? (int) AUN_App_Warranty::wp_product_id_from_erp( (int) $sale['product_id'] ) : 0,
+        ];
+    };
+    list( $dist, $pid ) = $map();
+    // 3.1.1 (audit): a dealer or model the lists do not have yet (a new dealer's first
+    // sale, before the daily fill). Fill the lists from the ERP now, at most every 15
+    // minutes, and map again; whatever is still unknown is held for a person below.
+    if ( ( ! $dist || ! $pid ) && class_exists( 'AUN_App_Directory' ) && ! get_transient( 'slb_pull_dir_refresh' ) ) {
+        set_transient( 'slb_pull_dir_refresh', 1, 15 * MINUTE_IN_SECONDS );
+        AUN_App_Directory::run();
+        list( $dist, $pid ) = $map();
+    }
+    $date = substr( (string) ( $sale['sale_date'] ?? '' ), 0, 10 );
+    $ok   = $wpdb->insert( $t, [
+        'serial'         => $serial,
+        'product_sku'    => substr( sanitize_text_field( (string) ( $sale['product_sku'] ?? '' ) ), 0, 100 ),
+        'product_id'     => $pid ?: null,
+        'distributor_id' => $dist ?: null,
+        'shipped_date'   => slb_wr_is_date( $date ) ? $date : null,
+        'source'         => 'erp_live',
+    ] );
+    if ( ! $ok ) {
+        // Two requests at once: the other one listed it (serial is unique).
+        return $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $t WHERE serial=%s", $serial ) ) ? 'listed' : 'down';
+    }
+    if ( method_exists( 'AUN_App_Warranty', 'remember_erp_sku' ) ) {
+        AUN_App_Warranty::remember_erp_sku( $serial, $sale );
+    }
+    return 'added';
+}
+
+/**
+ * 3.1.1 (audit): a serial listed from the ERP (step A4) whose dealer or model the lists do
+ * not have. The shop / model check is then skipped (nothing to compare with), so it must
+ * not count as a pass: the registration waits for a person. Only when the rule checks the
+ * shop; serials pasted by hand ('manual' / CSV) keep the old behaviour.
+ *
+ * @return string '' = fine, else the reason for staff.
+ */
+function slb_erp_live_unmapped( $srow, $auto_rule ) {
+    if ( ! $srow || 'erp_live' !== (string) ( $srow->source ?? '' ) || 'match_serial_and_distributor' !== $auto_rule ) {
+        return '';
+    }
+    $miss = [];
+    if ( empty( $srow->distributor_id ) ) {
+        $miss[] = 'shop';
+    }
+    if ( empty( $srow->product_id ) ) {
+        $miss[] = 'model';
+    }
+    if ( ! $miss ) {
+        return '';
+    }
+    return 'The ERP sold this unit through a ' . implode( ' / ', $miss ) . ' our lists do not have yet, so it could not be checked. Add it (AUN App → Settings → Fill the lists from the ERP now, or SLB Warranty → Distributors / Products), then decide.';
+}
+
 function slb_reconcile_pending_registrations( $serial = null, $limit = 100 ) {
     global $wpdb;
     $t_regs    = $wpdb->prefix . 'slb_registrations';
@@ -2247,6 +2345,9 @@ function slb_reconcile_pending_registrations( $serial = null, $limit = 100 ) {
     $approved   = 0;
 
     foreach ( $regs as $reg ) {
+        // Step A4: not listed yet → ask the ERP (the sync no longer has to bring it).
+        // Already listed (e.g. the sync just added it): one DB check, no ERP call.
+        slb_pull_serial_from_erp( $reg->serial );
         // The serial must now exist in inventory.
         $srow = $wpdb->get_row( $wpdb->prepare(
             "SELECT s.*, d.name AS distributor_name, p.name AS product_name FROM $t_serials s LEFT JOIN $t_dist d ON s.distributor_id=d.id LEFT JOIN $t_prods p ON s.product_id=p.id WHERE s.serial=%s",
@@ -2271,6 +2372,14 @@ function slb_reconcile_pending_registrations( $serial = null, $limit = 100 ) {
                 // and the old "register again and select the correct shop" SMS invited
                 // exactly the retry-until-it-matches trick 2.9.2 had to hold.
             }
+            continue;
+        }
+
+        // 3.1.1 (audit): listed from the ERP with a shop / model our lists lack → a person.
+        $unmapped = slb_erp_live_unmapped( $srow, $auto_rule );
+        if ( '' !== $unmapped ) {
+            $wpdb->update( $t_regs, ['status'=>'pending', 'notes'=>(string) $reg->notes . ' | [HELD FOR REVIEW] ' . $unmapped], ['id'=>$reg->id] );
+            slb_flush_manual_counts();
             continue;
         }
 

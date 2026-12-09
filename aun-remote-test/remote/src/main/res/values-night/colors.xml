@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DARK theme: AUN Care's dark scheme (see values/colors.xml). -->
+<resources>
+    <color name="remote_bg">#0C0F14</color>
+    <color name="remote_sheet">#191C20</color>
+    <!-- buttons on the near-black page: surfaceContainer, pressed surfaceContainerHighest -->
+    <color name="remote_surface">#1D2024</color>
+    <color name="remote_surface2">#33353A</color>
+    <color name="remote_stroke">#2C2F35</color>
+    <color name="remote_text">#E1E2E9</color>
+    <color name="remote_icon">#E1E2E9</color>
+    <color name="remote_muted">#C4C6CF</color>
+    <color name="remote_light">#244777</color>
+    <color name="remote_on_light">#D5E3FF</color>
+    <color name="remote_accent">#A7C8FF</color>
+    <color name="remote_on_accent">#04305F</color>
+    <color name="remote_ok">#4ADE80</color>
+    <color name="remote_wait">#FBBF24</color>
+    <color name="remote_off">#8E9199</color>
+    <color name="remote_ripple">#24FFFFFF</color>
+    <color name="remote_handle">#4DFFFFFF</color>
+    <color name="remote_log_bg">#0B0E12</color>
+    <color name="remote_scrim">#A6000000</color>
+</resources>

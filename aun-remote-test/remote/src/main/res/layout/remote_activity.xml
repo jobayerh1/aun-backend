@@ -1,0 +1,445 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  One screen, NO scrolling (owner rule), laid out like the Google TV remote: who you're connected
+  to and a power button on top, a big round D-pad, Back / Home / Keyboard, then mute and volume.
+  The rows have fixed sizes and the D-pad takes whatever height is left, so it fits any phone.
+  Everything else (switching projector, the log) lives in the sheet that
+  opens from the projector's name.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/remote_bg">
+
+    <LinearLayout
+        android:id="@+id/content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:minHeight="72dp"
+            android:orientation="horizontal"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp">
+
+            <!-- Hosted in AUN Care only: back to the app, like its own title bar's arrow. -->
+            <ImageButton
+                android:id="@+id/close"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Back"
+                android:src="@drawable/remote_ic_back"
+                android:tint="@color/remote_icon"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/device"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@drawable/remote_bg_row"
+                android:clickable="true"
+                android:focusable="true"
+                android:orientation="vertical"
+                android:paddingStart="12dp"
+                android:paddingTop="8dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="8dp">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/deviceName"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:fontFamily="sans-serif-medium"
+                        android:maxLines="1"
+                        android:tag="medium"
+                        android:text="AUN Remote"
+                        android:textColor="@color/remote_text"
+                        android:textSize="22sp" />
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:layout_marginStart="2dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/remote_ic_expand"
+                        android:tint="@color/remote_muted" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <View
+                        android:id="@+id/statusDot"
+                        android:layout_width="8dp"
+                        android:layout_height="8dp"
+                        android:background="@drawable/remote_dot"
+                        android:backgroundTint="@color/remote_off" />
+
+                    <TextView
+                        android:id="@+id/status"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="Not connected"
+                        android:textColor="@color/remote_muted"
+                        android:textSize="13sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <ImageButton
+                android:id="@+id/modeToggle"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Switch to touchpad"
+                android:src="@drawable/remote_ic_mouse"
+                android:tint="@color/remote_icon" />
+
+            <ImageButton
+                android:id="@+id/power"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Turn off the projector"
+                android:src="@drawable/remote_ic_power"
+                android:tint="@color/remote_icon" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/stage"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginStart="20dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="20dp"
+            android:layout_weight="1">
+
+            <bd.com.aunprojector.remote.DpadView
+                android:id="@+id/dpad"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_gravity="center" />
+
+            <FrameLayout
+                android:id="@+id/pad"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/remote_bg_pad_state"
+                android:contentDescription="Touchpad"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/padHint"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom|center_horizontal"
+                    android:layout_marginStart="20dp"
+                    android:layout_marginEnd="20dp"
+                    android:layout_marginBottom="20dp"
+                    android:gravity="center"
+                    android:lineSpacingMultiplier="1.2"
+                    android:text="Slide to move · tap to click · two fingers to scroll\nDouble-tap and hold, then slide, to drag (seek bars)"
+                    android:textColor="@color/remote_muted"
+                    android:textSize="13sp" />
+            </FrameLayout>
+        </FrameLayout>
+
+        <LinearLayout
+            android:id="@+id/controls"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="16dp">
+
+            <!-- The projector remote's own extras: input source, menu, and the electric lens focus.
+                 Focus keys are held while the finger is down (the lens moves while held).
+                 Shown per model, only when ModelKeys knows that model's keys. -->
+            <LinearLayout
+                android:id="@+id/extras"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="16dp"
+                android:visibility="gone"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageButton
+                    android:id="@+id/input"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:background="@drawable/remote_bg_circle"
+                    android:contentDescription="Input source"
+                    android:src="@drawable/remote_ic_input"
+                    android:tint="@color/remote_icon" />
+
+                <ImageButton
+                    android:id="@+id/menuKey"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:layout_marginStart="12dp"
+                    android:background="@drawable/remote_bg_circle"
+                    android:contentDescription="Menu"
+                    android:src="@drawable/remote_ic_menu"
+                    android:tint="@color/remote_icon" />
+
+                <LinearLayout
+                    android:id="@+id/focusPill"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="14dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/remote_bg_pill"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageButton
+                        android:id="@+id/focusOut"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="?android:attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Focus minus"
+                        android:src="@drawable/remote_ic_remove"
+                        android:tint="@color/remote_icon" />
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:importantForAccessibility="noHideDescendants"
+                        android:orientation="vertical">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:src="@drawable/remote_ic_focus"
+                            android:tint="@color/remote_muted" />
+
+                        <TextView
+                            android:id="@+id/focusLabel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Focus"
+                            android:textColor="@color/remote_muted"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <ImageButton
+                        android:id="@+id/focusIn"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="?android:attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Focus plus"
+                        android:src="@drawable/remote_ic_add"
+                        android:tint="@color/remote_icon" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageButton
+                    android:id="@+id/back"
+                    android:layout_width="72dp"
+                    android:layout_height="72dp"
+                    android:background="@drawable/remote_bg_circle"
+                    android:contentDescription="Back"
+                    android:src="@drawable/remote_ic_back"
+                    android:tint="@color/remote_icon" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <ImageButton
+                    android:id="@+id/home"
+                    android:layout_width="92dp"
+                    android:layout_height="92dp"
+                    android:background="@drawable/remote_bg_circle"
+                    android:contentDescription="Home"
+                    android:src="@drawable/remote_ic_home"
+                    android:tint="@color/remote_icon" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <ImageButton
+                    android:id="@+id/keyboard"
+                    android:layout_width="72dp"
+                    android:layout_height="72dp"
+                    android:background="@drawable/remote_bg_circle_light"
+                    android:contentDescription="Type on the projector"
+                    android:src="@drawable/remote_ic_keyboard"
+                    android:tint="@color/remote_on_light" />
+            </LinearLayout>
+
+            <!-- Like Google's: a round mute button, then one wide volume pill split in two -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="72dp"
+                android:layout_marginTop="18dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageButton
+                    android:id="@+id/mute"
+                    android:layout_width="72dp"
+                    android:layout_height="72dp"
+                    android:background="@drawable/remote_bg_circle"
+                    android:contentDescription="Mute"
+                    android:src="@drawable/remote_ic_mute"
+                    android:tint="@color/remote_icon" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="14dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/remote_bg_pill"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageButton
+                        android:id="@+id/volDown"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="?android:attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Volume down"
+                        android:src="@drawable/remote_ic_volume_down"
+                        android:tint="@color/remote_icon" />
+
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="match_parent"
+                        android:background="@color/remote_stroke" />
+
+                    <ImageButton
+                        android:id="@+id/volUp"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="?android:attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Volume up"
+                        android:src="@drawable/remote_ic_volume_up"
+                        android:tint="@color/remote_icon" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/typingBar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingTop="16dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="12dp"
+            android:visibility="gone">
+
+            <EditText
+                android:id="@+id/typeField"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_weight="1"
+                android:background="@drawable/remote_bg_input"
+                android:hint="Type — it appears on the projector"
+                android:imeOptions="actionGo|flagNoExtractUi|flagNoFullscreen"
+                android:importantForAutofill="no"
+                android:inputType="text|textNoSuggestions"
+                android:maxLines="1"
+                android:paddingStart="22dp"
+                android:paddingEnd="16dp"
+                android:textColor="@color/remote_text"
+                android:textColorHint="@color/remote_muted"
+                android:textSize="16sp" />
+
+            <ImageButton
+                android:id="@+id/typeDone"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:layout_marginStart="12dp"
+                android:background="@drawable/remote_bg_circle_light"
+                android:contentDescription="Close keyboard"
+                android:src="@drawable/remote_ic_keyboard_hide"
+                android:tint="@color/remote_on_light" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <View
+        android:id="@+id/scrim"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/remote_scrim"
+        android:clickable="true"
+        android:focusable="false"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/sheet"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:layout_marginTop="56dp"
+        android:background="@drawable/remote_bg_sheet"
+        android:clickable="true"
+        android:orientation="vertical"
+        android:paddingTop="12dp"
+        android:visibility="gone">
+
+        <View
+            android:layout_width="36dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:background="@drawable/remote_bg_handle" />
+
+        <ScrollView
+            android:id="@+id/sheetScroll"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:overScrollMode="never">
+
+            <LinearLayout
+                android:id="@+id/sheetBody"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="16dp"
+                android:paddingTop="12dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="16dp" />
+        </ScrollView>
+    </LinearLayout>
+</FrameLayout>

@@ -21,7 +21,7 @@ Only these 6 models are currently sold. Prices are in Bangladeshi Taka (BDT) and
 1) AUN A32 Pro - 6,990 Tk - small, portable, 720p HD, up to 100 inch. Best for kids' rooms, bedroom, occasional use, very tight budget. Best in a dark room.
 2) AUN A005 - 9,990 Tk - native Full HD 1080p, short-throw lens (100 inch from about 8 feet), auto focus, 0.9 kg. Best for small rooms.
 3) AUN A004 Pro - 12,900 Tk - native Full HD 1080p, up to 150 inch, HDMI + USB + AV inputs. Best value Full HD.
-4) AUN A45 Pro - 14,500 Tk - native Full HD 1080p, Genuine Android TV 11 (official Netflix, YouTube, Google Play), 10W speaker, up to 150 inch. Best first home cinema.
+4) AUN A45 Pro - 14,500 Tk - native Full HD 1080p, Genuine Android TV 14 (installed by Google during first setup over Wi-Fi; the box ships with Android TV 11) (official Netflix, YouTube, Google Play), 10W speaker, up to 150 inch. Best first home cinema.
 5) AUN U002 Pro - 26,900 Tk - native Full HD, 4K support, fully sealed dust-proof engine, TOF laser auto focus + auto keystone, up to 200 inch, 2x5W speakers. Best for dusty areas and worry-free use.
 6) AUN U001 Pro - 32,900 Tk - native Full HD, 4K support, Genuine Android TV 14, up to 300 inch, our brightest model, TOF auto focus. Best for big halls, offices, community screenings.
 Each model has exactly ONE price. Never quote an old or second price. The website always shows the final price: https://aun-projector.com.bd/projector-price/
@@ -32,7 +32,7 @@ Discontinued models (not for sale anymore, but we still repair and support them)
 A32 Pro: 720p native (plays 1080p files), 17-100 inch, throw ratio 1.2:1, Android 13, screen mirroring AirPlay + Miracast, 3W speaker, Wi-Fi 2.4/5G, Bluetooth 5.0, HDMI x1, USB x1, 3.5mm audio out, 0.58 kg, 30W power. No dust filter (keep it covered when not in use).
 A005: 1080p native (plays 4K files), 50-150 inch, throw 1.1:1 short throw, Android 12, AirPlay + Miracast, auto focus + auto keystone, 3W speaker, two-way Bluetooth 5.0 (can connect speakers/headphones), Wi-Fi 2.4/5G, HDMI x1, USB x1, washable dust filter, 0.9 kg, 73W.
 A004 Pro: 1080p native (plays 4K files), 47-150 inch, throw 1.33:1, Android 9, AirPlay + Miracast, auto focus + auto keystone, 5W speaker, HDMI x1, USB x1, AV x1, washable dust filter, 1.7 kg, 65W.
-A45 Pro: 1080p native (plays 4K files), 47-150 inch, throw 1.33:1, Genuine Android TV 11, Google Cast (Chromecast built in), auto focus + auto keystone, 10W speaker, HDMI x1, USB x1, washable dust filter, 1.5 kg, 65W.
+A45 Pro: 1080p native (plays 4K files), 47-150 inch, throw 1.33:1, Genuine Android TV 14 (free update during first setup, Wi-Fi needed), Google Cast (Chromecast built in), auto focus + auto keystone, 10W speaker, HDMI x1, USB x1, washable dust filter, 1.5 kg, 65W.
 U002 Pro: 1080p native, 4K input and playback, 50-200 inch, throw 1.28:1, Android 13, AirPlay + Miracast, TOF laser auto focus + auto keystone, 2x5W speakers, 2 GB RAM / 32 GB, HDMI x2, USB x1, LAN, fully sealed dust-proof optical engine, 3 kg, 130W.
 U001 Pro: 1080p native, 4K input and playback, 50-300 inch, throw 1.47:1, Genuine Android TV 14, Google Cast, TOF laser auto focus + auto keystone, 2x5W speakers, 2 GB RAM / 32 GB, HDMI x1, USB x2, AV x1, washable dust filter, 2.75 kg, 180W.
 All models: built-in YouTube, Netflix and Prime Video; dual-band Wi-Fi; Bluetooth 5.0; 1-year official warranty.

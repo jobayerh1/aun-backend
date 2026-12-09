@@ -752,6 +752,13 @@ class AUN_App_Notices {
 				continue;
 			}
 
+			// ⭐ 1.121.0: the ERP runs the care course (one calendar per owner, SMS and app
+			// alike). The app shows each message once the ERP has sent it, never on its own.
+			if ( array_key_exists( 'care', $sale ) ) {
+				self::materialize_from_care( (int) $user_id, (string) $canonical, (array) $device, $sale['care'], $now_ts, $push );
+				continue;
+			}
+
 			$programme = (string) ( $sale['maintenance_type'] ?? '' );
 			if ( '' === $programme && ! empty( $sale['maintenance'] ) ) {
 				$programme = 'filter'; // ERP older than maintenance_type.
@@ -838,6 +845,109 @@ class AUN_App_Notices {
 						array( 'notice_id' => $id, 'type' => 'maintenance', 'serial' => $serial )
 					);
 				}
+			}
+		}
+	}
+
+	/**
+	 * The app text for one care message. A CATCH-UP message (an owner who joined late:
+	 * registered months after buying, or a new owner after a transfer) must not say "a
+	 * month now" or "six months" — only the opening line changes.
+	 *
+	 * @return array{title:string,title_bn:string,body:string,body_bn:string}|null
+	 */
+	public static function care_text( $programme, $offset, $catchup ) {
+		$set = 'vent' === $programme ? self::vent_messages() : ( 'filter' === $programme ? self::maintenance_messages() : array() );
+		if ( ! isset( $set[ (int) $offset ] ) ) {
+			return null;
+		}
+		$msg = $set[ (int) $offset ];
+		if ( ! $catchup ) {
+			return $msg;
+		}
+		$swap = array(
+			'filter:30' => array(
+				array( 'Your projector has been with you a month now. Its dust filter', "Your projector's dust filter" ),
+				array( 'এক মাস হলো আপনি প্রজেক্টরটি ব্যবহার করছেন। ল্যাম্প ঠান্ডা রাখতে', 'আপনার প্রজেক্টরের ল্যাম্প ঠান্ডা রাখতে' ),
+			),
+			'vent:180'  => array(
+				array( 'Your projector has been with you six months. It has no dust filter', 'Your projector has no dust filter' ),
+				array( 'ছয় মাস হলো আপনি প্রজেক্টরটি ব্যবহার করছেন। এতে পরিষ্কার', 'আপনার প্রজেক্টরে পরিষ্কার' ),
+			),
+			'vent:360'  => array(
+				array( 'Your projector has been with you a year now.', 'Your projector has been with you over a year now.' ),
+				array( 'এক বছর হলো আপনি', 'এক বছরের বেশি হলো আপনি' ),
+			),
+		);
+		foreach ( $swap[ $programme . ':' . (int) $offset ] ?? array() as $pair ) {
+			$msg['body']    = str_replace( $pair[0], $pair[1], $msg['body'] );
+			$msg['body_bn'] = str_replace( $pair[0], $pair[1], $msg['body_bn'] );
+		}
+		return $msg;
+	}
+
+	/**
+	 * Care-course mode (1.121.0): raise exactly the messages the ERP has sent to THIS
+	 * account's number, at the time the SMS went. Nothing for a pending or rejected
+	 * registration (the ERP has no owner for it), nothing for someone else's projector.
+	 *
+	 * @param array|null $care From /api/app-lookup/serial.
+	 */
+	private static function materialize_from_care( $user_id, $canonical, $device, $care, $now_ts, $push ) {
+		if ( ! is_array( $care ) || empty( $care['steps'] ) ) {
+			return;
+		}
+		$mine = substr( preg_replace( '/\D+/', '', (string) $canonical ), -10 );
+		if ( '' === $mine || (string) ( $care['owner_mobile'] ?? '' ) !== $mine ) {
+			return;
+		}
+		$programme = (string) ( $care['programme'] ?? '' );
+		if ( 'filter' === $programme
+			&& class_exists( 'AUN_App_Filters' )
+			&& ! AUN_App_Filters::reminders_enabled_for( $device ) ) {
+			return;
+		}
+		$serial = (string) ( $device['serial'] ?? '' );
+		foreach ( (array) $care['steps'] as $s ) {
+			if ( ! in_array( (string) ( $s['status'] ?? '' ), array( 'queued', 'sending', 'sent', 'legacy' ), true ) ) {
+				continue;
+			}
+			$at = strtotime( (string) ( $s['send_at'] ?? '' ) );
+			if ( false === $at || $at > $now_ts ) {
+				continue; // handed to the SMS gateway for later today: show it when it goes
+			}
+			$offset = (int) ( $s['offset'] ?? 0 );
+			$msg    = self::care_text( $programme, $offset, ! empty( $s['catchup'] ) );
+			if ( ! $msg ) {
+				continue;
+			}
+			$id = self::create( array(
+				'user_id'    => (int) $user_id,
+				'type'       => 'maintenance',
+				'title'      => $msg['title'],
+				'title_bn'   => $msg['title_bn'],
+				'body'       => $msg['body'],
+				'body_bn'    => $msg['body_bn'],
+				'data'       => array(
+					'serial'          => $serial,
+					'model'           => (string) ( $device['model'] ?? '' ),
+					'offset'          => $offset,
+					'filter_location' => 'vent' === $programme
+						? 'vents_only'
+						: ( class_exists( 'AUN_App_Filters' ) ? AUN_App_Filters::location_for( $device ) : 'unknown' ),
+					'programme'       => $programme,
+				),
+				// Same key as the old calculation: a reminder this account already has is
+				// never raised twice when the ERP takes over.
+				'dedup_key'  => 'maint:' . (int) $user_id . ':' . md5( $serial ) . ':' . $programme . ':' . $offset,
+				'created_at' => date( 'Y-m-d H:i:s', $at ),
+			) );
+			if ( $push && $id && self::$last_was_new && AUN_App_Push::configured() ) {
+				AUN_App_Push::push_to_users(
+					array( (int) $user_id ),
+					$msg,
+					array( 'notice_id' => $id, 'type' => 'maintenance', 'serial' => $serial )
+				);
 			}
 		}
 	}

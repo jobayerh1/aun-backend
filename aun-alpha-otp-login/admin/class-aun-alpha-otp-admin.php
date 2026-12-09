@@ -64,6 +64,7 @@ class AUN_Alpha_OTP_Admin {
 		$out['otp_expiry']   = min( 900, max( 30, isset( $input['otp_expiry'] ) ? (int) $input['otp_expiry'] : $defaults['otp_expiry'] ) );
 		$out['resend_wait']  = min( 600, max( 0, isset( $input['resend_wait'] ) ? (int) $input['resend_wait'] : $defaults['resend_wait'] ) );
 		$out['max_per_day']  = min( 100, max( 1, isset( $input['max_per_day'] ) ? (int) $input['max_per_day'] : $defaults['max_per_day'] ) );
+		$out['max_per_ip']   = min( 1000, max( 10, isset( $input['max_per_ip'] ) ? (int) $input['max_per_ip'] : $defaults['max_per_ip'] ) );
 		$out['max_attempts'] = min( 20, max( 1, isset( $input['max_attempts'] ) ? (int) $input['max_attempts'] : $defaults['max_attempts'] ) );
 
 		$out['multi_account'] = ( isset( $input['multi_account'] ) && 'picker' === $input['multi_account'] ) ? 'picker' : 'auto';
@@ -173,7 +174,12 @@ class AUN_Alpha_OTP_Admin {
 					<tr>
 						<th scope="row"><label for="aun-otp-max-day"><?php esc_html_e( 'Max OTPs per day', 'aun-alpha-otp-login' ); ?></label></th>
 						<td><input id="aun-otp-max-day" type="number" min="1" max="100" name="<?php echo esc_attr( $name ); ?>[max_per_day]" value="<?php echo esc_attr( $o['max_per_day'] ); ?>" />
-							<p class="description"><?php esc_html_e( 'Per phone number and per IP address (anti-abuse).', 'aun-alpha-otp-login' ); ?></p></td>
+							<p class="description"><?php esc_html_e( 'Per phone number (anti-abuse).', 'aun-alpha-otp-login' ); ?></p></td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="aun-otp-max-ip"><?php esc_html_e( 'Max OTPs per connection per day', 'aun-alpha-otp-login' ); ?></label></th>
+						<td><input id="aun-otp-max-ip" type="number" min="10" max="1000" name="<?php echo esc_attr( $name ); ?>[max_per_ip]" value="<?php echo esc_attr( isset( $o['max_per_ip'] ) ? $o['max_per_ip'] : 50 ); ?>" />
+							<p class="description"><?php esc_html_e( 'Per internet connection (IP address). Keep it well above the per-phone number: mobile operators in Bangladesh share one connection between many customers, so a low number here locks out everyone on that operator.', 'aun-alpha-otp-login' ); ?></p></td>
 					</tr>
 					<tr>
 						<th scope="row"><label for="aun-otp-max-attempts"><?php esc_html_e( 'Max wrong attempts', 'aun-alpha-otp-login' ); ?></label></th>

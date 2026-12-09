@@ -1489,8 +1489,9 @@ class AUN_App_Referrals {
 	/**
 	 * Locked coupons in the cart that this shopper cannot use.
 	 *
-	 * One place, so the checkout gate and the order-creation backstop cannot
-	 * reach different conclusions about the same cart.
+	 * One place, so the classic checkout gate, its order-creation backstop and
+	 * the block checkout's gate cannot reach different conclusions about the
+	 * same cart.
 	 *
 	 * @param string $typed Billing phone being submitted, if any.
 	 * @return array<int,array{code:string,locked:string,missing:bool}>
@@ -1635,13 +1636,18 @@ class AUN_App_Referrals {
 	}
 
 	/**
-	 * Last line of defence, at the moment the order object is built.
+	 * Last line of defence on the CLASSIC checkout, at the moment the order
+	 * object is built.
 	 *
-	 * `woocommerce_after_checkout_validation` only runs on the classic
-	 * checkout. This hook runs for the block checkout and the Store API too, so
-	 * a discount cannot be taken by any route that skips the form. It should
-	 * never fire in normal use — the gate above has already removed anything
-	 * blocked — which is exactly what a backstop is for.
+	 * `woocommerce_checkout_create_order` fires only inside
+	 * WC_Checkout::create_order(), so this catches anything that builds an
+	 * order that way without running the form's validation first. It does NOT
+	 * cover the block checkout: the Store API builds its orders elsewhere and
+	 * never fires this hook (an earlier comment here said it did — it was
+	 * wrong). The block checkout has its own gate, on_store_api_checkout().
+	 *
+	 * It should never fire in normal use — the gate above has already removed
+	 * anything blocked — which is exactly what a backstop is for.
 	 *
 	 * @param WC_Order $order Order being created.
 	 * @param array    $data  Posted checkout data.
@@ -1668,6 +1674,66 @@ class AUN_App_Referrals {
 			WC()->cart->calculate_totals();
 		}
 		throw new Exception( esc_html( self::lock_message( $first['locked'], $first['missing'] ) ) );
+	}
+
+	/**
+	 * Order placement on the BLOCK checkout / Store API.
+	 *
+	 * Neither hook above fires there — both belong to the classic checkout —
+	 * so until this existed a locked coupon was not checked at all on that
+	 * route. The site uses the classic checkout today; this is what keeps the
+	 * lock holding if the page is ever switched to the Checkout block.
+	 *
+	 * Why here and not `woocommerce_store_api_cart_errors`:
+	 *
+	 *  1. That one runs on EVERY cart response, not once at placement — the
+	 *     same mistake as the `woocommerce_coupon_is_valid` version that
+	 *     on_applied_coupon() describes.
+	 *  2. Even when placing the order, it runs BEFORE the Store API copies the
+	 *     submitted address into the customer, so the phone it could read is
+	 *     the session's. A wrong number remembered from earlier would refuse
+	 *     the right one, and a right one remembered from earlier would let a
+	 *     wrong one through.
+	 *
+	 * This hook runs after the submitted address is on the order — the number
+	 * the order will actually carry — and before any coupon is held or payment
+	 * is tried.
+	 *
+	 * Same outcome as the classic gate: the discount is removed and the order
+	 * stops, so the next press goes through at full price. A 409 sends the
+	 * updated cart back with the error, so the block shows the coupon gone.
+	 *
+	 * @param WC_Order        $order   Draft order, with the submitted address.
+	 * @param WP_REST_Request $request The checkout request.
+	 * @throws Exception When a locked coupon does not belong to this buyer.
+	 */
+	public static function on_store_api_checkout( $order, $request ) {
+		// Placing the order only. A PUT reaches this hook just when retrying a
+		// failed payment, and the POST that follows is checked here anyway.
+		if ( ! is_a( $request, 'WP_REST_Request' ) || 'POST' !== $request->get_method() ) {
+			return;
+		}
+
+		$typed   = is_a( $order, 'WC_Order' ) ? (string) $order->get_billing_phone() : '';
+		$blocked = self::blocked_coupons( $typed );
+		if ( empty( $blocked ) ) {
+			return;
+		}
+
+		foreach ( $blocked as $b ) {
+			WC()->cart->remove_coupon( $b['code'] );
+		}
+		WC()->cart->calculate_totals();
+
+		$first   = $blocked[0];
+		$message = self::lock_message( $first['locked'], $first['missing'] )
+			. ' ' . __( 'The discount has been removed so you can continue — re-apply it once the number matches.', 'aun-app-api' );
+
+		$route_exception = 'Automattic\WooCommerce\StoreApi\Exceptions\RouteException';
+		if ( class_exists( $route_exception ) ) {
+			throw new $route_exception( 'aun_referral_phone', esc_html( $message ), 409 );
+		}
+		throw new Exception( esc_html( $message ) );
 	}
 
 	/* --------------------------------------------------------------------- *

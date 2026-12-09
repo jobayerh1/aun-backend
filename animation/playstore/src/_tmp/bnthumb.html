@@ -1,0 +1,22 @@
+<!doctype html><meta charset=utf-8><style>
+html,body{margin:0;background:transparent;overflow:hidden}
+*{font-family:'Nirmala UI',sans-serif}
+.t{position:absolute;white-space:nowrap;line-height:1;transform:translateY(-50%)}
+.c{transform:translate(-50%,-50%)}
+.p{display:flex;align-items:center;justify-content:center;border-radius:999px;background:rgb(255,196,107);
+   color:rgb(40,28,10);font-weight:700;letter-spacing:1px}
+</style><body></body><script>
+const J = JSON.parse(decodeURIComponent(location.hash.slice(1)));
+document.body.style.width = J.w + 'px'; document.body.style.height = J.h + 'px';
+for (const it of J.items) {
+  const d = document.createElement('div');
+  d.className = 't' + (it.center ? ' c' : '') + (it.pill ? ' p' : '');
+  d.textContent = it.pill || it.t;
+  Object.assign(d.style, {left: it.x + 'px', top: it.y + 'px', fontSize: it.size + 'px',
+    fontWeight: it.weight || 400, color: it.pill ? '' : it.color});
+  if (it.pill) Object.assign(d.style, {height: it.h + 'px', padding: '0 ' + Math.round(it.h * 0.45) + 'px'});
+  document.body.appendChild(d);
+}
+window.boxes = [...document.querySelectorAll('.t')].map(e => { const r = e.getBoundingClientRect();
+  return [e.textContent, Math.round(r.left), Math.round(r.right), Math.round(r.top), Math.round(r.bottom)]; });
+</script>

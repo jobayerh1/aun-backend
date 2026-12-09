@@ -602,13 +602,22 @@ class AUN_App_Content {
 		return self::youtube_meta( $video_id )['published_at'];
 	}
 
+	/** Folder (inside uploads) for bug-report screenshots — not public. */
+	const PRIVATE_DIR = 'aun-app-private';
+
 	/**
-	 * Store an optional bug-report screenshot (base64 image) in the media
-	 * library and return its URL. Images only; a bad/oversized/non-image input
-	 * returns '' so the report itself never fails.
+	 * Store an optional bug-report screenshot (base64 image). Images only; a
+	 * bad/oversized/non-image input returns '' so the report itself never fails.
+	 *
+	 * ⚠️ 1.120.0: these used to go into the media library with a public URL.
+	 * A screenshot of the app shows the customer's name, phone, serial numbers
+	 * and addresses, and anything in the media library can be found and opened
+	 * by anyone. They now go into a closed folder (a random name, "deny all"
+	 * rules, no listing) and only an admin can open one, through
+	 * serve_feedback_image(). Reports from before stay where they were.
 	 *
 	 * @param mixed $data data:image/...;base64,... or raw base64.
-	 * @return string URL, or ''.
+	 * @return string "private:<file>", or ''.
 	 */
 	public static function store_feedback_image( $data ) {
 		if ( ! is_string( $data ) || '' === trim( $data ) ) {
@@ -627,23 +636,92 @@ class AUN_App_Content {
 		if ( ! is_array( $info ) ) {
 			return '';
 		}
-		$ext = in_array( $ext, array( 'jpg', 'jpeg', 'png', 'webp', 'gif' ), true ) ? $ext : 'jpg';
-
-		require_once ABSPATH . 'wp-admin/includes/image.php';
-		$name = 'aun-bug-' . time() . '-' . wp_generate_password( 6, false ) . '.' . $ext;
-		$up   = wp_upload_bits( $name, null, $bin );
-		if ( ! empty( $up['error'] ) || empty( $up['file'] ) ) {
+		// The file type comes from what the bytes ARE, not what the app said.
+		$by_mime = array( 'image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif' );
+		$mime    = (string) ( $info['mime'] ?? '' );
+		if ( ! isset( $by_mime[ $mime ] ) ) {
 			return '';
 		}
-		$attach_id = wp_insert_attachment( array(
-			'post_mime_type' => (string) ( $info['mime'] ?? 'image/jpeg' ),
-			'post_title'     => 'AUN bug report screenshot',
-			'post_status'    => 'inherit',
-		), $up['file'] );
-		if ( ! is_wp_error( $attach_id ) && $attach_id ) {
-			wp_update_attachment_metadata( $attach_id, wp_generate_attachment_metadata( $attach_id, $up['file'] ) );
+		$ext = $by_mime[ $mime ];
+
+		$dir = self::private_dir();
+		if ( '' === $dir ) {
+			return '';
 		}
-		return (string) $up['url'];
+		$name = 'bug-' . bin2hex( random_bytes( 12 ) ) . '.' . $ext;
+		if ( false === @file_put_contents( $dir . '/' . $name, $bin ) ) {
+			return '';
+		}
+		return 'private:' . $name;
+	}
+
+	/**
+	 * The closed screenshot folder, created with its guards on first use.
+	 *
+	 * @return string Absolute path without trailing slash, or '' if unusable.
+	 */
+	public static function private_dir() {
+		$up = wp_upload_dir( null, false );
+		if ( ! empty( $up['error'] ) || empty( $up['basedir'] ) ) {
+			return '';
+		}
+		$dir = untrailingslashit( $up['basedir'] ) . '/' . self::PRIVATE_DIR;
+		if ( ! is_dir( $dir ) && ! wp_mkdir_p( $dir ) ) {
+			return '';
+		}
+		if ( ! file_exists( $dir . '/.htaccess' ) ) {
+			@file_put_contents( $dir . '/.htaccess', "# AUN App: bug-report screenshots are private.\n<IfModule mod_authz_core.c>\n\tRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\n\tOrder allow,deny\n\tDeny from all\n</IfModule>\n" );
+		}
+		if ( ! file_exists( $dir . '/index.php' ) ) {
+			@file_put_contents( $dir . '/index.php', "<?php\n// Silence is golden.\n" );
+		}
+		return $dir;
+	}
+
+	/**
+	 * Where the admin screen loads a report's screenshot from.
+	 *
+	 * @param string $stored The image_url column.
+	 * @return string URL ('' for none).
+	 */
+	public static function feedback_image_src( $stored ) {
+		$stored = (string) $stored;
+		if ( 0 !== strpos( $stored, 'private:' ) ) {
+			return $stored; // a report from before 1.120.0
+		}
+		return add_query_arg(
+			array(
+				'action'   => 'aun_app_feedback_image',
+				'f'        => rawurlencode( substr( $stored, 8 ) ),
+				'_wpnonce' => wp_create_nonce( 'aun_app_feedback_image' ),
+			),
+			admin_url( 'admin-post.php' )
+		);
+	}
+
+	/** admin-post: send one private screenshot to a signed-in admin. */
+	public static function serve_feedback_image() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( 'Not allowed.', 403 );
+		}
+		check_admin_referer( 'aun_app_feedback_image' );
+		$name = (string) wp_unslash( $_GET['f'] ?? '' );
+		if ( ! preg_match( '/^bug-[a-f0-9]{24}\.(jpg|png|webp|gif)$/', $name, $m ) ) {
+			wp_die( 'Not found.', 404 );
+		}
+		$dir  = self::private_dir();
+		$file = $dir . '/' . $name;
+		if ( '' === $dir || ! is_file( $file ) ) {
+			wp_die( 'Not found.', 404 );
+		}
+		$types = array( 'jpg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'gif' => 'image/gif' );
+		nocache_headers();
+		header( 'Content-Type: ' . $types[ $m[1] ] );
+		header( 'Content-Length: ' . filesize( $file ) );
+		header( 'X-Content-Type-Options: nosniff' );
+		header( 'Content-Disposition: inline; filename="' . $name . '"' );
+		readfile( $file );
+		exit;
 	}
 
 	/**

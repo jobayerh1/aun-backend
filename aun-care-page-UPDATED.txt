@@ -1,0 +1,270 @@
+[section label="App Hero" bg_color="rgb(9, 15, 28)" dark="true" padding__sm="40px"]
+
+[ux_text text_align="center"]
+
+<img src="/wp-content/uploads/2026/08/play-icon-512.webp" alt="AUN Care app icon" width="88" height="88" style="border-radius:20px;box-shadow:0 10px 30px rgba(1,136,254,.35);display:block;margin:0 auto 18px;" />
+<span style="display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:rgba(1,136,254,0.14);border:1px solid rgba(1,136,254,0.35);font-weight:800;font-size:12px;color:#7fc0ff;text-transform:uppercase;letter-spacing:.5px;"><i class="fa-brands fa-android"></i> Free Android App</span>
+<h1 style="margin:16px 0 10px;color:#fff;line-height:1.15;">AUN Care &mdash; Everything After You Buy</h1>
+<p style="max-width:760px;margin:0 auto;color:#9fb3c8;font-size:16px;line-height:1.7;">[aun_app_text key="hero"]</p>
+[/ux_text]
+[gap height="24px"]
+
+[ux_text text_align="center"]
+
+[aun_app_get context="hero"]
+
+<p style="color:#7d92a8;font-size:13px;margin:14px 0 0;">Free &middot; Android 7.0+ &middot; বাংলা &amp; English &middot; No account needed to explore</p>
+[/ux_text]
+
+[/section]
+[section label="Promo Animation" bg_color="rgb(13, 22, 42)" dark="true" padding__sm="34px" border="0px 0px 0px 0px" border_radius="0"]
+
+<p>[aun_care_promo ratio="auto" mood="night" max="1040"]</p>
+
+[/section]
+[section label="Screenshot Rail" bg_color="rgb(255, 255, 255)" padding="46px" padding__sm="32px"]
+
+[ux_text text_align="center"]
+
+<h2 style="color:#0f172a;margin-bottom:8px;">A Look Inside the App</h2>
+<div style="width:60px;height:3px;background:#0188fe;border-radius:2px;margin:0 auto 10px;opacity:.85;"></div>
+<p style="color:#64748b;max-width:680px;margin:0 auto;">Swipe to see what you get. Every screen below is the real app &mdash; nothing staged.</p>
+[/ux_text]
+[gap height="20px"]
+
+[ux_text]
+
+[aun_app_screens]
+
+[/ux_text]
+
+
+[/section]
+[section label="What You Can Do" bg_color="rgb(246, 248, 251)" padding="40px"]
+
+[ux_text text_align="center"]
+
+<h2 style="color:#0f172a;margin-bottom:8px;">What You Can Do in the App</h2>
+<div style="width:60px;height:3px;background:#0188fe;border-radius:2px;margin:0 auto 10px;opacity:.85;"></div>
+<p style="color:#64748b;max-width:700px;margin:0 auto;">Register your projector once by scanning the barcode on the box &mdash; then everything that happens afterwards lives in one place.</p>
+[/ux_text]
+[gap height="18px"]
+
+[row]
+
+[col span="4" span__sm="12" align="center"]
+
+<div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:24px;box-shadow:0 2px 6px rgba(15,23,42,0.04);height:100%;">
+<div style="width:48px;height:48px;margin:0 auto 12px;border-radius:14px;background:rgba(1,136,254,0.10);color:#0188fe;display:flex;align-items:center;justify-content:center;font-size:20px;"><i class="fa-solid fa-shield-halved"></i></div>
+<h3 style="font-size:16px;margin:0 0 6px;color:#0f172a;">Your Warranty, Always With You</h3>
+<p style="font-size:14px;color:#64748b;margin:0;line-height:1.6;">See whether you are still covered and exactly how many days are left &mdash; no hunting for the invoice.</p>
+</div>
+
+[/col]
+[col span="4" span__sm="12" align="center"]
+
+<div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:24px;box-shadow:0 2px 6px rgba(15,23,42,0.04);height:100%;">
+<div style="width:48px;height:48px;margin:0 auto 12px;border-radius:14px;background:rgba(1,136,254,0.10);color:#0188fe;display:flex;align-items:center;justify-content:center;font-size:20px;"><i class="fa-solid fa-microchip"></i></div>
+<h3 style="font-size:16px;margin:0 0 6px;color:#0f172a;">Spare Parts to Your Door</h3>
+<p style="font-size:14px;color:#64748b;margin:0;line-height:1.6;">Request an LCD, motherboard, remote and more &mdash; free under warranty. Get a price, approve it, pay online or cash on delivery, then track every part.</p>
+</div>
+
+[/col]
+[col span="4" span__sm="12" align="center"]
+
+<div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:24px;box-shadow:0 2px 6px rgba(15,23,42,0.04);height:100%;">
+<div style="width:48px;height:48px;margin:0 auto 12px;border-radius:14px;background:rgba(1,136,254,0.10);color:#0188fe;display:flex;align-items:center;justify-content:center;font-size:20px;"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+<h3 style="font-size:16px;margin:0 0 6px;color:#0f172a;">Repairs You Can Follow</h3>
+<p style="font-size:14px;color:#64748b;margin:0;line-height:1.6;">Book a repair and watch it move from received, to repaired, to on its way back &mdash; with courier tracking, without phoning anyone.</p>
+</div>
+
+[/col]
+
+[/row]
+[gap height="16px"]
+
+[row]
+
+[col span="4" span__sm="12" align="center"]
+
+<div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:24px;box-shadow:0 2px 6px rgba(15,23,42,0.04);height:100%;">
+<div style="width:48px;height:48px;margin:0 auto 12px;border-radius:14px;background:rgba(1,136,254,0.10);color:#0188fe;display:flex;align-items:center;justify-content:center;font-size:20px;"><i class="fa-solid fa-headset"></i></div>
+<h3 style="font-size:16px;margin:0 0 6px;color:#0f172a;">Support That Answers In-App</h3>
+<p style="font-size:14px;color:#64748b;margin:0;line-height:1.6;">Open a ticket, attach photos, and get a reply from our own team inside the app &mdash; the whole conversation stays in one thread.</p>
+</div>
+
+[/col]
+[col span="4" span__sm="12" align="center"]
+
+<div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:24px;box-shadow:0 2px 6px rgba(15,23,42,0.04);height:100%;">
+<div style="width:48px;height:48px;margin:0 auto 12px;border-radius:14px;background:rgba(1,136,254,0.10);color:#0188fe;display:flex;align-items:center;justify-content:center;font-size:20px;"><i class="fa-solid fa-book-open"></i></div>
+<h3 style="font-size:16px;margin:0 0 6px;color:#0f172a;">Made for Your Exact Model</h3>
+<p style="font-size:14px;color:#64748b;margin:0;line-height:1.6;">Firmware, manuals and how-to videos filtered to the projector you actually own &mdash; and a notification when new firmware is released for it.</p>
+</div>
+
+[/col]
+[col span="4" span__sm="12" align="center"]
+
+<div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:24px;box-shadow:0 2px 6px rgba(15,23,42,0.04);height:100%;">
+<div style="width:48px;height:48px;margin:0 auto 12px;border-radius:14px;background:rgba(1,136,254,0.10);color:#0188fe;display:flex;align-items:center;justify-content:center;font-size:20px;"><i class="fa-solid fa-broom"></i></div>
+<h3 style="font-size:16px;margin:0 0 6px;color:#0f172a;">Reminders Before the Picture Dims</h3>
+<p style="font-size:14px;color:#64748b;margin:0;line-height:1.6;">Bangladesh is dusty. The app reminds you to clean the dust filter at the right time &mdash; the single biggest cause of a dull picture.</p>
+</div>
+
+[/col]
+
+[/row]
+
+[/section]
+[section label="Phone Remote" bg_color="rgb(255, 255, 255)" padding="50px"]
+
+[ux_text]
+
+[aun_app_remote]
+
+[/ux_text]
+
+[/section]
+[section label="Before You Buy" bg_color="rgb(255, 255, 255)" padding="40px"]
+
+[ux_text text_align="center"]
+
+<h2 style="color:#0f172a;margin-bottom:8px;">Useful Even Before You Own a Projector</h2>
+<div style="width:60px;height:3px;background:#0188fe;border-radius:2px;margin:0 auto 10px;opacity:.85;"></div>
+<p style="color:#64748b;max-width:700px;margin:0 auto;">You do not need to own an AUN projector to find the app useful. Three tools help you decide before you spend anything.</p>
+[/ux_text]
+[gap height="18px"]
+
+[row]
+
+[col span="4" span__sm="12" align="center"]
+
+<div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:24px;box-shadow:0 2px 6px rgba(15,23,42,0.04);height:100%;">
+<div style="width:48px;height:48px;margin:0 auto 12px;border-radius:14px;background:rgba(1,136,254,0.10);color:#0188fe;display:flex;align-items:center;justify-content:center;font-size:20px;"><i class="fa-solid fa-ruler-combined"></i></div>
+<h3 style="font-size:16px;margin:0 0 6px;color:#0f172a;">Projector Planner</h3>
+<p style="font-size:14px;color:#64748b;margin:0;line-height:1.6;">See what screen size fits your room, and how far back the projector needs to sit &mdash; before you buy, not after.</p>
+</div>
+
+[/col]
+[col span="4" span__sm="12" align="center"]
+
+<div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:24px;box-shadow:0 2px 6px rgba(15,23,42,0.04);height:100%;">
+<div style="width:48px;height:48px;margin:0 auto 12px;border-radius:14px;background:rgba(1,136,254,0.10);color:#0188fe;display:flex;align-items:center;justify-content:center;font-size:20px;"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+<h3 style="font-size:16px;margin:0 0 6px;color:#0f172a;">Help Me Choose</h3>
+<p style="font-size:14px;color:#64748b;margin:0;line-height:1.6;">Answer five questions and get a recommendation &mdash; with the reasons written out, so you can judge them yourself.</p>
+</div>
+
+[/col]
+[col span="4" span__sm="12" align="center"]
+
+<div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:24px;box-shadow:0 2px 6px rgba(15,23,42,0.04);height:100%;">
+<div style="width:48px;height:48px;margin:0 auto 12px;border-radius:14px;background:rgba(1,136,254,0.10);color:#0188fe;display:flex;align-items:center;justify-content:center;font-size:20px;"><i class="fa-solid fa-cube"></i></div>
+<h3 style="font-size:16px;margin:0 0 6px;color:#0f172a;">Preview on Your Wall in AR</h3>
+<p style="font-size:14px;color:#64748b;margin:0;line-height:1.6;">Point your phone at the wall and see how big the picture will actually be in your own room.</p>
+</div>
+
+[/col]
+
+[/row]
+
+[/section]
+[section label="Getting Started" bg_color="rgb(246, 248, 251)" padding="40px"]
+
+[ux_text text_align="center"]
+
+<h2 style="color:#0f172a;margin-bottom:8px;">How to Get Started</h2>
+<div style="width:60px;height:3px;background:#0188fe;border-radius:2px;margin:0 auto 10px;opacity:.85;"></div>
+<p style="color:#64748b;max-width:660px;margin:0 auto;">Three steps, about two minutes.</p>
+[/ux_text]
+[gap height="18px"]
+
+[row]
+
+[col span="4" span__sm="12" align="center"]
+
+[aun_app_step1]
+
+[/col]
+[col span="4" span__sm="12" align="center"]
+
+<div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:24px;box-shadow:0 2px 6px rgba(15,23,42,0.04);height:100%;">
+<div style="width:48px;height:48px;margin:0 auto 12px;border-radius:14px;background:rgba(1,136,254,0.10);color:#0188fe;display:flex;align-items:center;justify-content:center;font-size:20px;"><i class="fa-solid fa-mobile-screen"></i></div>
+<h3 style="font-size:16px;margin:0 0 6px;color:#0f172a;">2. Sign In With Your Phone</h3>
+<p style="font-size:14px;color:#64748b;margin:0;line-height:1.6;">Enter your mobile number and the code we text you. No password to create, and none to forget.</p>
+</div>
+
+[/col]
+[col span="4" span__sm="12" align="center"]
+
+<div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:24px;box-shadow:0 2px 6px rgba(15,23,42,0.04);height:100%;">
+<div style="width:48px;height:48px;margin:0 auto 12px;border-radius:14px;background:rgba(1,136,254,0.10);color:#0188fe;display:flex;align-items:center;justify-content:center;font-size:20px;"><i class="fa-solid fa-barcode"></i></div>
+<h3 style="font-size:16px;margin:0 0 6px;color:#0f172a;">3. Add Your Projector</h3>
+<p style="font-size:14px;color:#64748b;margin:0;line-height:1.6;">Scan the barcode on the box. If you bought directly from us, your purchase is often found automatically by your phone number.</p>
+</div>
+
+[/col]
+
+[/row]
+
+[/section]
+[section label="Why It Matters" bg_color="rgb(9, 15, 28)" dark="true" padding="50px"]
+
+[ux_text text_align="center"]
+
+<h2 style="color:#fff;margin-bottom:8px;">Why We Built It</h2>
+<div style="width:60px;height:3px;background:#0188fe;border-radius:2px;margin:0 auto 14px;opacity:.85;"></div>
+<p style="color:#9fb3c8;max-width:740px;margin:0 auto;font-size:16px;line-height:1.7;">Buying a projector in Bangladesh usually means the relationship ends at the shop door. A year later something goes wrong, and you are hunting for the invoice, guessing whether you are still covered, and calling around to find out where to send it.<br><br><strong style="color:#fff;">AUN Care removes all of that.</strong> Every repair, every part, every ticket &mdash; visible, tracked and answered. You always know where your request stands, without having to ask anyone.</p>
+[/ux_text]
+[gap height="22px"]
+
+[ux_text text_align="center"]
+
+[aun_app_get context="cta"]
+[/ux_text]
+
+[/section]
+[section label="App FAQ" bg_color="rgb(255, 255, 255)" padding="40px"]
+
+[ux_text]
+
+[aun_app_faq]
+
+[/ux_text]
+
+[/section]
+[section label="Ecosystem Cross Links" bg_color="rgb(246, 248, 251)" padding="40px"]
+
+[ux_text text_align="center"]
+
+<h2 style="color:#0f172a;margin-bottom:8px;">Explore the AUN After-Sales Ecosystem</h2>
+<div style="width:60px;height:3px;background:#0188fe;border-radius:2px;margin:0 auto 10px;opacity:.85;"></div>
+<p style="color:#64748b;max-width:680px;margin:0 auto 6px;">Everything the app does is also available on the website &mdash; use whichever suits you.</p>
+[/ux_text]
+[gap height="16px"]
+
+[row]
+
+[col span="3" span__sm="6" align="center"]
+
+<p><a href="https://aun-projector.com.bd/warranty-register/" style="text-decoration:none; display:block; background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:24px; box-shadow:0 2px 6px rgba(0,0,0,0.04);"><span style="font-size:30px; color:#0188fe; display:block;"><i class="fa-solid fa-shield-halved"></i></span><span style="font-size:16px; color:#0f172a; font-weight:700; display:block; margin:10px 0 6px;">Register Warranty</span><span style="font-size:13px; color:#777; display:block;">Activate your 1-year warranty online.</span></a></p>
+
+[/col]
+[col span="3" span__sm="6" align="center"]
+
+<p><a href="https://aun-projector.com.bd/spare-parts/" style="text-decoration:none; display:block; background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:24px; box-shadow:0 2px 6px rgba(0,0,0,0.04);"><span style="font-size:30px; color:#0188fe; display:block;"><i class="fa-solid fa-microchip"></i></span><span style="font-size:16px; color:#0f172a; font-weight:700; display:block; margin:10px 0 6px;">Spare Parts</span><span style="font-size:13px; color:#777; display:block;">Order genuine parts without sending your projector.</span></a></p>
+
+[/col]
+[col span="3" span__sm="6" align="center"]
+
+<p><a href="https://aun-projector.com.bd/repair-status/" style="text-decoration:none; display:block; background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:24px; box-shadow:0 2px 6px rgba(0,0,0,0.04);"><span style="font-size:30px; color:#0188fe; display:block;"><i class="fa-solid fa-screwdriver-wrench"></i></span><span style="font-size:16px; color:#0f172a; font-weight:700; display:block; margin:10px 0 6px;">Repair Status</span><span style="font-size:13px; color:#777; display:block;">Track a projector that is with our service centre.</span></a></p>
+
+[/col]
+[col span="3" span__sm="6" align="center"]
+
+<p><a href="https://aun-projector.com.bd/help/" style="text-decoration:none; display:block; background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:24px; box-shadow:0 2px 6px rgba(0,0,0,0.04);"><span style="font-size:30px; color:#0188fe; display:block;"><i class="fa-solid fa-circle-question"></i></span><span style="font-size:16px; color:#0f172a; font-weight:700; display:block; margin:10px 0 6px;">Help Center</span><span style="font-size:13px; color:#777; display:block;">Setup guides and videos for your exact model.</span></a></p>
+
+[/col]
+
+[/row]
+
+[/section]

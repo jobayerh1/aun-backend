@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>ঋণমুক্তির দোয়া</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Sans+Bengali:wght@400;500;600&family=Noto+Serif+Bengali:wght@500;700&family=Galada&display=block" rel="stylesheet">
+<style>
+  :root { --gold: #e8c77a; --gold-soft: rgba(232,199,122,.55); --cream: #f7efd9; --dim: rgba(247,239,217,.5); --ink: #070a14; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ink); }
+  canvas { position: absolute; inset: 0; }
+  .layer { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+           padding: 0 64px; text-align: center; color: var(--cream); opacity: 0; text-shadow: 0 2px 22px rgba(4,6,14,.95), 0 0 4px rgba(4,6,14,.8); }
+  .ar { font-family: "Amiri", serif; direction: rtl; }
+  #badge { position: absolute; top: 170px; left: 0; right: 0; display: flex; justify-content: center; opacity: 0; }
+  #badge span { font: 500 34px "Noto Sans Bengali"; color: var(--gold); letter-spacing: .5px; padding: 12px 34px;
+                border: 1.5px solid var(--gold-soft); border-radius: 60px; background: rgba(7,10,20,.55); }
+  .ornament { width: 300px; height: 28px; margin: 14px auto; }
+  .pop { opacity: 0; transform: translateY(16px); }
+  .g { color: var(--gold); }
+  .paren { color: var(--dim); }
+
+  #birds { padding-top: 300px; }
+  #birds h1 { font: 700 88px/1.3 "Noto Serif Bengali"; }
+  #birds .who { font: 500 40px/1.5 "Noto Sans Bengali"; }
+  #birds .q { font: 600 47px/1.55 "Noto Serif Bengali"; margin-top: 14px; }
+
+  #story { padding-top: 310px; }
+  #story h1 { font: 700 88px/1.3 "Noto Serif Bengali"; }
+  #story .hook { font: 600 44px/1.5 "Noto Sans Bengali"; color: var(--gold); }
+  #story p { font: 600 50px/1.6 "Noto Serif Bengali"; margin-top: 10px; }
+
+  #virtue { padding-top: 320px; }
+  #virtue .label { font: 500 40px "Noto Sans Bengali"; color: var(--gold); margin-bottom: 10px; }
+  #virtue p { font: 600 48px/1.6 "Noto Serif Bengali"; }
+  #virtue .promise { margin-top: 18px; font: 700 52px/1.55 "Noto Serif Bengali"; }
+  #virtue .say { margin-top: 18px; font: 600 52px "Noto Serif Bengali"; color: var(--gold); }
+
+  #card { padding-top: 318px; }
+  #card .step { font: 500 34px "Noto Sans Bengali"; color: var(--gold); margin-bottom: 4px; letter-spacing: .3px; }
+  .ar-line { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 22px; direction: rtl; font: 700 80px/1.65 "Amiri"; }
+  .tr-label, .mn-label { font: 500 32px "Noto Sans Bengali"; color: var(--gold); margin-top: 8px; }
+  .tr-line { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 14px; font: 600 44px/1.5 "Noto Sans Bengali"; margin-top: 2px; }
+  .mn { font: 600 44px/1.5 "Noto Serif Bengali"; margin-top: 2px; }
+
+  #when { padding-top: 340px; }
+  #when h2 { font: 700 84px/1.35 "Noto Serif Bengali"; color: var(--gold); }
+  #when p { font: 600 58px/1.6 "Noto Serif Bengali"; margin-top: 12px; }
+
+  #outro { padding-top: 320px; }
+  #outro .share { font: 600 56px/1.5 "Noto Serif Bengali"; }
+  #outro .src { font: 500 32px/1.6 "Noto Sans Bengali"; color: var(--gold); padding: 12px 30px; border: 1.5px solid var(--gold-soft);
+                border-radius: 14px; background: rgba(7,10,20,.6); text-shadow: none; }
+  #outro .credit { font: 400 28px/1.5 "Noto Sans Bengali"; color: var(--dim); margin-top: 16px; }
+
+  .srcTag { position: absolute; top: 250px; left: 0; right: 0; text-align: center; opacity: 0; font: 500 34px "Noto Sans Bengali"; color: var(--gold);
+            text-shadow: 0 2px 14px rgba(4,6,14,.95); }
+</style>
+</head>
+<body>
+<canvas id="bg" width="1080" height="1920"></canvas>
+<div id="badge"><span>সুন্নাহ প্রতিদিন · পর্ব ১১</span></div>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="orn" viewBox="0 0 300 28">
+    <path d="M0 14 H118 M182 14 H300" stroke="#e8c77a" stroke-opacity=".6" stroke-width="2"/>
+    <path d="M150 2 L156 11 L167 14 L156 17 L150 26 L144 17 L133 14 L144 11 Z" fill="#e8c77a"/>
+    <circle cx="126" cy="14" r="3" fill="#e8c77a"/><circle cx="174" cy="14" r="3" fill="#e8c77a"/></symbol>
+</svg>
+
+<!-- Jami' al-Tirmidhi 2344 — Bangla: Hussain al-Madani translation (ihadis.com), verbatim -->
+<div class="layer" id="birds">
+  <h1>পাখির মতো রিজিক</h1>
+  <svg class="ornament"><use href="#orn"/></svg>
+  <div class="who pop" id="who"><span class="g">উমার ইবনুল খাত্তাব (রাঃ)</span> হতে বর্ণিত,<br>রাসূলুল্লাহ ﷺ বলেছেনঃ</div>
+  <div class="q pop" id="q1">তোমরা যদি প্রকৃতভাবেই <span class="g">আল্লাহ্ তা’আলার উপর নির্ভরশীল</span> হতে তাহলে পাখিদের যেভাবে রিজিক দেয়া হয় সেভাবে তোমাদেরকেও রিজিক দেয়া হতো।</div>
+  <div class="q pop" id="q2">এরা সকালবেলা <span class="g">খালি পেটে</span> বের হয় এবং সন্ধ্যা বেলায় <span class="g">ভরা পেটে</span> ফিরে আসে।</div>
+</div>
+<div class="srcTag" id="src1">জামে‘ আত-তিরমিযী ২৩৪৪ · সহীহ</div>
+
+<!-- Jami' al-Tirmidhi 3563 — Bangla: Hussain al-Madani translation (ihadis.com), verbatim ("অপরাগ" spelled অপারগ) -->
+<div class="layer" id="story">
+  <h1>ঋণমুক্তির দোয়া</h1>
+  <svg class="ornament"><use href="#orn"/></svg>
+  <p><span class="g">আলী (রাঃ)</span>-এর নিকটে একটি চুক্তিবদ্ধ গোলাম এসে বলে,<br>“আমার চুক্তির অর্থ পরিশোধ করতে<br>আমি অপারগ হয়ে পড়েছি।”</p>
+</div>
+<div class="layer" id="virtue">
+  <div class="label">তিনি বললেন—</div>
+  <p>আমি তোমাকে কি এমন একটি বাক্য শিখিয়ে দিব না যা আমাকে রাসূলুল্লাহ ﷺ শিখিয়েছিলেন?</p>
+  <div class="promise pop" id="promise">যদি তোমার উপর সীর <span class="paren">(সাবীর)</span> <span class="g">পর্বত পরিমাণ ঋণও</span> থাকে তবে আল্লাহ তাআলা তোমাকে তা <span class="g">পরিশোধের ব্যবস্থা</span> করে দিবেন।</div>
+  <div class="say pop" id="say">তুমি বল—</div>
+</div>
+<div class="srcTag" id="src2">জামে‘ আত-তিরমিযী ৩৫৬৩ · হাসান</div>
+
+<div class="layer" id="card"></div>
+
+<div class="layer" id="when">
+  <h2>কখন?</h2>
+  <svg class="ornament"><use href="#orn"/></svg>
+  <p>ঋণের দুশ্চিন্তায়,<br><span class="g">আর হালাল রিজিকের জন্য।</span></p>
+</div>
+
+<div class="layer" id="outro">
+  <div class="share">দোয়াটি মুখস্থ করে নিন<br><span class="g">প্রিয়জনদের সাথে শেয়ার করুন</span></div>
+  <svg class="ornament"><use href="#orn"/></svg>
+  <div class="src">জামে‘ আত-তিরমিযী ২৩৪৪, ৩৫৬৩ · হিসনুল মুসলিম ১৩৬</div>
+  <div class="credit">উচ্চারণ ও অর্থ: হিসনুল মুসলিম (ড. আবু বকর মুহাম্মাদ যাকারিয়া)<br>হাদিসের অনুবাদ: হুসাইন আল-মাদানী প্রকাশনী</div>
+</div>
+
+<script src="../shared/figure.js"></script>
+<script src="../shared/logo-outro.js"></script>
+<script>
+const W = 1080, H = 1920;
+const cv = document.getElementById("bg"), cx = cv.getContext("2d");
+const TL = window.TL || {duration: 59.4, segments: []};
+window.__DURATION = TL.duration;
+const S = Object.fromEntries(TL.segments.map(s => [s.key, s]));
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const vis = (t, a, b, f = .55) => smooth(a, a + f, t) * (1 - smooth(b - f, b, t));
+const lerp = (a, b, k) => a + (b - a) * k;
+function rand(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+const st = (k, f) => S[k] ? S[k].start : f;
+const en = (k, f) => S[k] ? S[k].end : f;
+const bwAt = (key, prefix, fallback, nth = 0) => { const s = S[key]; const ws = s && s.bw ? s.bw.filter(w => w.w.startsWith(prefix)) : [];
+  return ws[nth] ? ws[nth].start : fallback; };
+
+// ---------- the dua (Hisnul Muslim 136 = Tirmidhi 3563), one card ----------
+// ar: the book's text («بِفَضْلِكَ» with fatha). br: line breaks before these word indexes. tr: the book's pronunciation,
+// one span per group; map: Arabic word -> tr span. mn: the book's meaning, verbatim; its 2nd half lights up with phrase 2.
+const DUA = {
+  ar: ["اَللَّهُمَّ", "اكْفِنِي", "بِحَلاَلِكَ", "عَنْ", "حَرَامِكَ", "وَأَغْنِنِي", "بِفَضْلِكَ", "عَمَّنْ", "سِوَاكَ"], br: [2, 5],
+  tr: ["আল্লা-হুম্মাকফিনী", "বিহালা-লিকা", "‘আন", "হারা-মিকা", "ওয়া আগনিনী", "বিফাদ্বলিকা", "‘আম্মান", "সিওয়া-ক"],
+  map: [0, 0, 1, 2, 3, 4, 5, 6, 7],
+  mn1: "হে আল্লাহ! আপনি আমাকে আপনার <span class=g>হালাল</span> দ্বারা পরিতুষ্ট করে আপনার <span class=g>হারাম</span> থেকে ফিরিয়ে রাখুন",
+  mn2: "এবং আপনার <span class=g>অনুগ্রহ</span> দ্বারা আপনি ছাড়া অন্য সকলের থেকে আমাকে <span class=g>অমুখাপেক্ষী</span> করে দিন।",
+};
+const card = document.getElementById("card");
+card.innerHTML = `<div class="step">ঋণমুক্তির দোয়া · হিসনুল মুসলিম ১৩৬</div>
+  <div class="ar-line ar">${DUA.ar.map((w, i) => (DUA.br.includes(i) ? '<i style="flex-basis:100%;height:0"></i>' : "") + `<span>${w}</span>`).join("")}</div>
+  <div class="tr-label">উচ্চারণ</div><div class="tr-line">${DUA.tr.map(w => `<span>${w}</span>`).join("")}</div>
+  <div class="mn-label">অর্থ</div><div class="mn"><span id="mn1">${DUA.mn1}</span> <span id="mn2">${DUA.mn2}</span></div>`;
+const AW = [...card.querySelector(".ar-line").querySelectorAll("span")], TW = [...card.querySelector(".tr-line").querySelectorAll("span")];
+
+// ---------- THE FIELD AND THE BIRDS (episode 11) ----------
+// A Bengal field with a big tree on the right; the faceless figure stands on the field path, back to us. The hadith plays
+// out in the sky: pre-dawn, the birds asleep in the tree; at «সকালবেলা … বের হয়» they fly out (thin), the day passes, and at
+// «সন্ধ্যা … ফিরে আসে» they fly home across the sunset (round and full). Night falls for the debt story and the dua (moon,
+// fireflies, head lowered); dawn comes back at the end and the birds go out again — trust renewed every morning.
+// EVERYTHING is drawn fresh each frame (no stored canvases — see ep 7's glitch).
+const HOR = 1330;
+const stars = (() => { const r = rand(31); return Array.from({length: 110}, () => ({x: r() * 1080, y: 240 + r() * 1040, s: .6 + r() * 1.5, p: r() * 6.28})); })();
+const flies = (() => { const r = rand(77); return Array.from({length: 22}, () => ({x: 60 + r() * 960, y: HOR + 90 + r() * 380, p: r() * 6.28, v: .4 + r() * .6})); })();
+const clouds = (() => { const r = rand(9); return Array.from({length: 7}, () => ({x: r() * 1200 - 60, y: 560 + r() * 560, w: 180 + r() * 220, v: 4 + r() * 6})); })();
+const leaves = (() => { const r = rand(13); return Array.from({length: 70}, () => { const a = r() * 6.283, d = Math.sqrt(r()); return {dx: Math.cos(a) * d * 190, dy: Math.sin(a) * d * 115, r: 38 + r() * 38, sh: r()}; }).sort((a, b) => a.dy - b.dy); })();
+// perches: along a branch reaching left from the trunk, and on the crown
+const TREE = {x: 905, base: 1600, cy: 1060};
+const PERCH = [[640, 1214], [668, 1206], [696, 1199], [724, 1194], [752, 1191], [780, 952], [850, 928], [925, 922], [995, 934], [1050, 958], [664, 1016]];
+const NB = PERCH.length;
+
+function phaseAt(t) {
+  const bS = st("birds", .4), mornAt = bwAt("birds", "সকালবেলা", 13.2), sandhya = bwAt("birds", "সন্ধ্যা", 15.4), fireAt = bwAt("birds", "ফিরে", 16.6);
+  const K = [[0, .19], [bwAt("birds", "তোমরা", bS + 6.4), .245], [mornAt - .3, .3], [sandhya, .72], [fireAt + 1.6, .785],
+             [st("story", 18.4) + 3, .84], [st("virtue", 25), .9], [st("ar1", 39.8), .985], [en("ar2", 46.6) + .4, 1.02],
+             [st("when", 47.4) + .4, 1.1], [st("outro", 51.4) + .2, 1.235], [st("logo", 55), 1.28], [TL.duration, 1.3]];
+  if (t <= K[0][0]) return K[0][1];
+  for (let i = 1; i < K.length; i++) if (t <= K[i][0]) { const [a, pa] = K[i - 1], [b, pb] = K[i]; return lerp(pa, pb, smooth(a, b, t)); }
+  return K[K.length - 1][1];
+}
+const PAL = [   // phase, sky top, sky mid, horizon
+  [0, "#03050f", "#0a1230", "#18203c"], [.19, "#0b1230", "#2b2b55", "#7a5a7a"], [.27, "#22356a", "#8a7aa0", "#f6a868"],
+  [.35, "#3f72b8", "#9cc0df", "#f3e2c0"], [.5, "#3a78c8", "#8fbde6", "#dcecf4"], [.65, "#4171b0", "#a9c3d8", "#f0dcb0"],
+  [.745, "#2d2e66", "#b0607a", "#f7934a"], [.8, "#141a40", "#463a66", "#a0566a"], [.9, "#05081a", "#0d1430", "#1d2442"], [1, "#03050f", "#0a1230", "#18203c"]];
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+function skyCols(ph) {
+  const p = ((ph % 1) + 1) % 1;
+  for (let i = 1; i < PAL.length; i++) if (p <= PAL[i][0]) {
+    const k = (p - PAL[i - 1][0]) / (PAL[i][0] - PAL[i - 1][0]);
+    return [1, 2, 3].map(j => { const a = hex(PAL[i - 1][j]), b = hex(PAL[i][j]); return a.map((v, n) => Math.round(lerp(v, b[n], k))); });
+  }
+  return [1, 2, 3].map(j => hex(PAL[0][j]));
+}
+const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+const mix = (a, b, k) => a.map((v, i) => Math.round(lerp(v, b[i], k)));
+function daylight(ph) { const p = ((ph % 1) + 1) % 1; return clamp(Math.sin(Math.PI * clamp((p - .22) / .56))); }
+function nightness(ph) { const p = ((ph % 1) + 1) % 1; return 1 - smooth(.17, .26, p) + smooth(.77, .86, p); }
+
+function crescent(x, y, r, a = 1) {                       // disc minus an offset disc, on a per-frame scratch canvas
+  if (a <= 0) return;
+  const c = document.createElement("canvas"); c.width = c.height = Math.ceil(r * 4); const g = c.getContext("2d");
+  g.fillStyle = "#fbefcf"; g.beginPath(); g.arc(r * 2, r * 2, r, 0, 7); g.fill();
+  g.globalCompositeOperation = "destination-out"; g.beginPath(); g.arc(r * 2 + r * .45, r * 2 - r * .3, r * .9, 0, 7); g.fill();
+  cx.save(); cx.globalAlpha = a; cx.drawImage(c, x - r * 2, y - r * 2); cx.restore();
+}
+function palm(x, base, h, lean, t, col) {
+  cx.strokeStyle = col; cx.lineWidth = 8; cx.lineCap = "round";
+  const tx = x + lean, ty = base - h;
+  cx.beginPath(); cx.moveTo(x, base); cx.quadraticCurveTo(x + lean * .2, base - h * .5, tx, ty); cx.stroke();
+  cx.fillStyle = col; const sw = Math.sin(t * .7 + x) * .05;
+  for (let k = 0; k < 9; k++) {
+    const a = -Math.PI / 2 + (k - 4) * .38 + sw, L = 70 + (k % 2) * 18;
+    const ex = tx + Math.cos(a) * L, ey = ty + Math.sin(a) * L * .55 + Math.abs(k - 4) * 9;
+    cx.beginPath(); cx.moveTo(tx, ty); cx.quadraticCurveTo((tx + ex) / 2 + Math.sin(a) * 12, (ty + ey) / 2 - 16, ex, ey);
+    cx.quadraticCurveTo((tx + ex) / 2, (ty + ey) / 2 - 6, tx, ty + 3); cx.fill(); }
+  cx.lineCap = "butt";
+}
+function reset() {
+  cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.globalCompositeOperation = "source-over"; cx.filter = "none";
+  cx.shadowBlur = 0; cx.shadowColor = "transparent"; cx.lineCap = "butt"; cx.lineJoin = "miter";
+}
+
+// ---- birds ----
+function flyingBird(x, y, s, flap, fat, col, a) {          // gull-style silhouette, wings beating
+  if (a <= 0) return;
+  cx.globalAlpha = a; cx.strokeStyle = col; cx.fillStyle = col; cx.lineCap = "round"; cx.lineJoin = "round";
+  const f = Math.sin(flap), up = 13 * s * f;
+  cx.lineWidth = 4.2 * s;
+  cx.beginPath();
+  cx.moveTo(x - 24 * s, y - up * .55); cx.quadraticCurveTo(x - 11 * s, y - up - 5 * s, x, y);
+  cx.quadraticCurveTo(x + 11 * s, y - up - 5 * s, x + 24 * s, y - up * .55); cx.stroke();
+  cx.beginPath(); cx.ellipse(x, y + 1 * s, 7.5 * s, (2.6 + 2.6 * fat) * s, 0, 0, 7); cx.fill();    // body: thin -> round
+  cx.globalAlpha = 1; cx.lineCap = "butt"; cx.lineJoin = "miter";
+}
+function perchedBird(x, y, s, fat, col, t, i) {
+  cx.fillStyle = col;
+  const bob = Math.sin(t * 2.2 + i * 1.3) * .8;
+  cx.beginPath(); cx.ellipse(x, y - (6 + 2 * fat) * s + bob, (7 + 1.5 * fat) * s, (5 + 2 * fat) * s, -.15, 0, 7); cx.fill();
+  cx.beginPath(); cx.arc(x + 6 * s, y - (12 + 3 * fat) * s + bob, 3.6 * s, 0, 7); cx.fill();
+  cx.beginPath(); cx.moveTo(x - 6 * s, y - 6 * s + bob); cx.lineTo(x - 14 * s, y - 2 * s + bob); cx.lineTo(x - 7 * s, y - 3 * s + bob); cx.fill();
+}
+const bez = (p0, p1, p2, u) => [lerp(lerp(p0[0], p1[0], u), lerp(p1[0], p2[0], u), u), lerp(lerp(p0[1], p1[1], u), lerp(p1[1], p2[1], u), u)];
+function birdState(i, t) {
+  const leave1 = bwAt("birds", "সকালবেলা", 13.2) - .25 + i * .05, dur1 = 2.1;
+  const ret = bwAt("birds", "সন্ধ্যা", 15.4) + 1.0 + (NB - 1 - i) * .07, dur2 = 3.0;
+  const leave2 = st("outro", 51.4) + .3 + i * .09, dur3 = 3.4;
+  const P = PERCH[i];
+  if (t < leave1) return {perch: true, fat: .3};
+  if (t < leave1 + dur1) { const u = smooth(0, 1, (t - leave1) / dur1) ** 1.3;
+    return {fly: bez(P, [P[0] - 260, P[1] - 380], [-120, 260 + i * 38], u), fat: 0, s: 1.05 - .2 * u}; }
+  if (t < ret) return null;                                                // out seeking provision
+  if (t < ret + dur2) { const u = 1 - (1 - (t - ret) / dur2) ** 2;
+    return {fly: bez([1200, 380 + i * 36], [1060 - i * 10, 640], P, u), fat: 1, s: .85 + .2 * u}; }
+  if (t < leave2) return {perch: true, fat: 1};
+  if (t < leave2 + dur3) { const u = smooth(0, 1, (t - leave2) / dur3) ** 1.3;
+    return {fly: bez(P, [P[0] - 260, P[1] - 380], [-120, 260 + i * 38], u), fat: .3, s: 1.05 - .2 * u}; }
+  return null;
+}
+
+function scene(t, ph) {
+  const [top, mid, hor] = skyCols(ph), L = daylight(ph), p = ((ph % 1) + 1) % 1, night = nightness(ph);
+  const sg = cx.createLinearGradient(0, 150, 0, HOR);
+  sg.addColorStop(0, rgb(top)); sg.addColorStop(.62, rgb(mid)); sg.addColorStop(1, rgb(hor));
+  cx.fillStyle = sg; cx.fillRect(0, 0, W, HOR + 4);
+  if (night > .01) {
+    for (const s of stars) { if (s.y > HOR - 20) continue; cx.globalAlpha = night * (.35 + .45 * Math.sin(t * 1.3 + s.p)); cx.fillStyle = "#fff4d8"; cx.beginPath(); cx.arc(s.x, s.y, s.s, 0, 7); cx.fill(); }
+    cx.globalAlpha = 1;
+    crescent(190, 1150, 32, night);
+    cx.save(); cx.globalCompositeOperation = "lighter";
+    const mg = cx.createRadialGradient(190, 1150, 10, 190, 1150, 200); mg.addColorStop(0, `rgba(220,225,255,${.16 * night})`); mg.addColorStop(1, "rgba(200,210,255,0)");
+    cx.fillStyle = mg; cx.fillRect(-10, 950, 400, 400); cx.restore();
+  }
+  // the sun on its arc: rises on the left, sets on the right behind the tree's side
+  if (p > .2 && p < .8) {
+    const k = (p - .25) / .5, sx = lerp(130, 950, k), sy = HOR + 30 - 720 * Math.sin(Math.PI * clamp(k, -.1, 1.1));
+    const warm = 1 - Math.sin(Math.PI * clamp(k));
+    const col = mix([255, 246, 220], [255, 165, 85], warm);
+    cx.save(); cx.globalCompositeOperation = "lighter";
+    const sgl = cx.createRadialGradient(sx, sy, 8, sx, sy, 300); sgl.addColorStop(0, rgb(col, .55)); sgl.addColorStop(1, rgb(col, 0));
+    cx.fillStyle = sgl; cx.fillRect(sx - 310, sy - 310, 620, 620); cx.restore();
+    cx.fillStyle = rgb(col, .95); cx.beginPath(); cx.arc(sx, sy, 38, 0, 7); cx.fill();
+  }
+  for (const c of clouds) {
+    const x = ((c.x + t * c.v) % 1320) - 120;
+    cx.fillStyle = rgb(mix(mid, hor, .5), .14 + .2 * L);
+    cx.beginPath(); cx.ellipse(x, c.y, c.w * .5, 22, 0, 0, 7); cx.ellipse(x + c.w * .22, c.y - 14, c.w * .28, 20, 0, 0, 7); cx.fill();
+  }
+  // far tree line, village palms
+  const far = mix([10, 14, 20], [70, 98, 86], L * .85);
+  cx.fillStyle = rgb(far);
+  cx.beginPath(); cx.moveTo(0, HOR);
+  for (let x = 0; x <= W + 20; x += 18) cx.lineTo(x, HOR - 24 - 14 * Math.sin(x * .05) - 10 * Math.sin(x * .13 + 1));
+  cx.lineTo(W, HOR + 10); cx.lineTo(0, HOR + 10); cx.closePath(); cx.fill();
+  const farD = rgb(mix(far, [0, 0, 0], .3));
+  palm(120, HOR - 8, 150, 12, t, farD); palm(330, HOR - 6, 120, -10, t, farD); palm(610, HOR - 4, 165, 16, t, farD);
+  // river reflecting the sky
+  const rg = cx.createLinearGradient(0, HOR + 6, 0, HOR + 70);
+  rg.addColorStop(0, rgb(mix(hor, mid, .3), .95)); rg.addColorStop(1, rgb(mix(mid, top, .4), .95));
+  cx.fillStyle = rg; cx.fillRect(0, HOR + 6, W, 64);
+  cx.strokeStyle = rgb([255, 255, 255], .08 + .12 * L); cx.lineWidth = 2;
+  for (let k = 0; k < 5; k++) { const y = HOR + 16 + k * 11, o = (t * 18 + k * 70) % 140; cx.beginPath(); for (let x = -140 + o; x < W; x += 140) { cx.moveTo(x, y); cx.lineTo(x + 50, y); } cx.stroke(); }
+  // paddy fields (rows converging) + the raised field path the figure stands on
+  const fg = cx.createLinearGradient(0, HOR + 70, 0, H);
+  fg.addColorStop(0, rgb(mix([12, 20, 16], [104, 146, 66], L))); fg.addColorStop(1, rgb(mix([6, 12, 8], [56, 96, 38], L)));
+  cx.fillStyle = fg; cx.fillRect(0, HOR + 70, W, H - HOR - 70);
+  cx.strokeStyle = rgb(mix([30, 40, 30], [150, 192, 100], L), .5); cx.lineWidth = 2;
+  for (let k = -10; k <= 10; k++) { cx.beginPath(); cx.moveTo(540 + k * 40, HOR + 70); cx.lineTo(540 + k * 180, H); cx.stroke(); }
+  cx.fillStyle = rgb(mix([22, 18, 14], [150, 120, 84], L));
+  cx.beginPath(); cx.moveTo(526, HOR + 70); cx.lineTo(554, HOR + 70); cx.lineTo(690, H); cx.lineTo(390, H); cx.closePath(); cx.fill();
+  // the tree: trunk, a branch reaching left (perch), a broad crown
+  const bark = rgb(mix([10, 8, 8], [64, 46, 32], L * .9));
+  cx.fillStyle = bark;
+  cx.beginPath(); cx.moveTo(TREE.x - 34, TREE.base); cx.quadraticCurveTo(TREE.x - 14, 1300, TREE.x - 20, 1060);
+  cx.lineTo(TREE.x + 22, 1060); cx.quadraticCurveTo(TREE.x + 16, 1300, TREE.x + 40, TREE.base); cx.closePath(); cx.fill();
+  cx.strokeStyle = bark; cx.lineCap = "round"; cx.lineWidth = 16;
+  cx.beginPath(); cx.moveTo(TREE.x - 8, 1235); cx.quadraticCurveTo(780, 1186, 622, 1218); cx.stroke();
+  cx.lineWidth = 11; cx.beginPath(); cx.moveTo(TREE.x - 10, 1120); cx.quadraticCurveTo(760, 1060, 650, 1020); cx.stroke(); cx.lineCap = "butt";
+  const leafD = mix([6, 12, 8], [40, 80, 42], L), leafL = mix([10, 18, 12], [78, 128, 64], L);
+  for (const [k, lf] of leaves.entries()) {                 // foliage clumps, darker low, lighter toward the top
+    const sw = Math.sin(t * .6 + k) * 2.5, shade = clamp(.55 - lf.dy / 230 + (lf.sh - .5) * .35);
+    cx.fillStyle = rgb(mix(leafD, leafL, shade));
+    cx.beginPath(); cx.arc(TREE.x + lf.dx + sw, TREE.cy + lf.dy, lf.r, 0, 7); cx.fill();
+  }
+  // sunset light on the crown's left edge
+  cx.save(); cx.globalCompositeOperation = "lighter";
+  const glow = cx.createRadialGradient(TREE.x - 150, TREE.cy - 60, 20, TREE.x - 150, TREE.cy - 60, 320);
+  glow.addColorStop(0, rgb(hor, .12 * L)); glow.addColorStop(1, rgb(hor, 0)); cx.fillStyle = glow; cx.fillRect(TREE.x - 480, TREE.cy - 380, 640, 640);
+  // fireflies over the field at night
+  for (const f of flies) { const a = night * clamp(Math.sin(t * f.v * 3 + f.p) * 1.4 - .3);
+    if (a <= 0) continue;
+    const x = f.x + Math.sin(t * .5 + f.p) * 22, y = f.y + Math.cos(t * .4 + f.p) * 12;
+    const fg2 = cx.createRadialGradient(x, y, 0, x, y, 14); fg2.addColorStop(0, `rgba(230,255,150,${.9 * a})`); fg2.addColorStop(1, "rgba(200,255,120,0)");
+    cx.fillStyle = fg2; cx.fillRect(x - 14, y - 14, 28, 28); }
+  cx.restore();
+  // birds: silhouettes against the sky, perched on the tree when home
+  const bcol = rgb(mix([6, 8, 12], [36, 34, 40], L * .6));
+  for (let i = 0; i < NB; i++) {
+    const b = birdState(i, t);
+    if (!b) continue;
+    if (b.perch) perchedBird(PERCH[i][0], PERCH[i][1], 1.05, b.fat, bcol, t, i);
+    else flyingBird(b.fly[0], b.fly[1], b.s * 1.25, t * 15 + i * 1.7, b.fat, bcol, 1);
+  }
+  return L;
+}
+
+function figure(t, L) {
+  const a0 = st("ar1", 39.8), a1 = en("ar2", 46.6);
+  const bow = smooth(a0 - .6, a0 + .2, t) * (1 - smooth(a1 + .3, a1 + 1.2, t));
+  return {x: 520, y: 1810, scale: 1.12, phase: 0, walking: 0, bow, rim: .5 + 1.2 * L, alpha: smooth(0, .7, t), breathe: t};
+}
+
+function drawBg(t) {
+  // every frame starts from a clean canvas with default state — nothing may carry over between frames
+  reset(); cx.fillStyle = "#070a14"; cx.fillRect(0, 0, W, H);
+  const ph = phaseAt(t);
+  const zoom = 1 + .04 * smooth(0, TL.duration, t);
+  cx.setTransform(zoom, 0, 0, zoom, 540 * (1 - zoom), 1500 * (1 - zoom));
+  const L = scene(t, ph);
+  reset();
+  cx.setTransform(zoom, 0, 0, zoom, 540 * (1 - zoom), 1500 * (1 - zoom));
+  drawFigure(cx, figure(t, L));
+  reset();
+  const vg = cx.createRadialGradient(540, 1300, 320, 540, 1300, 1250);
+  vg.addColorStop(0, "rgba(3,4,10,0)"); vg.addColorStop(1, "rgba(3,4,10,.55)");
+  cx.fillStyle = vg; cx.fillRect(0, 0, W, H);
+  const sc = cx.createLinearGradient(0, 230, 0, 1280);
+  sc.addColorStop(0, "rgba(4,6,14,.55)"); sc.addColorStop(.85, "rgba(4,6,14,.4)"); sc.addColorStop(1, "rgba(4,6,14,0)");
+  cx.fillStyle = sc; cx.fillRect(0, 230, W, 1050);
+}
+
+const $ = id => document.getElementById(id);
+function highlight(t) {
+  const words = [...(S.ar1 ? S.ar1.words : []), ...(S.ar2 ? S.ar2.words : [])];
+  const a = st("ar1", 39.8) - .05, b = en("ar2", 46.6) + .15;
+  const on = t >= a && t <= b;
+  let wi = -1;
+  if (on) words.forEach((w, i) => { if (t >= w.start - .04) wi = i; });
+  AW.forEach((w, i) => { w.style.color = !on ? "var(--cream)" : (i === wi ? "var(--gold)" : "var(--dim)");
+    w.style.textShadow = i === wi ? "0 0 34px rgba(232,199,122,.75)" : "0 0 28px rgba(232,199,122,.18)"; });
+  TW.forEach((w, j) => { w.style.color = !on ? "var(--cream)" : (wi >= 0 && DUA.map[wi] === j ? "var(--gold)" : "var(--dim)"); });
+  const second = smooth(st("ar2", 43.7) - .3, st("ar2", 43.7) + .1, t);
+  $("mn1").style.opacity = (1 - .45 * second).toFixed(3);
+  $("mn2").style.opacity = (.45 + .55 * second).toFixed(3);
+}
+function setLayer(el, o, lift = 0) { el.style.opacity = o.toFixed(3); el.style.transform = `translateY(${(1 - o) * lift}px)`; }
+function pop(id, at, t) { const o = smooth(at - .15, at + .35, t); $(id).style.opacity = o.toFixed(3); $(id).style.transform = `translateY(${(1 - o) * 16}px)`; }
+
+window.seek = function (t) {
+  drawBg(t);
+  const logoAt = S.logo ? S.logo.start : TL.duration + 1;
+  setLayer($("badge"), vis(t, .3, logoAt + .2, .8));
+  const bS = st("birds", .4), sS = st("story", 18.4), vS = st("virtue", 25), a1 = st("ar1", 39.8), wS = st("when", 47.4), oS = st("outro", 51.4);
+  setLayer($("birds"), vis(t, .3, sS - .3, .5), 30);
+  pop("who", bS + .2, t);
+  pop("q1", bwAt("birds", "তোমরা", bS + 6.4) - .1, t);
+  pop("q2", bwAt("birds", "এরা", bS + 13) - .1, t);
+  setLayer($("src1"), vis(t, bS + .2, sS - .3));
+  setLayer($("story"), vis(t, sS - .25, vS - .2, .45), 24);
+  setLayer($("virtue"), vis(t, vS - .2, a1 - .3, .45), 20);
+  pop("promise", bwAt("virtue", "যদি", vS + 6.6) - .1, t);
+  pop("say", bwAt("virtue", "তুমি", vS + 13.4) - .1, t);
+  setLayer($("src2"), vis(t, sS - .25, wS - .2));
+  setLayer($("card"), vis(t, a1 - .35, wS - .2, .4), 14);
+  highlight(t);
+  setLayer($("when"), vis(t, wS - .2, oS - .15), 20);
+  setLayer($("outro"), vis(t, oS - .2, logoAt + .3), 30);
+  $("bg").style.filter = `brightness(${(1 - .35 * smooth(logoAt, logoAt + .6, t)).toFixed(3)})`;
+  if (window.logoOutro) logoOutro(t - logoAt);
+};
+</script>
+</body>
+</html>

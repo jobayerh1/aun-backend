@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><title>AUN Care launch stills</title>
+<style>
+  :root { --blue:#0188fe; --cyan:#00c6ff; --gold:#ffd34d; --green:#34d399; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { width:1080px; height:var(--H); overflow:hidden; background:#050c1a; }
+  body { font-family:'Nirmala UI','Segoe UI',sans-serif; color:#fff; position:relative; }
+  .abs { position:absolute; } .center { left:60px; right:60px; text-align:center; } .gold { color:var(--gold); } .cyan { color:var(--cyan); }
+  .slide { position:absolute; inset:0; display:none; overflow:hidden;
+    background: radial-gradient(80% 50% at 50% 34%, #0f2a52 0%, #071328 60%, #050c1a 100%); }
+  .slide.on { display:block; }
+  .logo { top:54px; left:60px; height:56px; z-index:5; }
+  .eyebrow { font-size:38px; font-weight:700; color:#4fb3ff; }
+  h1 { font-size:84px; line-height:1.2; font-weight:700; }
+  h2 { font-size:64px; line-height:1.22; font-weight:700; }
+  .sub { font-size:36px; color:#dbe8f7; line-height:1.45; }
+  .chips { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+  .chips span { font-size:30px; font-weight:700; padding:10px 24px; border-radius:999px; background:rgba(1,136,254,.18); border:2px solid rgba(79,179,255,.55); }
+  .num { position:absolute; top:58px; right:60px; font-family:'Segoe UI'; font-size:30px; font-weight:700; color:#7f9bbd; }
+  /* phone mockup */
+  .phone { position:absolute; width:440px; border-radius:58px; padding:16px; background:#0b1222;
+    box-shadow:0 0 0 3px #2a3a58, 0 40px 90px rgba(0,0,0,.6), 0 0 120px rgba(1,136,254,.25); }
+  .phone .scr { border-radius:44px; overflow:hidden; background:#f4f7fb; height:100%; }
+  .phone img { width:100%; display:block; }
+  .glow { position:absolute; border-radius:50%; filter:blur(90px); opacity:.55; }
+  .play { display:inline-flex; align-items:center; gap:18px; padding:18px 40px; border-radius:22px; background:#000; border:3px solid #9aa9bd; font-family:'Segoe UI'; }
+  .play b { font-size:40px; } .play small { display:block; font-size:22px; color:#cfd8e3; font-weight:600; letter-spacing:.5px; }
+  .tri { width:0; height:0; border-left:44px solid var(--green); border-top:26px solid transparent; border-bottom:26px solid transparent; }
+  .badge { font-size:30px; font-weight:700; padding:10px 26px; border-radius:999px; background:var(--gold); color:#1a1300; display:inline-block; }
+  .list { text-align:left; display:inline-block; font-size:36px; line-height:1.75; }
+  .list li { list-style:none; } .list li::before { content:'✓  '; color:var(--green); font-weight:800; }
+  .icon { width:150px; height:150px; border-radius:36px; box-shadow:0 20px 60px rgba(1,136,254,.45); }
+  .rule { width:160px; height:6px; border-radius:3px; background:var(--gold); margin:0 auto; }
+  .date { font-family:'Segoe UI'; font-weight:800; }
+</style></head>
+<body>
+
+<!-- ============ TEASER (Dec 30/31) 1080x1350 ============ -->
+<div class="slide" id="teaser">
+  <img class="abs logo" src="assets/aun-logo-white.png">
+  <div class="glow" style="left:290px;top:240px;width:500px;height:500px;background:#0188fe"></div>
+  <div class="phone" style="left:340px;top:150px;width:400px;height:700px;filter:blur(14px) brightness(.8)"><div class="scr"><img src="assets/bn/home-2-light.jpg"></div></div>
+  <div class="abs center" style="top:360px;font-size:200px;font-weight:800;font-family:'Segoe UI';color:#fff;text-shadow:0 0 60px rgba(0,198,255,.8)">?</div>
+  <div class="abs center" style="top:900px">
+    <div class="eyebrow">🎉 নতুন বছরে, নতুন কিছু</div>
+    <h2 style="margin-top:10px">প্রজেক্টর কেনার পরের অভিজ্ঞতা<br><span class="gold">বদলে যাচ্ছে</span></h2>
+    <div class="sub" style="margin-top:22px;font-size:44px"><span class="date gold">১ জানুয়ারি ২০২৭</span> · চোখ রাখুন 👀</div>
+  </div>
+</div>
+
+<!-- ============ LAUNCH STORY (Jan 1 morning) 1080x1920 ============ -->
+<div class="slide" id="story">
+  <img class="abs logo" src="assets/aun-logo-white.png" style="top:110px">
+  <div class="abs center" style="top:230px"><div class="badge">🚀 আজ থেকে লাইভ</div>
+    <h1 style="margin-top:28px;font-size:96px">AUN Care<br><span class="cyan" style="font-size:72px">এখন Google Play-তে</span></h1></div>
+  <div class="glow" style="left:280px;top:700px;width:520px;height:520px;background:#0188fe"></div>
+  <div class="phone" style="left:320px;top:640px;height:860px"><div class="scr"><img src="assets/bn/home-1-light.jpg"></div></div>
+  <div class="abs center" style="top:1560px">
+    <div class="sub">ওয়ারেন্টি · রিমোট · পার্টস · রিপেয়ার · সাপোর্ট — এক অ্যাপে</div>
+    <div class="play" style="margin-top:26px"><div class="tri"></div><div><small>ফ্রি ডাউনলোড</small><b>Google Play</b></div></div>
+  </div>
+</div>
+
+<!-- ============ CAROUSEL (Jan 3) 1080x1350 ============ -->
+<div class="slide" id="c1">
+  <img class="abs logo" src="assets/aun-logo-white.png"><div class="num">১/৬</div>
+  <div class="abs center" style="top:170px"><div class="badge">বাংলাদেশের প্রথম প্রজেক্টর কেয়ার অ্যাপ</div>
+    <h1 style="margin-top:26px">কেনার পরের সবকিছু<br><span class="gold">এক অ্যাপে</span></h1></div>
+  <div class="glow" style="left:300px;top:640px;width:480px;height:480px;background:#0188fe"></div>
+  <img class="abs icon" src="assets/app-icon.webp" style="left:465px;top:560px;width:150px">
+  <div class="abs center" style="top:740px">
+    <div style="font-family:'Segoe UI';font-size:64px;font-weight:800">AUN Care</div>
+    <ul class="list" style="margin-top:14px"><li>ওয়ারেন্টি, এক স্ক্যানে</li><li>ফোনই রিমোট</li><li>পার্টস ও রিপেয়ার, ট্র্যাকিং সহ</li><li>সাপোর্ট টিকেট, ছবি সহ</li></ul>
+  </div>
+  <div class="abs center" style="top:1240px;font-size:28px;color:#9fb4cf">সোয়াইপ করুন ➜</div>
+</div>
+
+<div class="slide" id="c2">
+  <img class="abs logo" src="assets/aun-logo-white.png"><div class="num">২/৬</div>
+  <div class="abs" style="left:60px;top:200px;width:520px">
+    <div class="eyebrow">🛡️ ওয়ারেন্টি</div>
+    <h2 style="margin-top:12px">একবার বারকোড স্ক্যান — <span class="gold">ওয়ারেন্টি নিশ্চিত</span></h2>
+    <div class="sub" style="margin-top:22px">কত দিন বাকি, কবে কিনেছেন, ইনভয়েস নম্বর — সব এক জায়গায়। কাগজের কার্ড হারানোর ভয় নেই।</div>
+  </div>
+  <div class="glow" style="left:640px;top:420px;width:380px;height:380px;background:#0188fe"></div>
+  <div class="phone" style="left:600px;top:190px;width:420px;height:960px"><div class="scr"><img src="assets/bn/detail-help-light.jpg"></div></div>
+</div>
+
+<div class="slide" id="c3">
+  <img class="abs logo" src="assets/aun-logo-white.png"><div class="num">৩/৬</div>
+  <div class="abs" style="left:60px;top:200px;width:520px">
+    <div class="eyebrow">📱 ফোনই রিমোট</div>
+    <h2 style="margin-top:12px">রিমোট হারিয়েছে?<br><span class="gold">আপনার ফোনই রিমোট</span></h2>
+    <div class="sub" style="margin-top:22px">ব্লুটুথে সরাসরি — ভলিউম, হোম, টাচপ্যাড, কিবোর্ড দিয়ে টাইপিং।</div>
+    <div class="sub" style="margin-top:22px;font-size:28px;color:#9fb4cf">সাপোর্টেড মডেল: A32 Pro, A005, A004 Pro, U002 Pro</div>
+  </div>
+  <div class="glow" style="left:640px;top:420px;width:380px;height:380px;background:#00c6ff"></div>
+  <div class="phone" style="left:600px;top:190px;width:420px;height:960px"><div class="scr" style="background:#eef3fa"><img src="assets/bn/remote-a004pro-light.jpg"></div></div>
+</div>
+
+<div class="slide" id="c4">
+  <img class="abs logo" src="assets/aun-logo-white.png"><div class="num">৪/৬</div>
+  <div class="abs" style="left:60px;top:200px;width:520px">
+    <div class="eyebrow">🔧 পার্টস ও রিপেয়ার</div>
+    <h2 style="margin-top:12px">অর্ডার থেকে ডেলিভারি — <span class="gold">প্রতিটা ধাপ চোখের সামনে</span></h2>
+    <div class="sub" style="margin-top:22px">স্পেয়ার পার্টস চাইলে কোট পাবেন — অনলাইনে পেমেন্ট বা ক্যাশ অন ডেলিভারি। রিপেয়ারের খরচও অ্যাপেই দেখে অনুমোদন দিন।</div>
+  </div>
+  <div class="glow" style="left:640px;top:420px;width:380px;height:380px;background:#0188fe"></div>
+  <div class="phone" style="left:600px;top:190px;width:420px;height:960px"><div class="scr"><img src="assets/bn/support-2-light.jpg"></div></div>
+</div>
+
+<div class="slide" id="c5">
+  <img class="abs logo" src="assets/aun-logo-white.png"><div class="num">৫/৬</div>
+  <div class="abs" style="left:60px;top:200px;width:520px">
+    <div class="eyebrow">💬 সাপোর্ট ও সাহায্য</div>
+    <h2 style="margin-top:12px">প্রশ্ন হারিয়ে যায় না — <span class="gold">উত্তর আসে অ্যাপেই</span></h2>
+    <div class="sub" style="margin-top:22px">ছবি দিয়ে টিকেট খুলুন, পুরো কথোপকথন থাকে। আপনার মডেলের ফার্মওয়্যার, ম্যানুয়াল, ভিডিও আর সমাধান — বাংলায় খুঁজুন।</div>
+  </div>
+  <div class="glow" style="left:640px;top:420px;width:380px;height:380px;background:#0188fe"></div>
+  <div class="phone" style="left:600px;top:190px;width:420px;height:960px"><div class="scr"><img src="assets/bn/support-1-light.jpg"></div></div>
+</div>
+
+<div class="slide" id="c6">
+  <img class="abs logo" src="assets/aun-logo-white.png"><div class="num">৬/৬</div>
+  <div class="abs center" style="top:190px"><div class="eyebrow">আরও আছে</div>
+    <h2 style="margin-top:12px">কেনার আগেও, <span class="gold">কেনার পরেও</span></h2></div>
+  <div class="abs" style="left:110px;top:420px;right:110px">
+    <ul class="list" style="font-size:38px;line-height:1.9">
+      <li>প্রজেক্টর প্ল্যানার — দেয়ালে কত বড় পর্দা হবে</li>
+      <li>"কোনটা নেব?" — ৫ প্রশ্নে সঠিক মডেল</li>
+      <li>ডাস্ট ফিল্টার পরিষ্কারের রিমাইন্ডার</li>
+      <li>নতুন ফার্মওয়্যার এলে নোটিফিকেশন</li>
+      <li>ফোন নম্বর + OTP দিয়ে লগইন</li>
+      <li>কোনো বিজ্ঞাপন নেই · সম্পূর্ণ ফ্রি</li>
+    </ul></div>
+  <div class="abs center" style="top:1080px">
+    <div class="play"><div class="tri"></div><div><small>ফ্রি ডাউনলোড</small><b>Google Play</b></div></div>
+    <div class="sub" style="margin-top:18px;font-size:30px">অ্যাপের নাম: <b>AUN Care Bangladesh</b></div></div>
+</div>
+
+<!-- ============ MANIFESTO (Jan 7) 1080x1350 ============ -->
+<div class="slide" id="manifesto" style="background:radial-gradient(70% 45% at 50% 40%, #12305c 0%, #071328 65%, #050c1a 100%)">
+  <img class="abs logo" src="assets/aun-logo-white.png">
+  <div class="abs center" style="top:300px">
+    <div class="sub" style="font-size:46px;color:#9fb4cf">অন্যরা শুধু একটা বক্স বিক্রি করে।</div>
+    <div class="rule" style="margin:46px auto"></div>
+    <h1 style="font-size:100px">আমরা<br><span class="gold">পাশে থাকি।</span></h1>
+    <div class="sub" style="margin-top:46px">ওয়ারেন্টি, রিমোট, পার্টস, রিপেয়ার, সাপোর্ট —<br>কেনার দিন থেকে বছরের পর বছর, এক অ্যাপে।</div>
+  </div>
+  <div class="abs center" style="top:1130px;display:flex;align-items:center;justify-content:center;gap:22px">
+    <img src="assets/app-icon.webp" style="width:84px;height:84px;border-radius:20px">
+    <div style="text-align:left;font-family:'Segoe UI'"><div style="font-size:40px;font-weight:800">AUN Care</div><div style="font-size:26px;color:#cfd8e3">Google Play-তে ফ্রি</div></div>
+  </div>
+</div>
+
+<script>
+  const id = new URLSearchParams(location.search).get('s') || 'teaser';
+  document.documentElement.style.setProperty('--H', id === 'story' ? '1920px' : '1350px');
+  document.getElementById(id).classList.add('on');
+</script>
+</body></html>

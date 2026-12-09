@@ -170,7 +170,7 @@ class AUN_App_Transfers {
 	 */
 	public static function release_direct( $row ) {
 		global $wpdb;
-		$wpdb->replace( self::releases_table(), array(
+		$rel = array(
 			'serial'            => (string) $row->serial,
 			'from_user_id'      => (int) $row->user_id,
 			'from_phone'        => self::canon( $row->phone ),
@@ -182,8 +182,24 @@ class AUN_App_Transfers {
 			'warranty_duration' => isset( $row->warranty_duration ) && null !== $row->warranty_duration ? (int) $row->warranty_duration : null,
 			'warranty_unit'     => (string) ( $row->warranty_unit ?? '' ),
 			'released_at'       => current_time( 'mysql' ),
-		) );
+		);
+		// The ERP product's SKU goes with it (v25), so the next owner's link
+		// still finds its website product — phone remote, dust filter.
+		if ( self::releases_have_sku() ) {
+			$rel['product_sku'] = AUN_App_Warranty::clean_sku( $row->product_sku ?? '' );
+		}
+		$wpdb->replace( self::releases_table(), $rel );
 		self::cancel_pending( (string) $row->serial, 'owner released the projector' );
+	}
+
+	/** Whether aun_app_releases has product_sku yet (DB v25; cached per request). */
+	private static function releases_have_sku() {
+		static $has = null;
+		if ( null === $has ) {
+			global $wpdb;
+			$has = in_array( 'product_sku', (array) $wpdb->get_col( 'SHOW COLUMNS FROM ' . self::releases_table() ), true );
+		}
+		return $has;
 	}
 
 	/** Forget a release marker (the serial has a new owner). */
@@ -248,6 +264,7 @@ class AUN_App_Transfers {
 				'invoice_no'        => (string) $rel->invoice_no,
 				'erp_contact_id'    => (int) $rel->erp_contact_id,
 				'erp_product_id'    => (int) $rel->erp_product_id,
+				'product_sku'       => (string) ( $rel->product_sku ?? '' ),
 				'warranty_duration' => null !== $rel->warranty_duration ? (int) $rel->warranty_duration : null,
 				'warranty_unit'     => (string) $rel->warranty_unit,
 			) );
@@ -607,6 +624,7 @@ class AUN_App_Transfers {
 						'invoice_no'        => (string) $sale['invoice_no'],
 						'erp_contact_id'    => (int) $sale['contact_id'],
 						'erp_product_id'    => (int) $sale['product_id'],
+						'product_sku'       => (string) ( $sale['product_sku'] ?? '' ),
 						'warranty_duration' => $sale['warranty_duration'] ?? null,
 						'warranty_unit'     => (string) ( $sale['warranty_unit'] ?? '' ),
 					) );

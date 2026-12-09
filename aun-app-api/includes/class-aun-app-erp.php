@@ -2,9 +2,10 @@
 /**
  * Live UltimatePOS lookups for the app.
  *
- * Uses the SAME connection settings the hourly serial sync already uses
- * (option `slb_sync_settings` from the SLB ERP Sync plugin: erp_base_url,
- * erp_secret, dealer_group_id) — configure once, works everywhere.
+ * The ERP connection lives in THIS plugin's settings (AUN App → Settings → ERP connection,
+ * step A1 of AUN-ERP-SINGLE-SOURCE-MAP.md). Any field still empty there falls back to the
+ * old place, SLB ERP Sync's option `slb_sync_settings`, so an upgrade never cuts the link.
+ * Other plugins read it through aun_erp_connection().
  *
  * Requires AppLookupController.php installed on the ERP (see the ERP folder).
  *
@@ -20,19 +21,54 @@ class AUN_App_ERP {
 	const CACHE_TTL = 600; // 10 min — box barcodes do not change often.
 
 	/**
-	 * Connection settings from the SLB ERP Sync plugin.
+	 * Connection settings: this plugin's own fields first, each empty one from SLB ERP
+	 * Sync's old option.
 	 *
-	 * @return array{base:string,secret:string,dealer_group_id:int}
+	 * @return array{base:string,secret:string,dealer_group_id:int,source:string}
 	 */
 	public static function settings() {
-		$opts = get_option( 'slb_sync_settings', array() );
-		if ( ! is_array( $opts ) ) {
-			$opts = array();
+		$mine = aun_app_api_get_options();
+		$sync = get_option( 'slb_sync_settings', array() );
+		if ( ! is_array( $sync ) ) {
+			$sync = array();
+		}
+		$base   = trim( (string) ( $mine['erp_base_url'] ?? '' ) );
+		$secret = trim( (string) ( $mine['erp_secret'] ?? '' ) );
+		$group  = (int) ( $mine['erp_dealer_group_id'] ?? 0 );
+		$source = ( '' !== $base && '' !== $secret ) ? 'app' : '';
+		if ( '' === $base ) {
+			$base = trim( (string) ( $sync['erp_base_url'] ?? '' ) );
+		}
+		if ( '' === $secret ) {
+			$secret = trim( (string) ( $sync['erp_secret'] ?? '' ) );
+		}
+		if ( $group < 1 ) {
+			$group = (int) ( $sync['dealer_group_id'] ?? 0 );
+		}
+		if ( '' === $source && '' !== $base && '' !== $secret ) {
+			$source = 'sync'; // still (partly) on the old setting
 		}
 		return array(
-			'base'            => untrailingslashit( trim( (string) ( $opts['erp_base_url'] ?? '' ) ) ),
-			'secret'          => trim( (string) ( $opts['erp_secret'] ?? '' ) ),
-			'dealer_group_id' => (int) ( $opts['dealer_group_id'] ?? 0 ),
+			'base'            => untrailingslashit( $base ),
+			'secret'          => $secret,
+			'dealer_group_id' => $group,
+			'source'          => $source,
+		);
+	}
+
+	/**
+	 * Everything another plugin needs to reach the ERP (see aun_erp_connection()).
+	 *
+	 * @return array{base:string,secret:string,dealer_group_id:int,repair_key:string,source:string}
+	 */
+	public static function connection() {
+		$s = self::settings();
+		return array(
+			'base'            => $s['base'],
+			'secret'          => $s['secret'],
+			'dealer_group_id' => $s['dealer_group_id'],
+			'repair_key'      => self::repair_api_key(),
+			'source'          => $s['source'],
 		);
 	}
 
@@ -48,11 +84,27 @@ class AUN_App_ERP {
 	 * @param array  $query Query args.
 	 * @return array|WP_Error
 	 */
+	/** When an ERP request last TIMED OUT in this request (microtime), 0 = never. */
+	private static $slow_fail_at = 0.0;
+
+	/** Seconds after a timed-out request during which this request does not ask again. */
+	const SLOW_FAIL_SKIP = 60;
+
 	private static function get( $path, $query ) {
 		$s = self::settings();
 		if ( ! self::configured() ) {
 			return new WP_Error( 'erp_not_configured', 'ERP connection is not configured.' );
 		}
+		// ⚠️ Audit 1.122.2: one ERP request may wait 15 s (30 s with the local-route retry).
+		// While the ERP is not answering, a request that asks several times waited every
+		// time: the daily registration sweep (up to 200 serials → close to an hour of a PHP
+		// worker), a registration (owner check + live approval + supply date = 3 waits).
+		// After one request TIMES OUT, the rest of this request gets the error at once.
+		// Fast failures (refused, 4xx/5xx) never trip it, so a retry costs nothing there.
+		if ( self::$slow_fail_at > 0 && microtime( true ) - self::$slow_fail_at < self::SLOW_FAIL_SKIP ) {
+			return new WP_Error( 'erp_unreachable', 'The ERP did not answer a moment ago; not asked again yet.' );
+		}
+		$t0 = microtime( true );
 
 		$url = add_query_arg( array_map( 'rawurlencode', $query ), $s['base'] . $path );
 
@@ -79,6 +131,9 @@ class AUN_App_ERP {
 		}
 
 		if ( is_wp_error( $response ) ) {
+			if ( microtime( true ) - $t0 >= (float) apply_filters( 'aun_app_erp_slow_failure_seconds', 5 ) ) {
+				self::$slow_fail_at = microtime( true );
+			}
 			return $response;
 		}
 
@@ -98,6 +153,34 @@ class AUN_App_ERP {
 	 * @param string $serial Serial / 12-digit box barcode.
 	 * @return array|false|WP_Error Sale row, false when not found, WP_Error on failure.
 	 */
+	/**
+	 * Step A6: the ERP's dealers (the dealer group's contacts) and projector models
+	 * (one product category). Never cached: it feeds a once-a-day fill.
+	 *
+	 * @param int $category_id ERP product category of the projectors.
+	 * @return array|WP_Error { dealers: [...], products: [...] }
+	 */
+	public static function directory( $category_id ) {
+		$s = self::settings();
+		if ( $s['dealer_group_id'] <= 0 ) {
+			return new WP_Error( 'erp_no_group', 'Set the dealer group in AUN App → Settings → ERP connection first.' );
+		}
+		$r = self::get( '/api/app-lookup/directory', array(
+			'dealer_group_id' => (string) $s['dealer_group_id'],
+			'category_id'     => (string) max( 1, (int) $category_id ),
+		) );
+		// An ERP without section AB answers 404: say what to do, not just the code.
+		if ( is_wp_error( $r ) && false !== strpos( $r->get_error_message(), 'HTTP 404' ) ) {
+			return new WP_Error( 'erp_no_directory', 'The ERP does not have the shop/model list yet: upload aun-erp-single-source.zip to the ERP first.' );
+		}
+		return $r;
+	}
+
+	/** Tests: forget a timeout seen earlier in this request. */
+	public static function forget_slow_failure() {
+		self::$slow_fail_at = 0.0;
+	}
+
 	public static function lookup_serial( $serial ) {
 		$serial = strtoupper( trim( (string) $serial ) );
 		if ( '' === $serial ) {
@@ -121,6 +204,12 @@ class AUN_App_ERP {
 		}
 
 		$row = self::sale_row( (array) $body['data'], $serial );
+		// Care reminders (1.121.0): the ERP's care course for this projector's current
+		// owner. The key is ABSENT on an ERP without the care system (then the app keeps
+		// its own calculation); null = the ERP has no current owner with a programme.
+		if ( array_key_exists( 'care', (array) $body['data'] ) ) {
+			$row['care'] = is_array( $body['data']['care'] ) ? $body['data']['care'] : null;
+		}
 
 		set_transient( $cache_key, $row, self::CACHE_TTL );
 		return $row;
@@ -144,7 +233,12 @@ class AUN_App_ERP {
 			'customer_group_id' => (int) ( $d['customer_group_id'] ?? 0 ),
 			'product_id'        => (int) ( $d['product_id'] ?? 0 ),
 			'product_name'      => (string) ( $d['product_name'] ?? '' ),
-			'product_sku'       => (string) ( $d['product_sku'] ?? '' ),
+			// Step A2: the SKU of the VARIATION sold when the ERP sends it (a Variable ERP
+			// product such as U002 Pro carries the website's SKU on its variation, the
+			// parent's SKU matches no website product). parent_sku = the product's own.
+			'product_sku'       => '' !== trim( (string) ( $d['variation_sku'] ?? '' ) )
+				? trim( (string) $d['variation_sku'] ) : (string) ( $d['product_sku'] ?? '' ),
+			'parent_sku'        => (string) ( $d['product_sku'] ?? '' ),
 			// Dust-filter maintenance eligibility (product_custom_field1 ===
 			// 'MAINT_SMS', same rule as the ERP maintenance SMS service).
 			'maintenance'       => ! empty( $d['maintenance'] ),

@@ -419,7 +419,12 @@ class AUN_App_Services {
 		$months      = max( 1, (int) get_option( 'aun_sp_warranty_months', 12 ) );
 		$grace       = max( 0, (int) get_option( 'aun_sp_warranty_grace_days', 4 ) );
 		$warranty_in = 0;
-		if ( $pdate ) {
+		if ( isset( $args['warranty_in'] ) && null !== $args['warranty_in'] ) {
+			// 1.120.0: decided by the server from the device record
+			// (AUN_App_Warranty::parts_warranty_in), never from a date the
+			// phone sent.
+			$warranty_in = (int) $args['warranty_in'] ? 1 : 0;
+		} elseif ( $pdate ) {
 			$warranty_in = ( strtotime( $pdate . " +{$months} months +{$grace} days" ) >= strtotime( date( 'Y-m-d' ) ) ) ? 1 : 0;
 		}
 

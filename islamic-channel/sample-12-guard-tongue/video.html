@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>জিহ্বা ও লজ্জাস্থানের হেফাজত</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Sans+Bengali:wght@400;500;600&family=Noto+Serif+Bengali:wght@500;700&family=Galada&display=block" rel="stylesheet">
+<style>
+  :root { --gold: #e8c77a; --gold-soft: rgba(232,199,122,.55); --cream: #f7efd9; --dim: rgba(247,239,217,.5); --ink: #070a14; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ink); }
+  canvas { position: absolute; inset: 0; }
+  .layer { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+           padding: 0 64px; text-align: center; color: var(--cream); opacity: 0; text-shadow: 0 2px 22px rgba(4,6,14,.95), 0 0 4px rgba(4,6,14,.8); }
+  .ar { font-family: "Amiri", serif; direction: rtl; }
+  #badge { position: absolute; top: 170px; left: 0; right: 0; display: flex; justify-content: center; opacity: 0; }
+  #badge span { font: 500 34px "Noto Sans Bengali"; color: var(--gold); letter-spacing: .5px; padding: 12px 34px;
+                border: 1.5px solid var(--gold-soft); border-radius: 60px; background: rgba(7,10,20,.55); }
+  .ornament { width: 300px; height: 28px; margin: 14px auto; }
+  .pop { opacity: 0; transform: translateY(16px); }
+  .g { color: var(--gold); }
+  .paren { color: var(--gold); opacity: .85; }
+
+  #intro { padding-top: 310px; }
+  #intro h1 { font: 700 86px/1.3 "Noto Serif Bengali"; }
+  #intro .who { font: 500 40px/1.5 "Noto Sans Bengali"; }
+  .ar-line { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 22px; direction: rtl; font: 700 78px/1.65 "Amiri"; margin-top: 18px; }
+
+  #hadith { padding-top: 320px; }
+  #hadith .label, #how .label, #quran .label { font: 500 40px/1.5 "Noto Sans Bengali"; color: var(--gold); margin-bottom: 10px; }
+  #hadith p { font: 600 50px/1.6 "Noto Serif Bengali"; }
+  #hadith .promise { margin-top: 22px; font: 700 64px/1.45 "Noto Serif Bengali"; color: var(--gold); }
+
+  #how { padding-top: 330px; }
+  #how p { font: 600 54px/1.6 "Noto Serif Bengali"; }
+  #how .k { transition: none; }
+
+  #quran { padding-top: 330px; }
+  #quran .ayah { font: 700 66px/1.9 "Amiri"; direction: rtl; margin-top: 4px; }
+  #quran p { font: 600 52px/1.6 "Noto Serif Bengali"; margin-top: 8px; }
+  #quran .chip { margin-top: 20px; font: 500 32px "Noto Sans Bengali"; color: var(--gold); padding: 8px 26px; border: 1.5px solid var(--gold-soft);
+                 border-radius: 40px; background: rgba(7,10,20,.5); text-shadow: none; }
+
+  #when { padding-top: 340px; }
+  #when h2 { font: 700 84px/1.35 "Noto Serif Bengali"; color: var(--gold); }
+  #when p { font: 600 60px/1.6 "Noto Serif Bengali"; margin-top: 12px; }
+
+  #outro { padding-top: 330px; }
+  #outro .share { font: 600 56px/1.5 "Noto Serif Bengali"; }
+  #outro .src { font: 500 32px/1.6 "Noto Sans Bengali"; color: var(--gold); padding: 12px 30px; border: 1.5px solid var(--gold-soft);
+                border-radius: 14px; background: rgba(7,10,20,.6); text-shadow: none; }
+  #outro .credit { font: 400 28px/1.5 "Noto Sans Bengali"; color: var(--dim); margin-top: 16px; }
+
+  .srcTag { position: absolute; top: 250px; left: 0; right: 0; text-align: center; opacity: 0; font: 500 34px "Noto Sans Bengali"; color: var(--gold);
+            text-shadow: 0 2px 14px rgba(4,6,14,.95); }
+</style>
+</head>
+<body>
+<canvas id="bg" width="1080" height="1920"></canvas>
+<div id="badge"><span>সুন্নাহ প্রতিদিন · পর্ব ১২</span></div>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="orn" viewBox="0 0 300 28">
+    <path d="M0 14 H118 M182 14 H300" stroke="#e8c77a" stroke-opacity=".6" stroke-width="2"/>
+    <path d="M150 2 L156 11 L167 14 L156 17 L150 26 L144 17 L133 14 L144 11 Z" fill="#e8c77a"/>
+    <circle cx="126" cy="14" r="3" fill="#e8c77a"/><circle cx="174" cy="14" r="3" fill="#e8c77a"/></symbol>
+</svg>
+
+<!-- Sahih al-Bukhari 6474 (sunnah.com = ihadis.com, letter for letter) -->
+<div class="layer" id="intro">
+  <h1>জান্নাতের যিম্মাদারি</h1>
+  <svg class="ornament"><use href="#orn"/></svg>
+  <div class="who pop" id="who"><span class="g">সাহল ইবনু সা’দ (রাঃ)</span> হতে বর্ণিত,<br>রাসূলুল্লাহ ﷺ বলেছেনঃ</div>
+  <div class="ar-line ar pop" id="arline"></div>
+</div>
+<div class="srcTag" id="src1">সহীহ বুখারী ৬৪৭৪ · সহীহ</div>
+
+<!-- Bangla: Tawheed Publications (ihadis.com/bukhari/hadith/6474), verbatim incl. its brackets -->
+<div class="layer" id="hadith">
+  <div class="label">রাসূলুল্লাহ্‌ ﷺ বলেছেনঃ</div>
+  <p>যে ব্যক্তি তার দু’চোয়ালের মাঝের বস্তু <span class="paren">(জিহ্‌বা)</span> এবং দু’রানের মাঝখানের বস্তু <span class="paren">(লজ্জাস্থান)</span> এর জামানত আমাকে দিবে,</p>
+  <div class="promise pop" id="promise">আমি তার জান্নাতের যিম্মাদার।</div>
+</div>
+
+<!-- Sahih al-Bukhari 6475, first sentence — Bangla: Tawheed Publications (ihadis), verbatim -->
+<div class="layer" id="how">
+  <div class="label"><span>আবূ হুরায়রা (রাঃ)</span> হতে বর্ণিত অন্য হাদিসে—</div>
+  <p class="pop" id="howq">যে আল্লাহ্‌ এবং শেষ দিনের প্রতি বিশ্বাস রাখে, সে যেন <span class="k" id="k1">ভালো কথা বলে</span> নতুবা <span class="k" id="k2">চুপ থাকে।</span></p>
+</div>
+<div class="srcTag" id="src2">সহীহ বুখারী ৬৪৭৫ · সহীহ</div>
+
+<!-- Qur'an 50:18 (quran.com imlaei) — Bangla: Dr. Abu Bakr Muhammad Zakaria (quran.com translation 213), verbatim -->
+<div class="layer" id="quran">
+  <div class="label">আল্লাহ বলেন—</div>
+  <div class="ayah">مَّا يَلْفِظُ مِن قَوْلٍ إِلَّا لَدَيْهِ رَقِيبٌ عَتِيدٌ</div>
+  <p>সে যে কথাই উচ্চারণ করে তার কাছে <span class="g">সদা উপস্থিত সংরক্ষণকারী</span> রয়েছে।</p>
+  <div class="chip">সূরা ক্বাফ ৫০:১৮</div>
+</div>
+
+<div class="layer" id="when">
+  <h2>কখন?</h2>
+  <svg class="ornament"><use href="#orn"/></svg>
+  <p>প্রতিটি কথার আগে।</p>
+  <p class="pop" id="when2">ভালো হলে বলুন,<br><span class="g">নয়তো চুপ থাকুন।</span></p>
+</div>
+
+<div class="layer" id="outro">
+  <div class="share">হাদিসটি মনে রাখুন<br><span class="g">প্রিয়জনদের সাথে শেয়ার করুন</span></div>
+  <svg class="ornament"><use href="#orn"/></svg>
+  <div class="src">সহীহ বুখারী ৬৪৭৪, ৬৪৭৫ · সূরা ক্বাফ ৫০:১৮</div>
+  <div class="credit">হাদিসের অনুবাদ: তাওহীদ পাবলিকেশন্স<br>আয়াতের অনুবাদ: ড. আবু বকর মুহাম্মাদ যাকারিয়া</div>
+</div>
+
+<script src="../shared/figure.js"></script>
+<script src="../shared/logo-outro.js"></script>
+<script>
+const W = 1080, H = 1920;
+const cv = document.getElementById("bg"), cx = cv.getContext("2d");
+const TL = window.TL || {duration: 48.4, segments: []};
+window.__DURATION = TL.duration;
+const S = Object.fromEntries(TL.segments.map(s => [s.key, s]));
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const vis = (t, a, b, f = .55) => smooth(a, a + f, t) * (1 - smooth(b - f, b, t));
+const lerp = (a, b, k) => a + (b - a) * k;
+function rand(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+const st = (k, f) => S[k] ? S[k].start : f;
+const en = (k, f) => S[k] ? S[k].end : f;
+const bwAt = (key, prefix, fallback, nth = 0) => { const s = S[key]; const ws = s && s.bw ? s.bw.filter(w => w.w.startsWith(prefix)) : [];
+  return ws[nth] ? ws[nth].start : fallback; };
+
+// ---------- the hadith's Arabic (Bukhari 6474), word by word with the voice ----------
+const AR = ["مَنْ", "يَضْمَنْ", "لِي", "مَا", "بَيْنَ", "لَحْيَيْهِ", "وَمَا", "بَيْنَ", "رِجْلَيْهِ", "أَضْمَنْ", "لَهُ", "الْجَنَّةَ"], BR = [6, 9];
+document.getElementById("arline").innerHTML =
+  AR.map((w, i) => (BR.includes(i) ? '<i style="flex-basis:100%;height:0"></i>' : "") + `<span>${w}</span>`).join("");
+const AW = [...document.querySelectorAll("#arline span")];
+
+// ---------- THE STILL LAKE (episode 12) ----------
+// Night on a hill lake; the faceless figure stands at the end of a wooden jetty, back to us, the moon low over the hills.
+// The idea: words are like ripples — once spoken they spread and cannot be called back. While the hadith is told, every
+// spoken word sends a ring across the water (strongest at «সে যে কথাই উচ্চারণ করে…», Qaf 50:18). Before that the breeze
+// keeps the water broken; at «চুপ থাকে» the lake falls still and becomes a mirror of the moon and hills. At «ভালো হলে বলুন»
+// one golden ring, then stillness again; the first light of Fajr rises over the hills for the outro.
+// Everything is drawn fresh each frame; the water reflection copies rows of this frame's own sky (no stored canvases).
+const HOR = 1190;
+const MOON = {x: 812, y: 1028, r: 30};
+const stars = (() => { const r = rand(41); return Array.from({length: 120}, () => ({x: r() * 1080, y: 200 + r() * 960, s: .6 + r() * 1.5, p: r() * 6.28})); })();
+const flies = (() => { const r = rand(57); return Array.from({length: 16}, (_, i) => ({x: i % 2 ? 40 + r() * 170 : 870 + r() * 170, y: 1330 + r() * 420, p: r() * 6.28, v: .4 + r() * .6})); })();
+const reedsL = (() => { const r = rand(5); return Array.from({length: 26}, () => ({x: -10 + r() * 190, h: 180 + r() * 300, b: 1790 + r() * 140, k: (r() - .5) * 50, p: r() * 6.28, cat: r() < .35})); })();
+const reedsR = (() => { const r = rand(6); return Array.from({length: 24}, () => ({x: 900 + r() * 190, h: 160 + r() * 280, b: 1780 + r() * 150, k: (r() - .5) * 50, p: r() * 6.28, cat: r() < .35})); })();
+const farHill = x => HOR - 92 - 52 * Math.sin(x * .0042 + .6) - 22 * Math.sin(x * .013 + 2) - 8 * Math.sin(x * .037);
+const nearHill = x => HOR - 30 - 46 * Math.max(0, Math.sin(x * .0058 - .3)) - 12 * Math.sin(x * .021 + 1) - 5 * Math.sin(x * .061);
+
+const RING_O = {x: 540, y: 1515};
+const RINGS = (() => {                     // one ring per spoken word (until each «চুপ»)
+  const out = [], chup1 = bwAt("how", "চুপ", 28.5), bolun = bwAt("when", "বলুন", 38.66);
+  for (const [key, a] of [["hadith", .2], ["how", .2], ["quran", .5]]) {
+    for (const w of (S[key] && S[key].bw) || []) {
+      if (key === "how" && w.start >= chup1 - .05) continue;
+      out.push({t: w.start, a, gold: 0});
+    }
+  }
+  out.push({t: bolun, a: .75, gold: 1});
+  return out;
+})();
+
+function crescent(x, y, r, a = 1) {                       // disc minus an offset disc, on a per-frame scratch canvas
+  if (a <= 0) return;
+  const c = document.createElement("canvas"); c.width = c.height = Math.ceil(r * 4); const g = c.getContext("2d");
+  g.fillStyle = "#fbefcf"; g.beginPath(); g.arc(r * 2, r * 2, r, 0, 7); g.fill();
+  g.globalCompositeOperation = "destination-out"; g.beginPath(); g.arc(r * 2 + r * .45, r * 2 - r * .3, r * .9, 0, 7); g.fill();
+  cx.save(); cx.globalAlpha = a; cx.drawImage(c, x - r * 2, y - r * 2); cx.restore();
+}
+function reset() {
+  cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.globalCompositeOperation = "source-over"; cx.filter = "none";
+  cx.shadowBlur = 0; cx.shadowColor = "transparent"; cx.lineCap = "butt"; cx.lineJoin = "miter";
+}
+const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+const mix = (a, b, k) => a.map((v, i) => Math.round(lerp(v, b[i], k)));
+
+// how broken the water surface is: breeze at first, still from «চুপ থাকে» on
+function rough(t) {
+  const c1 = bwAt("how", "চুপ", 28.5);
+  return lerp(.9, .05, smooth(c1 - .1, c1 + 1.3, t));
+}
+const dawnAt = t => smooth(st("outro", 40.5) - .5, st("logo", 44) + .5, t);
+
+function sky(t) {
+  const dawn = dawnAt(t);
+  const sg = cx.createLinearGradient(0, 0, 0, HOR);
+  sg.addColorStop(0, rgb(mix([3, 5, 15], [10, 16, 40], dawn)));
+  sg.addColorStop(.6, rgb(mix([9, 15, 40], [30, 38, 78], dawn)));
+  sg.addColorStop(1, rgb(mix([22, 32, 66], [150, 98, 112], dawn)));
+  cx.fillStyle = sg; cx.fillRect(0, -200, W, HOR + 204);
+  for (const s of stars) { if (s.y > farHill(s.x) - 6) continue;
+    cx.globalAlpha = (1 - .6 * dawn) * (.3 + .45 * Math.sin(t * 1.3 + s.p)); cx.fillStyle = "#fff4d8"; cx.beginPath(); cx.arc(s.x, s.y, s.s, 0, 7); cx.fill(); }
+  cx.globalAlpha = 1;
+  cx.save(); cx.globalCompositeOperation = "lighter";
+  const mg = cx.createRadialGradient(MOON.x, MOON.y, 10, MOON.x, MOON.y, 230); mg.addColorStop(0, "rgba(220,225,255,.2)"); mg.addColorStop(1, "rgba(200,210,255,0)");
+  cx.fillStyle = mg; cx.fillRect(MOON.x - 240, MOON.y - 240, 480, 480);
+  if (dawn > 0) { const dg = cx.createRadialGradient(300, HOR - 40, 10, 300, HOR - 40, 700);
+    dg.addColorStop(0, `rgba(255,170,110,${.28 * dawn})`); dg.addColorStop(1, "rgba(255,150,100,0)"); cx.fillStyle = dg; cx.fillRect(-400, HOR - 740, 1400, 800); }
+  cx.restore();
+  crescent(MOON.x, MOON.y, MOON.r, 1);
+  // two ranges of hills: far (moonlit blue) and near (dark), with a soft mist line between
+  cx.fillStyle = rgb(mix([20, 30, 52], [40, 44, 72], dawn));
+  cx.beginPath(); cx.moveTo(0, HOR + 2); for (let x = 0; x <= W + 12; x += 12) cx.lineTo(x, farHill(x)); cx.lineTo(W, HOR + 2); cx.closePath(); cx.fill();
+  const mist = cx.createLinearGradient(0, HOR - 90, 0, HOR);
+  mist.addColorStop(0, "rgba(140,160,200,0)"); mist.addColorStop(1, `rgba(140,160,200,${.12 + .06 * Math.sin(t * .3)})`);
+  cx.fillStyle = mist; cx.fillRect(0, HOR - 90, W, 92);
+  cx.fillStyle = rgb(mix([7, 11, 20], [16, 18, 32], dawn));
+  cx.beginPath(); cx.moveTo(0, HOR + 2); for (let x = 0; x <= W + 12; x += 12) cx.lineTo(x, nearHill(x)); cx.lineTo(W, HOR + 2); cx.closePath(); cx.fill();
+}
+
+// the reflection: rows of this frame's sky copied below the horizon in reverse order, each shifted by the surface wave
+function reflection(t, zoom) {
+  const oy = 1500 * (1 - zoom), horD = HOR * zoom + oy, R = rough(t);
+  reset();
+  cx.fillStyle = "#04070f"; cx.fillRect(0, horD, W, H - horD);
+  cx.globalAlpha = .62;
+  const B = 4;
+  for (let y = Math.floor(horD); y < H; y += B) {
+    const d = y - horD, sy = horD - d * .86 - B;
+    if (sy < 0) break;
+    const amp = R * (2 + d * .05), dx = amp * Math.sin(d * .11 - t * 2.3) + amp * .5 * Math.sin(d * .031 + t * 1.1);
+    cx.drawImage(cv, 0, sy, W, B, dx, y, W, B);
+  }
+  reset();
+}
+
+function water(t) {
+  const R = rough(t), dawn = dawnAt(t);
+  // depth tint: darker toward us
+  const wg = cx.createLinearGradient(0, HOR, 0, H);
+  wg.addColorStop(0, rgb(mix([18, 28, 56], [60, 50, 80], dawn), .18)); wg.addColorStop(1, "rgba(3,5,12,.55)");
+  cx.fillStyle = wg; cx.fillRect(0, HOR, W, H - HOR);
+  // moon path glints: only while the surface is broken
+  if (R > .06) {
+    cx.save(); cx.globalCompositeOperation = "lighter";
+    for (let k = 0; k < 46; k++) {
+      const d = 8 + k * k * .34, y = HOR + d;
+      if (y > H) break;
+      const w = 10 + d * .16, j = Math.sin(k * 12.9898 + Math.floor(t * 6 + k) * 4.1) * .5 + .5;
+      const x = MOON.x + Math.sin(k * 7.1 + t * 1.7) * (6 + d * .05) * R;
+      cx.fillStyle = `rgba(250,240,210,${(.1 + .35 * j) * R * (1 - d / 900)})`;
+      cx.fillRect(x - w / 2, y, w, 2 + d * .006);
+    }
+    cx.restore();
+  }
+  // ripples of spoken words
+  cx.save(); cx.lineWidth = 2.4;
+  for (const r of RINGS) {
+    const age = t - r.t, life = 3.6;
+    if (age <= 0 || age > life) continue;
+    const rad = 20 + 520 * (1 - Math.exp(-age * .85)), a = r.a * (1 - age / life) ** 1.4 * smooth(0, .15, age);
+    for (const [k, f] of [[0, 1], [1, .55]]) {
+      const rr = rad - k * 26; if (rr <= 4) continue;
+      cx.strokeStyle = r.gold ? `rgba(240,205,130,${a * f})` : `rgba(215,225,245,${a * f})`;
+      cx.beginPath(); cx.ellipse(RING_O.x, RING_O.y, rr, rr * .19, 0, 0, 7); cx.stroke();
+    }
+  }
+  cx.restore();
+}
+
+function reeds(t, list) {
+  cx.strokeStyle = "#03060b"; cx.fillStyle = "#03060b"; cx.lineCap = "round";
+  for (const r of list) {
+    const sw = Math.sin(t * .8 + r.p) * 6 * (.3 + rough(t)), tx = r.x + r.k + sw, ty = r.b - r.h;
+    cx.lineWidth = 4; cx.beginPath(); cx.moveTo(r.x, r.b); cx.quadraticCurveTo(r.x + r.k * .3, r.b - r.h * .5, tx, ty); cx.stroke();
+    if (r.cat) { cx.beginPath(); cx.ellipse(tx, ty + 20, 6, 22, r.k * .004, 0, 7); cx.fill(); }
+  }
+  cx.lineCap = "butt";
+}
+
+function jetty(t) {
+  const wood = "#120d0b", edge = "rgba(200,210,235,.16)";
+  // posts standing in the water, with short wobbling reflections
+  for (const [x, y, h] of [[470, 1640, 70], [610, 1640, 70], [410, 1760, 95], [670, 1760, 95]]) {
+    cx.fillStyle = "rgba(10,8,8,.55)";
+    const wob = rough(t) * 3 * Math.sin(t * 2 + x);
+    cx.fillRect(x - 7 + wob, y + 8, 14, h * .7);
+    cx.fillStyle = wood; cx.fillRect(x - 8, y - 26, 16, h * .4 + 26);
+  }
+  // deck in perspective
+  cx.fillStyle = wood;
+  cx.beginPath(); cx.moveTo(462, 1632); cx.lineTo(618, 1632); cx.lineTo(790, H + 10); cx.lineTo(290, H + 10); cx.closePath(); cx.fill();
+  cx.strokeStyle = "rgba(0,0,0,.5)"; cx.lineWidth = 2;
+  for (let k = 1; k < 14; k++) { const u = (k / 14) ** 1.6, y = lerp(1632, H, u), hw = lerp(78, 250, u);
+    cx.beginPath(); cx.moveTo(540 - hw, y); cx.lineTo(540 + hw, y); cx.stroke(); }
+  cx.strokeStyle = edge; cx.lineWidth = 2;
+  cx.beginPath(); cx.moveTo(462, 1632); cx.lineTo(618, 1632); cx.stroke();
+  cx.beginPath(); cx.moveTo(618, 1632); cx.lineTo(790, H); cx.stroke();
+}
+
+function fireflies(t) {
+  cx.save(); cx.globalCompositeOperation = "lighter";
+  for (const f of flies) { const a = (1 - dawnAt(t)) * clamp(Math.sin(t * f.v * 3 + f.p) * 1.4 - .3);
+    if (a <= 0) continue;
+    const x = f.x + Math.sin(t * .5 + f.p) * 20, y = f.y + Math.cos(t * .4 + f.p) * 12;
+    const g = cx.createRadialGradient(x, y, 0, x, y, 13); g.addColorStop(0, `rgba(230,255,150,${.85 * a})`); g.addColorStop(1, "rgba(200,255,120,0)");
+    cx.fillStyle = g; cx.fillRect(x - 13, y - 13, 26, 26); }
+  cx.restore();
+}
+
+function figure(t) {
+  const q0 = st("quran", 29.7), w1 = en("when", 40);
+  const bow = .7 * smooth(q0 - .4, q0 + .6, t) * (1 - smooth(w1 + .2, w1 + 1.2, t));
+  return {x: 540, y: 1690, scale: .95, phase: 0, walking: 0, bow, rim: .75 + .5 * dawnAt(t), alpha: smooth(0, .7, t), breathe: t};
+}
+
+function drawBg(t) {
+  // every frame starts from a clean canvas with default state — nothing may carry over between frames
+  reset(); cx.fillStyle = "#070a14"; cx.fillRect(0, 0, W, H);
+  const zoom = 1 + .04 * smooth(0, TL.duration, t);
+  const T = () => cx.setTransform(zoom, 0, 0, zoom, 540 * (1 - zoom), 1500 * (1 - zoom));
+  T(); sky(t);
+  reflection(t, zoom);
+  T(); water(t); reeds(t, reedsL); reeds(t, reedsR); jetty(t); fireflies(t);
+  reset(); T();
+  drawFigure(cx, figure(t));
+  reset();
+  const vg = cx.createRadialGradient(540, 1300, 320, 540, 1300, 1250);
+  vg.addColorStop(0, "rgba(3,4,10,0)"); vg.addColorStop(1, "rgba(3,4,10,.55)");
+  cx.fillStyle = vg; cx.fillRect(0, 0, W, H);
+  const sc = cx.createLinearGradient(0, 230, 0, 1200);
+  sc.addColorStop(0, "rgba(4,6,14,.55)"); sc.addColorStop(.85, "rgba(4,6,14,.35)"); sc.addColorStop(1, "rgba(4,6,14,0)");
+  cx.fillStyle = sc; cx.fillRect(0, 230, W, 970);
+}
+
+const $ = id => document.getElementById(id);
+function highlight(t) {
+  const words = S.ar ? S.ar.words : [];
+  const a = st("ar", 6.3) - .05, b = en("ar", 11.3) + .15, on = t >= a && t <= b;
+  let wi = -1;
+  if (on) words.forEach((w, i) => { if (t >= w.start - .04) wi = i; });
+  AW.forEach((w, i) => { w.style.color = !on ? (i >= 9 ? "var(--gold)" : "var(--cream)") : (i === wi ? "var(--gold)" : "var(--dim)");
+    w.style.textShadow = i === wi ? "0 0 34px rgba(232,199,122,.75)" : "0 0 28px rgba(232,199,122,.18)"; });
+}
+function glow(id, at, t) { const k = smooth(at - .1, at + .3, t); const el = $(id);
+  el.style.color = k > .01 ? `rgba(${Math.round(lerp(247, 232, k))},${Math.round(lerp(239, 199, k))},${Math.round(lerp(217, 122, k))},1)` : "";
+  el.style.textShadow = k > .01 ? `0 0 ${Math.round(30 * k)}px rgba(232,199,122,${(.7 * k).toFixed(2)}), 0 2px 22px rgba(4,6,14,.95)` : ""; }
+function setLayer(el, o, lift = 0) { el.style.opacity = o.toFixed(3); el.style.transform = `translateY(${(1 - o) * lift}px)`; }
+function pop(id, at, t) { const o = smooth(at - .15, at + .35, t); $(id).style.opacity = o.toFixed(3); $(id).style.transform = `translateY(${(1 - o) * 16}px)`; }
+
+window.seek = function (t) {
+  drawBg(t);
+  const logoAt = S.logo ? S.logo.start : TL.duration + 1;
+  setLayer($("badge"), vis(t, .3, logoAt + .2, .8));
+  const iS = st("intro", .4), aS = st("ar", 6.3), hS = st("hadith", 12), howS = st("how", 20.8), qS = st("quran", 29.7),
+        wS = st("when", 35), oS = st("outro", 40.5);
+  setLayer($("intro"), vis(t, .3, hS - .25, .5), 30);
+  pop("who", iS + .2, t);
+  pop("arline", aS - .35, t);
+  highlight(t);
+  setLayer($("src1"), vis(t, iS + .2, howS - .3));
+  setLayer($("hadith"), vis(t, hS - .25, howS - .25, .45), 22);
+  pop("promise", bwAt("hadith", "আমি", hS + 6.5) - .1, t);
+  setLayer($("how"), vis(t, howS - .25, qS - .25, .45), 20);
+  pop("howq", bwAt("how", "যে", howS + 3.6) - .1, t);
+  glow("k1", bwAt("how", "ভালো", howS + 6.6), t);
+  glow("k2", bwAt("how", "চুপ", howS + 7.7), t);
+  setLayer($("src2"), vis(t, howS - .25, qS - .25));
+  setLayer($("quran"), vis(t, qS - .25, wS - .2, .45), 20);
+  setLayer($("when"), vis(t, wS - .2, oS - .15), 20);
+  pop("when2", bwAt("when", "ভালো", wS + 3.1) - .1, t);
+  setLayer($("outro"), vis(t, oS - .2, logoAt + .3), 30);
+  $("bg").style.filter = `brightness(${(1 - .35 * smooth(logoAt, logoAt + .6, t)).toFixed(3)})`;
+  if (window.logoOutro) logoOutro(t - logoAt);
+};
+</script>
+</body>
+</html>

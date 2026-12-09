@@ -31,7 +31,7 @@ class AUN_App_Help {
 	const CACHE_TTL = 15 * MINUTE_IN_SECONDS;
 
 	/** Bumped when the bundle shape changes so stale cached bundles die. */
-	const CACHE_PREFIX = 'aun_app_help2_';
+	const CACHE_PREFIX = 'aun_app_help3_'; // 3: matched by product (1.120.0)
 
 	/** Whether the help-center plugin is active on this site. */
 	public static function available() {
@@ -60,6 +60,54 @@ class AUN_App_Help {
 			$label .= ' ' . ucfirst( strtolower( $parts[1] ) );
 		}
 		return $label;
+	}
+
+	/**
+	 * The website product (WooCommerce id) for a warranty model id.
+	 *
+	 * @param int $model_id slb_products.id.
+	 * @return int Product id, or 0.
+	 */
+	private static function product_for_model( $model_id ) {
+		$model_id = (int) $model_id;
+		if ( $model_id < 1 || ! class_exists( 'AUN_App_Projectors' ) ) {
+			return 0;
+		}
+		$why = '';
+		return (int) AUN_App_Projectors::product_for_device(
+			array( 'model_id' => $model_id ),
+			false, // never by name here: that is what this replaces
+			$why,
+			AUN_App_Projectors::all_models()
+		);
+	}
+
+	/**
+	 * The help-centre view of one website product: its short label and
+	 * whether it is a certified (Google TV) model, read from the product
+	 * itself through the help centre's own functions.
+	 *
+	 * Works for discontinued products too. The help centre's model list
+	 * leaves those out (the website picker should not offer them), so a
+	 * name match gave their owners the generic answers — including the
+	 * non-Google-TV ones on a Google TV model.
+	 *
+	 * @param int $pid Product id.
+	 * @return array|null {label, certified}
+	 */
+	private static function model_for_product( $pid ) {
+		$pid = (int) $pid;
+		if ( $pid < 1 || ! function_exists( 'aun_hc_is_certified' ) || ! function_exists( 'aun_hc_config' ) ) {
+			return null;
+		}
+		$title = (string) get_the_title( $pid );
+		if ( '' === $title ) {
+			return null;
+		}
+		return array(
+			'label'     => function_exists( 'aun_hc_short_label' ) ? (string) aun_hc_short_label( $title ) : $title,
+			'certified' => (bool) aun_hc_is_certified( $pid, aun_hc_config() ),
+		);
 	}
 
 	/**
@@ -124,7 +172,14 @@ class AUN_App_Help {
 			$model_name = (string) $wpdb->get_var( $wpdb->prepare( "SELECT name FROM $t WHERE id = %d", $model_id ) );
 		}
 
-		$hc_model  = self::match_model( $model_name );
+		// 1.120.0: the projector's own website product, found the way the
+		// remote and the dust filter find it (SKU, then ERP product id) — not
+		// by comparing two names. Name matching is kept only as the last resort
+		// for a model nobody has linked yet.
+		$hc_model = self::model_for_product( self::product_for_model( $model_id ) );
+		if ( ! $hc_model ) {
+			$hc_model = self::match_model( $model_name );
+		}
 		$certified = ! empty( $hc_model['certified'] );
 
 		$faqs = array();

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Test wrapper: only an icon and a launcher entry. Everything else comes from the :remote module,
+     exactly as it will in AUN Care. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- The stand-alone test app is useless without Bluetooth LE (AUN Care keeps it optional). -->
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="true"
+        tools:replace="android:required" />
+
+    <application
+        android:label="AUN Remote (test)"
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round">
+        <!-- Open the remote straight from the launcher icon. -->
+        <activity
+            android:name="bd.com.aunprojector.remote.RemoteActivity"
+            android:exported="true"
+            android:label="AUN Remote (test)"
+            tools:replace="android:exported,android:label">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

@@ -1,0 +1,20 @@
+[section label="AUN Care App Teaser" bg_color="rgb(9, 15, 28)" dark="true" padding="54px" padding__sm="36px"]
+
+[ux_text text_align="center"]
+
+<span style="display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:rgba(1,136,254,0.14);border:1px solid rgba(1,136,254,0.35);font-weight:800;font-size:12px;color:#7fc0ff;text-transform:uppercase;letter-spacing:.5px;"><i class="fa-brands fa-android"></i> Free Android App</span>
+<h2 style="margin:14px 0 10px;color:#fff;line-height:1.15;">Most brands sell you a box. <span style="background:linear-gradient(135deg,#0188fe,#00c6ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;">We stayed.</span></h2>
+<p style="max-width:660px;margin:0 auto;color:#9fb3c8;font-size:16px;line-height:1.7;">[aun_app_text key="home_teaser"]</p>
+[/ux_text]
+[gap height="26px"]
+
+<p>[aun_care_promo ratio="auto" mood="night" max="980"]</p>
+[gap height="26px"]
+
+[ux_text text_align="center"]
+
+<a href="https://aun-projector.com.bd/aun-care-app/" style="display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:16px 32px;border-radius:14px;text-decoration:none;color:#fff;font-weight:800;font-size:17px;background:linear-gradient(135deg,#0188fe,#00c6ff);box-shadow:0 14px 30px rgba(1,136,254,.40);"><i class="fa-solid fa-circle-down" style="font-size:22px;"></i> Get the AUN Care App</a>
+<p style="color:#7d92a8;font-size:13px;margin:14px 0 0;">Free &middot; Android 7.0+ &middot; বাংলা &amp; English</p>
+[/ux_text]
+
+[/section]

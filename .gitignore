@@ -80,3 +80,13 @@ dserver-project/
 personal/
 *relationship*closure*
 *closure*plan*
+
+# ── Build outputs (Android/Gradle/Flutter) — regenerated, not code; their
+#    long paths also break `git add` on Windows (2026-12-10)
+**/build/
+**/.gradle/
+**/.dart_tool/
+**/.cxx/
+**/.kotlin/
+*.idsig
+local.properties

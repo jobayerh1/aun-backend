@@ -3,7 +3,7 @@
  * Plugin Name:       AUN App API
  * Plugin URI:        https://aun-projector.com.bd/
  * Description:       REST API backend for the AUN Care Bangladesh Android customer app: phone+OTP login, device registration & warranty (reads the SLB Warranty plugin tables), firmware/manual/video/tip content per model, and app configuration. Companion to AUN Warranty Registration and AUN Alpha SMS OTP Login.
- * Version:           1.117.3
+ * Version:           1.123.1
  * Author:            AUN / Smart Living Bangladesh
  * Author URI:        https://aun-projector.com.bd/
  * License:           GPL-2.0+
@@ -19,7 +19,7 @@ if ( ! defined( 'WPINC' ) ) {
 	die;
 }
 
-define( 'AUN_APP_API_VERSION', '1.117.3' );
+define( 'AUN_APP_API_VERSION', '1.123.1' );
 // v15 = referral programme tables (aun_app_referrals + _referral_claims).
 // v14 = adds aun_app_notice_state.completed_at/snoozed_until (actionable
 // maintenance reminders — mark done / remind me later).
@@ -53,7 +53,9 @@ define( 'AUN_APP_API_VERSION', '1.117.3' );
 // v24 = AUN Rewards: the Owner Rewards ledger (aun_app_owner_rewards) and
 // three columns on the referral claims for showroom redemption (channel,
 // erp_invoice, redeemed_at). See AUN-REWARDS-PLAN.md.
-define( 'AUN_APP_API_DB_VERSION', '24' );
+// v26 = aun_app_otp_tries (race-proof login-code tries) + every app user
+// stamped with the number they proved (user meta aun_app_phone), 1.120.0.
+define( 'AUN_APP_API_DB_VERSION', '28' );
 define( 'AUN_APP_API_FILE', __FILE__ );
 define( 'AUN_APP_API_PATH', plugin_dir_path( __FILE__ ) );
 define( 'AUN_APP_API_URL', plugin_dir_url( __FILE__ ) );
@@ -102,6 +104,11 @@ require_once AUN_APP_API_PATH . 'includes/class-aun-app-chorki.php';
 require_once AUN_APP_API_PATH . 'includes/class-aun-app-projectors.php';
 // After projectors: AUN_App_Filters reuses its model normaliser.
 require_once AUN_APP_API_PATH . 'includes/class-aun-app-filters.php';
+// Phone remote per product (same exact device -> product match as the filters).
+require_once AUN_APP_API_PATH . 'includes/class-aun-app-remote.php';
+require_once AUN_APP_API_PATH . 'includes/class-aun-app-product-table.php';
+require_once AUN_APP_API_PATH . 'includes/class-aun-app-mapping.php';
+require_once AUN_APP_API_PATH . 'includes/class-aun-app-review-login.php';
 require_once AUN_APP_API_PATH . 'includes/class-aun-app-referrals.php';
 require_once AUN_APP_API_PATH . 'includes/class-aun-app-owner-rewards.php';
 require_once AUN_APP_API_PATH . 'includes/class-aun-app-rewards-ceiling.php';
@@ -109,6 +116,8 @@ require_once AUN_APP_API_PATH . 'includes/class-aun-app-rewards-showroom.php';
 require_once AUN_APP_API_PATH . 'includes/class-aun-app-rewards-page.php';
 require_once AUN_APP_API_PATH . 'includes/class-aun-app-sslcommerz.php';
 require_once AUN_APP_API_PATH . 'includes/class-aun-app-transfers.php';
+require_once AUN_APP_API_PATH . 'includes/class-aun-app-care-sync.php';
+require_once AUN_APP_API_PATH . 'includes/class-aun-app-directory.php';
 require_once AUN_APP_API_PATH . 'includes/class-aun-app-rest.php';
 
 if ( is_admin() ) {
@@ -133,6 +142,17 @@ add_action( 'aun_app_chorki_warm', array( 'AUN_App_Chorki', 'refresh_cron' ) );
  */
 function aun_app_api_default_options() {
 	return array(
+		// Care reminders (1.121.0): the key the ERP checks on /api/aun-care/* (its .env
+		// AUN_CARE_SECRET). Separate from the read-only lookup key on purpose: it can
+		// change who the ERP thinks owns a projector.
+		'care_secret'         => '',
+		// ERP connection (1.122.0, step A1): THE one place the website keeps the ERP's
+		// address and lookup key. Copied from SLB ERP Sync's settings on upgrade; while a
+		// field here is empty the old setting is still used, so nothing breaks.
+		'erp_base_url'        => '',          // e.g. https://portal.smartliving.com.bd
+		'erp_secret'          => '',          // ERP .env WARRANTY_API_SECRET (read-only lookups)
+		'erp_dealer_group_id' => 0,
+		'erp_projector_category_id' => 1, // step A6: ERP category of the projectors           // ERP customer group of dealers
 		'whatsapp_number'     => '',          // e.g. 8801XXXXXXXXX (digits only, used in wa.me link).
 		'support_phone'       => '',          // Tap-to-call number shown in the app.
 		// Where a customer posts a projector once we approve their repair
@@ -142,6 +162,12 @@ function aun_app_api_default_options() {
 		// turning it off stops collection in the SDK itself, not merely our
 		// calls, and takes effect on the next config load with no APK rebuild.
 		'analytics_enabled'   => 1,
+		// Login codes one internet connection (IP) may request per day, for ALL
+		// numbers together (1.120.2). Separate from the per-NUMBER cap (the
+		// shared aun_alpha_otp "max_per_day", 10): Bangladeshi mobile operators
+		// put many customers behind one public IP (CGNAT), so the old shared
+		// cap of 10 could lock unrelated customers out of login for the day.
+		'otp_max_per_ip_day'  => 50,
 		// Customer SMS for the repair flow. Editable in AUN App -> Settings.
 		//
 		// ⚠️ These were hardcoded in PHP until 1.84.0, which meant the owner had
@@ -288,6 +314,9 @@ function aun_app_api_otp_settings() {
 		'max_per_day'  => 10,
 		'max_attempts' => 5,
 		'sms_template' => 'Your OTP for [site] login is [otp]. Valid for [min] minutes. Do not share this code.',
+		// Per CONNECTION (all numbers together) — the app's own setting, not
+		// the shared website one: see aun_app_api_otp_ip_cap().
+		'max_per_ip_day' => aun_app_api_otp_ip_cap(),
 	);
 
 	$stored = get_option( AUN_APP_OTP_OPTION, array() );
@@ -306,6 +335,20 @@ function aun_app_api_otp_settings() {
 	}
 
 	return $out;
+}
+
+/**
+ * Login codes one internet connection may request per day (all numbers
+ * together). Lives in the APP's settings (AUN App → Settings), not in the
+ * shared aun_alpha_otp option, so saving the website OTP plugin's page can
+ * never wipe it. Clamped 10–1000: never below the per-number cap.
+ *
+ * @return int
+ */
+function aun_app_api_otp_ip_cap() {
+	$opts = aun_app_api_get_options();
+	$cap  = (int) ( $opts['otp_max_per_ip_day'] ?? 50 );
+	return max( 10, min( 1000, $cap > 0 ? $cap : 50 ) );
 }
 
 /**
@@ -881,15 +924,150 @@ function aun_app_api_activate() {
 		wp_schedule_event( time() + 600, 'hourly', 'aun_app_transfers_expire' );
 	}
 
+	// v25: the SKU of the ERP product a DIRECT purchase was sold as
+	// (APB-A005-GRY) — what matches it to its website product and colour
+	// variation. Direct sales are not dealer stock, so slb_serials never has
+	// them; without this a directly bought projector reached no product (no
+	// phone remote, its dust-filter setting ignored). Kept on a release too,
+	// so the next owner's link has it. Old rows are filled by the daily ERP
+	// check and on first view (AUN_App_Warranty::direct_sku()).
+	foreach ( array( $devices, $releases ) as $sku_table ) {
+		if ( ! in_array( 'product_sku', (array) $wpdb->get_col( "SHOW COLUMNS FROM $sku_table" ), true ) ) {
+			$wpdb->query( "ALTER TABLE $sku_table ADD COLUMN product_sku varchar(100) NOT NULL DEFAULT ''" );
+		}
+	}
+
+	// v26: one row per try of a login code, so the 5-try limit cannot be
+	// raced (AUN_App_OTP::claim_attempt()).
+	$tries = $wpdb->prefix . 'aun_app_otp_tries';
+	dbDelta( "CREATE TABLE IF NOT EXISTS $tries (
+		code_key char(32) NOT NULL,
+		slot tinyint unsigned NOT NULL,
+		created int unsigned NOT NULL DEFAULT 0,
+		PRIMARY KEY  (code_key, slot),
+		KEY created_idx (created)
+	) $charset;" );
+	if ( ! wp_next_scheduled( 'aun_app_otp_purge_tries' ) ) {
+		wp_schedule_event( time() + 900, 'daily', 'aun_app_otp_purge_tries' );
+	}
+
+	// v26: the app reads "whose projectors" from the number an account PROVED
+	// at login (user meta aun_app_phone), no longer from the editable website
+	// billing phone. Every account already using the app is stamped with the
+	// number the app uses for it TODAY, so nobody's app changes on upgrade.
+	if ( version_compare( (string) get_option( 'aun_app_api_db', '0' ), '26', '<' ) && class_exists( 'AUN_App_Phone' ) ) {
+		aun_app_api_stamp_verified_phones();
+	}
+
+	// v27: what the ERP has been told about each projector's owner (care
+	// reminders, AUN_App_Care_Sync). One row per serial.
+	$care_sync = $wpdb->prefix . 'aun_app_care_sync';
+	dbDelta( "CREATE TABLE IF NOT EXISTS $care_sync (
+		serial varchar(64) NOT NULL,
+		phone varchar(10) NOT NULL DEFAULT '',
+		name varchar(191) NOT NULL DEFAULT '',
+		purchase_date varchar(10) NOT NULL DEFAULT '',
+		source varchar(20) NOT NULL DEFAULT '',
+		wp_ref varchar(40) NOT NULL DEFAULT '',
+		status varchar(10) NOT NULL DEFAULT '',
+		hash char(32) NOT NULL DEFAULT '',
+		failed_hash char(32) NOT NULL DEFAULT '',
+		gen int unsigned NOT NULL DEFAULT 0,
+		result varchar(60) NOT NULL DEFAULT '',
+		told_at datetime DEFAULT NULL,
+		PRIMARY KEY  (serial),
+		KEY status_idx (status)
+	) $charset;" );
+
+	aun_app_api_adopt_erp_connection();
+
 	update_option( 'aun_app_api_db', AUN_APP_API_DB_VERSION );
 }
 register_activation_hook( __FILE__, 'aun_app_api_activate' );
 
 /**
+ * Step A1: take over the ERP connection from SLB ERP Sync's settings, once. Only fills
+ * fields that are still empty here, so it never overwrites what an admin typed.
+ *
+ * @return bool True when something was copied.
+ */
+function aun_app_api_adopt_erp_connection() {
+	$sync = get_option( 'slb_sync_settings', array() );
+	if ( ! is_array( $sync ) ) {
+		return false;
+	}
+	$opts = get_option( AUN_APP_API_OPTION, array() );
+	if ( ! is_array( $opts ) ) {
+		$opts = array();
+	}
+	$map     = array( 'erp_base_url' => 'erp_base_url', 'erp_secret' => 'erp_secret', 'erp_dealer_group_id' => 'dealer_group_id' );
+	$changed = false;
+	foreach ( $map as $mine => $theirs ) {
+		$have = trim( (string) ( $opts[ $mine ] ?? '' ) );
+		$from = trim( (string) ( $sync[ $theirs ] ?? '' ) );
+		if ( ( '' === $have || '0' === $have ) && '' !== $from && '0' !== $from ) {
+			$opts[ $mine ] = 'erp_dealer_group_id' === $mine ? (int) $from : ( 'erp_base_url' === $mine ? untrailingslashit( $from ) : $from );
+			$changed       = true;
+		}
+	}
+	if ( $changed ) {
+		update_option( AUN_APP_API_OPTION, $opts );
+	}
+	return $changed;
+}
+
+/**
+ * The website's ERP connection, for every AUN plugin (step A1). Other plugins call this
+ * when it exists and fall back to their own setting otherwise.
+ *
+ * @return array{base:string,secret:string,dealer_group_id:int,repair_key:string,source:string}
+ */
+function aun_erp_connection() {
+	return AUN_App_ERP::connection();
+}
+
+/**
+ * One-off (DB v26): stamp every app user with the number the app uses for them
+ * now. App users = anyone with a login token or a first-app-login date.
+ */
+function aun_app_api_stamp_verified_phones() {
+	global $wpdb;
+	$tokens = aun_app_api_tokens_table();
+	$ids    = array();
+	if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $tokens ) ) === $tokens ) {
+		$ids = array_map( 'intval', (array) $wpdb->get_col( "SELECT DISTINCT user_id FROM $tokens" ) );
+	}
+	$ids = array_merge( $ids, array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare(
+		"SELECT DISTINCT user_id FROM {$wpdb->usermeta} WHERE meta_key = %s AND meta_value <> ''",
+		'aun_app_signup'
+	) ) ) );
+	foreach ( array_unique( array_filter( $ids ) ) as $uid ) {
+		if ( '' !== AUN_App_Phone::verified_phone( $uid ) ) {
+			continue;
+		}
+		$phone = AUN_App_Phone::user_phone( $uid );
+		if ( $phone ) {
+			AUN_App_Phone::mark_verified( $uid, $phone );
+		}
+	}
+}
+add_action( 'aun_app_otp_purge_tries', array( 'AUN_App_OTP', 'purge_tries' ) );
+// Bug-report screenshots are private (1.120.0): admins open them through this.
+add_action( 'admin_post_aun_app_feedback_image', array( 'AUN_App_Content', 'serve_feedback_image' ) );
+// Product mapping page: set a website product's ERP product id from one screen (1.120.5).
+add_action( 'admin_post_aun_app_mapping_save', array( 'AUN_App_Mapping', 'save' ) );
+// Care reminders (1.121.0): keep the ERP told who owns each projector, every 10 minutes.
+add_action( 'aun_app_care_sync', array( 'AUN_App_Care_Sync', 'run' ) );
+add_action( 'admin_post_aun_app_care_sync_now', array( 'AUN_App_Care_Sync', 'sync_now' ) );
+// Step A6 (1.122.0): the shop + model lists fill from the ERP once a day.
+add_action( 'aun_app_erp_directory_fill', array( 'AUN_App_Directory', 'run' ) );
+add_action( 'admin_post_aun_app_directory_fill', array( 'AUN_App_Directory', 'fill_now' ) );
+
+/**
  * Deactivation: stop the sweep (re-scheduled on activation).
  */
 function aun_app_api_deactivate() {
-	foreach ( array( 'aun_app_verify_devices', 'aun_app_daily_notices', 'aun_app_tickets_poll', 'aun_app_repair_poll', 'aun_app_chorki_warm' ) as $hook ) {
+	foreach ( array( 'aun_app_verify_devices', 'aun_app_daily_notices', 'aun_app_tickets_poll', 'aun_app_repair_poll', 'aun_app_chorki_warm', 'aun_app_otp_purge_tries', 'aun_app_care_sync', 'aun_app_erp_directory_fill' ) as $hook ) {
 		$timestamp = wp_next_scheduled( $hook );
 		if ( $timestamp ) {
 			wp_unschedule_event( $timestamp, $hook );
@@ -990,6 +1168,11 @@ add_action( 'aun_sp_quote_reminder', array( 'AUN_App_Services', 'on_parts_quote_
 // to look broken while you're correcting a figure.
 add_action( 'woocommerce_update_product', array( 'AUN_App_Projectors', 'flush' ) );
 add_action( 'woocommerce_new_product', array( 'AUN_App_Projectors', 'flush' ) );
+// A colour variation's SKU is what links an owned projector to its product
+// (APB-A005-GRY), and the variations panel saves those without saving the
+// parent product.
+add_action( 'woocommerce_update_product_variation', array( 'AUN_App_Projectors', 'flush' ) );
+add_action( 'woocommerce_new_product_variation', array( 'AUN_App_Projectors', 'flush' ) );
 
 // Referral rewards are paid ONLY on completion — the point at which goods have
 // actually shipped — and clawed back if the order is later reversed. Rewarding
@@ -997,9 +1180,8 @@ add_action( 'woocommerce_new_product', array( 'AUN_App_Projectors', 'flush' ) );
 // A referral coupon belongs to the OTP-verified number it was issued to.
 // Without this it is a bearer token: the code is single-use and expiring, but
 // whoever types it first gets the discount, including someone the friend
-// passed it on to. Two hooks by design — the filter judges only when a phone
-// is already known (so applying the code early still works), and checkout
-// validation is the gate that actually stops the order.
+// passed it on to. Enforced at placement on BOTH checkouts — the classic form
+// and the block checkout / Store API share no hook for it — see below.
 // Applying stays INSTANT. The ownership check is not a validity rule — it was
 // hooked to `woocommerce_coupon_is_valid` at first, which runs on every cart
 // recalculation and is consulted at two moments with different data. That is
@@ -1034,9 +1216,15 @@ add_action( 'woocommerce_store_api_cart_errors', array( 'AUN_App_Rewards_Ceiling
 // used. Say so, with the amount, and let the customer decide.
 add_action( 'woocommerce_before_cart', array( 'AUN_App_Referrals', 'excess_reward_notice' ) );
 add_action( 'woocommerce_before_checkout_form', array( 'AUN_App_Referrals', 'excess_reward_notice' ) );
+// The phone lock, at placement. Classic checkout: the form's validation is the
+// gate, and order creation is its backstop — both hooks fire ONLY inside
+// WC_Checkout, never on the block checkout.
 add_action( 'woocommerce_after_checkout_validation', array( 'AUN_App_Referrals', 'on_checkout_validation' ), 10, 2 );
-// Backstop for the block checkout / Store API, which never fire the hook above.
 add_action( 'woocommerce_checkout_create_order', array( 'AUN_App_Referrals', 'on_create_order' ), 10, 2 );
+// Block checkout / Store API: its own gate, once the submitted phone is on the
+// order. Not `woocommerce_store_api_cart_errors` — that runs on every cart
+// read, and at placement runs before the submitted phone is known.
+add_action( 'woocommerce_store_api_checkout_update_order_from_request', array( 'AUN_App_Referrals', 'on_store_api_checkout' ), 10, 2 );
 
 // Not `woocommerce_order_status_completed` any more: a store with a shipment
 // plugin (AST Pro adds wc-shipped / wc-delivered) needs to pay on DELIVERED,
@@ -1765,6 +1953,14 @@ function aun_app_api_ensure_crons() {
 	}
 	if ( ! wp_next_scheduled( 'aun_app_repair_poll' ) ) {
 		wp_schedule_event( time() + 120, 'aun_app_ten_minutes', 'aun_app_repair_poll' );
+	}
+	if ( class_exists( 'AUN_App_Care_Sync' ) && AUN_App_Care_Sync::configured()
+		&& ! wp_next_scheduled( 'aun_app_care_sync' ) ) {
+		wp_schedule_event( time() + 240, 'aun_app_ten_minutes', 'aun_app_care_sync' );
+	}
+	if ( class_exists( 'AUN_App_ERP' ) && AUN_App_ERP::configured()
+		&& ! wp_next_scheduled( 'aun_app_erp_directory_fill' ) ) {
+		wp_schedule_event( time() + 900, 'daily', 'aun_app_erp_directory_fill' );
 	}
 	// ⚠️ Here, and NOT only in the activation hook. Uploading a new plugin
 	// zip over a running install never fires activation, so a cron registered

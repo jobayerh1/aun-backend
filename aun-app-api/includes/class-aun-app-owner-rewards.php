@@ -781,7 +781,7 @@ class AUN_App_Owner_Rewards {
 		if ( ! function_exists( 'wc_get_product_id_by_sku' ) ) {
 			return 0;
 		}
-		$skus = array( trim( (string) ( $sale['product_sku'] ?? '' ) ) );
+		$skus = array( trim( (string) ( $sale['product_sku'] ?? '' ) ), trim( (string) ( $sale['parent_sku'] ?? '' ) ) );
 		if ( class_exists( 'AUN_App_Projectors' ) && '' !== trim( (string) ( $sale['serial'] ?? '' ) ) ) {
 			$skus[] = trim( (string) AUN_App_Projectors::sku_for_serial( (string) $sale['serial'] ) );
 		}

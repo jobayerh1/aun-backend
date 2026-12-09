@@ -2,10 +2,13 @@
 /**
  * Plugin Name: AUN Help Center
  * Description: Searchable, bilingual (বাংলা/English), MODEL-AWARE self-serve support FAQ. Model list is pulled DYNAMICALLY from your WooCommerce projectors (category "projector-price"), excluding discontinued. Each model's tutorial videos (resolved from its YouTube playlist via aun-tutorials.php) are embedded INSIDE the matching question, playing in an in-page lightbox. Shortcode: [aun_help_center] (preselect: model="product-slug").
- * Version: 2.8.0
+ * Version: 2.8.1
  * Author: AUN Projector Bangladesh
  * Text Domain: aun-help-center
  *
+ * v2.8.1: Phone remote — KB-007 "Remote control not working" now points A32 Pro / U002 Pro / A005 / A004 Pro
+ *         owners to the AUN Care phone remote, and Google TV models (certified variant) to Google TV's own
+ *         phone remote; KB-010 (Netflix) mentions the phone remote's touchpad.
  * v2.8.0: AUN Rewards — a "Rewards" category with four questions (how it works, using an invite code,
  *         "my code doesn't work at checkout", a discount on a second projector). Worded without the admin's
  *         numbers (%, days), which can change; the full guide with live numbers is /refer/.
@@ -32,7 +35,7 @@
 
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-define( 'AUN_HC_VER', '2.8.0' ); // single source of truth — bump on every release; drives the cache auto-flush
+define( 'AUN_HC_VER', '2.8.1' ); // single source of truth — bump on every release; drives the cache auto-flush
 
 /* ============================================================
  *  CONFIG
@@ -307,9 +310,11 @@ function aun_hc_data() {
 
 		array( 'id'=>'KB-007','cat'=>'hardware','applies'=>'all','topic'=>'',
 			'q_bn'=>'রিমোট কন্ট্রোল কাজ করছে না','q_en'=>'Remote control not working properly',
-			'search'=>'remote kaj kore na battery point',
-			'a_bn'=>'রিমোটটি দেয়াল/স্ক্রিনের দিকে না তাক করে প্রজেক্টরের দিকে (IR সেন্সরের দিকে) তাক করুন—বেশিরভাগ সময় এতেই কাজ করে। ব্যাটারি ঠিকভাবে লাগানো ও চার্জ আছে কিনা দেখুন। ব্লুটুথ রিমোট হলে আগে পেয়ার করে নিতে হবে।',
-			'a_en'=>'Point the remote at the projector IR sensor, not the wall. Check the batteries; pair Bluetooth remotes first.' ),
+			'search'=>'remote kaj kore na battery point harano lost phone remote mobile remote app bluetooth',
+			'a_bn'=>'রিমোটটি দেয়াল/স্ক্রিনের দিকে না তাক করে প্রজেক্টরের দিকে (IR সেন্সরের দিকে) তাক করুন—বেশিরভাগ সময় এতেই কাজ করে। ব্যাটারি ঠিকভাবে লাগানো ও চার্জ আছে কিনা দেখুন। ব্লুটুথ রিমোট হলে আগে পেয়ার করে নিতে হবে। রিমোট হারিয়েছেন বা এখনও কাজ করছে না? A32 Pro, U002 Pro, A005 ও A004 Pro-তে আপনার ফোনই রিমোট হতে পারে: AUN Care অ্যাপে প্রজেক্টরটি খুলে “রিমোট”-এ ট্যাপ করুন।',
+			'a_en'=>'Point the remote at the projector IR sensor, not the wall. Check the batteries; pair Bluetooth remotes first. Remote lost or still not working? On the A32 Pro, U002 Pro, A005 and A004 Pro your phone can be the remote: open your projector in the AUN Care app and tap Remote.',
+			'a_bn_cert'=>'রিমোটটি প্রজেক্টরের দিকে তাক করুন, ব্যাটারি ঠিকভাবে লাগানো ও চার্জ আছে কিনা দেখুন; Google TV রিমোট আগে পেয়ার করে নিতে হবে। রিমোট হারিয়েছেন? Google-এর নিজস্ব ফোন রিমোট ব্যবহার করুন: ফোন ও প্রজেক্টর একই Wi-Fi-তে রেখে Google TV অ্যাপ (অথবা ফোনের কুইক সেটিংসের TV remote) খুলুন, Connect TV-তে ট্যাপ করে প্রজেক্টরটি বেছে নিন এবং পর্দায় দেখানো কোডটি লিখুন। AUN Care অ্যাপে প্রজেক্টরটি খুললেও ধাপগুলো দেখানো আছে।',
+			'a_en_cert'=>'Point the remote at the projector and check the batteries; the Google TV remote must be paired first. Remote lost? Use the Google TV phone remote: with the phone and projector on the same Wi-Fi, open the Google TV app (or the TV remote in your phone Quick Settings), tap Connect TV, choose your projector and type the code shown on screen. Open your projector in the AUN Care app to see these steps.' ),
 
 		array( 'id'=>'KB-008','cat'=>'apps','applies'=>'uncertified','topic'=>'',
 			'q_bn'=>'একটি অ্যাপ চলছে না','q_en'=>'A particular app does not work',
@@ -326,8 +331,8 @@ function aun_hc_data() {
 		array( 'id'=>'KB-010','cat'=>'apps','applies'=>'uncertified','topic'=>'',
 			'q_bn'=>'Netflix-এর ভেতরে রিমোট কাজ করে না','q_en'=>'Remote does not work inside Netflix',
 			'search'=>'remote netflix mouse mode pointer',
-			'a_bn'=>'Netflix-এর মতো অ্যাপের ভেতরে রিমোটটি মাউস মোডে নিন (পয়েন্টার বাটন) এবং কার্সারের মতো নাড়িয়ে অপশনে ট্যাপ করুন।',
-			'a_en'=>'Switch the remote to mouse mode (pointer button) to navigate inside apps like Netflix.' ),
+			'a_bn'=>'Netflix-এর মতো অ্যাপের ভেতরে রিমোটটি মাউস মোডে নিন (পয়েন্টার বাটন) এবং কার্সারের মতো নাড়িয়ে অপশনে ট্যাপ করুন। A32 Pro, U002 Pro, A005 ও A004 Pro-তে AUN Care অ্যাপের ফোন রিমোটের টাচপ্যাডও ব্যবহার করতে পারেন।',
+			'a_en'=>'Switch the remote to mouse mode (pointer button) to navigate inside apps like Netflix. On the A32 Pro, U002 Pro, A005 and A004 Pro you can also use the touchpad of the AUN Care phone remote.' ),
 
 		array( 'id'=>'KB-011','cat'=>'casting','applies'=>'uncertified','topic'=>'',
 			'q_bn'=>'Google Pixel মিরর / কাস্ট হচ্ছে না','q_en'=>'Cannot mirror a Google Pixel',

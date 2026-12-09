@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:transparent}
+#bg{position:absolute;inset:0}
+.hl{position:absolute;left:40px;right:40px;text-align:center;font-family:"Nirmala UI","Segoe UI",sans-serif;
+  font-weight:700;letter-spacing:0;white-space:nowrap}
+</style></head><body><img id="bg"><div class="hl" id="hl"></div>
+<script>
+const q=JSON.parse(decodeURIComponent(location.hash.slice(1)));
+document.getElementById('bg').src=q.bg;
+const hl=document.getElementById('hl');
+hl.style.top=q.top+'px'; hl.style.fontSize=q.size+'px'; hl.style.lineHeight=q.lh+'px';
+q.lines.forEach((t,i)=>{const d=document.createElement('div');d.textContent=t;d.style.color=q.inks[Math.min(i,q.inks.length-1)];hl.appendChild(d);});
+</script></body></html>

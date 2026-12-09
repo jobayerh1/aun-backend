@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_description">AUN test tool. Writes down every remote-control key and which screen opens after it, so AUN can find out how the Focus key works. It never sends anything anywhere; the list stays in memory until you save a report. Turn this off again after the test.</string>
+</resources>

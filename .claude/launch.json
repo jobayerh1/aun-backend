@@ -121,6 +121,17 @@
         "C:/Users/Jobayer Hossain/wp-local/inv-site/router.php"
       ],
       "port": 8092
+    },
+    {
+      "name": "aun-care-preview",
+      "runtimeExecutable": "C:/Users/Jobayer Hossain/AppData/Local/Microsoft/WinGet/Packages/PHP.PHP.8.2_Microsoft.Winget.Source_8wekyb3d8bbwe/php.exe",
+      "runtimeArgs": [
+        "-S",
+        "localhost:8916",
+        "-t",
+        "C:/dev/tmp/aunaudit/preview"
+      ],
+      "port": 8916
     }
   ]
 }

@@ -230,6 +230,242 @@ class AUN_App_Warranty {
 		) );
 	}
 
+	/**
+	 * A SKU as stored: plain text, at most the column's 100 characters.
+	 *
+	 * @param mixed $sku Raw.
+	 * @return string
+	 */
+	public static function clean_sku( $sku ) {
+		return substr( trim( sanitize_text_field( (string) $sku ) ), 0, 100 );
+	}
+
+	/** Whether aun_app_devices has product_sku yet (DB v25; cached per request). */
+	public static function devices_have_sku() {
+		static $has = null;
+		if ( null === $has ) {
+			global $wpdb;
+			$has = in_array( 'product_sku', (array) $wpdb->get_col( 'SHOW COLUMNS FROM ' . aun_app_api_devices_table() ), true );
+		}
+		return $has;
+	}
+
+	/**
+	 * The SKU of the ERP product a REGISTERED unit is.
+	 *
+	 * The dealer sync's own row for the serial; else, when the sync placed the
+	 * serial (its model id is the sync's), another synced serial of that model;
+	 * else the ERP for this very serial — the few the sync cannot place (a
+	 * direct sale handed to someone without the app becomes a registration).
+	 * ⚠️ A model id that came from the model NAME the customer picked on the
+	 * form is the weakest source, so it comes after the ERP.
+	 *
+	 * @param string $serial   Serial.
+	 * @param int    $model_id slb_products.id as device_payload() resolved it.
+	 * @return string SKU, or ''.
+	 */
+	public static function registration_sku( $serial, $model_id ) {
+		if ( ! class_exists( 'AUN_App_Projectors' ) ) {
+			return '';
+		}
+		// Step A5: the ERP's own answer for this serial first (remembered 30 days), so a
+		// copy that went stale can never decide which product a unit is. The copies below
+		// only answer while the ERP has not been asked yet (or did not answer).
+		$sku = self::erp_sku_for_serial( (string) $serial );
+		if ( '' !== $sku ) {
+			return $sku;
+		}
+		$sku = AUN_App_Projectors::sku_for_serial( (string) $serial );
+		if ( '' !== $sku ) {
+			return $sku;
+		}
+		// The ERP was asked above; what is left is the model the unit is listed / was
+		// registered as.
+		return AUN_App_Projectors::sku_for_model( (int) $model_id );
+	}
+
+	/**
+	 * The SKU of the ERP product a DIRECT purchase was sold as (APB-A005-GRY).
+	 *
+	 * ⚠️ This is what links a directly bought projector to its website
+	 * product, and with it the phone remote and the dust-filter setting. A
+	 * direct sale is not dealer stock, so slb_serials never has its serial —
+	 * the SKU route the dealer-sold units use — and the website product does
+	 * not hold one ERP id per colour. Before 1.118.1 a direct "AUN A005
+	 * (Grey)" matched nothing at all.
+	 *
+	 * Stored at link time from 1.118.1. For older links: another synced
+	 * serial of the same ERP product (no network), else the ERP itself —
+	 * kept on the row once it answers.
+	 *
+	 * @param object $a aun_app_devices row.
+	 * @return string SKU, or ''.
+	 */
+	public static function direct_sku( $a ) {
+		// Step A5: the ERP first (remembered 30 days); the SKU kept on the row is the
+		// fallback while the ERP has not answered, and is corrected when they differ.
+		$live = self::erp_sku_for_serial( (string) ( $a->serial ?? '' ), (int) ( $a->erp_product_id ?? 0 ) );
+		$sku  = trim( (string) ( $a->product_sku ?? '' ) );
+		if ( '' !== $live ) {
+			if ( 0 !== strcasecmp( $live, $sku ) ) {
+				self::write_direct_sku( $a, $live );
+			}
+			return $live;
+		}
+		if ( '' !== $sku ) {
+			return $sku;
+		}
+		$erp = (int) ( $a->erp_product_id ?? 0 );
+		if ( class_exists( 'AUN_App_Projectors' ) && $erp > 0 ) {
+			$sku = AUN_App_Projectors::sku_for_model( self::wp_product_id_from_erp( $erp ) );
+			if ( '' !== $sku ) {
+				return $sku;
+			}
+		}
+		$sku = self::erp_sku_for_serial( (string) ( $a->serial ?? '' ), $erp );
+		if ( '' !== $sku ) {
+			self::write_direct_sku( $a, $sku );
+		}
+		return $sku;
+	}
+
+	/**
+	 * Keep the sale's SKU on a direct link — only when the sale is the SAME
+	 * ERP product the link was made from (a serial typed twice into two
+	 * different invoices must not hand one projector the other's product).
+	 *
+	 * @param object $a    aun_app_devices row.
+	 * @param array  $sale AUN_App_ERP::lookup_serial() row.
+	 * @return string The SKU kept, or ''.
+	 */
+	private static function store_direct_sku( $a, $sale ) {
+		$sku = self::clean_sku( $sale['product_sku'] ?? '' );
+		$erp = (int) ( $a->erp_product_id ?? 0 );
+		if ( '' === $sku || ( $erp > 0 && (int) ( $sale['product_id'] ?? 0 ) !== $erp ) ) {
+			return '';
+		}
+		self::write_direct_sku( $a, $sku );
+		return $sku;
+	}
+
+	/** Write a SKU onto ONE direct link (matched by id AND serial). */
+	private static function write_direct_sku( $a, $sku ) {
+		if ( (int) ( $a->id ?? 0 ) < 1 || ! self::devices_have_sku() ) {
+			return;
+		}
+		global $wpdb;
+		$wpdb->update(
+			aun_app_api_devices_table(),
+			array( 'product_sku' => self::clean_sku( $sku ) ),
+			array( 'id' => (int) $a->id, 'serial' => (string) ( $a->serial ?? '' ) )
+		);
+	}
+
+	/**
+	 * The ERP's SKU for a serial with no other source (an old direct link, or
+	 * a registration the dealer sync cannot place). Remembered for 30 days —
+	 * it is the unit's product, which does not change — and a miss for a day,
+	 * so a product with no SKU in the ERP is not asked about on every view.
+	 *
+	 * @param string $serial         Serial.
+	 * @param int    $erp_product_id When known: the sale must be this ERP product.
+	 * @return string SKU, or ''.
+	 */
+	/**
+	 * Remember the ERP's SKU for a serial from a sale just read (7 days; a day when the
+	 * ERP has none). ⚠️ Audit 1.122.2: every place that reads a FRESH sale calls this
+	 * (the daily direct-device check, the dealer sync's correction). With only the
+	 * 30-day memo, the daily check stored a corrected SKU on the device and the next
+	 * device list wrote the remembered OLD one straight back, every day for a month.
+	 *
+	 * @param string $serial
+	 * @param array  $sale   AUN_App_ERP sale row.
+	 * @return array{sku:string,pid:int}
+	 */
+	public static function remember_erp_sku( $serial, array $sale ) {
+		$memo   = array(
+			'sku' => self::clean_sku( $sale['product_sku'] ?? '' ),
+			'pid' => (int) ( $sale['product_id'] ?? 0 ),
+		);
+		$serial = self::sanitize_serial( $serial );
+		if ( '' !== $serial ) {
+			set_transient( 'aun_app_sku2_' . md5( $serial ), $memo, '' !== $memo['sku'] ? self::ERP_SKU_TTL : DAY_IN_SECONDS );
+		}
+		return $memo;
+	}
+
+	/** Forget the remembered SKU (the dealer sync saw the ERP correct it). */
+	public static function forget_erp_sku( $serial ) {
+		$serial = self::sanitize_serial( $serial );
+		if ( '' !== $serial ) {
+			delete_transient( 'aun_app_sku2_' . md5( $serial ) );
+		}
+	}
+
+	/** How long the ERP's SKU for a unit is remembered (7 days; was 30 in 1.122.0/.1). */
+	const ERP_SKU_TTL = 7 * DAY_IN_SECONDS;
+
+	public static function erp_sku_for_serial( $serial, $erp_product_id = 0 ) {
+		$serial = self::sanitize_serial( $serial );
+		if ( '' === $serial ) {
+			return '';
+		}
+		// 'sku2': from 1.122.0 the answer is the VARIATION's SKU (step A2); the old memo
+		// held the parent's, so it is not reused.
+		$key  = 'aun_app_sku2_' . md5( $serial );
+		$memo = get_transient( $key );
+		if ( ! is_array( $memo ) ) {
+			$sale = self::erp_sale_for_sku( $serial );
+			if ( ! is_array( $sale ) ) {
+				// false = the ERP has no sale for it (a day); 'down' = it did
+				// not answer (10 minutes, so an outage costs one wait, not one
+				// per device list); null = not asked this request.
+				if ( false === $sale || 'down' === $sale ) {
+					set_transient( $key, array( 'sku' => '', 'pid' => 0 ), false === $sale ? DAY_IN_SECONDS : 10 * MINUTE_IN_SECONDS );
+				}
+				return '';
+			}
+			$memo = self::remember_erp_sku( $serial, $sale );
+		}
+		$erp_product_id = (int) $erp_product_id;
+		if ( $erp_product_id > 0 && (int) ( $memo['pid'] ?? 0 ) !== $erp_product_id ) {
+			return ''; // the ERP says this serial is another product: trust neither
+		}
+		return (string) ( $memo['sku'] ?? '' );
+	}
+
+	/**
+	 * One ERP serial lookup for a missing SKU, at most a few per request so a
+	 * device list never waits on a string of ERP calls (the rest are filled
+	 * on the next view, or by the daily check). lookup_serial() caches its
+	 * answers for 10 minutes.
+	 *
+	 * @param string $serial Serial.
+	 * @return array|false|string|null Sale row; false = no such sale; 'down' = the ERP did not answer; null = not asked.
+	 */
+	private static function erp_sale_for_sku( $serial ) {
+		if ( '' === trim( (string) $serial ) || ! class_exists( 'AUN_App_ERP' ) || ! AUN_App_ERP::configured()
+			|| self::$erp_sku_budget < 1 || get_transient( self::ERP_SKU_DOWN ) ) {
+			return null;
+		}
+		self::$erp_sku_budget--;
+		$sale = AUN_App_ERP::lookup_serial( (string) $serial );
+		if ( is_wp_error( $sale ) ) {
+			// ⚠️ One ERP request may wait 15 s. While it is not answering, no
+			// device list anywhere asks again for 10 minutes — a SKU is never
+			// worth making a customer's app hang.
+			set_transient( self::ERP_SKU_DOWN, 1, 10 * MINUTE_IN_SECONDS );
+			return 'down';
+		}
+		return is_array( $sale ) ? $sale : false;
+	}
+
+	/** ERP lookups for missing SKUs still allowed in this request (see erp_sale_for_sku()). */
+	private static $erp_sku_budget = 2;
+
+	/** Transient: the ERP did not answer a SKU lookup — stop asking for a while. */
+	const ERP_SKU_DOWN = 'aun_app_erp_sku_down';
+
 	private static function product_name_by_id( $wp_id ) {
 		$wp_id = (int) $wp_id;
 		if ( $wp_id <= 0 ) {
@@ -287,16 +523,30 @@ class AUN_App_Warranty {
 		list( $wd, $wu ) = self::erp_warranty_for_serial( (string) $r->serial );
 		$warranty        = self::warranty_from( $start, $wd, $wu );
 
+		// Authoritative: the serial's real product from the hourly sync; only
+		// if unsynced do we fall back to the exact selected model name.
+		$model_id = self::wp_product_id_from_serial( $r->serial )
+			?: self::resolve_model_id( (string) $r->product_model );
+
+		// The SKU of the ERP product this unit is (see registration_sku()).
+		// Not worked out for a rejected registration.
+		$sku = 'rejected' !== (string) $r->status ? self::registration_sku( (string) $r->serial, (int) $model_id ) : '';
+
 		return array(
 			'id'            => (int) $r->id,
 			'source'        => 'registration',      // dealer purchase the customer registered
 			'removable'     => true,
 			'serial'        => (string) $r->serial,
-			'model'         => (string) $r->product_model,
-			// Authoritative: the serial's real product from the hourly sync;
-			// only if unsynced do we fall back to the exact selected model name.
-			'model_id'      => self::wp_product_id_from_serial( $r->serial )
-				?: self::resolve_model_id( (string) $r->product_model ),
+			// Step A3: the website's name for this unit's product (App name → title),
+			// else the name typed at registration. The lines below keep using the
+			// saved name for matching.
+			'model'         => class_exists( 'AUN_App_Projectors' ) && 'rejected' !== (string) $r->status
+				? AUN_App_Projectors::app_name( $sku, '', '', (string) $r->product_model )
+				: (string) $r->product_model,
+			'model_id'      => $model_id,
+			// Not shown; the planner and the dust-filter reminders match the
+			// product with it, exactly as the remote does.
+			'sku'           => $sku,
 			// Where this model's dust filter is: back | bottom | none |
 			// unknown. Sent with the DEVICE as well as with the reminder so
 			// the "how do I clean it?" help can be reached from the projector
@@ -306,9 +556,20 @@ class AUN_App_Warranty {
 				? AUN_App_Filters::location_for( array(
 					'serial'   => (string) $r->serial,
 					'model'    => (string) $r->product_model,
-					'model_id' => self::wp_product_id_from_serial( $r->serial ) ?: self::resolve_model_id( (string) $r->product_model ),
+					'model_id' => $model_id,
+					'sku'      => $sku,
 				) )
 				: 'unknown',
+			// The phone remote for this model (null = no Remote button). Not
+			// for a rejected registration: that serial is not theirs.
+			'remote'        => class_exists( 'AUN_App_Remote' ) && 'rejected' !== (string) $r->status
+				? AUN_App_Remote::for_device( array(
+					'serial'   => (string) $r->serial,
+					'model'    => (string) $r->product_model,
+					'model_id' => $model_id,
+					'sku'      => $sku,
+				) )
+				: null,
 			'status'        => (string) $r->status,
 			'purchase_date' => ! empty( $r->purchase_date ) && '0000-00-00' !== $r->purchase_date ? $r->purchase_date : '',
 			'dealer'        => (string) ( ! empty( $r->distributor_name ) ? $r->distributor_name : $r->dealer_name ),
@@ -339,12 +600,23 @@ class AUN_App_Warranty {
 			list( $wd, $wu ) = self::erp_warranty_for_serial( (string) $a->serial );
 		}
 
+		// The SKU of the ERP product it was sold as — what finds its website
+		// product and colour variation (see direct_sku()).
+		$sku = self::direct_sku( $a );
+
 		return array(
 			'id'            => (int) $a->id,
 			'source'        => 'direct',            // bought directly from AUN — no registration
 			'removable'     => true,
 			'serial'        => (string) $a->serial,
-			'model'         => (string) $a->model,
+			// Step A3: the website's name for this unit's product, else the ERP name
+			// saved when it was linked.
+			'model'         => class_exists( 'AUN_App_Projectors' )
+				? AUN_App_Projectors::app_name( $sku, '', '', (string) $a->model )
+				: (string) $a->model,
+			// Not shown; lets the planner (AUN_App_REST::projectors) find the
+			// owner's own product by SKU, as it does for a dealer-sold unit.
+			'sku'           => $sku,
 			// Authoritative: the ERP product id captured when the device was
 			// linked; exact model name only as a fallback.
 			'model_id'      => self::wp_product_id_from_erp( $a->erp_product_id ?? 0 )
@@ -359,8 +631,18 @@ class AUN_App_Warranty {
 					'serial'         => (string) $a->serial,
 					'model'          => (string) $a->model,
 					'erp_product_id' => (int) ( $a->erp_product_id ?? 0 ),
+					'sku'            => $sku,
 				) )
 				: 'unknown',
+			// The phone remote for this model (null = no Remote button).
+			'remote'        => class_exists( 'AUN_App_Remote' )
+				? AUN_App_Remote::for_device( array(
+					'serial'         => (string) $a->serial,
+					'model'          => (string) $a->model,
+					'erp_product_id' => (int) ( $a->erp_product_id ?? 0 ),
+					'sku'            => $sku,
+				) )
+				: null,
 			'status'        => 'direct',
 			'purchase_date' => $start,
 			'dealer'        => 'AUN (direct purchase)',
@@ -428,7 +710,7 @@ class AUN_App_Warranty {
 
 		$pdate = preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) ( $args['purchase_date'] ?? '' ) ) ? $args['purchase_date'] : null;
 
-		$ok = $wpdb->insert( $table, array(
+		$insert = array(
 			'user_id'           => (int) $args['user_id'],
 			'phone'             => (string) $args['phone'],
 			'serial'            => $serial,
@@ -447,7 +729,13 @@ class AUN_App_Warranty {
 			// a day.
 			'verified_at'       => current_time( 'mysql' ),
 			'verify_misses'     => 0,
-		) );
+		);
+		// The ERP product's SKU (v25). Only where the column exists: a failed
+		// upgrade must never break linking a customer's projector.
+		if ( self::devices_have_sku() ) {
+			$insert['product_sku'] = self::clean_sku( $args['product_sku'] ?? '' );
+		}
+		$ok = $wpdb->insert( $table, $insert );
 
 		if ( false === $ok ) {
 			return array( 'ok' => false, 'code' => 'db_error' );
@@ -657,6 +945,18 @@ class AUN_App_Warranty {
 			return 'unavailable';
 		}
 		if ( is_array( $sale ) ) {
+			self::remember_erp_sku( (string) $row->serial, $sale ); // the fresh answer wins (audit 1.122.2)
+			// Links made before 1.118.1 have no SKU; this sale has it. And the
+			// ERP is the source of the SKU: when its product's SKU is
+			// corrected there (APB-U002-PRO → APB-U002-PRO-SLV, the website's),
+			// the stored copy follows within a day, so owners who bought
+			// before the correction reach the product too (1.120.3).
+			// store_direct_sku() still refuses a sale of another ERP product.
+			$have = trim( (string) ( $row->product_sku ?? '' ) );
+			$now  = self::clean_sku( $sale['product_sku'] ?? '' );
+			if ( '' === $have || ( '' !== $now && 0 !== strcasecmp( $have, $now ) ) ) {
+				self::store_direct_sku( $row, $sale );
+			}
 			return ! empty( $sale['returned'] ) ? 'returned' : 'ok';
 		}
 		return 'missing'; // definitive found:false from the ERP
@@ -1396,6 +1696,11 @@ class AUN_App_Warranty {
 		}
 
 		// ── Auto-approve decision (same vocabulary as the SLB plugin) ──
+		// Step A4: a serial the Serials list does not have yet is looked up in the ERP now
+		// (warranty plugin 3.1.0), so a dealer customer is not kept waiting for the sync.
+		if ( function_exists( 'slb_pull_serial_from_erp' ) ) {
+			slb_pull_serial_from_erp( $serial );
+		}
 		$serial_row = $wpdb->get_row(
 			$wpdb->prepare( "SELECT * FROM $t_serials WHERE serial = %s", $serial )
 		);
@@ -1635,6 +1940,66 @@ class AUN_App_Warranty {
 
 
 	/**
+	 * The caller's OWN device record for a serial, as the server knows it.
+	 *
+	 * 1.120.0. Spare-parts and repair requests used to check ownership here and
+	 * then take the model and the purchase date from what the phone SENT. The
+	 * "free under warranty" flag was worked out from that date, so anyone with
+	 * a login and an out-of-warranty projector could send today's date and
+	 * have the request filed as in warranty. Everything a request needs to
+	 * know about the projector now comes from this record instead.
+	 *
+	 * Same ownership rule as owns_serial() (a direct purchase on this account,
+	 * or an APPROVED registration on this number), so nothing that passed
+	 * before is refused now.
+	 *
+	 * @param int    $user_id   Caller.
+	 * @param string $canonical Caller's phone.
+	 * @param string $serial    Serial as sent.
+	 * @return array|null get_devices() entry, or null when not theirs.
+	 */
+	public static function owned_device( $user_id, $canonical, $serial ) {
+		$clean = self::sanitize_serial( $serial );
+		if ( '' === $clean || ! self::owns_serial( $user_id, $canonical, $clean ) ) {
+			return null;
+		}
+		foreach ( (array) self::get_devices( (string) $canonical, (int) $user_id ) as $d ) {
+			if ( ! is_array( $d ) || self::sanitize_serial( (string) ( $d['serial'] ?? '' ) ) !== $clean ) {
+				continue;
+			}
+			if ( 'direct' === (string) ( $d['source'] ?? '' ) || 'approved' === (string) ( $d['status'] ?? '' ) ) {
+				return $d;
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Is this device still covered for FREE spare parts?
+	 *
+	 * The device's own warranty (the ERP's duration for that product, else 12
+	 * months) plus the spare-parts grace days. The spare-parts setting used to
+	 * be a second, separate rule ("12 months from the date the phone sent"), so
+	 * a 2-year model was charged after year one and the app's warranty card and
+	 * the parts order could disagree.
+	 *
+	 * @param array $device owned_device() entry.
+	 * @return int|null 1 / 0, or null when the record carries no warranty.
+	 */
+	public static function parts_warranty_in( $device ) {
+		$w = is_array( $device ) ? ( $device['warranty'] ?? null ) : null;
+		if ( ! is_array( $w ) || empty( $w['end'] ) ) {
+			return null;
+		}
+		if ( ! empty( $w['active'] ) ) {
+			return 1;
+		}
+		$grace = max( 0, (int) get_option( 'aun_sp_warranty_grace_days', 4 ) );
+		$until = date( 'Y-m-d', strtotime( (string) $w['end'] . ' +' . $grace . ' days' ) );
+		return $until >= current_time( 'Y-m-d' ) ? 1 : 0;
+	}
+
+	/**
 	 * Does this user own the given serial (direct link OR their registration)?
 	 * Used to gate after-sales services to actual customers.
 	 *
@@ -1829,6 +2194,7 @@ class AUN_App_Warranty {
 				'invoice_no'        => $sale['invoice_no'],
 				'erp_contact_id'    => $sale['contact_id'],
 				'erp_product_id'    => $sale['product_id'],
+				'product_sku'       => $sale['product_sku'] ?? '',
 				'warranty_duration' => $sale['warranty_duration'] ?? null,
 				'warranty_unit'     => $sale['warranty_unit'] ?? '',
 			) );
@@ -1928,6 +2294,7 @@ class AUN_App_Warranty {
 				'invoice_no'        => $sale['invoice_no'],
 				'erp_contact_id'    => $sale['contact_id'],
 				'erp_product_id'    => $sale['product_id'],
+				'product_sku'       => $sale['product_sku'] ?? '',
 				'warranty_duration' => $sale['warranty_duration'] ?? null,
 				'warranty_unit'     => $sale['warranty_unit'] ?? '',
 				'auto'              => ! empty( $user_args['auto'] ),

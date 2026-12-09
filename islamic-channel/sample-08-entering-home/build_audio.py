@@ -10,7 +10,7 @@ Text sources — owner's authenticity policy (memory feedback_dua_master_source)
           Not voiced in Arabic (no TTS Qur'an recitation); the Arabic is shown on screen.
   NOT used: Hisnul Muslim 18 «بِسْمِ اللَّهِ وَلَجْنَا…» = Abu Dawud 5096 — Da'if (Albani) vs isnad hasan (Ibn Baz, Tuhfat
           al-Akhyar p.28, per the book's footnote 32): graders differ -> left out unless the owner decides otherwise.
-  when    this hadith fixes no wording and no number — said plainly (owner rule 2026-12-03).
+  when    every time one enters. No number is given -> not mentioned (owner rule 2026-12-04; was said in v1).
 
 usage: python build_audio.py
 """
@@ -29,7 +29,7 @@ SCRIPT = [
     ("h1",      BN, "+8%",  "যখন কোন ব্যক্তি তার ঘরে প্রবেশের এবং খাবার গ্রহণের সময় আল্লাহর নাম স্মরণ করে, তখন শয়তান হতাশ হয়ে তার সঙ্গীদের বলে, তোমাদের এখানে রাত্রি যাপনও নেই, খাওয়াও নেই।", 0.5),
     ("h2",      BN, "+8%",  "আর যখন সে প্রবেশ করে এবং প্রবেশকালে আল্লাহর নাম স্মরণ না করে, তখন শয়তান বলে, তোমরা থাকার স্থান পেয়ে গেলে।", 0.4),
     ("h3",      BN, "+8%",  "আর যখন সে খাবারের সময় আল্লাহর নাম স্মরণ না করে, তখন সে বলে, তোমাদের নিশি যাপন ও রাতের খাওয়ার আয়োজন হলো।", 0.6),
-    ("when",    BN, "+5%",  "কখন? প্রতিবার ঘরে প্রবেশের সময়। কোনো নির্দিষ্ট শব্দ বা সংখ্যা এই হাদিসে নেই, আল্লাহর নাম স্মরণ করাই সুন্নাহ।", 0.5),
+    ("when",    BN, "+5%",  "কখন? প্রতিবার ঘরে প্রবেশের সময়। আল্লাহর নাম স্মরণ করাই সুন্নাহ।", 0.5),
     ("quran",   BN, "+5%",  "আর আল্লাহ বলেন, যখন তোমরা কোনো ঘরে প্রবেশ করবে তখন তোমরা পরস্পরের প্রতি সালাম করবে, অভিবাদনস্বরূপ যা আল্লাহর কাছ থেকে কল্যাণময় ও পবিত্র।", 0.6),
     ("outro",   BN, "+5%",  "শেয়ার করুন। পরের ভিডিওতে, মসজিদে প্রবেশ ও বের হওয়ার দোয়া, ইনশাআল্লাহ।", 0.7),
     ("logo",    None, None, 4.2, 0),          # silent slot for shared/logo-outro.js
@@ -47,6 +47,9 @@ async def tts(text, voice, rate, mp3, words_json):
     # the Bangla voice reads the two-character য় (য + nukta) as "জ" (টয়লেট -> "তজলেট"); the single code point
     # U+09DF is read correctly. Screen text keeps its normal spelling — only the voice text is converted.
     text = text.replace("য়", "য়")
+    # the Bangla voice reads স্মরণ letter by letter as "smaron" (owner 2026-12-03: wrong). Correct speech = "শঁরোন" (initial
+    # স্ম -> শঁ, ম silent + nasal). Whisper: স্মরণ -> "smaron", শঁরোন -> "sharon". Screen text keeps স্মরণ.
+    text = text.replace("স্মরণ", "শঁরোন")
     # Arabic: the source prints the old placement لاَ / إِلاَّ (fatha — and shadda — written AFTER the alif). The Arabic
     # voice then says "إله لِي الله" and "لا أَشريك" (Whisper, 2026-11-28). Move the marks onto the lam (لَا / إِلَّا),
     # the standard order — same reading; the screen keeps the source text.

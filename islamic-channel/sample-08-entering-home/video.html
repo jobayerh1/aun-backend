@@ -91,10 +91,9 @@
 </div>
 
 <div class="layer" id="when">
-  <h2>কখন ও কতবার?</h2>
+  <h2>কখন?</h2>
   <svg class="ornament"><use href="#orn"/></svg>
   <p>প্রতিবার ঘরে প্রবেশের সময়।</p>
-  <p style="font-size:48px">কোনো নির্দিষ্ট শব্দ বা সংখ্যা<br>এই হাদিসে নেই —</p>
   <p class="g">আল্লাহ্‌র নাম স্মরণ করাই সুন্নাহ।</p>
 </div>
 
@@ -363,7 +362,7 @@ function figureAt(t, open) {
   const phase = (a * 10 + e * 3) * Math.PI;
   const walking = smooth(A0, A0 + .6, t) * (1 - smooth(A1 - .7, A1, t)) + smooth(E0, E0 + .4, t) * (1 - smooth(E1 - .5, E1, t));
   const rim = 1 + .8 * open;
-  const alpha = smooth(0, .6, t) * (1 - smooth(E0 + .3, E1 - .4, t));
+  const alpha = smooth(0, .6, t) * (1 - smooth(E0 + .1, E0 + 1.0, t));
   return {x, y, scale, phase, walking, bow: 0, rim, alpha, breathe: t, inside: e};
 }
 

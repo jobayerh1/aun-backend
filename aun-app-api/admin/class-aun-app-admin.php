@@ -11,6 +11,32 @@ if ( ! defined( 'WPINC' ) ) {
 
 class AUN_App_Admin {
 
+	/**
+	 * Secrets are never printed back into a page (1.122.0): the box shows "Saved (hidden)",
+	 * an empty box keeps the saved value, the tick box next to it removes it.
+	 *
+	 * @param array  $opts  Options being saved (by reference).
+	 * @param string $key   Option key = field name.
+	 * @param string $typed Sanitised value the admin typed ('' = keep).
+	 */
+	private static function take_secret( array &$opts, $key, $typed ) {
+		if ( ! empty( $_POST[ $key . '_clear' ] ) ) {
+			$opts[ $key ] = '';
+		} elseif ( '' !== (string) $typed ) {
+			$opts[ $key ] = $typed;
+		}
+	}
+
+	private static function secret_placeholder( array $opts, $key, $empty_hint ) {
+		return '' !== trim( (string) ( $opts[ $key ] ?? '' ) ) ? 'Saved (hidden). Type a new value to replace it.' : (string) $empty_hint;
+	}
+
+	private static function secret_clear_box( array $opts, $key ) {
+		if ( '' !== trim( (string) ( $opts[ $key ] ?? '' ) ) ) {
+			echo '<label style="margin-left:8px;white-space:nowrap"><input type="checkbox" name="' . esc_attr( $key ) . '_clear" value="1" /> Remove the saved value</label>';
+		}
+	}
+
 	const CAP = 'manage_options';
 
 	public function init() {
@@ -335,6 +361,10 @@ class AUN_App_Admin {
 		add_submenu_page( 'aun-app', 'AUN App Messages', 'Messages', self::CAP, 'aun-app-messages', array( $this, 'page_messages' ) );
 		add_submenu_page( 'aun-app', 'AUN App Usage', 'Usage', self::CAP, 'aun-app-usage', array( $this, 'page_usage' ) );
 		add_submenu_page( 'aun-app', 'AUN App Dust Filters', 'Dust filters', self::CAP, 'aun-app-filters', array( $this, 'page_filters' ) );
+		add_submenu_page( 'aun-app', 'AUN App Phone Remote', 'Phone remote', self::CAP, 'aun-app-remote', array( $this, 'page_remote' ) );
+		add_submenu_page( 'aun-app', 'AUN App Product Mapping', 'Product mapping', self::CAP, 'aun-app-mapping', array( 'AUN_App_Mapping', 'page' ) );
+		add_submenu_page( 'aun-app', 'AUN App Care Reminders', 'Care reminders', self::CAP, 'aun-app-care', array( 'AUN_App_Care_Sync', 'page' ) );
+		add_submenu_page( 'aun-app', 'AUN App Play Review Login', 'Play review login', self::CAP, 'aun-app-review-login', array( $this, 'page_review_login' ) );
 		add_submenu_page( 'aun-app', 'AUN App Settings', 'Settings', self::CAP, 'aun-app-settings', array( $this, 'page_settings' ) );
 	}
 
@@ -390,10 +420,10 @@ class AUN_App_Admin {
 					</td>
 					<td style="max-width:480px">
 						<?php echo nl2br( esc_html( $r->message ) ); ?>
-						<?php if ( ! empty( $r->image_url ) ) : ?>
+						<?php if ( ! empty( $r->image_url ) ) : $shot = AUN_App_Content::feedback_image_src( $r->image_url ); ?>
 							<div style="margin-top:8px">
-								<a href="<?php echo esc_url( $r->image_url ); ?>" target="_blank" rel="noopener">
-									<img src="<?php echo esc_url( $r->image_url ); ?>" alt="screenshot" style="max-width:120px;max-height:120px;border-radius:8px;border:1px solid #dcdcde;object-fit:cover" />
+								<a href="<?php echo esc_url( $shot ); ?>" target="_blank" rel="noopener">
+									<img src="<?php echo esc_url( $shot ); ?>" alt="screenshot" style="max-width:120px;max-height:120px;border-radius:8px;border:1px solid #dcdcde;object-fit:cover" />
 								</a>
 							</div>
 						<?php endif; ?>
@@ -673,10 +703,13 @@ class AUN_App_Admin {
 		wp_enqueue_media();
 	}
 
-	private function css() {
+	private static function css() {
 		// Same visual language as the SLB Warranty admin.
 		return <<<'CSS'
 		.aun-wrap{max-width:1100px;margin:20px 20px 40px 0}
+		.aun-wrap.aun-wrap-wide{max-width:1320px}
+		.aun-wrap > h2{font-size:16px;font-weight:600;color:#1d2327;margin:28px 0 8px}
+		.aun-wrap .aun-pt table.widefat{overflow:visible}
 		.aun-wrap h1.aun-title{font-size:23px;font-weight:600;display:flex;align-items:center;gap:10px;margin-bottom:4px}
 		.aun-wrap h1.aun-title .dashicons{color:#0188fe;font-size:28px;width:28px;height:28px}
 		.aun-subtitle{color:#646970;margin:0 0 22px;font-size:14px}
@@ -723,8 +756,27 @@ class AUN_App_Admin {
 		CSS;
 	}
 
+	/**
+	 * The same branded header for every AUN App page (1.123.0: Dust filters, Phone remote,
+	 * Product mapping, Care reminders, Messages, Usage and Play review login had the plain
+	 * WordPress title). Opens div.wrap.aun-wrap; the page closes it.
+	 *
+	 * @param string $title    Page title.
+	 * @param string $subtitle One plain sentence.
+	 * @param string $icon     Dashicon name without "dashicons-".
+	 * @param bool   $wide     For pages with wide tables.
+	 */
+	public static function page_head( $title, $subtitle, $icon = 'smartphone', $wide = false ) {
+		echo '<style data-no-optimize="1" data-no-minify="1">' . self::css() . '</style>'; // phpcs:ignore WordPress.Security.EscapeOutput
+		echo '<div class="wrap aun-wrap' . ( $wide ? ' aun-wrap-wide' : '' ) . '">';
+		echo '<h1 class="aun-title"><span class="dashicons dashicons-' . esc_attr( $icon ) . '"></span> ' . esc_html( $title ) . '</h1>';
+		echo '<p class="aun-subtitle">' . esc_html( $subtitle )
+			. ' <span class="aun-badge aun-badge-grey" style="margin-left:6px">plugin v'
+			. esc_html( AUN_APP_API_VERSION ) . '</span></p>';
+	}
+
 	private function header( $title, $subtitle ) {
-		echo '<style data-no-optimize="1">' . $this->css() . '</style>';
+		echo '<style data-no-optimize="1">' . self::css() . '</style>';
 		echo '<div class="wrap aun-wrap">';
 		echo '<h1 class="aun-title"><span class="dashicons dashicons-smartphone"></span> ' . esc_html( $title ) . '</h1>';
 		// The running plugin version, stated plainly. "Is the new backend
@@ -1526,7 +1578,7 @@ class AUN_App_Admin {
 		$opts = aun_app_api_get_options();
 		$sp   = admin_url( 'admin.php?page=aun-sp-messages' );
 
-		echo '<div class="wrap"><h1>Customer messages</h1>';
+		self::page_head( 'Customer messages', 'Every SMS and in-app text a customer gets, in English and Bangla.', 'email-alt' );
 		echo $notice;
 		echo '<p style="max-width:820px;color:#646970">Every SMS this app sends. Write them in Bangla if you '
 			. 'prefer &mdash; the placeholders work either way. Spare-parts messages (quotes, reminders, '
@@ -1582,7 +1634,7 @@ class AUN_App_Admin {
 		}
 		$days = isset( $_GET['days'] ) ? max( 1, min( 180, (int) $_GET['days'] ) ) : 30;
 
-		echo '<div class="wrap"><h1>App usage</h1>';
+		self::page_head( 'App usage', 'What customers do in the app, counted on this server only.', 'chart-bar' );
 
 		if ( ! AUN_App_Events::enabled() ) {
 			echo '<div class="notice notice-warning"><p><strong>Collection is switched off.</strong> '
@@ -1755,62 +1807,90 @@ class AUN_App_Admin {
 
 		$map = AUN_App_Filters::map();
 
-		// The models an admin recognises: the planner catalogue (published
-		// projector products). Anything already in the map that is no longer in
-		// the catalogue is listed too, so a discontinued model's setting stays
-		// visible and editable instead of becoming an invisible orphan.
-		$rows = array();
+		// One row per website projector PRODUCT, keyed by its id (1.120.0), so
+		// editing a product's title can never detach its setting. Discontinued
+		// products are listed too: their owners still get reminders.
+		//
+		// A product's row shows its id setting, else the setting saved under its
+		// current title before 1.120.0 — saving the page moves it onto the id.
+		// Title keys that match no product are listed last, so an old setting
+		// is never an invisible orphan.
+		$rows        = array();
+		$product_nks = array();
 		if ( class_exists( 'AUN_App_Projectors' ) ) {
-			foreach ( (array) AUN_App_Projectors::catalogue() as $p ) {
+			$models = (array) AUN_App_Projectors::all_models();
+			usort( $models, function ( $a, $b ) {
+				return strcasecmp( (string) ( $a['name'] ?? '' ), (string) ( $b['name'] ?? '' ) );
+			} );
+			foreach ( $models as $p ) {
+				$pid  = (int) ( $p['id'] ?? 0 );
 				$name = (string) ( $p['name'] ?? '' );
-				$key  = AUN_App_Filters::key( $name );
-				if ( '' !== $key ) {
-					$rows[ $key ] = $name;
+				if ( $pid < 1 ) {
+					continue;
 				}
+				$pk = AUN_App_Filters::product_key( $pid );
+				$nk = AUN_App_Filters::key( $name );
+				if ( ! isset( $map[ $pk ] ) && '' !== $nk && isset( $map[ $nk ] ) ) {
+					$map[ $pk ] = $map[ $nk ];
+				}
+				$product_nks[ $nk ] = true;
+				$rows[ $pk ]        = array( 'name' => $name, 'discontinued' => ! empty( $p['discontinued'] ), 'skus' => (array) ( $p['skus'] ?? array() ), 'old' => false );
 			}
 		}
 		foreach ( $map as $key => $choice ) {
-			if ( ! isset( $rows[ $key ] ) ) {
-				$rows[ $key ] = $key . ' (not in the current catalogue)';
+			if ( ! isset( $rows[ $key ] ) && ! AUN_App_Filters::is_product_key( (string) $key ) && ! isset( $product_nks[ $key ] ) ) {
+				$rows[ $key ] = array( 'name' => (string) $key, 'discontinued' => false, 'skus' => array(), 'old' => true );
 			}
 		}
-		ksort( $rows );
+		// Current first, discontinued in a folded group below (1.123.0). Keys kept.
+		$sorted = array();
+		foreach ( $rows as $key => $r ) {
+			$r['key'] = (string) $key;
+			$sorted[] = $r;
+		}
+		$sorted = AUN_App_Product_Table::sort( $sorted );
 
 		$unset_count = 0;
-		foreach ( $rows as $key => $name ) {
-			if ( ! isset( $map[ $key ] ) ) {
-				$unset_count++;
+		$unset_disc  = 0;
+		$n_disc      = 0;
+		foreach ( $sorted as $r ) {
+			$n_disc += $r['discontinued'] ? 1 : 0;
+			if ( ! isset( $map[ $r['key'] ] ) ) {
+				$r['discontinued'] ? $unset_disc++ : $unset_count++;
 			}
 		}
 
-		echo '<div class="wrap"><h1>Dust filters</h1>';
+		self::page_head( 'Dust filters', 'Where each model keeps its dust filter, so the reminder animation points at the right place.', 'filter' );
 		echo $notice; // phpcs:ignore WordPress.Security.EscapeOutput
 
-		echo '<p style="max-width:760px">Customers are reminded to clean the dust filter <strong>1, 2 and 3 months</strong> '
+		echo AUN_App_Product_Table::help( // phpcs:ignore WordPress.Security.EscapeOutput -- fixed copy
+			'',
+			'<p>Customers are reminded to clean the dust filter <strong>1, 2 and 3 months</strong> '
 			. 'after purchase, and the app plays a short animation showing them where it is. '
 			. 'Some models take the filter out of the <strong>back</strong>, some out of the '
-			. '<strong>underside</strong>, and some have none at all.</p>';
-
-		echo '<p style="max-width:760px"><strong>Which reminders a projector gets is set in the ERP</strong> '
+			. '<strong>underside</strong>, and some have none at all.</p>'
+			. '<p><strong>Which reminders a projector gets is set in the ERP</strong> '
 			. '(the product\'s custom field 1): <code>MAINT_SMS</code> = these dust-filter reminders, '
 			. '<code>MAINT_VENT</code> = <strong>two vent-cleaning reminders a year</strong> (6 and 12 months) for sealed '
 			. 'models like the U002 Pro, with their own picture and no "rinse the filter" step. The ERP sends the SMS '
-			. 'versions of both.</p>';
-
-		echo '<p style="max-width:760px"><strong>Choosing “No dust filter” stops the dust-filter reminders in the app '
+			. 'versions of both.</p>'
+			. '<p><strong>Choosing “No dust filter” stops the dust-filter reminders in the app '
 			. 'for that model</strong> — telling someone to clean a filter their projector does not have teaches them '
 			. 'to ignore the next message we send. It does not stop the vent reminders, and it cannot stop the ERP\'s '
 			. 'SMS: a model with no filter should be <code>MAINT_VENT</code> (or blank) in the ERP, never '
-			. '<code>MAINT_SMS</code>.</p>';
+			. '<code>MAINT_SMS</code>.</p>',
+			'filters'
+		);
 
 		if ( $unset_count > 0 ) {
 			echo '<div class="notice notice-warning inline"><p>'
 				. esc_html( sprintf(
-					'%d model%s not set yet. Those customers still get the reminders — the app just says '
+					'%d current model%s not set yet. Those customers still get the reminders — the app just says '
 						. '“check the back or the underside” instead of pointing at one.',
 					$unset_count,
 					1 === $unset_count ? ' is' : 's are'
 				) )
+				. ( $unset_disc > 0 ? ' <span style="color:#646970">' . (int) $unset_disc . ' discontinued model' . ( 1 === $unset_disc ? ' is' : 's are' ) . ' not set either (in the folded group).</span>' : '' )
 				. '</p></div>';
 		}
 
@@ -1822,14 +1902,27 @@ class AUN_App_Admin {
 
 		echo '<form method="post">';
 		wp_nonce_field( 'aun_app_filters', 'aun_filters_nonce' );
-		echo '<table class="widefat striped" style="max-width:760px;margin-top:12px">';
-		echo '<thead><tr><th>Model</th><th style="width:280px">Dust filter</th></tr></thead><tbody>';
+		echo AUN_App_Product_Table::open( 'filters', count( $sorted ) - $n_disc, $n_disc, $unset_count + $unset_disc, 'Not set', 900 ); // phpcs:ignore WordPress.Security.EscapeOutput
+		echo '<table class="widefat">';
+		echo '<thead><tr><th>Model</th><th style="width:320px">Dust filter</th></tr></thead><tbody>';
 
-		foreach ( $rows as $key => $name ) {
+		$head_done = false;
+		foreach ( $sorted as $r ) {
+			$key     = $r['key'];
 			$current = isset( $map[ $key ] ) ? $map[ $key ] : '';
-			echo '<tr><td><strong>' . esc_html( $name ) . '</strong>';
+			if ( $r['discontinued'] && ! $head_done ) {
+				echo AUN_App_Product_Table::group_head( $n_disc, 2 ); // phpcs:ignore WordPress.Security.EscapeOutput
+				$head_done = true;
+			}
+			echo '<tr' . AUN_App_Product_Table::row( $r['discontinued'], $key, $r['name'] . ' ' . implode( ' ', $r['skus'] ), '' === $current ) . '><td><strong>' . esc_html( $r['name'] ) . '</strong>'; // phpcs:ignore WordPress.Security.EscapeOutput
+			if ( $r['discontinued'] ) {
+				echo AUN_App_Product_Table::badge(); // phpcs:ignore WordPress.Security.EscapeOutput
+			}
+			if ( $r['old'] ) {
+				echo ' <span class="aun-pt-badge">Old setting — matches no product</span>';
+			}
 			if ( '' === $current ) {
-				echo ' <span style="color:#b26200">— not set</span>';
+				echo AUN_App_Product_Table::warn( 'Not set' ); // phpcs:ignore WordPress.Security.EscapeOutput
 			}
 			echo '</td><td><select name="filter[' . esc_attr( $key ) . ']" style="width:100%">';
 			echo '<option value=""' . selected( $current, '', false ) . '>— not set —</option>';
@@ -1839,10 +1932,459 @@ class AUN_App_Admin {
 			}
 			echo '</select></td></tr>';
 		}
+		echo AUN_App_Product_Table::empty_row( 2 ); // phpcs:ignore WordPress.Security.EscapeOutput
 
 		echo '</tbody></table>';
+		echo AUN_App_Product_Table::close(); // phpcs:ignore WordPress.Security.EscapeOutput
 		submit_button( 'Save dust-filter settings' );
+		echo AUN_App_Product_Table::save_bar( 'Save dust-filter settings' ); // phpcs:ignore WordPress.Security.EscapeOutput
 		echo '</form></div>';
+	}
+
+	/**
+	 * AUN App → Phone remote.
+	 *
+	 * One row per projector product: how the app's remote reaches it, and the
+	 * model's extra keys. A row left on "built-in" uses the setting tested on a
+	 * real projector (AUN_App_Remote::DEFAULTS), or no remote if there is none.
+	 *
+	 * ⚠️ Keys are only ever stored in their checked spelling: a typo is shown
+	 * back as an error and dropped, never sent to a phone.
+	 */
+	public function page_remote() {
+		if ( ! current_user_can( self::CAP ) ) {
+			wp_die( 'Nope.' );
+		}
+
+		$notice = '';
+		if ( isset( $_POST['aun_remote_nonce'] )
+			&& wp_verify_nonce( $_POST['aun_remote_nonce'], 'aun_app_remote' ) ) {
+			$posted = isset( $_POST['remote'] ) && is_array( $_POST['remote'] )
+				? wp_unslash( $_POST['remote'] )
+				: array();
+
+			$map = array();
+			$bad = array();
+			foreach ( $posted as $pid => $raw ) {
+				$pid = (int) $pid;
+				if ( $pid < 1 || ! is_array( $raw ) ) {
+					continue;
+				}
+				$row = array( 'method' => sanitize_key( (string) ( $raw['method'] ?? '' ) ) );
+				if ( '' === $row['method'] ) {
+					continue; // built-in
+				}
+				foreach ( AUN_App_Remote::KEYS as $k ) {
+					$typed     = sanitize_text_field( (string) ( $raw[ $k ] ?? '' ) );
+					$row[ $k ] = $typed;
+					if ( '' !== $typed && '' === AUN_App_Remote::clean_spec( $typed )
+						&& in_array( $row['method'], array( 'ble', 'classic' ), true ) ) {
+						$bad[] = get_the_title( $pid ) . ' → ' . $k . ' “' . $typed . '”';
+					}
+				}
+				$map[ $pid ] = $row;
+			}
+			AUN_App_Remote::save( $map );
+
+			// Per-SKU rows: only SKUs that are on a projector product now.
+			$known = array();
+			foreach ( (array) AUN_App_Projectors::all_models() as $p ) {
+				foreach ( (array) ( $p['skus'] ?? array() ) as $sku ) {
+					$known[ AUN_App_Remote::sku_key( $sku ) ] = (string) $sku;
+				}
+			}
+			$posted_sku = isset( $_POST['remote_sku'] ) && is_array( $_POST['remote_sku'] )
+				? wp_unslash( $_POST['remote_sku'] )
+				: array();
+			$sku_map = array();
+			foreach ( $posted_sku as $raw ) {
+				if ( ! is_array( $raw ) ) {
+					continue;
+				}
+				$key = AUN_App_Remote::sku_key( sanitize_text_field( (string) ( $raw['sku'] ?? '' ) ) );
+				$row = array( 'method' => sanitize_key( (string) ( $raw['method'] ?? '' ) ) );
+				if ( '' === $key || ! isset( $known[ $key ] ) || '' === $row['method'] ) {
+					continue; // same as the product row
+				}
+				foreach ( AUN_App_Remote::KEYS as $k ) {
+					$typed     = sanitize_text_field( (string) ( $raw[ $k ] ?? '' ) );
+					$row[ $k ] = $typed;
+					if ( '' !== $typed && '' === AUN_App_Remote::clean_spec( $typed )
+						&& in_array( $row['method'], array( 'ble', 'classic' ), true ) ) {
+						$bad[] = $known[ $key ] . ' → ' . $k . ' “' . $typed . '”';
+					}
+				}
+				$sku_map[ $key ] = $row;
+			}
+			AUN_App_Remote::save_sku_map( $sku_map );
+			$notice = '<div class="notice notice-success is-dismissible"><p>Phone-remote settings saved.</p></div>';
+			if ( $bad ) {
+				$notice .= '<div class="notice notice-error"><p><strong>These keys were not saved</strong> (use k:04–k:73 or c:0001–c:03FF):<br>'
+					. implode( '<br>', array_map( 'esc_html', $bad ) ) . '</p></div>';
+			}
+		}
+
+		$check = '';
+		if ( isset( $_POST['aun_remote_check_nonce'] )
+			&& wp_verify_nonce( $_POST['aun_remote_check_nonce'], 'aun_app_remote_check' ) ) {
+			$check = $this->remote_check( sanitize_text_field( wp_unslash( (string) ( $_POST['check_serial'] ?? '' ) ) ) );
+		}
+
+		$map     = AUN_App_Remote::map();
+		$sku_map = AUN_App_Remote::sku_map();
+		// Every projector product, discontinued ones too — their owners keep
+		// the remote. Cached, and cleared whenever a product or one of its
+		// colour variations is saved, so a SKU just typed shows at once.
+		$rows = class_exists( 'AUN_App_Projectors' ) ? (array) AUN_App_Projectors::all_models() : array();
+
+		self::page_head( 'Phone remote', 'Which projectors get the Remote button in AUN Care, and the keys it sends.', 'games', true );
+		echo $notice; // phpcs:ignore WordPress.Security.EscapeOutput
+
+		echo AUN_App_Product_Table::help( // phpcs:ignore WordPress.Security.EscapeOutput -- fixed copy
+			'',
+			'<p>AUN Care shows a <strong>Remote</strong> button on a customer’s projector only '
+			. 'when its product has a remote here. The phone becomes a Bluetooth remote for <strong>that one projector</strong>; '
+			. 'the button never appears for anyone who has not got the projector in the app.</p>'
+			. '<p><strong>How a customer’s projector finds its row:</strong> by the <strong>SKU</strong> '
+			. 'of the ERP product it was sold as. The website product answers to its own SKU and to every colour variation’s '
+			. '(APB-A005-GRY and APB-A005-WHT are both the A005), so each SKU in the ERP must also be on the website product '
+			. 'or one of its variations — the SKU column shows what each row answers to.</p>'
+			. '<p><strong>Built-in</strong> = the setting tested on a real projector (A32 Pro, A005, '
+			. 'A004 Pro, U002 Pro; A45 Pro, U001 Pro and U001 are Google TV). A new model needs its keys traced with '
+			. 'AUN Key Inspector first: <code>k:XX</code> is a keyboard usage, <code>c:XXXX</code> a consumer usage. '
+			. 'Leave a key empty to hide that button. Focus shows only when both Focus keys are set.</p>'
+			. '<p><strong>Different keys for one SKU?</strong> A product with more than one SKU '
+			. 'lists each SKU under it (↳). Leave it on <em>Same as the product</em>, or choose a method to give that SKU its '
+			. 'own keys — e.g. a new A005 revision sold as a variation. Only projectors sold under that exact ERP SKU get it, '
+			. 'so the new revision must be its own ERP product with that SKU.</p>',
+			'remote'
+		);
+
+		// "Why is there no Remote button on this projector?"
+		echo '<h2 style="margin-top:22px">Check a serial</h2>';
+		echo '<form method="post" style="margin:6px 0 4px">';
+		wp_nonce_field( 'aun_app_remote_check', 'aun_remote_check_nonce' );
+		echo '<input type="text" name="check_serial" value="' . esc_attr( isset( $_POST['check_serial'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['check_serial'] ) ) : '' )
+			. '" placeholder="Projector serial" style="width:220px;font-family:monospace" maxlength="64"> ';
+		submit_button( 'Check', 'secondary', 'aun_remote_check', false );
+		echo '<span class="description" style="margin-left:8px">Shows which website product a projector matches, how, and what its owner gets.</span>';
+		echo '</form>';
+		echo $check; // phpcs:ignore WordPress.Security.EscapeOutput -- built escaped in remote_check()
+
+		if ( empty( $rows ) ) {
+			echo '<p><em>No projector products found. Check the planner’s product categories in '
+				. 'AUN App → Settings.</em></p></div>';
+			return;
+		}
+
+		// A SKU on two products would send a projector to whichever comes first.
+		$sku_count = array();
+		foreach ( $rows as $p ) {
+			foreach ( (array) ( $p['skus'] ?? array() ) as $sku ) {
+				$k               = strtolower( trim( (string) $sku ) );
+				$sku_count[ $k ] = ( $sku_count[ $k ] ?? 0 ) + 1;
+			}
+		}
+
+		// Current first; discontinued in a folded group below (1.123.0).
+		$rows   = AUN_App_Product_Table::sort( $rows );
+		$n_disc = 0;
+		$n_attn = 0;
+		foreach ( $rows as $p ) {
+			$n_disc += ! empty( $p['discontinued'] ) ? 1 : 0;
+			$n_attn += self::remote_row_attention( $p, $sku_count ) ? 1 : 0;
+		}
+
+		echo '<h2 style="margin-top:22px">Products</h2>';
+		echo '<form method="post">';
+		wp_nonce_field( 'aun_app_remote', 'aun_remote_nonce' );
+		echo AUN_App_Product_Table::open( 'remote', count( $rows ) - $n_disc, $n_disc, $n_attn ); // phpcs:ignore WordPress.Security.EscapeOutput
+		echo '<table class="widefat">';
+		echo '<thead><tr><th>Product</th><th>SKU</th><th style="width:300px">Remote</th><th>Menu</th><th>Input</th>'
+			. '<th>Focus +</th><th>Focus −</th><th>Customers get</th></tr></thead><tbody>';
+
+		$sku_i     = 0;
+		$head_done = false;
+		foreach ( $rows as $p ) {
+			$pid  = (int) ( $p['id'] ?? 0 );
+			$name = (string) ( $p['name'] ?? '' );
+			if ( $pid < 1 ) {
+				continue;
+			}
+			$disc = ! empty( $p['discontinued'] );
+			if ( $disc && ! $head_done ) {
+				echo AUN_App_Product_Table::group_head( $n_disc, 8 ); // phpcs:ignore WordPress.Security.EscapeOutput
+				$head_done = true;
+			}
+			$own     = isset( $map[ $pid ] ) ? $map[ $pid ] : null;
+			$builtin = AUN_App_Remote::default_for_name( $name );
+			$now     = AUN_App_Remote::payload( AUN_App_Remote::for_product( $pid, $name ) );
+			$method  = $own ? $own['method'] : '';
+
+			echo '<tr' . AUN_App_Product_Table::row( $disc, 'p' . $pid, $name . ' ' . implode( ' ', (array) ( $p['skus'] ?? array() ) ), self::remote_row_attention( $p, $sku_count ) ) . '><td><strong>' . esc_html( $name ) . '</strong>'; // phpcs:ignore WordPress.Security.EscapeOutput
+			if ( $disc ) {
+				echo AUN_App_Product_Table::badge(); // phpcs:ignore WordPress.Security.EscapeOutput
+			}
+			echo '</td><td class="aun-pt-sku">';
+			$skus = (array) ( $p['skus'] ?? array() );
+			if ( empty( $skus ) ) {
+				echo '<span class="aun-pt-badge aun-pt-badge-warn" title="Owners of this model cannot be matched to it">No SKU</span>';
+			}
+			foreach ( $skus as $sku ) {
+				$dup = ( $sku_count[ strtolower( trim( (string) $sku ) ) ] ?? 0 ) > 1;
+				echo '<div' . ( $dup ? ' style="color:#b32d2e" title="This SKU is on more than one product"' : '' ) . '>'
+					. esc_html( (string) $sku ) . ( $dup ? ' ⚠ on 2 products' : '' ) . '</div>';
+			}
+			echo '</td><td>';
+			echo '<select name="remote[' . $pid . '][method]" style="width:100%">';
+			echo '<option value=""' . selected( $method, '', false ) . '>Built-in'
+				. esc_html( $builtin ? ' (' . $builtin['method'] . ')' : ' (none)' ) . '</option>';
+			foreach ( AUN_App_Remote::METHODS as $value => $label ) {
+				echo '<option value="' . esc_attr( $value ) . '"' . selected( $method, $value, false ) . '>'
+					. esc_html( $label ) . '</option>';
+			}
+			echo '</select></td>';
+			foreach ( AUN_App_Remote::KEYS as $k ) {
+				// What you see is what a save stores: a built-in row shows the built-in keys.
+				$val = $own ? $own[ $k ] : ( $builtin ? $builtin[ $k ] : '' );
+				echo '<td><input type="text" name="remote[' . $pid . '][' . esc_attr( $k ) . ']" value="' . esc_attr( $val )
+					. '" placeholder="—" style="width:84px;font-family:monospace"></td>';
+			}
+			echo '<td>' . esc_html( self::remote_label( $now ) ) . '</td></tr>';
+
+			// One sub-row per SKU when a product has several.
+			if ( count( $skus ) < 2 ) {
+				continue;
+			}
+			foreach ( $skus as $sku ) {
+				$sku  = (string) $sku;
+				$key  = AUN_App_Remote::sku_key( $sku );
+				$i    = $sku_i++;
+				$sown = $sku_map[ $key ] ?? null;
+				$snow = $sown ? AUN_App_Remote::payload( $sown ) : $now;
+				echo '<tr' . AUN_App_Product_Table::child( $disc, 'p' . $pid ) . '><td style="padding-left:28px;color:#50575e">↳ <span style="font-family:monospace">' . esc_html( $sku ) . '</span></td><td></td><td>';
+				echo '<input type="hidden" name="remote_sku[' . $i . '][sku]" value="' . esc_attr( $sku ) . '">';
+				echo '<select name="remote_sku[' . $i . '][method]" style="width:100%">';
+				echo '<option value=""' . selected( $sown ? $sown['method'] : '', '', false ) . '>Same as the product</option>';
+				foreach ( AUN_App_Remote::METHODS as $value => $label ) {
+					echo '<option value="' . esc_attr( $value ) . '"' . selected( $sown ? $sown['method'] : '', $value, false ) . '>'
+						. esc_html( $label ) . '</option>';
+				}
+				echo '</select></td>';
+				foreach ( AUN_App_Remote::KEYS as $k ) {
+					$val = $sown ? $sown[ $k ] : '';
+					echo '<td><input type="text" name="remote_sku[' . $i . '][' . esc_attr( $k ) . ']" value="' . esc_attr( $val )
+						. '" placeholder="' . ( $sown ? '—' : 'same' ) . '" style="width:84px;font-family:monospace"></td>';
+				}
+				echo '<td>' . esc_html( $sown ? self::remote_label( $snow ) : 'Same as the product' ) . '</td></tr>';
+			}
+		}
+
+		echo AUN_App_Product_Table::empty_row( 8 ); // phpcs:ignore WordPress.Security.EscapeOutput
+		echo '</tbody></table>';
+		echo AUN_App_Product_Table::close(); // phpcs:ignore WordPress.Security.EscapeOutput
+		echo '<p class="description">On a <strong>Built-in</strong> row the keys are only shown, not saved: '
+			. 'choose a method to change them.</p>';
+		submit_button( 'Save phone-remote settings' );
+		echo AUN_App_Product_Table::save_bar( 'Save phone-remote settings' ); // phpcs:ignore WordPress.Security.EscapeOutput
+		echo '</form></div>';
+	}
+
+	/** A remote row a person should look at: no SKU (owners cannot be matched), or a SKU on two products. */
+	private static function remote_row_attention( array $p, array $sku_count ) {
+		$skus = (array) ( $p['skus'] ?? array() );
+		if ( ! $skus ) {
+			return true;
+		}
+		foreach ( $skus as $sku ) {
+			if ( ( $sku_count[ strtolower( trim( (string) $sku ) ) ] ?? 0 ) > 1 ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * AUN App → Play review login: the one number Google's reviewers sign in with.
+	 */
+	public function page_review_login() {
+		if ( ! current_user_can( self::CAP ) ) {
+			wp_die( 'Nope.' );
+		}
+		$result = array( 'notice' => '', 'error' => false );
+		if ( isset( $_POST['aun_review_nonce'] ) && wp_verify_nonce( $_POST['aun_review_nonce'], 'aun_app_review_login' ) ) {
+			$result = AUN_App_Review_Login::handle_admin( wp_unslash( $_POST ) );
+		}
+		$s     = AUN_App_Review_Login::settings();
+		$local = '' !== $s['phone'] ? '0' . substr( $s['phone'], 3 ) : '';
+
+		self::page_head( 'Play review login', 'The one number Google Play reviewers sign in with.', 'lock' );
+		if ( '' !== $result['notice'] ) {
+			echo '<div class="notice ' . ( $result['error'] ? 'notice-error' : 'notice-success' ) . '"><p>' . esc_html( $result['notice'] ) . '</p>';
+			if ( ! empty( $result['code'] ) ) {
+				echo '<p style="font-size:22px;font-family:monospace;letter-spacing:3px"><strong>' . esc_html( $result['code'] ) . '</strong></p>';
+			}
+			echo '</div>';
+		}
+		echo '<p style="max-width:820px">Google Play’s reviewers must sign in to the app, and they cannot receive an SMS. '
+			. 'This ONE number signs in with a fixed code instead. Put the number and the code in Play Console → App content → '
+			. '<strong>Sign in details</strong>. Nothing changes for any other number.</p>';
+		echo '<p style="max-width:820px"><strong>Use a company SIM that no customer has</strong> — while this is on, that number gets '
+			. 'no login SMS. Staff/admin numbers are refused. Link a demo projector to the number (a warranty registration or an ERP '
+			. 'sale to it) so the reviewer sees a real projector page. 10 wrong codes in a day lock it.</p>';
+
+		echo '<form method="post" style="margin-top:14px">';
+		wp_nonce_field( 'aun_app_review_login', 'aun_review_nonce' );
+		echo '<table class="form-table"><tbody>';
+		echo '<tr><th>Review number</th><td><input type="text" name="review_phone" value="' . esc_attr( $local ) . '" placeholder="01XXXXXXXXX" style="width:180px;font-family:monospace"></td></tr>';
+		echo '<tr><th>Status</th><td><label><input type="checkbox" name="review_enabled" value="1"' . checked( $s['enabled'], true, false ) . '> On</label>';
+		echo '<p class="description">Code: ' . ( '' !== $s['code_hash'] ? 'set ' . esc_html( $s['set_at'] ) : '<strong>not set</strong>' )
+			. ( '' !== $s['last_used'] ? ' · last used ' . esc_html( $s['last_used'] ) . ' (' . (int) $s['uses'] . '×)' : ' · never used' )
+			. ( AUN_App_Review_Login::locked() ? ' · <strong style="color:#b32d2e">LOCKED (too many wrong codes)</strong>' : '' ) . '</p></td></tr>';
+		echo '</tbody></table>';
+		echo '<p><button class="button button-primary" name="review_action" value="save">Save</button> ';
+		echo '<button class="button" name="review_action" value="generate" onclick="return confirm(\'Make a new code? The old one stops working — update Play Console too.\')">Generate new code</button> ';
+		if ( AUN_App_Review_Login::locked() ) {
+			echo '<button class="button" name="review_action" value="unlock">Unlock</button>';
+		}
+		echo '</p></form>';
+
+		if ( '' !== $local ) {
+			echo '<h2>Paste into Play Console</h2><table class="widefat" style="max-width:820px"><tbody>'
+				. '<tr><th style="width:220px">Name</th><td>Customer account</td></tr>'
+				. '<tr><th>Username / phone</th><td><code>+880' . esc_html( substr( $local, 1 ) ) . '</code></td></tr>'
+				. '<tr><th>Password</th><td>(leave empty)</td></tr>'
+				. '<tr><th>Any other information</th><td>Open the app, skip the intro, and on the sign-in screen enter the phone number '
+				. esc_html( $local ) . ' (11 digits, without +880) and request the code. No SMS is needed: enter the fixed '
+				. 'one-time code [YOUR CODE] on the next screen. This review number does not expire. The account has a demo '
+				. 'projector; open it from Home or My Devices to see warranty, service and the phone remote. The phone '
+				. 'remote needs a real AUN projector over Bluetooth; without one it shows its pairing screen.</td></tr>'
+				. '</tbody></table>';
+		}
+		echo '</div>';
+	}
+
+	/** What a customer gets, in words, for an AUN_App_Remote::payload(). */
+	private static function remote_label( $now ) {
+		if ( null === $now ) {
+			return 'No remote';
+		}
+		if ( 'google_tv' === $now['mode'] ) {
+			return 'Google TV help';
+		}
+		$extra = array();
+		if ( $now['menu'] ) {
+			$extra[] = 'Menu';
+		}
+		if ( $now['input'] ) {
+			$extra[] = 'Input';
+		}
+		if ( $now['focus_in'] ) {
+			$extra[] = 'Focus';
+		}
+		return ( 'ble' === $now['mode'] ? 'Remote (BLE)' : 'Remote (classic)' )
+			. ( $extra ? ' + ' . implode( ', ', $extra ) : '' );
+	}
+
+	/**
+	 * "Check a serial": where the projector is known, its SKU, the website
+	 * product it matches and how, and what its owner's app shows. Read-only,
+	 * except that an old direct link's missing SKU is filled in on the way —
+	 * the same thing the customer's next device list does.
+	 *
+	 * @param string $typed Serial as typed.
+	 * @return string HTML, escaped.
+	 */
+	private function remote_check( $typed ) {
+		if ( ! class_exists( 'AUN_App_Warranty' ) || ! class_exists( 'AUN_App_Remote' ) ) {
+			return '';
+		}
+		$serial = AUN_App_Warranty::sanitize_serial( $typed );
+		if ( '' === $serial ) {
+			return '<div class="notice notice-warning inline"><p>Type a projector serial.</p></div>';
+		}
+
+		global $wpdb;
+		$facts  = array();
+		$device = null;
+		$note   = '';
+
+		$a = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . aun_app_api_devices_table() . ' WHERE serial = %s', $serial ) );
+		if ( $a ) {
+			$sku    = AUN_App_Warranty::direct_sku( $a );
+			$device = array(
+				'serial'         => (string) $a->serial,
+				'model'          => (string) $a->model,
+				'erp_product_id' => (int) $a->erp_product_id,
+				'sku'            => $sku,
+			);
+			$facts['Found as']    = 'Direct purchase, in a customer’s app (invoice ' . (string) $a->invoice_no . ')';
+			$facts['ERP product'] = (string) $a->model . ( (int) $a->erp_product_id > 0 ? ' — ERP id ' . (int) $a->erp_product_id : '' );
+		} elseif ( AUN_App_Warranty::available()
+			&& ( $reg = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . AUN_App_Warranty::t_regs() . ' WHERE serial = %s ORDER BY id DESC LIMIT 1', $serial ) ) ) ) {
+			$model_id = AUN_App_Warranty::wp_product_id_from_serial( $serial )
+				?: AUN_App_Warranty::resolve_model_id( (string) $reg->product_model );
+			$sku      = AUN_App_Warranty::registration_sku( $serial, (int) $model_id );
+			$device = array(
+				'serial'   => $serial,
+				'model'    => (string) $reg->product_model,
+				'model_id' => (int) $model_id,
+				'sku'      => $sku,
+			);
+			$facts['Found as']    = 'Warranty registration — status: ' . (string) $reg->status;
+			$facts['ERP product'] = (string) $reg->product_model;
+			if ( 'rejected' === (string) $reg->status ) {
+				$note = 'This registration is REJECTED, so the app shows it no remote whatever the rows below say.';
+			}
+		} elseif ( class_exists( 'AUN_App_ERP' ) && AUN_App_ERP::configured() ) {
+			$sale = AUN_App_ERP::lookup_serial( $serial );
+			if ( is_wp_error( $sale ) ) {
+				return '<div class="notice notice-error inline"><p>Not in the app or the registrations, and the ERP could not be reached: '
+					. esc_html( $sale->get_error_message() ) . '</p></div>';
+			}
+			if ( is_array( $sale ) ) {
+				$sku    = AUN_App_Warranty::clean_sku( $sale['product_sku'] ?? '' );
+				$device = array(
+					'serial'         => $serial,
+					'model'          => (string) $sale['product_name'],
+					'erp_product_id' => (int) $sale['product_id'],
+					'sku'            => $sku,
+				);
+				$facts['Found as']    = 'An ERP sale (invoice ' . (string) $sale['invoice_no'] . ') — not in anyone’s app yet';
+				$facts['ERP product'] = (string) $sale['product_name'] . ' — ERP id ' . (int) $sale['product_id'];
+			}
+		}
+		if ( null === $device ) {
+			return '<div class="notice notice-warning inline"><p>Serial <code>' . esc_html( $serial )
+				. '</code> is not in the app, the warranty registrations or the ERP.</p></div>';
+		}
+
+		$r = AUN_App_Remote::explain( $device );
+
+		$facts['SKU'] = '' !== $device['sku'] ? $device['sku'] : '— none found (the ERP product has no SKU?)';
+		if ( $r['product_id'] > 0 ) {
+			$facts['Website product'] = $r['product'] . ( $r['discontinued'] ? ' (discontinued)' : '' );
+			$facts['Matched by']      = $r['how'];
+		} else {
+			$facts['Website product'] = '— none';
+			$facts['Matched by']      = $r['how'];
+			if ( '' !== $device['sku'] ) {
+				$note .= ( '' !== $note ? ' ' : '' ) . 'No website product has the SKU ' . $device['sku']
+					. '. Give the website product (or its colour variation) exactly the same SKU as the ERP product.';
+			}
+		}
+		$facts['Setting']       = $r['setting'];
+		$facts['Customers get'] = self::remote_label( $r['payload'] );
+
+		$html = '<table class="widefat" style="max-width:860px;margin:8px 0 4px"><tbody>';
+		foreach ( $facts as $label => $value ) {
+			$html .= '<tr><th style="width:170px">' . esc_html( $label ) . '</th><td>' . esc_html( (string) $value ) . '</td></tr>';
+		}
+		$html .= '</tbody></table>';
+		if ( '' !== $note ) {
+			$html .= '<div class="notice notice-warning inline" style="max-width:860px"><p>' . esc_html( $note ) . '</p></div>';
+		}
+		return $html;
 	}
 
 	public function page_settings() {
@@ -2018,6 +2560,9 @@ class AUN_App_Admin {
 			$opts['support_phone']       = sanitize_text_field( $_POST['support_phone'] ?? '' );
 			$opts['support_hours']       = sanitize_text_field( $_POST['support_hours'] ?? '' );
 			$opts['analytics_enabled']   = ! empty( $_POST['analytics_enabled'] ) ? 1 : 0;
+			if ( isset( $_POST['otp_max_per_ip_day'] ) ) {
+				$opts['otp_max_per_ip_day'] = max( 10, min( 1000, (int) $_POST['otp_max_per_ip_day'] ) );
+			}
 			$opts['repair_ship_name']    = sanitize_text_field( $_POST['repair_ship_name'] ?? '' );
 			$opts['repair_ship_phone']   = sanitize_text_field( $_POST['repair_ship_phone'] ?? '' );
 			$opts['repair_ship_address'] = sanitize_textarea_field( wp_unslash( $_POST['repair_ship_address'] ?? '' ) );
@@ -2037,13 +2582,36 @@ class AUN_App_Admin {
 			$opts['release_notes']       = sanitize_textarea_field( wp_unslash( $_POST['release_notes'] ?? '' ) );
 			$opts['token_days']          = max( 1, min( 730, (int) ( $_POST['token_days'] ?? 180 ) ) );
 			$opts['login_video_url']     = esc_url_raw( $_POST['login_video_url'] ?? '' );
-			$opts['repair_api_key']      = sanitize_text_field( $_POST['repair_api_key'] ?? '' );
+			self::take_secret( $opts, 'repair_api_key', trim( sanitize_text_field( wp_unslash( $_POST['repair_api_key'] ?? '' ) ) ) );
+			// The key is never printed back into the page: an empty box keeps the saved key,
+			// the tick box clears it.
+			$care_new = trim( sanitize_text_field( wp_unslash( $_POST['care_secret'] ?? '' ) ) );
+			if ( ! empty( $_POST['care_secret_clear'] ) ) {
+				$opts['care_secret'] = '';
+			} elseif ( '' !== $care_new ) {
+				$opts['care_secret'] = $care_new;
+			}
+			// ERP connection (step A1). Only when the form showed it (a partial POST must
+			// never blank the address). The key follows the care key's rules.
+			if ( isset( $_POST['erp_base_url'] ) ) {
+				$url = trim( (string) wp_unslash( $_POST['erp_base_url'] ) );
+				$url = '' === $url ? '' : untrailingslashit( esc_url_raw( $url, array( 'https', 'http' ) ) );
+				$opts['erp_base_url']        = $url;
+				$opts['erp_dealer_group_id'] = max( 0, (int) ( $_POST['erp_dealer_group_id'] ?? 0 ) ); // absint(-4) would be 4
+				$opts['erp_projector_category_id'] = max( 1, (int) ( $_POST['erp_projector_category_id'] ?? 1 ) );
+				$erp_new                     = trim( sanitize_text_field( wp_unslash( $_POST['erp_secret'] ?? '' ) ) );
+				if ( ! empty( $_POST['erp_secret_clear'] ) ) {
+					$opts['erp_secret'] = '';
+				} elseif ( '' !== $erp_new ) {
+					$opts['erp_secret'] = $erp_new;
+				}
+			}
 			// Raw JSON — sanitizing would corrupt the private key. Validated on read.
-			$opts['fcm_service_account'] = trim( (string) wp_unslash( $_POST['fcm_service_account'] ?? '' ) );
+			self::take_secret( $opts, 'fcm_service_account', trim( (string) wp_unslash( $_POST['fcm_service_account'] ?? '' ) ) );
 			$opts['tickets_base_url']    = esc_url_raw( $_POST['tickets_base_url'] ?? '' );
-			$opts['tickets_secret']      = trim( sanitize_text_field( $_POST['tickets_secret'] ?? '' ) );
+			self::take_secret( $opts, 'tickets_secret', trim( sanitize_text_field( wp_unslash( $_POST['tickets_secret'] ?? '' ) ) ) );
 			$opts['tickets_field_map']   = sanitize_textarea_field( wp_unslash( $_POST['tickets_field_map'] ?? '' ) );
-			$opts['tmdb_api_key']        = trim( sanitize_text_field( $_POST['tmdb_api_key'] ?? '' ) );
+			self::take_secret( $opts, 'tmdb_api_key', trim( sanitize_text_field( wp_unslash( $_POST['tmdb_api_key'] ?? '' ) ) ) );
 			$opts['watch_local_picks']   = self::collect_local_picks( $_POST['watch_pick'] ?? array() );
 			// Correcting a wrong TMDB id must show the right film NOW, not when
 			// a week-long cache expires.
@@ -2071,24 +2639,24 @@ class AUN_App_Admin {
 					wp_schedule_single_event( time() + 5, 'aun_app_chorki_refresh' );
 				}
 			}
-			$opts['youtube_api_key']     = trim( sanitize_text_field( $_POST['youtube_api_key'] ?? '' ) );
+			self::take_secret( $opts, 'youtube_api_key', trim( sanitize_text_field( wp_unslash( $_POST['youtube_api_key'] ?? '' ) ) ) );
 			// Our own OneDrive app registration (makes firmware downloads
 			// independent of the WP File Download plugin).
 			$opts['onedrive_client_id']     = trim( sanitize_text_field( $_POST['onedrive_client_id'] ?? '' ) );
-			$opts['onedrive_client_secret'] = trim( sanitize_text_field( $_POST['onedrive_client_secret'] ?? '' ) );
+			self::take_secret( $opts, 'onedrive_client_secret', trim( sanitize_text_field( wp_unslash( $_POST['onedrive_client_secret'] ?? '' ) ) ) );
 			$opts['onedrive_tenant']        = trim( sanitize_text_field( $_POST['onedrive_tenant'] ?? '' ) );
-			$opts['onedrive_refresh_token'] = trim( sanitize_text_field( $_POST['onedrive_refresh_token'] ?? '' ) );
+			self::take_secret( $opts, 'onedrive_refresh_token', trim( sanitize_text_field( wp_unslash( $_POST['onedrive_refresh_token'] ?? '' ) ) ) );
 
 			// Referral programme. Amounts are clamped rather than trusted: a
 			// mistyped 1000% discount would give the store away, and there is no
 			// legitimate reason for any of these to exceed their ceiling.
 			$opts['referral_enabled']         = empty( $_POST['referral_enabled'] ) ? 0 : 1;
-			$opts['referral_friend_type']     = in_array( ( $_POST['referral_friend_type'] ?? 'percent' ), array( 'percent', 'fixed' ), true )
-				? $_POST['referral_friend_type'] : 'percent';
+			$ft                               = (string) ( $_POST['referral_friend_type'] ?? 'percent' );
+			$opts['referral_friend_type']     = in_array( $ft, array( 'percent', 'fixed' ), true ) ? $ft : 'percent';
 			$friend_max = 'percent' === $opts['referral_friend_type'] ? 50 : 100000;
 			$opts['referral_friend_amount']   = max( 0, min( $friend_max, (float) ( $_POST['referral_friend_amount'] ?? 0 ) ) );
-			$opts['referral_referrer_type']   = in_array( ( $_POST['referral_referrer_type'] ?? 'fixed' ), array( 'percent', 'fixed' ), true )
-				? $_POST['referral_referrer_type'] : 'fixed';
+			$rt                               = (string) ( $_POST['referral_referrer_type'] ?? 'fixed' );
+			$opts['referral_referrer_type']   = in_array( $rt, array( 'percent', 'fixed' ), true ) ? $rt : 'fixed';
 			$referrer_max = 'percent' === $opts['referral_referrer_type'] ? 50 : 100000;
 			$opts['referral_referrer_amount'] = max( 0, min( $referrer_max, (float) ( $_POST['referral_referrer_amount'] ?? 0 ) ) );
 			$opts['referral_require_customer'] = empty( $_POST['referral_require_customer'] ) ? 0 : 1;
@@ -2197,6 +2765,17 @@ class AUN_App_Admin {
 							APK. If you turn it off, update the Play Store <em>Data safety</em> declaration to match.
 						</p>
 					</td></tr>
+					<tr><th>Login codes per connection</th><td>
+						<input type="number" name="otp_max_per_ip_day" min="10" max="1000" step="1" style="width:90px" value="<?php echo esc_attr( (string) aun_app_api_otp_ip_cap() ); ?>" /> per day
+						<p class="description" style="max-width:780px">
+							How many login codes one internet connection may request in a day, for all phone numbers
+							together. Mobile operators put many customers behind one shared connection, so keep this
+							well above the per-number limit. Each phone number still gets at most
+							<strong><?php echo (int) aun_app_api_otp_settings()['max_per_day']; ?></strong> codes a day
+							(set in the website OTP login plugin). Range 10&ndash;1000; it never drops below the
+							per-number limit.
+						</p>
+					</td></tr>
 					<tr><th colspan="2" style="padding-top:18px"><h3 style="margin:0">Customer messages</h3></th></tr>
 					<tr><th>SMS wording</th><td>
 						<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=aun-app-messages' ) ); ?>">Edit customer messages</a>
@@ -2271,7 +2850,7 @@ class AUN_App_Admin {
 					reach a phone that is not open.</p>
 				<table class="form-table">
 					<tr><th>Service-account JSON</th><td>
-						<textarea name="fcm_service_account" rows="4" style="width:100%;font-family:monospace;font-size:11px" placeholder='Paste the whole file: {"type":"service_account","project_id":"aun-projector",...}'><?php echo esc_textarea( $opts['fcm_service_account'] ); ?></textarea>
+						<textarea name="fcm_service_account" rows="4" style="width:100%;font-family:monospace;font-size:11px" placeholder="<?php echo esc_attr( self::secret_placeholder( $opts, 'fcm_service_account', 'Paste the whole file: {&quot;type&quot;:&quot;service_account&quot;,&quot;project_id&quot;:&quot;aun-projector&quot;,...}' ) ); ?>"></textarea><?php self::secret_clear_box( $opts, 'fcm_service_account' ); ?>
 						<p class="description">
 							Firebase Console → Project settings → Service accounts → <em>Generate new private key</em> —
 							paste the downloaded file's full contents here. Stored in the database, never as a public file.<br>
@@ -2408,10 +2987,89 @@ class AUN_App_Admin {
 			<!-- ── Integrations ──────────────────────────────────────────── -->
 			<div class="aun-panel" id="panel-connect">
 			<div class="aun-card">
+				<h2><span class="dashicons dashicons-database"></span> ERP connection</h2>
+				<?php $erp_conn = AUN_App_ERP::settings(); ?>
+				<table class="form-table">
+					<tr><th>ERP address</th><td>
+						<input type="url" name="erp_base_url" style="width:60%" value="<?php echo esc_attr( (string) ( $opts['erp_base_url'] ?? '' ) ); ?>" placeholder="https://portal.smartliving.com.bd" />
+					</td></tr>
+					<tr><th>ERP lookup key</th><td>
+						<input type="password" name="erp_secret" style="width:60%" value="" placeholder="<?php echo esc_attr( '' !== (string) ( $opts['erp_secret'] ?? '' ) ? 'Saved (hidden). Type a new key to replace it.' : 'WARRANTY_API_SECRET from the ERP .env' ); ?>" autocomplete="new-password" />
+						<?php if ( '' !== (string) ( $opts['erp_secret'] ?? '' ) ) : ?>
+							<label style="margin-left:8px"><input type="checkbox" name="erp_secret_clear" value="1" /> Remove the saved key</label>
+						<?php endif; ?>
+					</td></tr>
+					<tr><th>Dealer customer group</th><td>
+						<input type="number" min="0" name="erp_dealer_group_id" style="width:120px" value="<?php echo (int) ( $opts['erp_dealer_group_id'] ?? 0 ); ?>" />
+						<p class="description">
+							The ONE place every AUN plugin reads the ERP connection from (app, warranty, ERP sync, care reminders).
+							The repair key stays in the Repair box below.<br>
+							Status: <?php
+							if ( 'app' === $erp_conn['source'] ) {
+								echo '<span class="aun-status-ok">✓ connected from these settings</span>';
+							} elseif ( 'sync' === $erp_conn['source'] ) {
+								echo '<span class="aun-status-warn">still using SLB ERP Sync\'s old settings for an empty field above</span> — fill it in here.';
+							} else {
+								echo '<span class="aun-status-warn">not configured</span>';
+							}
+							// Audit 1.122.2: the key travels in a header; over http:// anyone on the way reads it.
+							$erp_host = (string) wp_parse_url( (string) $erp_conn['base'], PHP_URL_HOST );
+							if ( 0 === stripos( (string) $erp_conn['base'], 'http://' ) && ! in_array( $erp_host, array( 'localhost', '127.0.0.1', '::1' ), true ) ) {
+								echo '<br><span class="aun-status-warn">⚠ The address starts with http:// — the key would travel unencrypted. Use https://.</span>';
+							}
+							?>
+						</p>
+					</td></tr>
+					<tr><th>Projector category (ERP)</th><td>
+						<input type="number" min="1" name="erp_projector_category_id" style="width:120px" value="<?php echo (int) ( $opts['erp_projector_category_id'] ?? 1 ); ?>" />
+						<p class="description">
+							The ERP product category the projectors are in. Once a day the warranty plugin's
+							<strong>shop list</strong> (the dealer group's customers) and <strong>model list</strong> fill
+							themselves from the ERP: new shops and models are added, missing addresses filled in, nothing is
+							renamed or deleted. A new model is added only when the website has a product with its SKU.<br>
+							<?php
+							$dir = get_option( AUN_App_Directory::OPTION );
+							if ( is_array( $dir ) ) {
+								if ( ! empty( $dir['ok'] ) ) {
+									printf( 'Last fill %s: %d shops added, %d linked, %d filled in · %d models added, %d linked.',
+										esc_html( (string) $dir['at'] ), (int) $dir['dealers_added'], (int) $dir['dealers_linked'], (int) $dir['dealers_filled'], (int) $dir['models_added'], (int) $dir['models_linked'] );
+									if ( ! empty( $dir['skipped'] ) ) {
+										echo '<br><span class="aun-status-warn">Not added:</span> ' . esc_html( implode( ' · ', array_slice( (array) $dir['skipped'], 0, 8 ) ) );
+									}
+								} else {
+									echo '<span class="aun-status-warn">Last fill ' . esc_html( (string) $dir['at'] ) . ' failed:</span> ' . esc_html( (string) $dir['error'] );
+								}
+								echo '<br>';
+							}
+							?>
+							<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=aun_app_directory_fill' ), 'aun_app_directory_fill' ) ); ?>">Fill the lists from the ERP now</a>
+						</p>
+					</td></tr>
+				</table>
+			</div>
+			<div class="aun-card">
+				<h2><span class="dashicons dashicons-heart"></span> Care reminders (ERP)</h2>
+				<table class="form-table">
+					<tr><th>ERP care key</th><td>
+						<input type="password" name="care_secret" style="width:60%" value="" placeholder="<?php echo esc_attr( '' !== (string) ( $opts['care_secret'] ?? '' ) ? 'Saved (hidden). Type a new key to replace it.' : 'Paste the key from the ERP .env' ); ?>" autocomplete="new-password" />
+						<?php if ( '' !== (string) ( $opts['care_secret'] ?? '' ) ) : ?>
+							<label style="margin-left:8px"><input type="checkbox" name="care_secret_clear" value="1" /> Remove the saved key</label>
+						<?php endif; ?>
+						<p class="description">
+							The same random key as <code>AUN_CARE_SECRET</code> in the ERP <code>.env</code> (or define <code>AUN_CARE_SECRET</code> in wp-config.php).
+							It lets this website tell the ERP who owns each projector, so dealer customers get the care SMS too.<br>
+							Status: <?php echo AUN_App_Care_Sync::configured()
+								? '<span class="aun-status-ok">✓ configured</span> — see AUN App → Care reminders.'
+								: '<span class="aun-status-warn">not configured</span> — only direct buyers get care SMS; the app keeps its own reminders.'; ?>
+						</p>
+					</td></tr>
+				</table>
+			</div>
+			<div class="aun-card">
 				<h2><span class="dashicons dashicons-hammer"></span> Repair tracking (UltimatePOS)</h2>
 				<table class="form-table">
 					<tr><th>Repair status API key</th><td>
-						<input name="repair_api_key" style="width:60%" value="<?php echo esc_attr( $opts['repair_api_key'] ); ?>" placeholder="Blank = use the SLB_ERP_API_KEY constant from wp-config.php" autocomplete="off" />
+						<input type="password" name="repair_api_key" style="width:60%" value="" placeholder="<?php echo esc_attr( self::secret_placeholder( $opts, 'repair_api_key', 'Blank = use the SLB_ERP_API_KEY constant from wp-config.php' ) ); ?>" autocomplete="new-password" /><?php self::secret_clear_box( $opts, 'repair_api_key' ); ?>
 						<p class="description">
 							Key for the ERP <code>/api/repair-status</code> endpoint (<code>REPAIR_TRACK_API_KEY</code> in the ERP <code>.env</code>) —
 							the same one the website repair tracker uses. Leave blank to reuse the <code>SLB_ERP_API_KEY</code> constant.<br>
@@ -2431,7 +3089,7 @@ class AUN_App_Admin {
 						<p class="description">Root URL of the osTicket install (the <code>aun-app-bridge</code> folder must be uploaded there).</p>
 					</td></tr>
 					<tr><th>Bridge secret</th><td>
-						<input name="tickets_secret" style="width:60%" value="<?php echo esc_attr( $opts['tickets_secret'] ); ?>" placeholder="Same long secret as bridge-config.php" autocomplete="off" />
+						<input type="password" name="tickets_secret" style="width:60%" value="" placeholder="<?php echo esc_attr( self::secret_placeholder( $opts, 'tickets_secret', 'Same long secret as bridge-config.php' ) ); ?>" autocomplete="new-password" /><?php self::secret_clear_box( $opts, 'tickets_secret' ); ?>
 						<p class="description">
 							Must match <code>AUN_BRIDGE_SECRET</code> in <code>aun-app-bridge/bridge-config.php</code> on the support server (40+ random characters).<br>
 							Status: <?php
@@ -2591,13 +3249,13 @@ class AUN_App_Admin {
 						<input name="onedrive_client_id" style="width:60%" value="<?php echo esc_attr( $opts['onedrive_client_id'] ); ?>" placeholder="Application (client) ID" autocomplete="off" />
 					</td></tr>
 					<tr><th>Client secret</th><td>
-						<input name="onedrive_client_secret" type="password" style="width:60%" value="<?php echo esc_attr( $opts['onedrive_client_secret'] ); ?>" placeholder="Client secret VALUE" autocomplete="new-password" />
+						<input type="password" name="onedrive_client_secret" style="width:60%" value="" placeholder="<?php echo esc_attr( self::secret_placeholder( $opts, 'onedrive_client_secret', 'Client secret VALUE' ) ); ?>" autocomplete="new-password" /><?php self::secret_clear_box( $opts, 'onedrive_client_secret' ); ?>
 					</td></tr>
 					<tr><th>Tenant ID</th><td>
 						<input name="onedrive_tenant" style="width:60%" value="<?php echo esc_attr( $opts['onedrive_tenant'] ); ?>" placeholder="Directory (tenant) ID — or leave blank for 'common'" autocomplete="off" />
 					</td></tr>
 					<tr><th>Refresh token</th><td>
-						<input name="onedrive_refresh_token" type="password" style="width:60%" value="<?php echo esc_attr( $opts['onedrive_refresh_token'] ); ?>" placeholder="Optional — only for a delegated (user) connection" autocomplete="new-password" />
+						<input type="password" name="onedrive_refresh_token" style="width:60%" value="" placeholder="<?php echo esc_attr( self::secret_placeholder( $opts, 'onedrive_refresh_token', 'Optional — only for a delegated (user) connection' ) ); ?>" autocomplete="new-password" /><?php self::secret_clear_box( $opts, 'onedrive_refresh_token' ); ?>
 						<p class="description" style="max-width:760px">
 							Optional. Azure Portal → App registrations → your app: copy the <strong>Client ID</strong>
 							and <strong>Tenant ID</strong>, then Certificates &amp; secrets → new client secret (copy the
@@ -2617,7 +3275,7 @@ class AUN_App_Admin {
 				</p>
 				<table class="form-table">
 					<tr><th>YouTube Data API key</th><td>
-						<input name="youtube_api_key" style="width:60%" value="<?php echo esc_attr( $opts['youtube_api_key'] ); ?>" placeholder="Free key from Google Cloud → YouTube Data API v3" autocomplete="off" />
+						<input type="password" name="youtube_api_key" style="width:60%" value="" placeholder="<?php echo esc_attr( self::secret_placeholder( $opts, 'youtube_api_key', 'Free key from Google Cloud → YouTube Data API v3' ) ); ?>" autocomplete="new-password" /><?php self::secret_clear_box( $opts, 'youtube_api_key' ); ?>
 						<p class="description">
 							Shows each <strong>video guide's real YouTube upload date</strong> in the app
 							(instead of the date you added it here) — works for videos on <strong>any</strong>
@@ -2640,7 +3298,7 @@ class AUN_App_Admin {
 				</p>
 				<table class="form-table">
 					<tr><th>TMDB API key</th><td>
-						<input name="tmdb_api_key" style="width:60%" value="<?php echo esc_attr( $opts['tmdb_api_key'] ); ?>" placeholder="Free key from themoviedb.org/settings/api" autocomplete="off" />
+						<input type="password" name="tmdb_api_key" style="width:60%" value="" placeholder="<?php echo esc_attr( self::secret_placeholder( $opts, 'tmdb_api_key', 'Free key from themoviedb.org/settings/api' ) ); ?>" autocomplete="new-password" /><?php self::secret_clear_box( $opts, 'tmdb_api_key' ); ?>
 						<p class="description">
 							Enables this week's <strong>globally trending</strong> movies/series on the app home
 							screen — filtered to titles actually streaming on an OTT platform (cinema-only

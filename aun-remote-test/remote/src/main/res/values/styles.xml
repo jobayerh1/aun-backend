@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LIGHT. The dark versions are in values-night/styles.xml (same names). -->
+<resources>
+    <style name="RemoteTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/remote_bg</item>
+        <item name="android:colorAccent">@color/remote_accent</item>
+        <item name="android:colorPrimary">@color/remote_accent</item>
+        <item name="android:colorControlActivated">@color/remote_accent</item>
+        <item name="android:colorControlHighlight">@color/remote_ripple</item>
+        <item name="android:statusBarColor">@color/remote_bg</item>
+        <item name="android:navigationBarColor">@color/remote_bg</item>
+        <!-- dark status-bar icons on the light page (API 23+) -->
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:textColorPrimary">@color/remote_text</item>
+        <item name="android:textColorSecondary">@color/remote_muted</item>
+        <item name="android:alertDialogTheme">@style/RemoteDialog</item>
+    </style>
+
+    <style name="RemoteDialog" parent="android:Theme.Material.Light.Dialog.Alert">
+        <item name="android:colorAccent">@color/remote_accent</item>
+        <item name="android:colorBackground">@color/remote_sheet</item>
+        <item name="android:textColorPrimary">@color/remote_text</item>
+        <item name="android:textColorSecondary">@color/remote_muted</item>
+    </style>
+</resources>

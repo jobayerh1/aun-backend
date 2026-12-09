@@ -22,6 +22,10 @@ UPDATED 11 Aug 2026 — this version corrects THREE claims that had become untru
                the true distinction: scanning and the preview never leave your phone; a photo you
                deliberately attach is uploaded.
 
+UPDATED 6 Dec 2026 (app 2.8.0) — adds ONE bullet to section 2, "Bluetooth stays between your
+            phone and your projector", for the new phone remote (Android's "Nearby devices"
+            permission). Nothing else changed except the date at the bottom.
+
 NOTE:       Written to match exactly what the app really does (checked against the source). It is
             not legal advice — have your own counsel skim it before launch.
 
@@ -168,6 +172,7 @@ NOTE:       Written to match exactly what the app really does (checked against t
 <li><strong>No advertising, no advertising ID, and no third-party analytics or tracking SDK.</strong> We do not use Google Analytics or anything like it. The counts described above are recorded on our own server and are never shared. The only outside service the app reports to is crash reporting, described in section 3.</li>
 <li><strong>No card details.</strong> If you pay online, the card, bKash or Nagad details are entered on the payment provider's own secure page. They never pass through our app or our servers, and we never store them.</li>
 <li><strong>Camera pictures are not taken behind your back.</strong> The camera is used for three things: scanning the barcode on your projector box, previewing how big the picture will be on your wall, and taking a photo you choose to attach. <strong>Barcode scanning and the wall preview are processed live on your phone and never uploaded or saved.</strong> A photo is only uploaded when you deliberately attach it to a request.</li>
+<li><strong>Bluetooth stays between your phone and your projector.</strong> The phone remote (on supported AUN projectors) uses Bluetooth — Android calls this permission “Nearby devices” — and asks for it only when you open the remote. It is used only to act as the keyboard and remote of your own projector: the app does not scan for or record other devices around you (to pair some models it shows the devices already paired with your phone, so you can pick the projector). Your projector’s Bluetooth name and address are kept on your phone so it can reconnect; they are never sent to us. While the remote is connected, a notification stays on screen so it keeps working with the screen off — tap <em>Stop</em> to end it. Logging out forgets the pairing.</li>
 </ul>
 
 <h2 style="font-size:22px;margin:34px 0 8px;color:#0f172a;"><i class="fa-solid fa-share-nodes" style="color:#0188fe;margin-right:8px;"></i>3. Who else sees your information</h2>
@@ -303,7 +308,7 @@ NOTE:       Written to match exactly what the app really does (checked against t
 [section bg_color="rgb(246, 248, 251)" padding="18px" label="App Policy Last Updated"]
 
 [ux_text text_align="center"]
-<p style="font-size:12.5px; color:#94a3b8; margin:0;">Last updated: <strong>11 August, 2026</strong> · Applies to AUN Care Bangladesh for Android (bd.com.aunprojector.aun_app)</p>
+<p style="font-size:12.5px; color:#94a3b8; margin:0;">Last updated: <strong>6 December, 2026</strong> · Applies to AUN Care Bangladesh for Android (bd.com.aunprojector.aun_app)</p>
 [/ux_text]
 
 [/section]

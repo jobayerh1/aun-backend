@@ -3,9 +3,19 @@
  * Plugin Name: SLB ERP Sync
  * Description: Automatically imports dealer serial numbers from UltimatePOS ERP
  *              into the SLB Warranty plugin. Runs hourly via cPanel cron.
- * Version:     1.1.1
+ * Version:     1.2.1
  * Author:      Smart Living Bangladesh
  * License:     GPLv2 or later
+ *
+ * 1.2.1 (audit): the ERP key and the cron secret are never printed into this page any more
+ * (an empty box keeps the saved one; a tick box removes / renews it), and the cron command
+ * that contains the secret is shown only on a click. A serial whose SKU the ERP corrected
+ * also clears the app's remembered SKU for it.
+ *
+ * 1.2.0 (step A1 of AUN-ERP-SINGLE-SOURCE-MAP.md): the ERP address, lookup key and dealer
+ * group come from AUN App → Settings → ERP connection when the AUN App API plugin has them
+ * (aun_erp_connection()). This page then shows them read-only and keeps only what is the
+ * sync's own: the cron secret, the look-back and its progress.
  *
  * ─────────────────────────────────────────────────────────────────────────────
  * HOW IT WORKS
@@ -120,8 +130,40 @@ function slb_sync_activation_notice() {
 // Settings helpers
 // ─────────────────────────────────────────────────────────────────────────────
 
+/**
+ * Settings as used: the stored ones, with the ERP connection taken from AUN App when it
+ * has one ('_managed' => true). Never save this array: save slb_sync_stored_settings().
+ */
 function slb_sync_get_settings(): array {
-    return wp_parse_args( get_option( 'slb_sync_settings', [] ), [
+    $opts = slb_sync_stored_settings();
+    $opts['_managed'] = false;
+    if ( function_exists( 'aun_erp_connection' ) ) {
+        $c = aun_erp_connection();
+        if ( is_array( $c ) && 'app' === ( $c['source'] ?? '' ) ) {
+            $opts['erp_base_url'] = (string) $c['base'];
+            $opts['erp_secret']   = (string) $c['secret'];
+            if ( (int) ( $c['dealer_group_id'] ?? 0 ) > 0 ) {
+                $opts['dealer_group_id'] = (int) $c['dealer_group_id'];
+            }
+            $opts['_managed'] = true;
+        }
+    }
+    return $opts;
+}
+
+/**
+ * Step A2: the SKU of the VARIATION sold (the ERP sends it from section A2 on) = the
+ * website's SKU for a Variable product such as U002 Pro; else the product's own SKU.
+ */
+function slb_sync_item_sku( array $item ): string {
+    $v = trim( (string) ( $item['variation_sku'] ?? '' ) );
+    return sanitize_text_field( '' !== $v ? $v : (string) ( $item['product_sku'] ?? '' ) );
+}
+
+/** The sync's own stored settings (what this page saves). */
+function slb_sync_stored_settings(): array {
+    $stored = get_option( 'slb_sync_settings', [] );
+    return wp_parse_args( is_array( $stored ) ? $stored : [], [
         'erp_base_url'       => '',
         'erp_secret'         => '',
         'dealer_group_id'    => '',
@@ -145,15 +187,30 @@ function slb_sync_settings_page() {
 
     // ── Save settings ──
     if ( isset( $_POST['slb_sync_nonce'] ) && wp_verify_nonce( $_POST['slb_sync_nonce'], 'slb_sync_save' ) ) {
-        $opts['erp_base_url']    = esc_url_raw( rtrim( $_POST['erp_base_url'] ?? '', '/' ) );
-        $opts['erp_secret']      = sanitize_text_field( $_POST['erp_secret'] ?? '' );
-        $opts['dealer_group_id'] = absint( $_POST['dealer_group_id'] ?? 0 );
-        $opts['lookback_days']   = max( 1, min( 90, absint( $_POST['lookback_days'] ?? 7 ) ) );
-        // Preserve generated sync_secret; allow manual override
-        if ( ! empty( $_POST['sync_secret'] ) ) {
-            $opts['sync_secret'] = sanitize_text_field( $_POST['sync_secret'] );
+        $save = slb_sync_stored_settings();
+        // The connection is only saved here while AUN App does not manage it.
+        if ( empty( $opts['_managed'] ) ) {
+            $save['erp_base_url']    = esc_url_raw( rtrim( wp_unslash( $_POST['erp_base_url'] ?? '' ), '/' ) );
+            $save['dealer_group_id'] = absint( $_POST['dealer_group_id'] ?? 0 );
+            // The key is never printed back: an empty box keeps the saved one (1.2.1).
+            $key = trim( sanitize_text_field( wp_unslash( $_POST['erp_secret'] ?? '' ) ) );
+            if ( ! empty( $_POST['erp_secret_clear'] ) ) {
+                $save['erp_secret'] = '';
+            } elseif ( '' !== $key ) {
+                $save['erp_secret'] = $key;
+            }
         }
-        update_option( 'slb_sync_settings', $opts );
+        $save['lookback_days']   = max( 1, min( 90, absint( $_POST['lookback_days'] ?? 7 ) ) );
+        // Cron secret: never printed back (1.2.1). Empty box = keep; a typed one replaces
+        // it; "make a new one" generates one (then paste the new cron command in cPanel).
+        $typed = trim( sanitize_text_field( wp_unslash( $_POST['sync_secret'] ?? '' ) ) );
+        if ( ! empty( $_POST['sync_secret_new'] ) ) {
+            $save['sync_secret'] = wp_generate_password( 32, false );
+        } elseif ( '' !== $typed ) {
+            $save['sync_secret'] = $typed;
+        }
+        update_option( 'slb_sync_settings', $save );
+        $opts = slb_sync_get_settings();
         echo '<div class="notice notice-success"><p>Settings saved.</p></div>';
     }
 
@@ -222,6 +279,15 @@ function slb_sync_settings_page() {
                 <form method="post">
                     <?php wp_nonce_field( 'slb_sync_save', 'slb_sync_nonce' ); ?>
                     <table class="form-table" style="margin:0">
+                        <?php if ( ! empty( $opts['_managed'] ) ) : ?>
+                        <tr>
+                            <th>ERP connection</th>
+                            <td>
+                                <strong><?php echo esc_html( $opts['erp_base_url'] ); ?></strong> · dealer group <?php echo (int) $opts['dealer_group_id']; ?> · key set
+                                <p class="description">Managed in <a href="<?php echo esc_url( admin_url( 'admin.php?page=aun-app-settings' ) ); ?>">AUN App → Settings → ERP connection</a>, the one place every AUN plugin reads it from.</p>
+                            </td>
+                        </tr>
+                        <?php else : ?>
                         <tr>
                             <th>ERP Base URL</th>
                             <td><input name="erp_base_url" style="width:100%" value="<?php echo esc_attr($opts['erp_base_url']); ?>" placeholder="https://portal.smartliving.com.bd" /></td>
@@ -229,7 +295,8 @@ function slb_sync_settings_page() {
                         <tr>
                             <th>ERP Secret</th>
                             <td>
-                                <input name="erp_secret" style="width:100%" value="<?php echo esc_attr($opts['erp_secret']); ?>" placeholder="Must match WARRANTY_API_SECRET in ERP .env" />
+                                <input type="password" name="erp_secret" style="width:100%" value="" autocomplete="new-password" placeholder="<?php echo esc_attr( '' !== (string) $opts['erp_secret'] ? 'Saved (hidden). Type a new key to replace it.' : 'Must match WARRANTY_API_SECRET in ERP .env' ); ?>" />
+                                <?php if ( '' !== (string) $opts['erp_secret'] ) : ?><label><input type="checkbox" name="erp_secret_clear" value="1" /> Remove the saved key</label><?php endif; ?>
                                 <p class="description">Must exactly match the value you set in the ERP's <code>.env</code> file as <code>WARRANTY_API_SECRET</code>.</p>
                             </td>
                         </tr>
@@ -240,6 +307,7 @@ function slb_sync_settings_page() {
                                 <p class="description">In your ERP go to <strong>Contacts → Customer Groups</strong> and note the ID of your "Dealers" group. Leave 0 to import from all contacts (not recommended).</p>
                             </td>
                         </tr>
+                        <?php endif; ?>
                         <tr>
                             <th>Look-back (days)</th>
                             <td>
@@ -250,8 +318,9 @@ function slb_sync_settings_page() {
                         <tr>
                             <th>Cron Secret</th>
                             <td>
-                                <input name="sync_secret" style="width:100%" value="<?php echo esc_attr($opts['sync_secret']); ?>" />
-                                <p class="description">This secret is sent by the cPanel cron job to authenticate sync requests to WordPress. Keep it private.</p>
+                                <input type="password" name="sync_secret" style="width:100%" value="" autocomplete="new-password" placeholder="Saved (hidden). Type a new one to replace it." />
+                                <label><input type="checkbox" name="sync_secret_new" value="1" /> Make a new cron secret (then replace the cron command in cPanel)</label>
+                                <p class="description">This secret is sent by the cPanel cron job to authenticate sync requests to WordPress. Keep it private: it is never shown on this page except inside the cron command, on a click.</p>
                             </td>
                         </tr>
                     </table>
@@ -264,7 +333,9 @@ function slb_sync_settings_page() {
                 <div class="card" style="padding:20px;margin-bottom:16px;">
                     <h2 style="margin-top:0">cPanel Cron Job</h2>
                     <p>Add this command in cPanel → Cron Jobs. Set it to run <strong>every hour</strong> (select "Once Per Hour" from the common settings dropdown).</p>
+                    <details><summary style="cursor:pointer">Show the cron command (it contains the secret — not in screenshots)</summary>
                     <code style="display:block;background:#f1f1f1;padding:10px;border-radius:4px;word-break:break-all;font-size:12px;"><?php echo esc_html($cron_cmd); ?></code>
+                    </details>
                     <p style="margin-top:8px;font-size:12px;color:#666">In cPanel → Cron Jobs, paste the above into the "Command" field and select "Once Per Hour".</p>
                 </div>
 
@@ -507,7 +578,7 @@ function slb_sync_run( array $opts, $override_since = null ) {
             $serial = sanitize_text_field( $item['serial'] ?? '' );
             if ( empty( $serial ) ) continue;
 
-            $existing = $wpdb->get_row( $wpdb->prepare( "SELECT id, shipped_date, product_id, distributor_id FROM $t_serials WHERE serial=%s", $serial ) );
+            $existing = $wpdb->get_row( $wpdb->prepare( "SELECT id, shipped_date, product_id, product_sku, distributor_id FROM $t_serials WHERE serial=%s", $serial ) );
 
             // Match distributor by erp_customer_id
             $contact_id   = intval( $item['contact_id'] ?? 0 );
@@ -552,9 +623,23 @@ function slb_sync_run( array $opts, $override_since = null ) {
                 if ( empty( $existing->distributor_id ) && $distributor_id ) {
                     $fill['distributor_id'] = $distributor_id;
                 }
+                // The SKU is the one exception to "never overwrite": the ERP is its
+                // source, and the app finds a projector's website product by it. When
+                // a product's SKU is corrected in the ERP, a backfill brings every
+                // serial already listed into step (1.1.2). Only for the SAME model,
+                // so a serial typed into two invoices never takes another's SKU.
+                $erp_sku = slb_sync_item_sku( $item );
+                $same    = empty( $existing->product_id ) || ! $wp_product_id || (int) $existing->product_id === (int) $wp_product_id;
+                if ( '' !== $erp_sku && $same && 0 !== strcasecmp( trim( (string) $existing->product_sku ), $erp_sku ) ) {
+                    $fill['product_sku'] = $erp_sku;
+                }
                 if ( $fill ) {
                     $wpdb->update( $t_serials, $fill, [ 'id' => (int) $existing->id ] );
                     $filled++;
+                    // The ERP corrected this unit's SKU: the app must not keep the old one (1.2.1).
+                    if ( isset( $fill['product_sku'] ) && method_exists( 'AUN_App_Warranty', 'forget_erp_sku' ) ) {
+                        AUN_App_Warranty::forget_erp_sku( $serial );
+                    }
                 }
                 $skipped++;
                 continue;
@@ -562,7 +647,7 @@ function slb_sync_run( array $opts, $override_since = null ) {
 
             $inserted = $wpdb->insert( $t_serials, [
                 'serial'         => $serial,
-                'product_sku'    => sanitize_text_field( $item['product_sku'] ?? '' ),
+                'product_sku'    => slb_sync_item_sku( $item ),
                 'product_id'     => $wp_product_id,
                 'distributor_id' => $distributor_id,
                 'shipped_date'   => $sale_date,
@@ -593,7 +678,7 @@ function slb_sync_run( array $opts, $override_since = null ) {
 
     // Advance the live cursor ONLY for normal runs. A backfill leaves it alone
     // so the hourly sync keeps working from wherever it already was.
-    $opts_updated = slb_sync_get_settings();
+    $opts_updated = slb_sync_stored_settings(); // never write AUN App's connection into this option
     if ( $is_backfill ) {
         $opts_updated['last_backfill_ts'] = date( 'Y-m-d H:i:s' );
     } else {
@@ -606,7 +691,7 @@ function slb_sync_run( array $opts, $override_since = null ) {
         ? implode( ' | ', array_slice( $warnings, 0, 5 ) )
         : ( $is_backfill ? 'Backfill from ' . $since : '' );
     if ( $filled ) {
-        $message = trim( 'Filled in the missing date / model / shop on ' . $filled . ' serial' . ( 1 === $filled ? '' : 's' ) . ' already listed. ' . $message );
+        $message = trim( 'Filled in the missing date / model / shop (or the corrected SKU) on ' . $filled . ' serial' . ( 1 === $filled ? '' : 's' ) . ' already listed. ' . $message );
     }
     slb_sync_log( $new_count, $skipped, $total, $since, 'ok', $message );
 

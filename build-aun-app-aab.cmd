@@ -49,7 +49,20 @@ echo.
 echo Building AUN Care Bangladesh app bundle (release AAB)...
 echo (full log saved to aun-app-aab-build.log next to this script)
 echo.
-powershell -NoProfile -Command "& 'C:\dev\flutter\bin\flutter.bat' build appbundle --release 2>&1 | Tee-Object -FilePath '%~dp0aun-app-aab-build.log'; exit $LASTEXITCODE"
+rem ---------------------------------------------------------------------
+rem  OBFUSCATED build (app audit, 2026-12-08): the Dart code inside the app
+rem  is renamed so a copy pulled off a phone does not read like our source.
+rem  The key to un-scramble crash reports is kept per version in
+rem  C:\dev\aun-app-symbols\<version>  -  KEEP those folders, never upload
+rem  them anywhere public. Read a crash with:
+rem    flutter symbolize -i crash.txt -d C:\dev\aun-app-symbols\<version>\app.android-arm64.symbols
+rem ---------------------------------------------------------------------
+set "SYMVER=unknown"
+for /f "tokens=2" %%v in ('findstr /b "version:" C:\dev\aun-app\pubspec.yaml') do set "SYMVER=%%v"
+set "SYMVER=%SYMVER:+=-%"
+set "SYMDIR=C:\dev\aun-app-symbols\%SYMVER%"
+if not exist "%SYMDIR%" mkdir "%SYMDIR%"
+powershell -NoProfile -Command "& 'C:\dev\flutter\bin\flutter.bat' build appbundle --release --obfuscate --split-debug-info='%SYMDIR%' 2>&1 | Tee-Object -FilePath '%~dp0aun-app-aab-build.log'; exit $LASTEXITCODE"
 if errorlevel 1 (
     echo.
     echo BUILD FAILED - just tell Claude; the log file has the details.

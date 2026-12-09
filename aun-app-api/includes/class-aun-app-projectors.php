@@ -30,7 +30,10 @@ class AUN_App_Projectors {
 	/** ⚠️ Suffix bumped when the catalogue's CONTENTS change meaning, so a
 	 * stale transient cannot keep serving the old list after an upgrade.
 	 * _v2: discontinued filtering no longer depends on a loaded plugin. */
-	const CACHE_KEY = 'aun_app_projector_catalogue_v2';
+	const CACHE_KEY = 'aun_app_projector_catalogue_v3'; // v3 (1.123.1): payment placeholders left out
+
+	/** Cache key for all_models(): every projector product, discontinued included. */
+	const MODELS_KEY = 'aun_app_projector_models_v2'; // v2 (1.123.1): payment placeholders left out
 
 	/** How long the catalogue stays cached (products change rarely). */
 	const CACHE_TTL = 6 * HOUR_IN_SECONDS;
@@ -165,8 +168,8 @@ class AUN_App_Projectors {
 
 		$out = array();
 		foreach ( (array) $products as $product ) {
-			// Don't plan a room around something nobody can buy.
-			if ( self::is_discontinued( (int) $product->get_id() ) ) {
+			// Don't plan a room around something nobody can buy (or a payment placeholder).
+			if ( self::is_discontinued( (int) $product->get_id() ) || self::is_internal( $product->get_id() ) ) {
 				continue;
 			}
 			$entry = self::entry( $product );
@@ -256,6 +259,55 @@ class AUN_App_Projectors {
 	 * @param WC_Product $product Parent product.
 	 * @return string[] Unique, non-empty SKUs.
 	 */
+	/** Product meta: the short model name the app shows ("U002 Pro"), step A3. Edited in AUN App → Product mapping. */
+	const APP_NAME_META = '_aun_app_name';
+
+	/**
+	 * The name the app shows for a unit (step A3): the website product found by the unit's
+	 * SKU → its "App name" → its title; else the ERP name; else the name saved at
+	 * registration. Never blank while any of them exists.
+	 *
+	 * ⚠️ Finds the product with wc_get_product_id_by_sku(), NOT catalogue(): the catalogue
+	 * holds only published, current models, and an owner of a hidden or discontinued
+	 * model must still see its name.
+	 *
+	 * @param string $sku        The unit's SKU (variation SKU first).
+	 * @param string $parent_sku Second SKU to try ('' = none).
+	 * @param string $erp_name   ERP product name ('' = unknown).
+	 * @param string $saved      Name saved with the registration / link.
+	 * @return string
+	 */
+	public static function app_name( $sku, $parent_sku = '', $erp_name = '', $saved = '' ) {
+		static $memo = array();
+		foreach ( array( (string) $sku, (string) $parent_sku ) as $s ) {
+			$s = trim( $s );
+			if ( '' === $s || ! function_exists( 'wc_get_product_id_by_sku' ) ) {
+				continue;
+			}
+			$k = strtolower( $s );
+			if ( ! array_key_exists( $k, $memo ) ) {
+				$memo[ $k ] = '';
+				$id         = (int) wc_get_product_id_by_sku( $s );
+				$p          = $id > 0 ? wc_get_product( $id ) : null;
+				if ( $p && $p->get_parent_id() ) {
+					$p = wc_get_product( (int) $p->get_parent_id() );
+				}
+				if ( $p && 'trash' !== $p->get_status() ) {
+					$name = trim( (string) get_post_meta( (int) $p->get_id(), self::APP_NAME_META, true ) );
+					if ( '' === $name ) {
+						$name = trim( html_entity_decode( wp_strip_all_tags( (string) $p->get_name() ), ENT_QUOTES, 'UTF-8' ) );
+					}
+					$memo[ $k ] = $name;
+				}
+			}
+			if ( '' !== $memo[ $k ] ) {
+				return $memo[ $k ];
+			}
+		}
+		$erp_name = trim( (string) $erp_name );
+		return '' !== $erp_name ? $erp_name : trim( (string) $saved );
+	}
+
 	public static function skus_of( $product ) {
 		$out = array();
 		$own = trim( (string) $product->get_sku() );
@@ -401,48 +453,220 @@ class AUN_App_Projectors {
 	 * @param array $device One entry from AUN_App_Warranty::get_devices().
 	 * @return int WooCommerce product id, or 0.
 	 */
-	public static function product_for_device( $device, $by_name = true ) {
-		$catalogue = self::catalogue();
+	public static function product_for_device( $device, $by_name = true, &$why = null, $catalogue = null ) {
+		if ( ! is_array( $catalogue ) ) {
+			$catalogue = self::catalogue();
+		}
+		$why = '';
+		$erp = (int) ( $device['erp_product_id'] ?? 0 );
+		$mid = (int) ( $device['model_id'] ?? 0 );
 
 		// 1. THE SKU. This is the link the rest of the system already runs on
-		//    and it needs no new data entry at all: the dealer-stock sync
-		//    records each serial's product_sku in slb_serials, and every
-		//    WooCommerce product carries that same SKU. Serial → SKU → product,
-		//    all exact.
-		$sku = self::sku_for_serial( (string) ( $device['serial'] ?? '' ) );
-		if ( '' !== $sku ) {
-			foreach ( $catalogue as $p ) {
-				// ⚠️ Against every SKU the product answers to, not just the
-				// parent's. A variable product keeps its SKUs on the variations,
-				// so comparing the parent alone never matched a colour variant.
-				foreach ( (array) ( $p['skus'] ?? array() ) as $candidate ) {
-					if ( 0 === strcasecmp( (string) $candidate, $sku ) ) {
-						return (int) $p['id'];
-					}
-				}
+		//    and it needs no new data entry at all: the ERP product a unit was
+		//    sold as carries the same SKU as the website product (or colour
+		//    variation) — APB-A005-GRY on both sides. All exact. Three places
+		//    hold it, most direct first:
+		//
+		//    a. The device itself. A DIRECT purchase keeps the SKU of the ERP
+		//       product it was sold as (aun_app_devices.product_sku, 1.118.1).
+		//       ⚠️ Direct sales are not dealer stock, so they are never in
+		//       slb_serials: before 1.118.1 a directly bought "AUN A005 (Grey)"
+		//       reached no product at all — no Remote button, the A005's dust-
+		//       filter setting ignored — while a dealer-sold one worked.
+		//    b. The serial's row from the dealer-stock sync (slb_serials).
+		//    c. Another synced serial of the SAME warranty model. One ERP
+		//       product has one SKU, so any of its serials carries it.
+		for ( $step = 0; $step < 3; $step++ ) {
+			if ( 0 === $step ) {
+				$sku  = trim( (string) ( $device['sku'] ?? '' ) );
+				$from = 'the ERP sale';
+			} elseif ( 1 === $step ) {
+				$sku  = self::sku_for_serial( (string) ( $device['serial'] ?? '' ) );
+				$from = 'the dealer-stock sync';
+			} else {
+				$model = $mid > 0 ? $mid
+					: ( $erp > 0 && class_exists( 'AUN_App_Warranty' ) ? (int) AUN_App_Warranty::wp_product_id_from_erp( $erp ) : 0 );
+				$sku   = self::sku_for_model( $model );
+				$from  = 'another serial of the same ERP product';
+			}
+			if ( '' === $sku ) {
+				continue;
+			}
+			$pid = self::product_for_sku( $sku, $catalogue );
+			if ( $pid > 0 ) {
+				$why = 'SKU ' . $sku . ' (from ' . $from . ')';
+				return $pid;
 			}
 		}
 
 		// 2. An explicit ERP product id on the product, for anything the SKU
 		//    route cannot reach (a serial that predates the sync, say).
-		$erp = (int) ( $device['erp_product_id'] ?? 0 );
 		if ( $erp < 1 ) {
-			$erp = self::erp_id_for_model( (int) ( $device['model_id'] ?? 0 ) );
+			$erp = self::erp_id_for_model( $mid );
 		}
 		if ( $erp > 0 ) {
 			foreach ( $catalogue as $p ) {
 				if ( (int) ( $p['erp_id'] ?? 0 ) === $erp ) {
+					$why = 'ERP product id ' . $erp;
 					return (int) $p['id'];
 				}
 			}
 		}
 
 		// 3. Last resort only, and never reliable — see this method's note.
-		//    Callers that must never guess (the dust-filter setting) skip it.
+		//    Callers that must never guess (the dust-filter setting, the
+		//    phone remote) skip it.
 		if ( ! $by_name ) {
 			return 0;
 		}
-		return self::match_model( (string) ( $device['model'] ?? '' ) );
+		$pid = self::match_model( (string) ( $device['model'] ?? '' ) );
+		if ( $pid > 0 ) {
+			$why = 'model name (a guess)';
+		}
+		return $pid;
+	}
+
+	/**
+	 * The product that answers to a SKU — its own or any of its variations'.
+	 *
+	 * ⚠️ Against every SKU the product answers to, not just the parent's. A
+	 * variable product keeps its SKUs on the variations, so comparing the
+	 * parent alone never matched a colour variant.
+	 *
+	 * @param string     $sku       SKU.
+	 * @param array|null $catalogue Entries with id + skus; null = catalogue().
+	 * @return int Product id, or 0.
+	 */
+	public static function product_for_sku( $sku, $catalogue = null ) {
+		$sku = trim( (string) $sku );
+		if ( '' === $sku ) {
+			return 0;
+		}
+		if ( ! is_array( $catalogue ) ) {
+			$catalogue = self::catalogue();
+		}
+		foreach ( $catalogue as $p ) {
+			foreach ( (array) ( $p['skus'] ?? array() ) as $candidate ) {
+				if ( 0 === strcasecmp( trim( (string) $candidate ), $sku ) ) {
+					return (int) ( $p['id'] ?? 0 );
+				}
+			}
+		}
+		return 0;
+	}
+
+	/**
+	 * The SKU the dealer-stock sync recorded for any serial of one warranty
+	 * model (slb_products.id) — the newest, in case the ERP SKU was ever
+	 * corrected.
+	 *
+	 * @param int $model_id slb_products.id.
+	 * @return string SKU, or ''.
+	 */
+	public static function sku_for_model( $model_id ) {
+		$model_id = (int) $model_id;
+		if ( $model_id < 1 || ! self::serials_have_sku() ) {
+			return '';
+		}
+		global $wpdb;
+		$t = AUN_App_Warranty::t_serials();
+		return trim( (string) $wpdb->get_var( $wpdb->prepare(
+			"SELECT product_sku FROM $t WHERE product_id = %d AND product_sku IS NOT NULL AND product_sku != '' ORDER BY id DESC LIMIT 1",
+			$model_id
+		) ) );
+	}
+
+	/** Whether slb_serials exists with its product_sku column (cached per request). */
+	private static function serials_have_sku() {
+		static $has = null;
+		if ( null === $has ) {
+			$has = false;
+			if ( class_exists( 'AUN_App_Warranty' ) ) {
+				global $wpdb;
+				$t   = AUN_App_Warranty::t_serials();
+				$has = in_array( 'product_sku', (array) $wpdb->get_col( "SHOW COLUMNS FROM $t" ), true );
+			}
+		}
+		return $has;
+	}
+
+	/**
+	 * EVERY projector product, discontinued ones included — the list a
+	 * customer's OWNED projector is matched against.
+	 *
+	 * ⚠️ Not catalogue(). That is the planner's list, and it drops discontinued
+	 * products on purpose (nobody should plan a room around a projector we no
+	 * longer sell). But the people who already own one still own it: matched
+	 * against the planner list, the day a model was marked discontinued every
+	 * owner's Remote button would have vanished, and its row would have left
+	 * the Phone remote admin page so it could not even be set.
+	 *
+	 * @param bool $force Skip the cache.
+	 * @return array<int,array{id:int,name:string,skus:string[],erp_id:int,discontinued:bool}>
+	 */
+	/**
+	 * Products other plugins make to TAKE PAYMENTS, never projectors (1.123.1, owner 2026-12-10):
+	 * "AUN spare part" (Spare Parts plugin, option aun_sp_placeholder_product) and "AUN repair
+	 * payment" (Repair Tracker, option slb_rt_pay_product). Both are private, hidden and ৳0, and
+	 * WooCommerce files a product with no category under the DEFAULT one — on the live site that is
+	 * "Projector Price in Bangladesh", so they were listed on Dust filters, Phone remote, Product
+	 * mapping (as "No SKU" problems) and in the Help centre model list. Matched by the exact id the
+	 * owning plugin saved, so a renamed or re-created placeholder is still recognised; the filter
+	 * `aun_app_internal_product_ids` adds more.
+	 *
+	 * @return int[]
+	 */
+	public static function internal_ids() {
+		$ids = array(
+			(int) get_option( 'aun_sp_placeholder_product', 0 ),
+			(int) get_option( 'slb_rt_pay_product', 0 ),
+		);
+		$ids = (array) apply_filters( 'aun_app_internal_product_ids', $ids );
+		return array_values( array_unique( array_filter( array_map( 'intval', $ids ) ) ) );
+	}
+
+	/** Is this a payment placeholder (see internal_ids())? */
+	public static function is_internal( $product_id ) {
+		return in_array( (int) $product_id, self::internal_ids(), true );
+	}
+
+	public static function all_models( $force = false ) {
+		if ( ! $force ) {
+			$cached = get_transient( self::MODELS_KEY );
+			if ( is_array( $cached ) ) {
+				return $cached;
+			}
+		}
+		if ( ! self::available() ) {
+			return array();
+		}
+		$args = array(
+			// Private too: a product hidden from the shop is still owned.
+			'status'  => array( 'publish', 'private' ),
+			'limit'   => 500,
+			'orderby' => 'title',
+			'order'   => 'ASC',
+		);
+		$cats = array_filter( array_map( 'sanitize_title', self::categories() ) );
+		if ( $cats ) {
+			$args['category'] = $cats;
+		}
+		$out = array();
+		foreach ( (array) wc_get_products( $args ) as $product ) {
+			if ( ! is_a( $product, 'WC_Product' ) || self::is_internal( $product->get_id() ) ) {
+				continue;
+			}
+			$id    = (int) $product->get_id();
+			$out[] = array(
+				'id'           => $id,
+				'name'         => (string) $product->get_name(),
+				'skus'         => self::skus_of( $product ),
+				'erp_id'       => self::erp_id_of( $id ),
+				'discontinued' => self::is_discontinued( $id ),
+			);
+		}
+		set_transient( self::MODELS_KEY, $out, self::CACHE_TTL );
+		return $out;
 	}
 
 	/**
@@ -456,23 +680,17 @@ class AUN_App_Projectors {
 	 * @return string SKU, or ''.
 	 */
 	public static function sku_for_serial( $serial ) {
-		if ( ! class_exists( 'AUN_App_Warranty' ) ) {
-			return '';
-		}
 		$serial = trim( (string) $serial );
-		if ( '' === $serial ) {
+		if ( '' === $serial || ! self::serials_have_sku() ) {
 			return '';
 		}
 
 		global $wpdb;
 		$t = AUN_App_Warranty::t_serials();
-		if ( ! in_array( 'product_sku', (array) $wpdb->get_col( "SHOW COLUMNS FROM $t" ), true ) ) {
-			return '';
-		}
-		return (string) $wpdb->get_var( $wpdb->prepare(
+		return trim( (string) $wpdb->get_var( $wpdb->prepare(
 			"SELECT product_sku FROM $t WHERE serial = %s AND product_sku IS NOT NULL AND product_sku != '' LIMIT 1",
 			$serial
-		) );
+		) ) );
 	}
 
 	/**
@@ -577,5 +795,6 @@ class AUN_App_Projectors {
 	/** Drop the cached catalogue (product saved, or admin asked for a rebuild). */
 	public static function flush() {
 		delete_transient( self::CACHE_KEY );
+		delete_transient( self::MODELS_KEY );
 	}
 }

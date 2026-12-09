@@ -525,7 +525,7 @@ class AUN_App_REST {
 		return $this->err( $error->get_error_code(), $error->get_error_message(), $status );
 	}
 
-	public function tickets_topics() {
+	public function tickets_topics( $request = null ) {
 		if ( ! AUN_App_Tickets::configured() ) {
 			return $this->err( 'tickets_disabled', 'Support tickets are not available right now.', 503 );
 		}
@@ -534,17 +534,53 @@ class AUN_App_REST {
 			return $this->tickets_err( $topics );
 		}
 		// The app only needs id + name; forms are mapped server-side.
+		$bn  = $request instanceof WP_REST_Request && 'bn' === $this->app_lang( $request );
 		$out = array();
 		foreach ( $topics as $topic ) {
+			$name  = (string) ( $topic['name'] ?? '' );
 			$out[] = array(
 				'id'   => (int) ( $topic['id'] ?? 0 ),
-				'name' => (string) ( $topic['name'] ?? '' ),
+				'name' => $bn ? self::topic_bn( $name ) : $name,
 			);
 		}
 		return $this->ok( $out );
 	}
 
-	public function tickets_list() {
+	/**
+	 * Bangla for the osTicket help-topic names (osTicket holds them in English
+	 * only). Display only: the id is what the ticket is filed under. A topic
+	 * added in osTicket later shows in English until it is added here.
+	 */
+	private static function topic_bn( $name ) {
+		$map = array(
+			'feedback'         => 'মতামত',
+			'general inquiry'  => 'সাধারণ জিজ্ঞাসা',
+			'general enquiry'  => 'সাধারণ জিজ্ঞাসা',
+			'report a problem' => 'সমস্যা জানান',
+		);
+		$key = strtolower( trim( preg_replace( '/\s+/', ' ', (string) $name ) ) );
+		return $map[ $key ] ?? $name;
+	}
+
+	/**
+	 * Bangla for osTicket's status NAMES (the chip text). Display only: the app
+	 * decides open/closed from `state`, never from this word, so translating it
+	 * cannot change behaviour. Same words as the app's own ticketOpen /
+	 * ticketClosed. A custom status added in osTicket stays English until added.
+	 */
+	private static function ticket_status_bn( $status ) {
+		$map = array(
+			'open'     => 'চলমান',
+			'answered' => 'সাপোর্ট উত্তর দিয়েছে',
+			'resolved' => 'সমাধান হয়েছে',
+			'closed'   => 'সমাপ্ত',
+			'archived' => 'আর্কাইভ করা',
+		);
+		$key = strtolower( trim( (string) $status ) );
+		return $map[ $key ] ?? (string) $status;
+	}
+
+	public function tickets_list( $request = null ) {
 		if ( ! AUN_App_Tickets::configured() ) {
 			return $this->ok( array( 'enabled' => false, 'tickets' => array() ) );
 		}
@@ -552,6 +588,13 @@ class AUN_App_REST {
 		$list = AUN_App_Tickets::list_for( $me );
 		if ( is_wp_error( $list ) ) {
 			return $this->tickets_err( $list );
+		}
+		if ( $request instanceof WP_REST_Request && 'bn' === $this->app_lang( $request ) ) {
+			foreach ( $list as $i => $t ) {
+				if ( is_array( $t ) && isset( $t['status'] ) ) {
+					$list[ $i ]['status'] = self::ticket_status_bn( $t['status'] );
+				}
+			}
 		}
 		return $this->ok( array( 'enabled' => true, 'tickets' => $list ) );
 	}
@@ -598,6 +641,9 @@ class AUN_App_REST {
 		$thread = AUN_App_Tickets::thread( $me, sanitize_text_field( (string) $request->get_param( 'number' ) ) );
 		if ( is_wp_error( $thread ) ) {
 			return $this->tickets_err( $thread );
+		}
+		if ( 'bn' === $this->app_lang( $request ) && isset( $thread['ticket']['status'] ) && is_array( $thread['ticket'] ) ) {
+			$thread['ticket']['status'] = self::ticket_status_bn( $thread['ticket']['status'] );
 		}
 		return $this->ok( $thread );
 	}
@@ -1002,8 +1048,14 @@ class AUN_App_REST {
 		// Spare parts are for existing customers only: the request must be tied
 		// to a projector the customer actually owns (direct purchase or their
 		// registration), so the model can never be free-typed.
+		//
+		// 1.120.0: and the model, purchase date and warranty come from THAT
+		// record, not from the request. They used to be read from what the
+		// phone sent, so a request could claim any date and be filed as "in
+		// warranty" (free parts) for a projector years out of it.
 		$serial = (string) $request->get_param( 'serial' );
-		if ( '' === $serial || ! AUN_App_Warranty::owns_serial( $me['user_id'], $me['phone'], $serial ) ) {
+		$device = '' === $serial ? null : AUN_App_Warranty::owned_device( $me['user_id'], $me['phone'], $serial );
+		if ( ! $device ) {
 			return $this->err( 'not_your_device', 'Please choose one of your projectors.', 400 );
 		}
 
@@ -1036,9 +1088,10 @@ class AUN_App_REST {
 			'customer_name' => '' !== (string) $request->get_param( 'name' ) ? (string) $request->get_param( 'name' ) : $me['customer_name'],
 			'phone'         => $me['phone'],
 			'address'       => (string) $request->get_param( 'address' ),
-			'model'         => (string) $request->get_param( 'model' ),
-			'purchase_date' => (string) $request->get_param( 'purchase_date' ),
-			'serial'        => (string) $request->get_param( 'serial' ),
+			'model'         => self::device_model( $device, $request ),
+			'purchase_date' => (string) ( $device['purchase_date'] ?? '' ),
+			'warranty_in'   => AUN_App_Warranty::parts_warranty_in( $device ),
+			'serial'        => (string) $device['serial'],
 			'note'          => (string) $request->get_param( 'note' ),
 			'parts'         => array_filter( explode( ',', $parts_raw ) ),
 			'qty'           => $qty,
@@ -1064,15 +1117,33 @@ class AUN_App_REST {
 		return $this->ok( array( 'ref' => $result['ref'] ), 201 );
 	}
 
+	/**
+	 * The model to file a request under: the server's device record first.
+	 *
+	 * Only when that record has no model text at all (a very old row) does
+	 * the name the app showed the customer stand in, so such a request still
+	 * goes through rather than failing with "tell us your model".
+	 *
+	 * @param array           $device  AUN_App_Warranty::owned_device() entry.
+	 * @param WP_REST_Request $request Request.
+	 * @return string
+	 */
+	private static function device_model( $device, $request ) {
+		$model = trim( (string) ( $device['model'] ?? '' ) );
+		return '' !== $model ? $model : (string) $request->get_param( 'model' );
+	}
+
 	public function repairs_request( $request ) {
 		$me = $this->identity();
 		if ( '' === $me['phone'] ) {
 			return $this->err( 'no_phone', 'Your account has no phone number.', 400 );
 		}
 
-		// Send-in repair is a customer service too — tie it to an owned device.
+		// Send-in repair is a customer service too — tie it to an owned device,
+		// and take the model from that record (1.120.0), not from the request.
 		$serial = (string) $request->get_param( 'serial' );
-		if ( '' === $serial || ! AUN_App_Warranty::owns_serial( $me['user_id'], $me['phone'], $serial ) ) {
+		$device = '' === $serial ? null : AUN_App_Warranty::owned_device( $me['user_id'], $me['phone'], $serial );
+		if ( ! $device ) {
 			return $this->err( 'not_your_device', 'Please choose one of your projectors.', 400 );
 		}
 
@@ -1088,8 +1159,8 @@ class AUN_App_REST {
 			'customer_name' => '' !== (string) $request->get_param( 'name' ) ? (string) $request->get_param( 'name' ) : $me['customer_name'],
 			'phone'         => $me['phone'],
 			'address'       => (string) $request->get_param( 'address' ),
-			'serial'        => (string) $request->get_param( 'serial' ),
-			'model'         => (string) $request->get_param( 'model' ),
+			'serial'        => (string) $device['serial'],
+			'model'         => self::device_model( $device, $request ),
 			'issue'         => (string) $request->get_param( 'issue' ),
 			'photos'        => $photos,
 		) );
@@ -2411,19 +2482,26 @@ class AUN_App_REST {
 			return $this->err( $check['code'], $check['message'], 401 );
 		}
 
-		$name  = sanitize_text_field( (string) $request->get_param( 'name' ) );
-		$users = AUN_App_Phone::find_users( $canonical );
+		$name = sanitize_text_field( (string) $request->get_param( 'name' ) );
 
+		// 1.120.0: which account this number signs in to. It used to be the
+		// first website account whose (freely editable) billing phone matched,
+		// so a number typed onto someone else's website account handed that
+		// account this customer's app. See AUN_App_Phone::login_user().
+		$user   = AUN_App_Phone::login_user( $canonical );
 		$is_new = false;
-		if ( ! empty( $users ) ) {
-			$user = $users[0];
-		} else {
+		if ( ! $user ) {
 			$user = $this->create_user( $canonical );
 			if ( is_wp_error( $user ) ) {
 				return $this->err( 'signup_failed', 'Could not create your account. Please contact support.', 500 );
 			}
 			$is_new = true;
 		}
+
+		// This account has now PROVED this number. From here on the app reads
+		// "whose projectors, repairs and orders" from this, never from the
+		// website billing phone (AUN_App_Phone::user_phone()).
+		AUN_App_Phone::mark_verified( $user->ID, $canonical );
 
 		// App profile lives in user meta, NOT the WordPress account — so a phone
 		// that matches a shared/admin account never shows that account's name.

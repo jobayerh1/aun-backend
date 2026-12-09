@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Everything the remote needs; merged into the host app (test wrapper or AUN Care). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Android 11 and older -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <!-- Android 12 and newer: announce ourselves (advertise) and talk to the paired projector (connect).
+         Asked for only when the customer opens the remote. -->
+    <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+
+    <!-- Keeps the projector connection alive while the phone is locked -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- NOT required: the host app must still install on phones without Bluetooth LE.
+         RemoteActivity.isSupported() hides the remote there. -->
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
+    <!-- The remote is portrait-only; that must not hide the host app from landscape-only devices. -->
+    <uses-feature android:name="android.hardware.screen.portrait" android:required="false" />
+
+    <!-- To open the Google Home app and Google TV apps (A45 Pro / U001 Pro / U001 screen) when it's installed -->
+    <queries>
+        <package android:name="com.google.android.apps.chromecast.app" />
+        <package android:name="com.google.android.videos" />
+    </queries>
+
+    <application>
+        <activity
+            android:name="bd.com.aunprojector.remote.RemoteActivity"
+            android:exported="false"
+            android:label="AUN Remote"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/RemoteTheme"
+            android:windowSoftInputMode="adjustResize" />
+        <service
+            android:name="bd.com.aunprojector.remote.KeepAliveService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice" />
+    </application>
+</manifest>

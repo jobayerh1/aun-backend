@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Kohthai Checkout Boost
- * Description: Keeps the standard WooCommerce checkout, with three small changes for a Bangladesh-only shop: the Country / Region box is hidden (always Bangladesh), the Postcode box is hidden, and Email is optional. Each change has its own switch under WooCommerce → Checkout Boost.
- * Version: 1.1.0
+ * Description: Keeps the standard WooCommerce checkout, with small changes for a Bangladesh-only shop: the Country / Region box is hidden (always Bangladesh), the Postcode box is hidden, Email is optional, and WooCommerce's password-strength meter is not loaded on shop pages. Each change has its own switch under WooCommerce → Checkout Boost.
+ * Version: 1.2.0
  * Author: Kohthai
  * Requires Plugins: woocommerce
  * Text Domain: kohthai-checkout-boost
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class KT_Checkout_Boost {
 
 	const OPT     = 'kt_cb_checkout_options';
-	const VERSION = '1.1.0';
+	const VERSION = '1.2.0';
 	const COUNTRY = 'BD';
 
 	public static function defaults() {
@@ -23,6 +23,7 @@ final class KT_Checkout_Boost {
 			'hide_country'   => 1,
 			'hide_postcode'  => 1,
 			'email_optional' => 1,
+			'no_pw_meter'    => 1,
 		);
 	}
 
@@ -40,6 +41,10 @@ final class KT_Checkout_Boost {
 		add_filter( 'woocommerce_checkout_get_value', array( __CLASS__, 'country_value' ), 9999, 2 );
 		add_filter( 'woocommerce_checkout_posted_data', array( __CLASS__, 'force_country' ), 9999 );
 		add_action( 'woocommerce_before_checkout_form', array( __CLASS__, 'print_css' ), 1 );
+		// Flatsome's header login/register popup queues the meter on every page, sometimes from the
+		// footer, so drop it just before the head scripts AND just before the footer scripts print.
+		add_action( 'wp_print_scripts', array( __CLASS__, 'drop_pw_meter' ), 1 );
+		add_action( 'wp_print_footer_scripts', array( __CLASS__, 'drop_pw_meter' ), 1 );
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ), 60 );
 		add_action( 'admin_init', array( __CLASS__, 'register' ) );
 	}
@@ -104,6 +109,20 @@ final class KT_Checkout_Boost {
 		echo '<style data-no-optimize="1" data-no-minify="1">.woocommerce-checkout .kt-cb-hidden{display:none !important}</style>' . "\n";
 	}
 
+	/**
+	 * WooCommerce's password-strength meter needs WordPress's core meter from /wp-admin/js/. The host's
+	 * "Checking your browser" gate answers some visitors' /wp-admin/ requests with an HTML page, which
+	 * breaks as a script ("Unexpected token '<'" on every page), and the meter also pulls in zxcvbn
+	 * (~400 KB) for every visitor. Registration and password changes still work without it; only the
+	 * weak/strong hint is gone. wp-admin and wp-login.php keep WordPress's own meter.
+	 */
+	public static function drop_pw_meter() {
+		if ( ! self::get( 'no_pw_meter' ) || is_admin() || 'wp-login.php' === ( $GLOBALS['pagenow'] ?? '' ) ) {
+			return;
+		}
+		wp_dequeue_script( 'wc-password-strength-meter' );
+	}
+
 	/* ------------------------------------------------------------------ *
 	 * Settings (WooCommerce → Checkout Boost)
 	 * ------------------------------------------------------------------ */
@@ -132,6 +151,7 @@ final class KT_Checkout_Boost {
 			'hide_country'   => array( 'Hide Country / Region', 'Hide the Country box. Every order is saved as Bangladesh.' ),
 			'hide_postcode'  => array( 'Hide Postcode', 'Hide the Postcode / ZIP box.' ),
 			'email_optional' => array( 'Email optional', 'Customers can order without an email address.' ),
+			'no_pw_meter'    => array( 'Skip password-strength meter', 'Don\'t load WooCommerce\'s password-strength meter on shop pages. Saves about 400 KB per visitor and stops the "Unexpected token \'<\'" error. Registering still works; only the weak/strong hint is gone.' ),
 		);
 		?>
 		<div class="wrap">

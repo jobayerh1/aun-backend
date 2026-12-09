@@ -1,0 +1,20 @@
+<!doctype html><meta charset=utf-8><style>
+html,body{margin:0;width:1080px;height:1920px;background:transparent;overflow:hidden}
+*{font-family:'Nirmala UI',sans-serif}
+.t{position:absolute;white-space:nowrap;line-height:1;transform:translateY(-50%)}
+#l1{left:86px;font-size:54px;color:rgb(143,169,198)}
+.h{left:84px;font-size:104px;font-weight:700;color:#fff;letter-spacing:-1px}
+.h b{color:rgb(255,196,107)}
+#step{left:192px;font-size:50px;color:rgb(126,147,172)}
+#stop{left:101px;font-size:34px;color:rgb(143,169,198)}
+.k{left:192px;font-size:48px;font-weight:700;color:#fff}
+</style><body></body><script>
+const T = JSON.parse(decodeURIComponent(location.hash.slice(1)));
+function add(cls, id, html, y){const d=document.createElement('div');d.className='t '+cls;if(id)d.id=id;
+  d.innerHTML=html;d.style.top=y+'px';document.body.appendChild(d);return d;}
+add('','l1',T.l1,T.y.l1); add('h','',T.h1,T.y.h1); add('h','',T.h2,T.y.h2);
+add('','step',T.step,T.y.step); const s=add('','stop',T.stop,T.y.stop);
+T.ticks.forEach((lines,i)=>lines.forEach((ln,j)=>add('k','',ln,T.y.ticks[i][j])));
+window.stopEnd = s.getBoundingClientRect().right;
+window.maxRight = Math.max(...[...document.querySelectorAll('.t')].map(e=>e.getBoundingClientRect().right));
+</script>

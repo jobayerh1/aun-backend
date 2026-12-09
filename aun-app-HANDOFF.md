@@ -1,6 +1,6 @@
 # AUN Projector Bangladesh — App Development Handoff
 
-_Last updated: 2026-11-04. Read this first when continuing in a new session._
+_Last updated: 2026-12-08. Read this first when continuing in a new session._
 
 A native Android customer app for AUN projector buyers (Bangla-first, English toggle),
 backed by the existing WordPress/WooCommerce site + UltimatePOS ERP. **Not a WebView.**
@@ -28,6 +28,362 @@ Current versions: **app 2.6.0+142**, **plugin 1.116.1 (DB v24; 1.116.0 live)**, 
 
 📋 **Play Store: see `PLAY-STORE-READINESS.md`** — the full pre-flight list, with the Data safety
 answers already worked out and an ordered plan for what to do while D-U-N-S is pending.
+
+## 2026-12-10 — Payment placeholders listed as projectors → app-api 1.123.1 (BUILT, deploy pending; includes 1.123.0 + 1.122.2)
+
+Owner: "AUN repair payment" (Repair Tracker, option `slb_rt_pay_product`) and "AUN spare part" (Spare Parts, option `aun_sp_placeholder_product`) showed on Dust filters / Phone remote / Product mapping (as "No SKU" problems) / Help model list. Cause: both are private ৳0 products with no category, so WooCommerce files them under the DEFAULT category = "Projector Price in Bangladesh" (`projector-price`, the app's projector category). Fix: `AUN_App_Projectors::internal_ids()` / `is_internal()` = exactly the ids those two options hold (+ filter `aun_app_internal_product_ids`), skipped in all_models() and catalogue(); cache keys bumped (models_v2, catalogue_v3) so the live lists refresh at once. Test `test-internal-products-1231.php` 11/11 (mutation-checked).
+
+## 2026-12-10 — Admin redesign: product tables + one header → app-api 1.123.0 (BUILT, deploy pending; includes the 1.122.2 audit)
+
+Owner: most products are discontinued, tables too long, current ones hard to find; "check all the places". New `includes/class-aun-app-product-table.php` (AUN_App_Product_Table) used by Dust filters, Phone remote, Product mapping §1:
+- current products first (A→Z, natural numbers), discontinued in ONE folded group row ("Discontinued · 22 — kept for the customers who own them"), open/closed remembered per page (localStorage);
+- toolbar: search name/SKU ("/" focuses, Esc clears; a hit in the folded group opens it), one attention chip ("Not set" / "Needs attention" + count), totals "10 current · 22 discontinued";
+- sticky table header, Shopify-style save bar ("Unsaved changes · Discard · Save") + leave-page warning;
+- rows are only HIDDEN, never removed → a save sends every row as before (tested);
+- long explanations folded under "How this works" (remembered); warnings count current and discontinued apart.
+- `AUN_App_Admin::page_head()` = the Dashboard's branded header (icon, subtitle, version) now on Dust filters, Phone remote, Product mapping, Care reminders, Messages, Usage, Play review login.
+- Test `test-product-tables-1230.php` 27/27 (in run-app-suites.sh); preview renderer `tests/_render-product-tables.php` (AUN_ALL_PAGES=1 renders every page) → `tests/_preview/tables/*.html`.
+
+## 2026-12-09 — Senior audit of A1–A6 → app-api 1.122.2 + warranty 3.1.1 + slb-erp-sync 1.2.1 + ERP AB update (BUILT, deploy pending)
+
+Findings + fixes in `AUN-ERP-SINGLE-SOURCE-MAP.md` §5.1a "Senior audit": ERP-timeout breaker (sweep hang), new-dealer serials approved unchecked → list fill + HELD FOR REVIEW, 30-day SKU memo undoing ERP corrections → 7 d + refresh/forget, SLB ERP Sync printing secrets → hidden + "make a new cron secret" tick, dealer mobiles dropped from the directory, http:// warning, 404 message. Bench `test-audit-1222.php` (in run-app-suites.sh). Uploads replace the 1.122.1 / 3.1.0 / 1.2.0 files; the ERP zip was rebuilt (no mobiles). ⚠️ Owner should rotate WARRANTY_API_SECRET + the cron secret (seen in a screenshot).
+
+## 2026-12-09 — ERP single source A1–A6 → app-api 1.122.1 (1.122.0 superseded) + warranty 3.1.0 + slb-erp-sync 1.2.0 + ERP section AB (BUILT, deploy pending)
+
+Owner: "do all the changes A1-A6" (plan `AUN-ERP-SINGLE-SOURCE-MAP.md` §5.1; what was built = §5.1a). Care reminders (1.121.1) are LIVE and synced (60 owners) before this.
+- **A1** one ERP connection: AUN App → Settings → ERP connection (address, lookup key, dealer group, projector category); copied from `slb_sync_settings` on upgrade (DB 28), empty box = old value per field; `aun_erp_connection()` for other plugins; slb-erp-sync 1.2.0 shows it read-only. All secrets on the settings page are never printed into HTML (empty box keeps, tick box removes).
+- **A2** ERP sends `variation_sku`; app-api `sale_row` product_sku = variation, `parent_sku` kept (rewards check both); sync stores the variation SKU.
+- **A3** "App name" = a column on AUN App → Product mapping §1 next to ERP product ID (1.122.1, owner: not in the Woo product editor; meta `_aun_app_name`, 40 chars) → device cards: App name → parent title → ERP name → saved; by SKU directly (hidden/private/discontinued still named).
+- **A4** warranty `slb_pull_serial_from_erp()`: not-listed serial → ERP live at registration (website + app) and daily sweep; dealer sale not returned → listed `erp_live`; ERP down → not_found, retried.
+- **A5** SKU from the ERP first (memo `aun_app_sku2_`, 30 d); stale direct-link SKU corrected.
+- **A6 (changed from the map):** lists keep their ids; `AUN_App_Directory` fills shops + models daily from ERP `GET /api/app-lookup/directory` (+ Fill now); never renames/deletes; new model only if a website product has its SKU.
+- Tests: ERP `tests/aun/single_source/ss_test.php` 16/16, `care_test.php` 115/115 (schema + variations); bench `test-a1-erp-connection` 25/25, `test-a2-a6-single-source` 52/52 (mutation-checked); both added to `run-app-suites.sh`.
+- ⚠️ 8 older bench tests UPDATED on purpose (old copies in `C:/dev/tmp`): seven set the ERP connection only in SLB ERP Sync's option, which A1 now overrides once AUN App's boxes are filled (the upgrade/activation fills them) → they now set AUN App's too (date-range, registration-seams, serial-missing-date, rewards-showroom, warranty-serial-first, sp-inline-register, sp-lookup-owner); test-app-remote + warranty-serial-first §11 asserted the OLD order (synced copy beats the ERP; "waits for the hourly sync") that A5/A4 deliberately reverse. Every one passed on 1.121.1 + warranty 3.0.5 and fails only for those reasons.
+- Uploads: `aun-erp-single-source.zip` (3 ERP files) → `aun-app-api.zip` 1.122.1 → `AUN Warranty & Registration.php` 3.1.0 → `slb-erp-sync.zip` 1.2.0. Then Settings → ERP connection: check status + press "Fill the lists from the ERP now"; give U002 Pro / U001 Pro etc. an App name.
+
+## 2026-12-10 — Senior audit of the care reminders → app-api 1.121.1 + ERP fixes (BUILT, deploy pending)
+
+Owner: "act as a senior developer, audit these changes, test everything, fix loopholes". **Deploy 1.121.1 instead of 1.121.0** (1.121.0 zip kept at `C:/dev/tmp/aun-app-api-1.121.0.zip`). 12 findings fixed, each with a test that FAILS on the old code (checked by putting the old line back): table in `aun-erp-repo/docs/care-reminders-deploy.md` → "Audit 2026-12-10". Highest: (1) times used `APP_TIMEZONE` instead of Dhaka (cron/API run without the business time zone) → always Asia/Dhaka; (2) double sending on overlapping runs → atomic claims planned→queued→sending; (3) one failing report blocked every report after it for ever → per-report answers, "retry"; (4) the cron URL was public → CLI or `?key=MAINT_CRON_KEY` (owner's cPanel cron is `php -q`, unaffected); (5) 400/day ceiling on all care SMS; (11) the key was printed in the settings page HTML. Also fixed in passing: referral type fields read an unset `$_POST` key (stored null on a partial save). Tests: ERP `care_test.php` 115/115; WP `test-app-care.php` 52/52 (made crash-safe: a crash had left the bench isolated); all 23 suites. ⚠️ No MySQL on this PC: MySQL-strict risks were closed by validating every field before the database instead.
+
+## 2026-12-10 — Care reminders for every owner: ERP section AA + app-api 1.121.0 (BUILT, deploy pending)
+
+Owner: dealer customers (and late registrants) got no maintenance SMS; "we need a seamless integration, so no matter what happens the root system knows everything". Design + owner decisions: `AUN-MAINTENANCE-REMINDERS-PROPOSAL.md` (SMS to every owner + app, same SMS count, late = whole course compressed, no opt-out, all dealers are business contacts).
+- **ERP** (`aun-erp-repo`, CUSTOMIZATIONS AA, deploy `docs/care-reminders-deploy.md`): tables `aun_care_owners` / `aun_care_reminders` / `aun_care_events`; `AunCareService` (owner register, course = later of normal date and previous + 7 d filter / 30 d vent, hand-over ≤24 h ahead timed 10:00, re-check, 30-day same-number dedupe, 150 catch-ups/day, old-table import); `POST /api/aun-care/ownership` + `GET unit/status` (key `AUN_CARE_SECRET`); `bySerial` adds `care`. Bench `tests/aun/care/care_test.php` 77/77 (found + fixed: a late owner's whole backlog went out in one run).
+- **app-api 1.121.0** (DB 27): `AUN_App_Care_Sync` compares approved registrations + app-linked devices with what the ERP confirmed, every 10 min (no hooks anywhere; warranty plugin unchanged, it sends no care SMS); AUN App → **Care reminders** page (counts, Sync now, serial history from the ERP); Settings → "ERP care key"; app reminders come from the ERP calendar when the lookup has `care` (old calculation when absent); catch-up wording without "a month now" (EN+BN). Bench `test-app-care.php` 42/42.
+
+## 2026-12-09 (late night) — app-api 1.120.6: Product mapping page advice fits each case
+
+- Owner's ERP model: ONE single ERP product per colour (A005 Grey/NEW/White = APB-A005-GRY/-NEW/-WHT)
+  ↔ ONE WooCommerce product with colour variations of the SAME SKUs → links by SKU, ERP product ID box
+  stays EMPTY. The box is only for products that are Variable in the ERP (U002 Pro 64, U001 Pro 62).
+  New colour later = new single ERP product + Woo variation with the identical SKU. Page now says so.
+- Owner ran Backfill (live slb-erp-sync 1.1.2, from 2025-08-01: 276 scanned, 43 SKUs filled) → section 2
+  went 7 → 3 rows (A005 White, A005 Pro, A32, U002 cleared). Left: U001 Pro + U002 Pro (click Link) and
+  U001 #7 (ERP 14): serials with no SKU even after Backfill = pre-ERP/hand-added → link the MODEL by ERP id.
+- 1.120.6 section 2 advice is data-driven: 0 serials → harmless; serials w/o SKU + no Backfill (or sync
+  < 1.1.2) → Backfill first; Backfill already ran → type the ERP id. SLB ERP Sync version found by plugin
+  NAME (get_plugins), not folder. Section 3 no-SKU direct sale → fills at the daily check. Section 1 "No SKU"
+  wording is website-side.
+- Tests: test-app-1205 32/32, test-app-1203 42/42, all 22 suites pass; zip via build-zip.py + bench upgrade.
+  1.120.5 zip backed up at `C:/dev/tmp/aun-app-api-1.120.5.zip`.
+
+## 2026-12-09 (night) — app-api 1.120.5: fix the ERP link FROM the Product mapping page
+
+- Owner asked for one place instead of opening each product. Section 1 now has an editable
+  **ERP product ID** column + *Save ERP product IDs*; problem rows in sections 2/3 get a one-click
+  **Link ERP N to <product>** button when exactly ONE website product is a colour-SKU neighbour and it has
+  no other ERP id. Writes ONLY the website meta `_aun_erp_product_id` (same value as the product editor's
+  box), only for listed projector products, only what changed; refuses two products on one ERP id
+  (only when the save causes it); never overwrites another ERP id via Link; flushes the catalogue.
+  admin-post `aun_app_mapping_save`: manage_options + nonce; notice via per-user transient.
+- Audit: logged-out / subscriber / forged-token all refused; no HTTP made; all-digit-SKU fallback is
+  reported honestly on clear. NOTE: the U002 Pro REMOTE already worked before (built-in tested-model
+  default by exact name); the link fixes product, dust filter, Help, firmware, Owner Rewards.
+  After linking, section 1 flags "No warranty model carries ERP id N" if the warranty model list lacks it.
+- Tests: `test-app-1205.php` 28/28 (new), `test-app-1203.php` 42/42, all 22 app suites pass (both added
+  to `run-app-suites.sh`), real-handler e2e (`C:/dev/tmp/e2e1205/e2e.php`) 12/12 on the bench's real
+  U001/U002 Pro products; zip via build-zip.py + bench upgrade OK. Bench wp-admin over `wp server`
+  hangs (front pages load) — use eval-file tests + static render instead. 1.120.4 zip backed up at
+  `C:/dev/tmp/aun-app-api-1.120.4.zip` (never deployed; superseded).
+
+## 2026-12-09 (evening) — app-api 1.120.4 (superseded by 1.120.5, not deployed): U002 Pro / U001 Pro fixed on the WEBSITE side, ERP untouched
+
+- **Why the SKUs "looked the same":** ERP #64 (U002 Pro) and #62 (U001 Pro) are **Variable** products.
+  Their variation SKUs (`APB-U002-PRO-SLV`, `APB-U001-PRO-BLK`) equal the website's, but the ERP's
+  lookups send the MAIN SKU (`p.sku`): `APB-U002-PRO` / `APB-U001-PRO`, which no website product has.
+- ⛔ **Owner rule:** a main SKU and its variation SKU must never be the same, and the ERP is not touched
+  for this. The earlier "copy the variation SKU into the top box" advice is withdrawn.
+- **Fix (no code, exact):** WooCommerce product → General tab → **ERP product ID** box: U002 Pro = **64**,
+  U001 Pro = **62**. app-api already matches on it (`_aun_erp_product_id`, route 2 in
+  `product_for_device`), and the remote, dust filter and Owner Rewards use it.
+- **1.120.4** = 1.120.3 + the Product mapping page's advice is website-side only ("type 64 in the ERP
+  product ID box of U002 Pro", "Leave the ERP as it is"), never "change the SKU on the ERP".
+  No SKU-shape guessing was added: another ERP id with the same main SKU is NOT matched (tested).
+- Tests: `test-app-1203.php` 42/42 (5 new), all 20 app suites pass, zip built with build-zip.py + bench
+  upgrade OK. 1.120.3 zip backed up at `C:/dev/tmp/aun-app-api-1.120.3.zip`.
+- Root fix after launch = step **A2** in `AUN-ERP-SINGLE-SOURCE-MAP.md` (the ERP also sends the sold
+  variation's SKU). The full after-launch plan A1–A7 is there.
+
+## 2026-12-09 (later) — pre-Play cross-check · app-api 1.120.3 · slb-erp-sync 1.1.2 · app 2.8.0+150 source
+
+Owner: "cross check everything, we don't want to publish a broken app". Checked: flutter analyze clean;
+flutter test 640/640; ARB en/bn 977 keys each, no missing/empty, placeholders OK; no dev URLs/prints/TODOs;
+update link = Play for Play installs; live app-api 1.120.2, live privacy policy (6 Dec, Bluetooth +
+Crashlytics + SSLCommerz), live delete-account page = AUN_App_Account::delete(); listing images all to
+spec (1080×1920 RGB, feature 1024×500 RGB, icon 512); target/compile SDK 36.
+
+**Product mapping (owner's screenshot): the ROOT is the SKU.** A website product is found from a sale by
+SKU equality (APB-A005-GRY on both sides) — every working model has the same SKU in the ERP and on the
+website. U002 Pro (ERP 64) is sold as `APB-U002-PRO` but the website has `APB-U002-PRO-SLV`; U001 Pro
+(ERP 62) `APB-U001-PRO` vs `APB-U001-PRO-BLK` → 7 + 2 customers with no Remote / dust-filter reminders.
+Root fix = change those two SKUs IN THE ERP to the website's (ERP sales reference product_id, the
+lookups read p.sku live, so the ERP answers the new SKU at once). Old copies did not follow, so:
+- app-api **1.120.3**: `verify_direct_device()` (hourly sweep, each direct device daily) now REPLACES a
+  stored `product_sku` when the ERP's differs (same ERP product only; never blanks; case-only = no
+  write). Product mapping page: section 2 shows the SKU the ERP sells the model as + the near website
+  SKU ("…change the SKU on the ERP product to exactly that"); section 3 gets a Fix column; backfill tip;
+  the cut-off sentence fixed. Ticket topics in Bangla for bn (`topic_bn()`: Feedback → মতামত,
+  General Inquiry → সাধারণ জিজ্ঞাসা, Report a Problem → সমস্যা জানান; unknown topics stay English).
+  Ticket STATUS chips too (list + thread, `ticket_status_bn()`: Open চলমান, Resolved সমাধান হয়েছে,
+  Closed সমাপ্ত…) — safe because the app decides open/closed from `state`, `status` is display only.
+  Seen on the 2.8.0+150 release APK on the emulator ("Resolved"/"Closed" in English on Bangla).
+- Release APK 2.8.0+150 built here (scratch symbols C:\dev\tmp\xc-symbols-150): merged manifest =
+  PLAY-STORE-READINESS §5 exactly; signed with the upload key 69:73…BA:24; libapp.so obfuscated, no
+  debug sections; installed as an UPDATE over 149 on `aun_pixel` (login kept), Home/Support OK.
+- Owner's new direction: ERP as the single source → map + plan in `AUN-ERP-SINGLE-SOURCE-MAP.md`
+  (not started; after launch).
+- slb-erp-sync **1.1.2**: an already-listed serial takes the ERP's SKU when it differs (same model only,
+  never blanks). Owner runs **Backfill** from the ERP go-live date once after the ERP edit.
+- app 2.8.0+**150** (source; owner builds): new-ticket form label "Topic" bn = "ধরন" (was the same
+  "বিষয়" as Subject).
+- LISTING-COPY.md: §3b Bangla title/short/full (27/72/2421 chars); English remote lines no longer claim
+  "works without internet" (the device list needs the network; the remote itself is Bluetooth).
+Bench: NEW `tests/test-app-1203.php` 31/31 (incl. a mocked sync backfill); suites `out-v1203`.
+
+## 2026-12-09 — Bangla screenshots, Bangla promo video, aun-care-promo 1.8.0
+- The Bangla screens were captured from the emulator. They show the owner's account and the test sale
+  **AUN A004 Pro** (serial 123456789012). The test "AUN A005 (NEW)" was removed with OK.
+  Home screens were re-captured once the dust-filter card was cleared.
+- Bangla Play set (8 + feature graphic) and the social thumbnails are in
+  `animation/playstore/listing-2.8.0-bn/`. The Bangla promo is
+  `animation/video/aun-care-{16x9,9x16}-night-bn[_audio].mp4`.
+  How it was made: `LISTING-COPY.md` §7 and memory.
+- `aun-care-promo` **1.8.0** (zip built, bench upgrade OK, 159/159 checks): on `/bn/`, the promo
+  animation, the screenshot gallery and the remote picture now use the Bangla app screens.
+  Deploy pending (replaces 1.7.2).
+- App copy issues seen while capturing (app side, not fixed):
+  - the new-ticket form's topic value "Feedback" is untranslated;
+  - two labels on that form both read "বিষয়".
+
+## 2026-12-08 (night) — app-api 1.120.2: separate per-CONNECTION login-code cap
+
+Owner asked: BD operators put many customers behind one public IP (CGNAT), so the old ONE number for
+both caps (website OTP plugin `max_per_day`, default 10) locked strangers out of login together after
+the 10th code from that IP. Now (no DB change, still v26):
+- Per NUMBER: unchanged — `max_per_day` from the website OTP plugin option `aun_alpha_otp` (10).
+- Per CONNECTION: the app's OWN option `aun_app_api['otp_max_per_ip_day']`, default 50, clamped
+  10–1000 (`aun_app_api_otp_ip_cap()`), passed as `max_per_ip_day` in `aun_app_api_otp_settings()`.
+  `AUN_App_OTP::request()` uses `max( max_per_ip_day, max_per_day )` — never BELOW the per-number cap, so
+  a site that had raised max_per_day to 100 doesn't see its IP cap drop to 50 on upgrade.
+- Showroom stays exempt from the IP cap. One shared IP counter still covers every caller (app login,
+  purchase confirm, website warranty `regweb`, spare parts `parts`) — all get the higher cap.
+- Admin: AUN App → Settings → Support & contact → "Login codes per connection" (number field). Lives in
+  the app's option, so saving the website OTP plugin page can't wipe it.
+Bench: NEW `tests/test-otp-ip-cap.php` 23/23 (10/number then refused; 20 numbers on one IP all OK; 50th
+sent, 51st refused; showroom exempt; floor at 100; clamps; real settings-page save posting every rendered
+field → 120 stored, nothing else changed). Showroom test's IP fixture updated. Security 70/70; all 20
+suites pass. Zip built with build-zip.py, real "replace current" upgrade OK. 1.120.1 zip kept at
+`C:\dev\tmp\aunfix\aun-app-api-1.120.1.zip`.
+⚠️ NOT changed: the WEBSITE OTP login plugin `aun-alpha-otp-login` 1.0.2 has the same one-cap-for-both
+problem for website logins (`class-aun-alpha-otp-session.php` ~384).
+
+## 2026-12-08 (late) — app-api 1.120.1: pre-release senior audit of 1.120.0
+
+Full diff review of 1.119.0 → 1.120.0 zip. Changes (no DB change, still v26):
+- `AUN_App_Phone::verified_users()` (new, private): ONE ordering for accounts that proved a number —
+  latest `aun_app_phone_at` first, ties by username (= the order the pre-1.120 login used, WP default
+  orderby login). Used by BOTH `login_user()` and `find_users()`, so the account the app signs in to is
+  the same one rewards/transfers/notices pick as `[0]`. (Before: login sorted by time, find_users by
+  username — could disagree for duplicate accounts after the upgrade stamp.)
+- Docblocks that 1.120.0 had wedged between another function's docblock and its function moved back
+  (warranty `owns_serial`, help `match_model`, phone `login_user`) — comment-only.
+- Version bumped 1.120.0 → 1.120.1 in case 1.120.0 had already been uploaded.
+- `build-aun-app.cmd` converted LF → CRLF (text identical). LF-only + cmd launched with captured output
+  misparsed EVERY line (dropped first 2 chars: 'tle', 'm', 'wershell'…); CRLF works every way. The AAB
+  script was already CRLF. Old copy: `C:\dev\tmp\aunfix\build-aun-app.cmd.lf-before-crlf`.
+Verified: upgrade WITHOUT activation (bench forced back to DB v25 → one ordinary request → v26, tries
+table, purge cron, existing app user stamped) — `tests/test-upgrade-1120-step1/2.php`; zip rebuilt with
+build-zip.py, real bench "replace current" upgrade OK; security suite 70/70 (+4 tie-break checks);
+NEW `tests/test-app-help-1120.php` 28/28 with help-center 2.8.0 AND 2.8.1 (linked products give the same
+label/Google-TV as the old name match, discontinued model now gets its own answers, unlinked falls back,
+KB-007 phone-remote text per model kind); all 20 suites = baseline (showroom 71 vs 72 = random coupon
+split, same total, checked); promo 153/153. Both build scripts run end-to-end from scratch copies:
+AAB + APK 2.8.0+149, signed upload key B1:EB…, libapp.so no debug sections + 0 source names; APK ran on
+emulator `aun_pixel` (C:\dev\avd): onboarding → login, Bangla switch, invalid-number error, no crash;
+Crashlytics fetched settings with the RESTRICTED Firebase key. Bench help-center is now 2.8.1 (2.8.0 copy
+in `C:\dev\tmp\aunfix\hc-2.8.0-bench`).
+⚠️ Watch at launch (pre-existing, unchanged): login codes are capped 10/day per IP as well as per number;
+BD mobile carriers share IPs (CGNAT), so many customers on one IP could hit "try again tomorrow".
+→ FIXED in 1.120.2 (separate per-connection cap, default 50).
+
+## 2026-12-08 — app-api 1.120.0 (DB v26): security + product-identity audit fixes
+
+Full write-up: `AUN-CARE-AUDIT-2026-12-08.md` (Part 3 = what changed). Server-only; every installed
+app is protected once it is live. Bench: `wp-local\tests\test-app-security-1120.php` (66 checks) +
+all 20 earlier app suites re-run (`tests\run-app-suites.sh <label>`, summary in `tests\out-<label>`);
+`test-dust-filters.php` updated for the p:id rows. Also folds in the long-pending
+`referral-store-api-lock.patch` (referral phone lock on the block checkout / Store API;
+`test-referral-store-api.php` 31/31) — latent while the live site uses the classic checkout.
+
+- **Identity (worst finding):** "your number" was the website **billing phone** (editable in My
+  Account, overwritten at checkout) → you could see another number's projectors/repairs/parts.
+  Now `AUN_App_Phone::user_phone()` = user meta **`aun_app_phone`** (number proved by app OTP,
+  + `aun_app_phone_at`), billing phone only for never-in-app accounts. `find_users()` skips accounts
+  that proved a different number. v26 upgrade stamps every existing app user (token or
+  `aun_app_signup`) with today's number → no visible change on upgrade.
+- **Login (`login_user()`):** proved account → else website account ONLY with a completed/delivered
+  order on that number, not staff, not proved elsewhere → else new account. ⚠️ new SIM = new account.
+- **Parts/repairs:** model, purchase date, warranty from the owned device record
+  (`owned_device()` / `parts_warranty_in()` = device warranty + `aun_sp_warranty_grace_days`).
+- **OTP:** slot table `aun_app_otp_tries` (claim before compare; fallback to old counter if missing);
+  30 wrong codes/IP/hour (showroom exempt); daily purge cron `aun_app_otp_purge_tries`.
+- **Screenshots:** `uploads/aun-app-private/` (deny-all), stored as `private:bug-<24hex>.<ext>`,
+  admin viewer `admin-post.php?action=aun_app_feedback_image`; deleted with the account.
+- **Product identity:** dust filters keyed `p:<product id>` (title keys migrated + kept, flag
+  `aun_app_filter_map_ids`); Help tab by product link (cache prefix `aun_app_help3_`); new read-only
+  admin page **AUN App → Product mapping** (`class-aun-app-mapping.php`).
+- **Build scripts:** both `.cmd` now `--obfuscate --split-debug-info=C:\dev\aun-app-symbols\<ver>`
+  (keep those folders; `flutter symbolize` to read a crash). pubspec bumped to 2.8.0+149 (no code change) for that rebuild; obfuscated test build verified on 2026-12-08 (class names gone from libapp.so, no debug sections).
+
+## 2026-12-06 (night) — app 2.8.0+148: Play package-name registration file
+
+Play Console now makes you REGISTER the package name (Android developer verification) before
+"Create app": key = upload key SHA-256 69:73:…:BA:24, then upload an APK signed with it that contains
+`android/app/src/main/assets/adi-registration.properties` = the account's snippet (no newline). Added,
+build bumped 147 → 148 (no code change). Keep the file in the app — harmless, Google's sample keeps it.
+
+## 2026-12-07 — app-api 1.119.0: phone-remote key maps PER SKU
+
+Owner: a new A005 hardware revision will be sold as a new SKU (variation) with different remote keys.
+New option `aun_app_remote_sku_map` (lower-cased SKU => row) in AUN_App_Remote: `sku_key`, `sku_map`,
+`save_sku_map`, `for_sku($sku, $product_skus)`. In explain(): SKU row > product row > built-in.
+A SKU row applies only when the device's SKU IS that SKU and the SKU is still on the matched
+product; a device with no SKU known gets the product row. Admin Phone remote: products with 2+ SKUs
+get one sub-row per SKU ("Same as the product" or own method + keys); saved only for SKUs on a
+product; bad keys reported. Includes 1.118.2 (review login). No DB change, no app rebuild.
+⚠️ The new revision must be its OWN ERP product with that exact SKU (sibling-serial SKU fallback is
+per ERP product, so it never crosses revisions).
+Tests: wp-local/tests/test-remote-sku.php 21/21; remote 99, dust, review-login 27, serial-first 84.
+Preview: aun-remote-test/screens-2.8.0/phone-remote-admin-1.119.0-sku.png. Zip 34 files, bench OK.
+
+## 2026-12-06 (latest) — app-api 1.118.2: Play reviewer login ("Sign in details")
+
+Play Console → App content → Sign in details needs reusable login details that never expire, but
+the app signs in with an SMS code to a BD number Google's reviewers cannot receive. New
+`includes/class-aun-app-review-login.php` (AUN_App_Review_Login) + admin page
+**AUN App → Play review login**: ONE number signs in with a fixed code (no SMS).
+Locks: OFF by default; only OTP purposes '' (app login) and 'purchase' (app confirm-number),
+never showroom/regweb/parts/register; staff/admin (edit_posts) numbers refused; code stored as
+HMAC (wp_salt auth), shown once; 10 wrong codes / 24 h lock (admin Unlock); a new number drops the
+code and switches off. Hooked as early returns in AUN_App_OTP::request()/verify().
+No app rebuild. Tests: wp-local/tests/test-review-login.php 27/27; remote 99, dust, add-projector,
+date-range 14, seams 26, sp-inline 54, serial-first 84 all pass. Zip 1.118.2, 34 files, bench
+replace-current OK. Owner: use a company SIM, link a demo projector to it, paste into Play.
+
+## 2026-12-06 (later) — app-api 1.118.1: the owner's direct-bought A005 (Grey) had no Remote button
+
+**Report:** owner deployed 1.118.0, saved Phone remote (A005 row = classic), built 2.8.0 — and his own
+"AUN A005 (Grey)" (direct purchase, invoice SLA000758) showed no Remote button.
+
+**Cause — a direct purchase reached NO website product.** Matching is serial → SKU → product. The SKU
+came only from `slb_serials`, which the ERP sync fills with DEALER stock; a direct sale is never there.
+The fallback, ERP product id → the product's `_aun_erp_product_id`, is one id per website product,
+while the ERP has one product per COLOUR ("AUN A005 (Grey)" = SKU APB-A005-GRY). The name fallback
+("a005 grey") is exact-only. → `remote: null`. The same miss silently ignored the A005's dust-filter
+setting and the planner's "your projector" for every direct buyer.
+
+**Fix (1.118.1, DB v25):**
+- `aun_app_devices.product_sku` (+ `aun_app_releases.product_sku`): the ERP sale's `product_sku`
+  (the ERP's `p.sku`, = the website variation SKU) stored at link time (all 3 link paths + take-over).
+- Old links: `AUN_App_Warranty::direct_sku()` — stored → another synced serial of the same ERP product
+  (`AUN_App_Projectors::sku_for_model`, no network) → the ERP (`erp_sku_for_serial`, guarded: the
+  sale must be the link's own ERP product; memo 30 d / miss 1 d; max 2 lookups per request; ERP
+  timeout → site-wide 10-min pause `aun_app_erp_sku_down`). The daily ERP check also fills it.
+- `product_for_device(…, &$why, $catalogue)`: SKU from the device first, then the serial's, then a
+  sibling serial's; `product_for_sku()` matches parent + variation SKUs (case/space-insensitive).
+- ⚠️ Remote + dust filter now match against `AUN_App_Projectors::all_models()` (every projector product
+  INCLUDING discontinued, `publish`+`private`), not the planner `catalogue()` — before, marking a model
+  discontinued would have removed every owner's Remote button.
+- Device payloads (direct AND registration) carry `sku` (not shown in the app) so the planner and the
+  reminders match the same way. Registrations that the sync can't place ask the ERP too.
+- Cache flush also on `woocommerce_update_product_variation` / `_new_product_variation`.
+- **Phone remote page:** SKU column (red: no SKU / SKU on 2 products), discontinued rows listed and
+  marked, and **Check a serial** (direct link / registration / ERP sale → SKU, website product, how
+  it matched, setting, what the owner gets; never prints the phone).
+- Bench `test-app-remote.php` **99/99** (was 58); dust-filters, add-projector, date-range, registration-seams, sp-inline-register, warranty-serial-first all still pass.
+
+## 2026-12-06 — app 2.8.0+147 · app-api 1.118.0: the phone remote, inside AUN Care
+
+The standalone AUN Remote (test app 0.9.1) is now part of AUN Care. **Source only — the owner
+builds** (`build-aun-app.cmd` / `build-aun-app-aab.cmd`). **Deploy app-api 1.118.0 first**: an
+older server sends no `remote` block, so 2.8.0 shows no Remote button at all.
+
+**Where the customer finds it (owner's choice: "Projector page + card").** Never a general menu:
+- the projector page's summary card → **Use your phone as the remote** (Google TV models: *Phone
+  remote for Google TV*, which opens the Google TV help page);
+- a small remote button on that projector's card (Home rail + My Devices).
+Shown only when (a) the website says the model has a remote and (b) the phone can do it (Android 8+
+with Bluetooth LE). Not for a rejected registration.
+
+**Which models (website, not the app).** New page **wp-admin → AUN App → Phone remote**: one row
+per projector product — method (`ble` / `classic` / `google_tv` / none) + Menu / Input / Focus ±
+keys as `k:XX` / `c:XXXX`. "Built-in" = the 7 tested models (A32 Pro, A005, A004 Pro, U002 Pro;
+A45 Pro, U001 Pro, U001 → Google TV). Device → product is EXACT (serial → SKU → ERP product id →
+warranty product id); with no product link only an exact tested model name counts. Keys are
+range-checked on save, on read, and again natively (`AUN_App_Remote::clean_spec`, `Host.spec`).
+A future model = trace it with Key Inspector, fill its row — no app update unless it needs a new
+kind of key. Class `includes/class-aun-app-remote.php`; payload `remote` on `device_payload()` +
+`direct_payload()`. Bench: `wp-local/tests/test-app-remote.php` **58/58**.
+
+**Several projectors.** Each projector opens its own remote, locked to it: the native side keeps each
+pairing under the projector's SERIAL and refuses any other projector. One Bluetooth link at a time
+(opening B switches from A). Title = model + "…last4".
+
+**The module.** MASTER copy = `<workdir>\aun-remote-test\remote\` (also builds the standalone test
+app, now 1.0.0 / versionCode 24). AUN Care has a COPY at `C:\dev\aun-app\android\aun_remote\`
+(`include(":aun_remote")`, `implementation(project(":aun_remote"))`). ⚠️ Edit the master, then
+`robocopy <master> C:\dev\aun-app\android\aun_remote /MIR /XD build`.
+- Hosted mode (`Host.java`): intent extras from AUN Care, `RemoteActivity.openFor(...)`; back arrow
+  to the app; no "switch/add projector" menu items; the notification reopens the SAME projector.
+- Theme follows AUN Care: `values/` + `values-night/` colours from the app's M3 scheme (seed
+  #0188FE), Hind Siliguri loaded from AUN Care's own font assets (`Fonts.java`).
+- Bangla/English (`Texts.java`, generated by scratchpad `gen_texts.py`, 116 texts + 24 engine
+  statuses + 5 patterns; the connection LOG stays English for support).
+- **Account sync (loophole fix):** after every device-list load AUN Care calls
+  `RemoteActivity.keepOnly(serials)` → pairings of projectors no longer in the account are
+  forgotten, the notification stops pointing at them, a live link to one is stopped. Logout /
+  dead session → `forgetAll()`.
+- Android 14: `startForeground` guarded (Nearby devices revoked mid-session no longer crashes);
+  permanently denied permission → "Open settings" dialog.
+
+**Flutter side.** `lib/src/services/phone_remote.dart` (MethodChannel `aun/remote`: isSupported /
+open / keepOnly), `lib/src/ui/phone_remote_button.dart`, `Device.remote` (`DeviceRemote`), strings
+remoteCta/remoteUsePhone/remoteGoogleTv/remoteOpenFailed. My Devices card restructured so it fits
+320 dp at 2× text (it overflowed before, even without the remote): name+badge Wrap, status/date
+row wraps, StatusChip label ellipsizes. **Intro:** slide 5 "Never miss what matters" (notifications
+only) replaced by **"Your phone is the remote"** (owner asked, 2026-12-06).
+Tests: `test/phone_remote_test.dart` (22), `test/phone_remote_render_test.dart` (PNGs in
+`build/phone-remote/`); full suite **640 pass**, analyze clean.
+
+**Visual check on the emulator** (AVD `aun_pixel`, `-PaunEmulator` debug build adds x86_64 — never
+for release): 9 size/font/theme/language combinations, 320–430 dp, font 1.0–1.5, light/dark, BN/EN
+— the remote is one screen with no scroll everywhere; the help sheets scroll on small phones.
+Screens in `<workdir>\aun-remote-test\screens-2.8.0\`. Bluetooth itself needs a real projector.
+
+**Play Store:** `PLAY-STORE-READINESS.md` §5 (re-audited merged manifest), new §5b
+(connectedDevice foreground-service declaration + video script), §2 (privacy policy: paste
+`aun-app-privacy-policy.txt` again — new Bluetooth bullet), §12 (D-U-N-S received). Listing full
+description gained the remote line (`animation\playstore\LISTING-COPY.md`).
 
 ## 2026-11-30 — app 2.7.2+146 · app-api 1.117.3: the ERP's "Repair not done" + a declined newer quotation
 
@@ -1787,7 +2143,7 @@ alphanumerics) and must be kept in step, or the website and the app will disagre
 same note contains a trackable parcel.
 
 ⚠️ **A bug worth remembering:** writing the pattern through a shell heredoc put a literal BACKSPACE
-byte (0x08) into the PHP where `` was intended. The regex would have matched nothing, ever, and
+byte (0x08) into the PHP where `\b` was intended. The regex would have matched nothing, ever, and
 the feature would have looked implemented while doing nothing. Caught only by testing against real
 notes. **After writing a regex through any tooling, print it back and look at it.**
 

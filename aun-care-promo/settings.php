@@ -21,6 +21,9 @@ function aun_care_promo_defaults() {
 		'mute_tap'       => 180, // days of silence after they tap "Get"
 		'avoid_onetap'   => 1,   // hold back while a Google One Tap prompt is on screen
 		'skip_products'  => 1,   // never compete with the sticky Add to cart bar
+		'play_live'      => 0,   // launch-day switch: everything points at Google Play
+		'play_url'       => 'https://play.google.com/store/apps/details?id=bd.com.aunprojector.aun_app',
+		'llms_txt'       => 1,   // serve /llms.txt for AI assistants
 	);
 }
 
@@ -40,7 +43,7 @@ function aun_care_promo_sanitize( $in ) {
 	$d   = aun_care_promo_defaults();
 	$out = array();
 
-	foreach ( array( 'banner_enabled', 'avoid_onetap', 'skip_products' ) as $k ) {
+	foreach ( array( 'banner_enabled', 'avoid_onetap', 'skip_products', 'play_live', 'llms_txt' ) as $k ) {
 		$out[ $k ] = empty( $in[ $k ] ) ? 0 : 1;
 	}
 	$ranges = array(
@@ -56,6 +59,9 @@ function aun_care_promo_sanitize( $in ) {
 		$v         = isset( $in[ $k ] ) ? intval( $in[ $k ] ) : $d[ $k ];
 		$out[ $k ] = max( $r[0], min( $r[1], $v ) );
 	}
+	// Only a Google Play listing URL is accepted; anything else falls back to ours.
+	$url             = isset( $in['play_url'] ) ? trim( (string) $in['play_url'] ) : '';
+	$out['play_url'] = preg_match( '~^https://play\.google\.com/store/apps/details\?id=[A-Za-z0-9._]+$~', $url ) ? $url : $d['play_url'];
 	return $out;
 }
 
@@ -83,12 +89,65 @@ function aun_care_promo_settings_page() {
 	?>
 	<div class="wrap">
 		<h1>AUN Care App</h1>
-		<p>Controls the slim <strong>&ldquo;AUN Care — Get&rdquo;</strong> install bar that slides up from the bottom
-		   on Android phones. The <code>[aun_care_promo]</code> and <code>[aun_app_callout]</code> shortcodes are
-		   unaffected by these settings.</p>
-
 		<form method="post" action="options.php">
 			<?php settings_fields( 'aun_care_promo_group' ); ?>
+
+			<h2 class="title">Google Play</h2>
+			<table class="form-table" role="presentation">
+				<tr>
+					<th scope="row">Launch switch</th>
+					<td>
+						<label>
+							<input type="checkbox" name="<?php echo esc_attr( $n( 'play_live' ) ); ?>" value="1" <?php checked( $o['play_live'], 1 ); ?>>
+							<strong>The app is live on Google Play</strong>
+						</label>
+						<p class="description" style="max-width:760px;">Tick this <strong>only after</strong> the listing opens for the public
+						   (open the link below in a private window — it must show the Install button, not &ldquo;not found&rdquo;).
+						   It changes the whole site at once:</p>
+						<ul style="list-style:disc;margin:6px 0 0 20px;max-width:760px;" class="description">
+							<li><code>/get-aun-care-app/</code> (and <code>/bn/&hellip;</code>) redirects to Google Play &mdash; old links, the footer QR code and old app versions&rsquo; Update button all land there.</li>
+							<li>The app page&rsquo;s button, first step and FAQ switch to their Google Play wording, with a note for people who installed from the website before.</li>
+							<li>The install bar and the footer badge open Google Play.</li>
+							<li>The app&rsquo;s structured data (what Google and AI assistants read) gives Google Play as the download.</li>
+						</ul>
+						<p class="description" style="max-width:760px;">Unticking it puts everything back. While it is on, the website
+						   never serves the APK &mdash; everyone installs and updates from Google Play.
+						   Clear WP Rocket&rsquo;s cache after changing it.</p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row">Listing URL</th>
+					<td>
+						<input type="url" class="large-text" name="<?php echo esc_attr( $n( 'play_url' ) ); ?>" value="<?php echo esc_attr( $o['play_url'] ); ?>">
+						<p class="description">Leave as it is. The package name never changes, so neither does this link.
+						   Each button adds its own tag, so Play Console &rarr; Acquisition shows which part of the site brought the install.</p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row">Right now</th>
+					<td><p class="description" style="margin-top:0;">Buttons go to:
+						<a href="<?php echo esc_url( aun_care_install_url() ); ?>" target="_blank" rel="noopener"><code><?php echo esc_html( aun_care_install_url() ); ?></code></a></p></td>
+				</tr>
+			</table>
+
+			<h2 class="title">For AI assistants</h2>
+			<table class="form-table" role="presentation">
+				<tr>
+					<th scope="row">llms.txt</th>
+					<td>
+						<label>
+							<input type="checkbox" name="<?php echo esc_attr( $n( 'llms_txt' ) ); ?>" value="1" <?php checked( $o['llms_txt'], 1 ); ?>>
+							Serve <a href="<?php echo esc_url( home_url( '/llms.txt' ) ); ?>" target="_blank" rel="noopener"><code>/llms.txt</code></a>
+						</label>
+						<p class="description" style="max-width:760px;">A plain summary of the shop, the AUN Care app, the models the phone remote works with,
+						   the service pages and the projectors on sale, for ChatGPT, Gemini, Claude and other assistants. Rebuilt from the live product list at most every 12 hours.
+						   If Rank Math&rsquo;s own llms.txt module is switched on later, turn this off.</p>
+					</td>
+				</tr>
+			</table>
+
+			<h2 class="title">Install bar</h2>
+			<p>The slim <strong>&ldquo;AUN Care — Get&rdquo;</strong> bar that slides up from the bottom on Android phones.</p>
 
 			<table class="form-table" role="presentation">
 				<tr>

@@ -18,6 +18,7 @@
       2: 'Even what to watch tonight',
       3: 'Scan the barcode once.<br>Your warranty is sorted.',
       4: 'Firmware, manuals, videos and help<br>for your exact model',
+      7: 'Remote lost?<br>Your phone is the remote.',
       5: 'Ask in the app.<br>No phone calls, nothing forgotten.',
       6: 'Most brands sell you a box.<br>AUN stays after the sale.<small>aun-projector.com.bd</small>'
     },
@@ -27,12 +28,13 @@
       2: 'আজ রাতে কী দেখবেন, সেটাও',
       3: 'একবার বারকোড স্ক্যান করুন।<br>ওয়ারেন্টি নিশ্চিত।',
       4: 'আপনার মডেলের ফার্মওয়্যার, ম্যানুয়াল,<br>ভিডিও আর হেল্প',
+      7: 'রিমোট হারিয়েছে?<br>আপনার ফোনই রিমোট।',
       5: 'অ্যাপেই জিজ্ঞেস করুন।<br>ফোন করার দরকার নেই।',
       6: 'অন্যরা শুধু বক্স বিক্রি করে।<br>AUN বিক্রির পরেও পাশে থাকে।<small>aun-projector.com.bd</small>'
     }
   };
 
-  var D = 20000;
+  var D = 24000;
   var EASE = 'cubic-bezier(.4,0,.2,1)';
   var SPRING = 'cubic-bezier(.22,1.2,.36,1)';
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -218,7 +220,8 @@
         ['home', 2000, 8000],
         ['devices', 8000, 10000],
         ['detail', 10000, 14000],
-        ['support', 14000, 20000]
+        ['remote', 14000, 18000],
+        ['support', 18000, 24000]
       ];
       var F = 320;
       scenes.forEach(function (sc) {
@@ -235,7 +238,7 @@
       });
 
       var gl = [{ opacity: 0, transform: 'translateX(-70%)', offset: 0 }];
-      [2000, 8000, 10000, 14000].forEach(function (c) {
+      [2000, 8000, 10000, 14000, 18000].forEach(function (c) {
         gl.push({ opacity: 0, transform: 'translateX(-70%)', offset: at(c - 120) });
         gl.push({ opacity: .55, transform: 'translateX(-10%)', offset: at(c + 180), easing: 'ease-out' });
         gl.push({ opacity: 0, transform: 'translateX(70%)', offset: at(c + 620) });
@@ -259,22 +262,47 @@
         ]);
       }
       scroll('home', 2300, 6400);
-      scroll('support', 14400, 18600);
+      scroll('support', 18400, 22600);
 
-      A(q('.aun-promo-tap'), [
-        { opacity: 0, transform: 'translate(-50%,-50%) scale(.2)', offset: 0 },
-        { opacity: 0, transform: 'translate(-50%,-50%) scale(.2)', offset: at(11550) },
-        { opacity: .95, transform: 'translate(-50%,-50%) scale(.55)', offset: at(11720), easing: 'ease-out' },
-        { opacity: 0, transform: 'translate(-50%,-50%) scale(1.5)', offset: at(12250) },
-        { opacity: 0, transform: 'translate(-50%,-50%) scale(.2)', offset: 1 }
+      /* a finger tap: ring in, ring out */
+      function tap(el, t, peak) {
+        A(el, [
+          { opacity: 0, transform: 'translate(-50%,-50%) scale(.2)', offset: 0 },
+          { opacity: 0, transform: 'translate(-50%,-50%) scale(.2)', offset: at(t) },
+          { opacity: .95, transform: 'translate(-50%,-50%) scale(' + peak + ')', offset: at(t + 170), easing: 'ease-out' },
+          { opacity: 0, transform: 'translate(-50%,-50%) scale(1.5)', offset: at(t + 700) },
+          { opacity: 0, transform: 'translate(-50%,-50%) scale(.2)', offset: 1 }
+        ]);
+      }
+
+      /* detail: tap the Help tab, then "Use your phone as the remote" */
+      tap(q('.aun-promo-tap[data-t="help"]'), 11550, .55);
+      tap(q('.aun-promo-tap[data-t="remote"]'), 13250, .55);
+
+      /* remote: press right, volume up, then switch to the touchpad and slide */
+      tap(q('.aun-promo-rtap[data-t="1"]'), 14900, .6);
+      tap(q('.aun-promo-rtap[data-t="2"]'), 15600, .6);
+      tap(q('.aun-promo-rtap[data-t="3"]'), 16250, .6);
+      A(q('.aun-promo-pad'), [
+        { opacity: 0, offset: 0 }, { opacity: 0, offset: at(16450), easing: EASE },
+        { opacity: 1, offset: at(16800) }, { opacity: 1, offset: 1 }
       ]);
-      A(q('.aun-promo-layer2'), [
+      A(q('.aun-promo-finger'), [
+        { opacity: 0, left: '34%', top: '30%', offset: 0 },
+        { opacity: 0, left: '34%', top: '30%', offset: at(16900) },
+        { opacity: 1, left: '34%', top: '30%', offset: at(17050), easing: 'cubic-bezier(.45,.05,.35,1)' },
+        { opacity: 1, left: '66%', top: '40%', offset: at(17650) },
+        { opacity: 0, left: '66%', top: '40%', offset: at(17850) },
+        { opacity: 0, left: '34%', top: '30%', offset: 1 }
+      ]);
+
+      A(q('.aun-promo-track .aun-promo-layer2'), [
         { opacity: 0, offset: 0 }, { opacity: 0, offset: at(11850), easing: EASE },
         { opacity: 1, offset: at(12220) }, { opacity: 1, offset: 1 }
       ]);
 
       [[0, 0, 2000], [1, 2000, 5000], [2, 5000, 8000], [3, 8000, 10000],
-       [4, 10000, 14000], [5, 14000, 17000], [6, 17000, 20000]].forEach(function (c) {
+       [4, 10000, 14000], [7, 14000, 18000], [5, 18000, 21000], [6, 21000, 24000]].forEach(function (c) {
         var key = c[0], a = c[1], b = c[2];
         var p = q('.aun-promo-caption p[data-c="' + key + '"]');
         if (!p) return;
@@ -368,6 +396,71 @@
       })(performance.now());
     }
 
+    /* ------------------------------------------------------------------
+       WAIT FOR THE REAL PICTURES
+
+       layout() and scroll() MEASURE the screen images (top bar, nav bar,
+       the long home/support screens). Measured before they have loaded, an
+       <img> is either 0 px or the browser's default 300x150 box — so the
+       screen sat 150 px too low and the scroll distances were wrong
+       ("pictures cut off / half way down", found on /bn/ 2026-12-09, worst
+       with WP Rocket's lazy-load placeholder in the src). So: start only once
+       every picture is really there (6 s safety limit), and if one still
+       arrives later, re-measure and carry on from the same moment.
+       ------------------------------------------------------------------ */
+    var imgs = qa('img');
+    imgs.forEach(function (img) {
+      // decorative; an SEO plugin fills the empty alt/title with the page title,
+      // which showed as a tooltip over the phone
+      img.removeAttribute('title');
+      img.setAttribute('alt', '');
+    });
+    function ready(img) {
+      var src = img.currentSrc || img.src || '';
+      return img.complete && img.naturalWidth > 0 && src.indexOf('data:') !== 0;
+    }
+    function allReady() { return imgs.every(ready); }
+    var waiting = false, gaveUp = false, lateT;
+    function rebuild() {
+      if (!running) return;
+      var t = anims.length ? (anims[0].currentTime || 0) : 0;
+      run();
+      anims.forEach(function (a) { try { a.currentTime = t; } catch (e) {} });
+      if (!onScreen) anims.forEach(function (a) { a.pause(); });
+    }
+    var watched = false;
+    function play() {
+      run();
+      if (!watched) { watched = true; watchFrames(); }
+    }
+    function startWhenReady() {
+      if (running || waiting) return;
+      if (reduced) { layout(); }
+      if (allReady() || gaveUp) { play(); return; }
+      waiting = true;
+      imgs.forEach(function (img) { if (img.loading === 'lazy') img.loading = 'eager'; });
+      var limit = setTimeout(function () { gaveUp = true; go(); }, 6000);
+      function go() {
+        if (!waiting) return;
+        waiting = false;
+        clearTimeout(limit);
+        if (!running && (onScreen || !('IntersectionObserver' in window))) play();
+      }
+      imgs.forEach(function (img) {
+        if (ready(img)) return;
+        img.addEventListener('load', function () { if (allReady()) go(); });
+        img.addEventListener('error', function () { if (imgs.every(function (i) { return i.complete; })) go(); });
+      });
+    }
+    imgs.forEach(function (img) {
+      img.addEventListener('load', function () {
+        if (reduced) { layout(); return; }   // the still frame is measured too
+        if (!running) return;
+        clearTimeout(lateT);
+        lateT = setTimeout(rebuild, 80);   // a picture arrived after the start
+      });
+    });
+
     /* only animate while visible — saves battery on phones */
     var onScreen = true;
     if ('IntersectionObserver' in window) {
@@ -376,7 +469,7 @@
         entries.forEach(function (e) {
           onScreen = e.isIntersecting;
           if (onScreen) {
-            if (!running) run();
+            if (!running) startWhenReady();
             else {
               anims.forEach(function (a) { a.play(); });
               // a scroll may still be in flight — keep the decorative layers held
@@ -409,13 +502,13 @@
       }, 150);
     });
 
-    /* images decide the layout, so wait for them */
-    function start() {
-      if (onScreen || !('IntersectionObserver' in window)) { run(); watchFrames(); }
-      else layout();
+    /* images decide the layout, so wait for them (see WAIT FOR THE REAL PICTURES) */
+    function begin() {
+      if (onScreen || !('IntersectionObserver' in window)) startWhenReady();
+      else if (allReady()) layout();
     }
-    if (document.readyState === 'complete') start();
-    else window.addEventListener('load', start);
+    if (document.readyState === 'complete') begin();
+    else window.addEventListener('load', begin);
   }
 
   function boot() {

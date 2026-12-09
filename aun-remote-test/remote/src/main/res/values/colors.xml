@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  LIGHT theme. The values are AUN Care's own (lib/src/ui/theme.dart: ColorScheme.fromSeed of the
+  AUN blue #0188FE, read out 2026-12-06), so the remote looks like the rest of the app. The dark
+  set is in values-night/colors.xml; Android picks one from the phone's dark-mode setting, which is
+  exactly what AUN Care follows too (it has no theme switch of its own).
+-->
+<resources>
+    <!-- page = AUN Care's scaffold; sheet = M3 surfaceContainerLow (bottom sheets) -->
+    <color name="remote_bg">#EDF4FB</color>
+    <color name="remote_sheet">#F3F3FA</color>
+    <!-- buttons, pills, the D-pad = AUN Care's card surface; pressed = surfaceContainerHighest -->
+    <color name="remote_surface">#F9F9FF</color>
+    <color name="remote_surface2">#E1E2E9</color>
+    <!-- AUN Care's card border (outlineVariant at 55%) -->
+    <color name="remote_stroke">#D8DAE1</color>
+    <color name="remote_text">#191C20</color>
+    <color name="remote_icon">#191C20</color>
+    <color name="remote_muted">#43474E</color>
+    <!-- the emphasised round button (keyboard) and the OK disc: primaryContainer -->
+    <color name="remote_light">#D5E3FF</color>
+    <color name="remote_on_light">#244777</color>
+    <!-- primary: filled buttons, the OK flash, active edges -->
+    <color name="remote_accent">#3E5F90</color>
+    <color name="remote_on_accent">#FFFFFF</color>
+    <!-- status dot -->
+    <color name="remote_ok">#16A34A</color>
+    <color name="remote_wait">#D97706</color>
+    <color name="remote_off">#8A9099</color>
+    <!-- touch feedback, the sheet's handle, the log box -->
+    <color name="remote_ripple">#1F191C20</color>
+    <color name="remote_handle">#66191C20</color>
+    <color name="remote_log_bg">#E7E8EE</color>
+    <color name="remote_scrim">#73000000</color>
+</resources>

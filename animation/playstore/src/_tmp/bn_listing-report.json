@@ -1,0 +1,87 @@
+{
+ "01-everything-after-you-buy.png": {
+  "match_err": 1.16,
+  "scale": 0.6445,
+  "x0": 192,
+  "y0": 402,
+  "en_lines": 2,
+  "inks": [
+   "rgb(255,255,255)",
+   "rgb(235,245,254)"
+  ],
+  "pitch": 168.0
+ },
+ "02-your-phone-is-the-remote.png": {
+  "match_err": 0.32,
+  "scale": 0.644,
+  "x0": 192,
+  "y0": 404,
+  "en_lines": 2,
+  "inks": [
+   "rgb(255,255,255)",
+   "rgb(230,234,240)"
+  ],
+  "pitch": 163.0
+ },
+ "03-your-warranty.png": {
+  "match_err": 0.2,
+  "scale": 0.6445,
+  "x0": 192,
+  "y0": 403,
+  "en_lines": 2,
+  "inks": [
+   "rgb(255,255,255)",
+   "rgb(230,234,240)"
+  ],
+  "pitch": 161.0
+ },
+ "04-parts-and-repairs.png": {
+  "match_err": 1.25,
+  "scale": 0.6445,
+  "x0": 192,
+  "y0": 402,
+  "en_lines": 2,
+  "inks": [
+   "rgb(11,32,56)",
+   "rgb(27,48,71)"
+  ],
+  "pitch": 168.0
+ },
+ "05-ask-in-the-app.png": {
+  "match_err": 0.76,
+  "scale": 0.644,
+  "x0": 192,
+  "y0": 403,
+  "en_lines": 2,
+  "inks": [
+   "rgb(255,255,255)",
+   "rgb(236,239,242)"
+  ],
+  "pitch": 168.0
+ },
+ "06-for-your-exact-model.png": {
+  "match_err": 0.67,
+  "scale": 0.6445,
+  "x0": 192,
+  "y0": 494,
+  "en_lines": 3,
+  "inks": [
+   "rgb(42,27,11)",
+   "rgb(58,43,27)",
+   "rgb(58,43,27)"
+  ],
+  "pitch": 120.5
+ },
+ "07-see-what-screen-size.png": {
+  "match_err": 0.78,
+  "scale": 0.6445,
+  "x0": 192,
+  "y0": 402,
+  "en_lines": 2,
+  "inks": [
+   "rgb(255,255,255)",
+   "rgb(235,238,240)"
+  ],
+  "pitch": 168.0
+ }
+}

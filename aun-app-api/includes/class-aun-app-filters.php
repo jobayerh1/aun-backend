@@ -56,13 +56,126 @@ class AUN_App_Filters {
 		if ( ! is_array( $stored ) ) {
 			return array();
 		}
+		// 1.120.0: one-time copy of title-keyed settings onto product ids.
+		$stored = self::maybe_migrate( $stored );
 		// Re-keyed on every read: settings saved while the normaliser was
 		// broken are stored under the old spelling, and must keep applying.
+		// Product keys ("p:123") are ids, not spellings, and are kept as they are.
 		$out = array();
 		foreach ( $stored as $k => $v ) {
-			$nk = self::key( (string) $k );
+			$k  = (string) $k;
+			$nk = self::is_product_key( $k ) ? $k : self::key( $k );
 			if ( '' !== $nk && ! isset( $out[ $nk ] ) ) {
 				$out[ $nk ] = $v;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * The map key for one website product: "p:<product id>".
+	 *
+	 * ⚠️ 1.120.0. Settings used to be saved under the product's TITLE
+	 * (normalised), so editing a title for SEO quietly dropped that model's
+	 * setting: wrong pictures, or reminders for a filter it does not have. An id
+	 * never changes. Old title keys are still read, so nothing set before this
+	 * version stops applying.
+	 *
+	 * @param int $product_id WooCommerce product id.
+	 * @return string
+	 */
+	public static function product_key( $product_id ) {
+		return 'p:' . (int) $product_id;
+	}
+
+	/** Whether a map key is a product key ("p:123"). */
+	public static function is_product_key( $key ) {
+		return 1 === preg_match( '/^p:[1-9]\d*$/', (string) $key );
+	}
+
+	/** Option flag: title keys have been copied onto product ids. */
+	const MIGRATED = 'aun_app_filter_map_ids';
+
+	/**
+	 * Copy every title-keyed setting onto the product it names, once.
+	 *
+	 * Only an EXACT title match is copied; the title key itself is kept, so
+	 * this can only add, never lose, a setting. Needs WooCommerce, so it waits
+	 * for a request where the catalogue is available.
+	 *
+	 * @param array $stored Raw option value.
+	 * @return array
+	 */
+	private static function maybe_migrate( array $stored ) {
+		if ( get_option( self::MIGRATED ) || ! class_exists( 'AUN_App_Projectors' ) || ! function_exists( 'wc_get_products' ) ) {
+			return $stored;
+		}
+		$models = (array) AUN_App_Projectors::all_models();
+		if ( empty( $models ) ) {
+			return $stored; // catalogue not readable on this request: try again later
+		}
+		$changed = false;
+		foreach ( $models as $p ) {
+			$pid = (int) ( $p['id'] ?? 0 );
+			$nk  = self::key( (string) ( $p['name'] ?? '' ) );
+			if ( $pid < 1 || '' === $nk || isset( $stored[ self::product_key( $pid ) ] ) ) {
+				continue;
+			}
+			foreach ( $stored as $k => $v ) {
+				if ( ! self::is_product_key( (string) $k ) && self::key( (string) $k ) === $nk && isset( self::CHOICES[ $v ] ) ) {
+					$stored[ self::product_key( $pid ) ] = $v;
+					$changed = true;
+					break;
+				}
+			}
+		}
+		if ( $changed ) {
+			update_option( self::OPTION, $stored, false );
+		}
+		update_option( self::MIGRATED, AUN_APP_API_VERSION, false );
+		return $stored;
+	}
+
+	/**
+	 * The setting for one website product: its id key, else (settings made
+	 * before 1.120.0) the key of its current title.
+	 *
+	 * @param array  $map  map().
+	 * @param int    $pid  Product id.
+	 * @param string $name Product name.
+	 * @return string|null
+	 */
+	private static function for_product( array $map, $pid, $name ) {
+		$pk = self::product_key( $pid );
+		if ( isset( $map[ $pk ] ) ) {
+			return $map[ $pk ];
+		}
+		$nk = self::key( (string) $name );
+		return ( '' !== $nk && isset( $map[ $nk ] ) ) ? $map[ $nk ] : null;
+	}
+
+	/**
+	 * map() as title => setting, for matching a device's model NAME: every
+	 * product's current title carries its id setting, plus the old title keys.
+	 * Lets the name fallback in location() see id-keyed settings.
+	 *
+	 * @param array $map map().
+	 * @return array<string,string>
+	 */
+	private static function by_title( array $map ) {
+		$out = array();
+		if ( class_exists( 'AUN_App_Projectors' ) ) {
+			foreach ( (array) AUN_App_Projectors::all_models() as $p ) {
+				$pk = self::product_key( (int) ( $p['id'] ?? 0 ) );
+				$nk = self::key( (string) ( $p['name'] ?? '' ) );
+				if ( '' !== $nk && isset( $map[ $pk ] ) ) {
+					$out[ $nk ] = $map[ $pk ];
+				}
+			}
+		}
+		foreach ( $map as $k => $v ) {
+			if ( ! self::is_product_key( (string) $k ) && ! isset( $out[ $k ] ) ) {
+				$out[ $k ] = $v;
 			}
 		}
 		return $out;
@@ -77,13 +190,15 @@ class AUN_App_Filters {
 	public static function save( array $map ) {
 		$clean = array();
 		foreach ( $map as $model => $choice ) {
-			$model = self::key( $model );
+			$model = self::is_product_key( (string) $model ) ? (string) $model : self::key( $model );
 			if ( '' === $model || ! isset( self::CHOICES[ $choice ] ) ) {
 				continue;
 			}
 			$clean[ $model ] = $choice;
 		}
 		update_option( self::OPTION, $clean, false );
+		// A save is made from the id-keyed page, so nothing is left to copy.
+		update_option( self::MIGRATED, AUN_APP_API_VERSION, false );
 	}
 
 	/**
@@ -112,7 +227,7 @@ class AUN_App_Filters {
 		if ( '' === $key ) {
 			return 'unknown';
 		}
-		$map = self::map();
+		$map = self::by_title( self::map() );
 		if ( isset( $map[ $key ] ) ) {
 			return $map[ $key ];
 		}
@@ -167,7 +282,7 @@ class AUN_App_Filters {
 	 * was registered. The device is resolved exactly, the way the planner does
 	 * it — serial → SKU, then the ERP product id — and only then by name.
 	 *
-	 * @param array $device serial, model, model_id, erp_product_id (any of them).
+	 * @param array $device serial, model, model_id, erp_product_id, sku (any of them).
 	 * @return string one of CHOICES, or 'unknown'
 	 */
 	public static function location_for( array $device ) {
@@ -176,13 +291,18 @@ class AUN_App_Filters {
 			return 'unknown';
 		}
 		if ( class_exists( 'AUN_App_Projectors' ) ) {
-			$pid = (int) AUN_App_Projectors::product_for_device( $device, false );
+			// Every projector product, discontinued ones too: an owner's
+			// projector keeps its setting when the model leaves the shop (the
+			// Dust filters page keeps listing a discontinued model's row).
+			$models = (array) AUN_App_Projectors::all_models();
+			$why    = '';
+			$pid    = (int) AUN_App_Projectors::product_for_device( $device, false, $why, $models );
 			if ( $pid > 0 ) {
-				foreach ( (array) AUN_App_Projectors::catalogue() as $p ) {
+				foreach ( $models as $p ) {
 					if ( (int) ( $p['id'] ?? 0 ) === $pid ) {
-						$k = self::key( (string) ( $p['name'] ?? '' ) );
-						if ( isset( $map[ $k ] ) ) {
-							return $map[ $k ];
+						$v = self::for_product( $map, $pid, (string) ( $p['name'] ?? '' ) );
+						if ( null !== $v ) {
+							return $v;
 						}
 						break;
 					}

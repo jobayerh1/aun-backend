@@ -50,18 +50,20 @@ function aun_app_banner_render() {
 	}
 	if ( function_exists( 'is_cart' ) && ( is_cart() || is_checkout() || is_account_page() ) ) return;
 
-	$icon = plugin_dir_url( __FILE__ ) . 'assets/app-icon.webp';
+	$icon = aun_care_asset( 'app-icon.webp' );
 	?>
 <div id="aun-appbar" class="aun-appbar" hidden>
   <img class="aun-appbar-ic" src="<?php echo esc_url( $icon ); ?>" alt="" width="40" height="40" loading="lazy" decoding="async">
   <div class="aun-appbar-tx">
     <b>AUN Care</b>
-    <span><?php esc_html_e( 'Warranty, parts &amp; repairs — free', 'aun-care-promo' ); ?></span>
+    <span><?php echo aun_care_t( 'Warranty, repairs &amp; phone remote — free', 'ওয়ারেন্টি, রিপেয়ার ও ফোন রিমোট — ফ্রি' ); ?></span>
   </div>
-  <a class="aun-appbar-go" href="https://aun-projector.com.bd/aun-care-app/"><?php esc_html_e( 'Get', 'aun-care-promo' ); ?></a>
-  <button class="aun-appbar-x" type="button" aria-label="<?php esc_attr_e( 'Dismiss', 'aun-care-promo' ); ?>">&times;</button>
+  <?php // Once the app is on Google Play, "Get" opens the listing directly (this bar only shows on Android phones). ?>
+  <a class="aun-appbar-go" href="<?php echo esc_url( aun_care_is_live() ? aun_care_play_url( 'install_bar' ) : aun_care_page_url() ); ?>"><?php echo aun_care_t( 'Get', 'নিন' ); ?></a>
+  <button class="aun-appbar-x" type="button" aria-label="<?php echo esc_attr( aun_care_t( 'Dismiss', 'বন্ধ করুন' ) ); ?>">&times;</button>
 </div>
-<script data-no-optimize="1" data-no-minify="1">
+<script data-no-optimize="1" data-no-minify="1" data-no-defer="1">
+/* aun-care-appbar */
 (function(){
   var bar = document.getElementById('aun-appbar');
   if(!bar) return;
@@ -206,8 +208,11 @@ function aun_app_banner_render() {
     });
   }
 
-  bar.querySelector('.aun-appbar-x').addEventListener('click',function(){ hide(CFG.muteDismiss); });
-  bar.querySelector('.aun-appbar-go').addEventListener('click',function(){ quiet(CFG.muteTap); });
+  // isRocket: WP Rocket's delay-JS otherwise parks click listeners until the visitor's
+  // first interaction, so the × did nothing on the first tap. stopPropagation keeps
+  // Rocket's window handler from swallowing and replaying the tap.
+  bar.querySelector('.aun-appbar-x').addEventListener('click',function(e){ e.stopPropagation(); hide(CFG.muteDismiss); },{isRocket:true});
+  bar.querySelector('.aun-appbar-go').addEventListener('click',function(e){ e.stopPropagation(); quiet(CFG.muteTap); },{isRocket:true});
 })();
 </script>
 	<?php
