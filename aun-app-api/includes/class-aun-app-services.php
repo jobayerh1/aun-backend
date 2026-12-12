@@ -99,9 +99,24 @@ class AUN_App_Services {
 				'photo'     => (string) ( $p['photo'] ?? 'none' ),   // required | optional | none
 				'ref_image' => (string) ( $p['ref_image'] ?? '' ),   // sample photo from the catalogue
 			);
+			// 1.125.4: the part's optional two-step photo guide (spare parts 0.52.4) --
+			// for a part whose proof is a photo of ANOTHER part (heat glass -> the
+			// LCD's ribbon serial). All empty = a plain part, exactly as before; an
+			// older spare-parts plugin has none of these and sends them empty.
+			$i = count( $out ) - 1;
+			foreach ( self::PART_GUIDE_FIELDS as $f ) {
+				$out[ $i ][ $f ] = (string) ( $p[ $f ] ?? '' );
+			}
 		}
 		return $out;
 	}
+
+	/** The guide fields the app reads (spare parts AUN_SP_Parts::guide_fields()). */
+	const PART_GUIDE_FIELDS = array(
+		'part_image',
+		's1_en', 's1_bn', 'warn_en', 'warn_bn', 'why_en', 'why_bn',
+		'alt_en', 'alt_bn', 'alt_proof_en', 'alt_proof_bn',
+	);
 
 	/**
 	 * Largest quantity a customer may order per part.
@@ -499,6 +514,7 @@ class AUN_App_Services {
 		}
 
 		$has_photo = false;
+		$stored    = array(); // part key => true when its proof photo was saved
 		foreach ( $selected as $key ) {
 			$wpdb->insert( $t_item, array(
 				'request_id'  => $request_id,
@@ -524,7 +540,8 @@ class AUN_App_Services {
 						'bytes_before' => self::stored_size( $url ),
 						'created_at'   => $now,
 					) );
-					$has_photo = true;
+					$has_photo      = true;
+					$stored[ $key ] = true;
 				}
 			}
 		}
@@ -555,6 +572,25 @@ class AUN_App_Services {
 			'by_user'    => 'app',
 			'created_at' => $now,
 		) );
+
+		// 1.125.4: a guided part whose number the customer couldn't find -- they sent a
+		// photo of the OLD part instead (the "Can't find the number?" switch). Same
+		// event and words as the website form (spare parts 0.52.4), so staff don't
+		// reject the photo as "wrong part". Private: 'photo_alt' is not one of the
+		// plugin's PUBLIC_EVENTS. Only for a part that offers the switch AND whose
+		// photo was really stored.
+		$alt = array_map( 'sanitize_key', (array) ( $args['alt'] ?? array() ) );
+		foreach ( $selected as $key ) {
+			if ( in_array( $key, $alt, true ) && '' !== (string) ( $catalog[ $key ]['alt_en'] ?? '' ) && ! empty( $stored[ $key ] ) ) {
+				$wpdb->insert( AUN_SP_Install::table( 'events' ), array(
+					'request_id' => $request_id,
+					'type'       => 'photo_alt',
+					'message'    => $catalog[ $key ]['label_en'] . ': the customer could not find the number, so the photo is of their OLD ' . strtolower( $catalog[ $key ]['label_en'] ) . ' (not the number)',
+					'by_user'    => 'customer',
+					'created_at' => $now,
+				) );
+			}
+		}
 
 		// ⚠️ The spare-parts plugin ALREADY owns this message
 		// (Spare Parts -> Messages -> "Request received"), and the website form

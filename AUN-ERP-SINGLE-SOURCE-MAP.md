@@ -119,7 +119,7 @@ behaviour when something is missing.
 | **A5** | **SKU and model read live** from the ERP (cached 30 days, a unit's product never changes), not from `slb_serials.product_sku` / `aun_app_devices.product_sku` | The SKU copies can no longer go stale | The SKU copies |
 | **A6** | **Hand-typed lists:** the model list (`slb_products`) is no longer a name source (A3); firmware, manuals and Help get linked by SKU / WooCommerce product instead of its row id. Dealers (`slb_distributors`) are filled from ERP contacts in the dealer group, matched by ERP id; existing row ids kept | New models and dealers appear without typing. Each new model still needs its manual / firmware added once | The two hand-made duplicates |
 | **A7** | **Retire slb-erp-sync** once nothing reads the `erp_sync` rows. Needs a small ERP list endpoint for the warranty admin's Serials list / search | — | The bridge |
-| **A8** | **Ownership register + one maintenance-reminder engine in the ERP.** WordPress reports registrations, transfers, releases and phone changes to an ERP `unit_owners` table (outbox, retries, nightly check). The ERP schedules SMS for dealer customers too and sends each reminder on its due day after re-checking; the app reads that calendar. Full proposal: `AUN-MAINTENANCE-REMINDERS-PROPOSAL.md` | Dealer customers without the app get reminders; returned or transferred units stop getting the old schedule | Ownership known only to WordPress; two reminder engines |
+| **A8** ✅ BUILT (= care reminders, ERP section AA + app-api 1.121.1 `AUN_App_Care_Sync`, checked 2026-12-10; deploy pending) | **Ownership register + one maintenance-reminder engine in the ERP.** WordPress reports registrations, transfers, releases and phone changes to an ERP `unit_owners` table (outbox, retries, nightly check). The ERP schedules SMS for dealer customers too and sends each reminder on its due day after re-checking; the app reads that calendar. Full proposal: `AUN-MAINTENANCE-REMINDERS-PROPOSAL.md` | Dealer customers without the app get reminders; returned or transferred units stop getting the old schedule | Ownership known only to WordPress; two reminder engines |
 
 ### 5.1a A1–A6 BUILT 2026-12-09 (owner: "do all the changes A1-A6"), deploy pending
 
@@ -179,9 +179,10 @@ Tests: ERP `ss_test.php` 16/16 + `care_test.php` 115/115; bench `test-a1-erp-con
 
 ### 5.2 Small items to pick up after launch
 
-- **Bangla home screen:** the video guide titles ("Maintenance & Cleaning", "How to Focus") show in
-  English. They are owner-entered content; check whether the video admin has a Bangla title field, add
-  one if not.
+- ✅ **Bangla home screen** (app-api 1.124.0, 2026-12-10): App Content → each item now has a "Title in
+  Bangla" box; a phone showing Bangla (header `X-AUN-Lang: bn`) gets it as `title`, everyone else the
+  English one. No app update needed. **Owner:** after uploading, open the two videos and type their
+  Bangla titles; the list marks every video/tip still without one ("No Bangla title").
 - **ERP housekeeping** (from the ERP notes): rotate the sync secret; set `APP_DEBUG=false`.
 
 **What stays in WordPress by design**, because the ERP does not hold it:

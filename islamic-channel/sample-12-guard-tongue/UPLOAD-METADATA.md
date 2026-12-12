@@ -1,7 +1,7 @@
 # Video 12 — upload metadata (জিহ্বা ও লজ্জাস্থানের হেফাজত → জান্নাতের যিম্মাদারি)
 
 File: `output/guard-tongue-upload.mp4` (master `output/guard-tongue-9x16.mp4`, 48.5 s)
-Schedule: Wed 23 Dec 2026, 9:00 PM BD — YouTube + Facebook ONLY (no TikTok). ⏳ awaiting owner approval.
+Schedule: Wed 23 Dec 2026, 9:00 PM BD — YouTube + Facebook ONLY (no TikTok). ✅ owner approved 2026-12-10 — HOLD: schedule later as a batch (owner wants ~10 more episodes built first).
 Format: a virtue hadith ("do this → this happens"), no dua. Bukhari 6474 is voiced in Arabic once (it is hadith, not
 Qur'an) and then in Bangla. HOW comes from the next hadith in the same chapter (Bukhari 6475: speak good or stay silent).
 Qaf 50:18 (al-Bukhari's own chapter heading) is voiced in Bangla only; its Arabic is shown on screen.

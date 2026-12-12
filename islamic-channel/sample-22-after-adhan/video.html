@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>আযানের পর দুটি দোয়া</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Sans+Bengali:wght@400;500;600&family=Noto+Serif+Bengali:wght@500;700&family=Galada&display=block" rel="stylesheet">
+<style>
+  :root { --gold: #e8c77a; --gold-soft: rgba(232,199,122,.55); --cream: #f7efd9; --dim: rgba(247,239,217,.5); --ink: #0a0810; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ink); }
+  canvas { position: absolute; inset: 0; }
+  .layer { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+           padding: 0 54px; text-align: center; color: var(--cream); opacity: 0; text-shadow: 0 2px 22px rgba(6,4,10,.95), 0 0 4px rgba(6,4,10,.8); }
+  .ar { font-family: "Amiri", serif; direction: rtl; }
+  #badge { position: absolute; top: 170px; left: 0; right: 0; display: flex; justify-content: center; opacity: 0; }
+  #badge span { font: 500 34px "Noto Sans Bengali"; color: var(--gold); letter-spacing: .5px; padding: 12px 34px;
+                border: 1.5px solid var(--gold-soft); border-radius: 60px; background: rgba(10,8,16,.55); }
+  .ornament { width: 300px; height: 28px; margin: 10px auto; }
+  .pop { opacity: 0; transform: translateY(16px); }
+  .g { color: var(--gold); }
+
+  #hook { padding-top: 360px; }
+  #hook h1 { font: 700 86px/1.35 "Noto Serif Bengali"; }
+  .chip { font: 600 46px/1.4 "Noto Serif Bengali"; margin-top: 18px; padding: 10px 34px; border-radius: 40px; border: 1.5px solid var(--gold-soft);
+          background: rgba(10,8,16,.5); }
+
+  .card { padding-top: 304px; }
+  .card .lbl { font: 600 40px "Noto Serif Bengali"; color: var(--gold); }
+  .ar-line { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 14px; direction: rtl; font: 700 56px/1.6 "Amiri"; margin-top: 4px; }
+  .tr { font: 500 31px/1.45 "Noto Sans Bengali"; color: var(--gold); margin-top: 4px; }
+  .mn { font: 500 32px/1.5 "Noto Serif Bengali"; margin-top: 8px; }
+  .res { font: 700 46px/1.4 "Noto Serif Bengali"; color: var(--ink); background: var(--gold); padding: 8px 34px; border-radius: 40px; margin-top: 16px;
+         text-shadow: none; box-shadow: 0 0 40px rgba(232,199,122,.45); }
+
+  #outro { padding-top: 320px; }
+  #outro .share { font: 600 56px/1.5 "Noto Serif Bengali"; }
+  #outro .src { font: 500 31px/1.6 "Noto Sans Bengali"; color: var(--gold); padding: 12px 30px; border: 1.5px solid var(--gold-soft);
+                border-radius: 14px; background: rgba(10,8,16,.6); text-shadow: none; }
+  #outro .credit { font: 400 28px/1.5 "Noto Sans Bengali"; color: var(--dim); margin-top: 16px; }
+
+  .srcTag { position: absolute; top: 250px; left: 0; right: 0; text-align: center; opacity: 0; font: 500 34px "Noto Sans Bengali"; color: var(--gold);
+            text-shadow: 0 2px 14px rgba(6,4,10,.95); }
+</style>
+</head>
+<body>
+<canvas id="bg" width="1080" height="1920"></canvas>
+<div id="badge"><span>সুন্নাহ প্রতিদিন · পর্ব ২২</span></div>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="orn" viewBox="0 0 300 28">
+    <path d="M0 14 H118 M182 14 H300" stroke="#e8c77a" stroke-opacity=".6" stroke-width="2"/>
+    <path d="M150 2 L156 11 L167 14 L156 17 L150 26 L144 17 L133 14 L144 11 Z" fill="#e8c77a"/>
+    <circle cx="126" cy="14" r="3" fill="#e8c77a"/><circle cx="174" cy="14" r="3" fill="#e8c77a"/></symbol>
+</svg>
+
+<div class="layer" id="hook">
+  <h1>আযানের পর<br><span class="g">দুটি দোয়া</span></h1>
+  <svg class="ornament"><use href="#orn"/></svg>
+  <div class="chip pop" id="h1c">১ · <span class="g">গুনাহ মাফ</span></div>
+  <div class="chip pop" id="h2c">২ · নবীজি ﷺ-এর <span class="g">শাফা‘আত</span></div>
+</div>
+
+<!-- Hisnul Muslim 23 (book p.23) = Muslim 386; pronunciation + meaning = the book (ﷺ for the full salutation) -->
+<div class="layer card" id="c1">
+  <div class="lbl">১ · মুয়াজ্জিনের শাহাদাতের পরই বলবে</div>
+  <div class="ar-line ar" id="a1"></div>
+  <div class="tr">ওয়া আনা আশ্‌হাদু আল্লা ইলা-হা ইল্লাল্লা-হু ওয়াহ্‌দাহু লা শারীকা লাহু ওয়া আন্না মুহাম্মাদান ‘আবদুহূ ওয়া রাসূলুহু, রাদীতু বিল্লা-হি রব্বান, ওয়া বিমুহাম্মাদিন রাসূলান, ওয়া বিলইসলা-মি দীনান</div>
+  <div class="mn">“আমি সাক্ষ্য দিচ্ছি যে, একমাত্র আল্লাহ ছাড়া কোনো হক্ক ইলাহ নেই, তাঁর কোনো শরীক নেই। আমি আরো সাক্ষ্য দিচ্ছি যে, মুহাম্মাদ ﷺ তাঁর বান্দাহ ও রাসূল। আমি আল্লাহকে রব্ব, মুহাম্মাদ ﷺ-কে রাসূল এবং ইসলামকে দীন হিসেবে গ্রহণ করে সন্তুষ্ট।”</div>
+  <div class="res pop" id="res1">তার গোনাহ মাফ করা হবে</div>
+</div>
+<div class="srcTag" id="src1">সহীহ মুসলিম ৩৮৬ · হিসনুল মুসলিম ২৩</div>
+
+<!-- Hisnul Muslim 25 (book pp.23–24) = Bukhari 614 wording (al-Bayhaqi's bracketed addition not recited / not shown) -->
+<div class="layer card" id="c2">
+  <div class="lbl">২ · আযান শেষে, দুরূদের পর বলবে</div>
+  <div class="ar-line ar" id="a2"></div>
+  <div class="tr">আল্লা-হুম্মা রব্বা হা-যিহিদ্ দা‘ওয়াতিত্ তা-ম্মাতি ওয়াস্ সালা-তিল ক্বা-’ইমাতি আ-তি মুহাম্মাদানিল ওয়াসীলাতা ওয়াল ফাদীলাতা ওয়াব্‘আছহু মাক্বা-মাম মাহমূদানিল্লাযী ওয়া‘আদতাহ</div>
+  <div class="mn">“হে আল্লাহ! এই পরিপূর্ণ আহ্বান এবং প্রতিষ্ঠিত সালাতের রব্ব! মুহাম্মাদ ﷺ-কে উসীলা তথা জান্নাতের একটি স্তর এবং ফযীলত তথা সকল সৃষ্টির ওপর অতিরিক্ত মর্যাদা দান করুন। আর তাঁকে মাকামে মাহমূদে (প্রশংসিত স্থানে) পৌঁছে দিন, যার প্রতিশ্রুতি আপনি তাঁকে দিয়েছেন।”</div>
+  <div class="res pop" id="res2">কিয়ামতের দিন নবীজি ﷺ-এর শাফা‘আত</div>
+</div>
+<div class="srcTag" id="src2">সহীহ বুখারী ৬১৪ · হিসনুল মুসলিম ২৫</div>
+
+<div class="layer" id="outro">
+  <div class="share">আজকের আযান থেকেই শুরু করুন<br><span class="g">প্রিয়জনদের সাথে শেয়ার করুন</span></div>
+  <svg class="ornament"><use href="#orn"/></svg>
+  <div class="src">সহীহ মুসলিম ৩৮৬ · সহীহ বুখারী ৬১৪ · হিসনুল মুসলিম ২৩, ২৫</div>
+  <div class="credit">উচ্চারণ ও অর্থ: হিসনুল মুসলিম (বাংলা) · হাদিসের অনুবাদ: হাদীস একাডেমী, তাওহীদ পাবলিকেশন্স</div>
+</div>
+
+<script src="../shared/figure.js"></script>
+<script src="../shared/logo-outro.js"></script>
+<script>
+const W = 1080, H = 1920;
+const cv = document.getElementById("bg"), cx = cv.getContext("2d");
+const TL = window.TL || {duration: 55, segments: []};
+window.__DURATION = TL.duration;
+const S = Object.fromEntries(TL.segments.map(s => [s.key, s]));
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const vis = (t, a, b, f = .55) => smooth(a, a + f, t) * (1 - smooth(b - f, b, t));
+const lerp = (a, b, k) => a + (b - a) * k;
+const mixA = (c1, c2, k) => c1.map((v, i) => lerp(v, c2[i], k));
+const rgb = c => `rgb(${c.map(Math.round).join(",")})`;
+function rand(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+const st = (k, f) => S[k] ? S[k].start : f;
+const en = (k, f) => S[k] ? S[k].end : f;
+const bwAt = (key, prefix, fallback, nth = 0) => { const s = S[key]; const ws = s && s.bw ? s.bw.filter(w => w.w.startsWith(prefix)) : [];
+  return ws[nth] ? ws[nth].start : fallback; };
+
+const DUA1 = "وَأَنَا أَشْهَدُ أَنْ لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ وَأَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ، رَضِيتُ بِاللَّهِ رَبًّا، وَبِمُحَمَّدٍ رَسُولاً، وَبِالْإِسْلاَمِ دِينًا";
+const DUA2 = "اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلاَةِ الْقَائِمَةِ، آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ";
+const $ = id => document.getElementById(id);
+$("a1").innerHTML = DUA1.split(" ").map(w => `<span>${w}</span>`).join("");
+$("a2").innerHTML = DUA2.split(" ").map(w => `<span>${w}</span>`).join("");
+const A1 = [...$("a1").querySelectorAll("span")], A2 = [...$("a2").querySelectorAll("span")];
+
+// ---------- FAJR OVER THE FIELDS (episode 22) ----------
+// Before sunrise: mist over the paddy fields, a small white village mosque with one minaret on the horizon, soft rings
+// of the adhan spreading from the minaret. The faceless figure stands on the field path, listening. During the second
+// dua's promise the sun comes up behind the mosque. Nothing unseen is drawn.
+const HZ = 1380, MX = 690;
+const stars = (() => { const r = rand(221); return Array.from({length: 110}, () => ({x: r() * W, y: r() * 1150, a: .3 + r() * .7, p: r() * 6.28})); })();
+const trees = (() => { const r = rand(223); return Array.from({length: 26}, (_, i) => ({x: i * 44 - 10 + r() * 20, h: 30 + r() * 50, w: 26 + r() * 30})); })();
+
+function reset() {
+  cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.globalCompositeOperation = "source-over"; cx.filter = "none";
+  cx.shadowBlur = 0; cx.shadowColor = "transparent"; cx.lineCap = "butt"; cx.lineJoin = "miter";
+}
+function glowAt(x, y, r, col, a) {
+  if (a <= 0) return;
+  const g = cx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`);
+  cx.fillStyle = g; cx.fillRect(x - r, y - r, r * 2, r * 2);
+}
+const sunUp = t => smooth(st("r2", 40.4) - .5, st("r2", 40.4) + 4.5, t);
+
+function scene(t) {
+  const L = smooth(0, st("r2", 40), t) * .55 + sunUp(t) * .45;         // overall light: pre-dawn -> sunrise
+  const sg = cx.createLinearGradient(0, 0, 0, HZ);
+  sg.addColorStop(0, rgb(mixA([10, 14, 34], [60, 90, 150], L)));
+  sg.addColorStop(.65, rgb(mixA([40, 44, 80], [190, 150, 150], L)));
+  sg.addColorStop(1, rgb(mixA([110, 80, 90], [255, 200, 140], L)));
+  cx.fillStyle = sg; cx.fillRect(0, -400, W, HZ + 400);
+  for (const s of stars) { cx.fillStyle = `rgba(240,245,255,${s.a * (1 - L) * (.6 + .4 * Math.sin(t * 1.7 + s.p))})`; cx.fillRect(s.x, s.y, 2.2, 2.2); }
+  // the sun, rising behind the mosque
+  const U = sunUp(t), sy = lerp(HZ + 60, HZ - 120, U);
+  if (U > 0) { cx.save(); cx.globalCompositeOperation = "lighter"; glowAt(MX + 40, sy, 520, "255,190,110", .5 * U);
+    for (let k = 0; k < 12; k++) { const a = -Math.PI / 2 + (k - 5.5) * .2; cx.strokeStyle = `rgba(255,220,160,${.07 * U})`; cx.lineWidth = 26;
+      cx.beginPath(); cx.moveTo(MX + 40, sy); cx.lineTo(MX + 40 + Math.cos(a) * 900, sy + Math.sin(a) * 900); cx.stroke(); }
+    cx.restore(); cx.fillStyle = `rgba(255,230,180,${U})`; cx.beginPath(); cx.arc(MX + 40, sy, 52, 0, 7); cx.fill(); }
+  // tree line
+  const ink = rgb(mixA([18, 18, 28], [40, 34, 34], L));
+  cx.fillStyle = ink;
+  for (const tr of trees) { cx.beginPath(); cx.ellipse(tr.x, HZ - tr.h * .5, tr.w, tr.h * .7, 0, 0, 7); cx.fill(); }
+  cx.fillRect(0, HZ - 14, W, 30);
+  // the mosque: body, dome, minaret
+  cx.fillStyle = rgb(mixA([150, 150, 170], [245, 238, 225], L));
+  cx.fillRect(MX - 110, HZ - 110, 220, 110);
+  cx.beginPath(); cx.arc(MX, HZ - 110, 70, Math.PI, 0); cx.fill();
+  cx.fillRect(MX - 3, HZ - 210, 6, 30);
+  cx.fillRect(MX + 150, HZ - 300, 34, 300);
+  cx.beginPath(); cx.moveTo(MX + 144, HZ - 300); cx.lineTo(MX + 167, HZ - 350); cx.lineTo(MX + 190, HZ - 300); cx.fill();
+  cx.fillRect(MX + 140, HZ - 240, 54, 10);
+  // lit windows / door
+  cx.fillStyle = `rgba(255,200,120,${.8 - .4 * U})`;
+  for (const dx of [-70, -24, 22, 68]) { const wx = MX + dx; cx.beginPath(); cx.moveTo(wx - 12, HZ - 30); cx.lineTo(wx - 12, HZ - 66); cx.quadraticCurveTo(wx, HZ - 82, wx + 12, HZ - 66); cx.lineTo(wx + 12, HZ - 30); cx.fill(); }
+  // rings of the adhan from the minaret
+  cx.save(); cx.globalCompositeOperation = "lighter";
+  for (let k = 0; k < 4; k++) { const ph = ((t * .32 + k / 4) % 1), r = 30 + ph * 520;
+    cx.strokeStyle = `rgba(255,230,180,${.22 * (1 - ph) * (1 - .6 * U)})`; cx.lineWidth = 3;
+    cx.beginPath(); cx.arc(MX + 167, HZ - 250, r, Math.PI * 1.05, Math.PI * 1.95); cx.stroke(); }
+  cx.restore();
+  // paddy fields in perspective + the path
+  const fg = cx.createLinearGradient(0, HZ, 0, H);
+  fg.addColorStop(0, rgb(mixA([30, 40, 36], [80, 100, 60], L))); fg.addColorStop(1, rgb(mixA([10, 14, 12], [26, 34, 20], L)));
+  cx.fillStyle = fg; cx.fillRect(0, HZ + 10, W, H - HZ);
+  // rows of young rice: soft darker furrows + small tufts, denser and smaller toward the horizon
+  for (let k = 0; k < 26; k++) {
+    const f = k / 26, y = HZ + 14 + Math.pow(f, 1.9) * (H - HZ), sc = .25 + f * 1.4;
+    cx.fillStyle = rgb(mixA([18, 26, 22], [54, 72, 40], L)); cx.globalAlpha = .55; cx.fillRect(0, y, W, 2 + 5 * f); cx.globalAlpha = 1;
+    cx.strokeStyle = rgb(mixA([44, 64, 48], [120, 160, 80], L)); cx.lineWidth = 1 + 1.6 * f;
+    const step = 14 + 46 * f;
+    for (let x = (k * 17) % step - step; x < W + step; x += step) {
+      const sw = Math.sin(t * 1.2 + x * .02 + k) * 2 * sc;
+      cx.beginPath();
+      for (const d of [-1, 0, 1]) { cx.moveTo(x + d * 3 * sc, y); cx.lineTo(x + d * 7 * sc + sw, y - 14 * sc); }
+      cx.stroke();
+    }
+  }
+  // field path (আইল) from the viewer to the mosque
+  cx.fillStyle = rgb(mixA([60, 54, 50], [150, 126, 96], L));
+  cx.beginPath(); cx.moveTo(MX - 8, HZ + 10); cx.lineTo(MX + 8, HZ + 10); cx.lineTo(520, H); cx.lineTo(300, H); cx.closePath(); cx.fill();
+  // mist bands
+  for (let k = 0; k < 5; k++) { const y = HZ + 20 + k * 60, a = (.16 - k * .02) * (1 - .5 * U);
+    const mg = cx.createLinearGradient(0, y - 40, 0, y + 40); mg.addColorStop(0, "rgba(220,225,240,0)"); mg.addColorStop(.5, `rgba(220,225,240,${a})`); mg.addColorStop(1, "rgba(220,225,240,0)");
+    cx.fillStyle = mg; cx.fillRect(-100 + Math.sin(t * .1 + k) * 60, y - 40, W + 200, 80); }
+}
+
+function person(t) { return {x: 420, y: 1840, scale: 1.0, phase: 0, walking: 0, bow: .25, rim: .9, alpha: smooth(0, .7, t), breathe: t}; }
+
+function drawBg(t) {
+  reset(); cx.fillStyle = "#0a0810"; cx.fillRect(0, 0, W, H);
+  const zoom = 1 + .04 * smooth(0, TL.duration, t);
+  const T = () => cx.setTransform(zoom, 0, 0, zoom, 540 * (1 - zoom), 1500 * (1 - zoom));
+  T(); scene(t);
+  reset(); T(); drawFigure(cx, person(t));
+  reset();
+  const vg = cx.createRadialGradient(540, 1500, 320, 540, 1500, 1250);
+  vg.addColorStop(0, "rgba(6,4,10,0)"); vg.addColorStop(1, "rgba(6,4,10,.5)");
+  cx.fillStyle = vg; cx.fillRect(0, 0, W, H);
+  const sc = cx.createLinearGradient(0, 0, 0, 1330);
+  sc.addColorStop(0, "rgba(6,4,10,.7)"); sc.addColorStop(.82, "rgba(6,4,10,.5)"); sc.addColorStop(1, "rgba(6,4,10,0)");
+  cx.fillStyle = sc; cx.fillRect(0, 0, W, 1330);
+}
+
+function hl(spans, key, t) {
+  const seg = S[key], on = seg && t >= seg.start - .05 && t <= seg.end + .15;
+  let wi = -1; if (on) seg.words.forEach((w, i) => { if (t >= w.start - .04) wi = i; });
+  spans.forEach((w, i) => { w.style.color = !on ? "var(--cream)" : (i === wi ? "var(--gold)" : "var(--dim)");
+    w.style.textShadow = i === wi ? "0 0 30px rgba(232,199,122,.75)" : "0 0 24px rgba(232,199,122,.16)"; });
+}
+function setLayer(el, o, lift = 0) { el.style.opacity = o.toFixed(3); el.style.transform = `translateY(${(1 - o) * lift}px)`; }
+function pop(id, at, t) { const o = smooth(at - .15, at + .35, t); $(id).style.opacity = o.toFixed(3); $(id).style.transform = `translateY(${(1 - o) * 16}px)`; }
+
+window.seek = function (t) {
+  drawBg(t);
+  const logoAt = S.logo ? S.logo.start : TL.duration + 1;
+  setLayer($("badge"), vis(t, .3, logoAt + .2, .8));
+  const d1 = st("d1", 5.6), d2 = st("d2", 24.3), oS = st("outro", 46.6);
+  setLayer($("hook"), vis(t, .3, d1 - .25, .45), 30);
+  pop("h1c", bwAt("hook", "একটিতে", 2.4) - .1, t);
+  pop("h2c", bwAt("hook", "আরেকটিতে", 3.6) - .1, t);
+  setLayer($("c1"), vis(t, d1 - .25, d2 - .25, .45), 14); setLayer($("src1"), vis(t, d1 - .25, d2 - .25));
+  hl(A1, "ar1", t); pop("res1", st("r1", 22.3) - .1, t);
+  setLayer($("c2"), vis(t, d2 - .25, oS - .2, .45), 14); setLayer($("src2"), vis(t, d2 - .25, oS - .2));
+  hl(A2, "ar2", t); pop("res2", bwAt("r2", "কেয়ামাতের", st("r2", 40.4) + 2.5) - .1, t);
+  setLayer($("outro"), vis(t, oS - .2, logoAt + .3), 30);
+  $("bg").style.filter = `brightness(${(1 - .35 * smooth(logoAt, logoAt + .6, t)).toFixed(3)})`;
+  if (window.logoOutro) logoOutro(t - logoAt);
+};
+</script>
+</body>
+</html>

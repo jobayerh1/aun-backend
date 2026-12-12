@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>প্রতি সালাতের পর ৩৩ + ৩৩ + ৩৩ + ১</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Sans+Bengali:wght@400;500;600&family=Noto+Serif+Bengali:wght@500;700&family=Galada&display=block" rel="stylesheet">
+<style>
+  :root { --gold: #e8c77a; --gold-soft: rgba(232,199,122,.55); --cream: #f7efd9; --dim: rgba(247,239,217,.5); --ink: #0a0810; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ink); }
+  canvas { position: absolute; inset: 0; }
+  .layer { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+           padding: 0 62px; text-align: center; color: var(--cream); opacity: 0; text-shadow: 0 2px 22px rgba(6,4,10,.95), 0 0 4px rgba(6,4,10,.8); }
+  .ar { font-family: "Amiri", serif; direction: rtl; }
+  #badge { position: absolute; top: 170px; left: 0; right: 0; display: flex; justify-content: center; opacity: 0; }
+  #badge span { font: 500 34px "Noto Sans Bengali"; color: var(--gold); letter-spacing: .5px; padding: 12px 34px;
+                border: 1.5px solid var(--gold-soft); border-radius: 60px; background: rgba(10,8,16,.55); }
+  .ornament { width: 300px; height: 28px; margin: 12px auto; }
+  .pop { opacity: 0; transform: translateY(16px); }
+  .g { color: var(--gold); }
+
+  #hook { padding-top: 350px; }
+  #hook h1 { font: 700 84px/1.4 "Noto Serif Bengali"; }
+  #hook .sub { font: 600 54px/1.5 "Noto Serif Bengali"; color: var(--gold); margin-top: 6px; }
+
+  #count { padding-top: 300px; }
+  #count h2 { font: 700 60px/1.3 "Noto Serif Bengali"; color: var(--gold); }
+  .row { display: flex; align-items: center; justify-content: space-between; width: 900px; margin-top: 18px; padding: 10px 26px;
+         border-radius: 22px; border: 1.5px solid rgba(232,199,122,.18); background: rgba(10,8,16,.35); transition: none; }
+  .row .l { display: flex; flex-direction: column; align-items: flex-start; text-align: left; }
+  .row .ar { font: 700 70px/1.35 "Amiri"; }
+  .row .tr { font: 600 34px/1.3 "Noto Sans Bengali"; color: var(--gold); }
+  .row .mn { font: 500 32px/1.35 "Noto Sans Bengali"; color: var(--dim); }
+  .row .n { font: 700 60px "Noto Serif Bengali"; color: var(--gold); min-width: 150px; text-align: right; }
+  .row .n small { font: 600 30px "Noto Sans Bengali"; color: var(--dim); }
+  #sum { font: 700 58px/1.4 "Noto Serif Bengali"; margin-top: 22px; }
+
+  #card { padding-top: 320px; }
+  #card .lbl { font: 600 44px "Noto Serif Bengali"; color: var(--gold); }
+  .ar-line { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 18px; direction: rtl; font: 700 74px/1.6 "Amiri"; margin-top: 6px; }
+  .tr-label, .mn-label { font: 500 32px "Noto Sans Bengali"; color: var(--gold); margin-top: 8px; }
+  .tr-line { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 14px; font: 600 42px/1.5 "Noto Sans Bengali"; margin-top: 2px; }
+  #card .mn { font: 600 44px/1.55 "Noto Serif Bengali"; margin-top: 2px; }
+
+  #virtue { padding-top: 340px; }
+  #virtue .who { font: 500 38px/1.4 "Noto Sans Bengali"; color: var(--dim); }
+  #virtue p { font: 600 56px/1.6 "Noto Serif Bengali"; margin-top: 8px; }
+
+  #outro { padding-top: 320px; }
+  #outro .share { font: 600 56px/1.5 "Noto Serif Bengali"; }
+  #outro .src { font: 500 32px/1.6 "Noto Sans Bengali"; color: var(--gold); padding: 12px 30px; border: 1.5px solid var(--gold-soft);
+                border-radius: 14px; background: rgba(10,8,16,.6); text-shadow: none; }
+  #outro .credit { font: 400 28px/1.5 "Noto Sans Bengali"; color: var(--dim); margin-top: 16px; }
+
+  .srcTag { position: absolute; top: 250px; left: 0; right: 0; text-align: center; opacity: 0; font: 500 34px "Noto Sans Bengali"; color: var(--gold);
+            text-shadow: 0 2px 14px rgba(6,4,10,.95); }
+</style>
+</head>
+<body>
+<canvas id="bg" width="1080" height="1920"></canvas>
+<div id="badge"><span>সুন্নাহ প্রতিদিন · পর্ব ২০</span></div>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="orn" viewBox="0 0 300 28">
+    <path d="M0 14 H118 M182 14 H300" stroke="#e8c77a" stroke-opacity=".6" stroke-width="2"/>
+    <path d="M150 2 L156 11 L167 14 L156 17 L150 26 L144 17 L133 14 L144 11 Z" fill="#e8c77a"/>
+    <circle cx="126" cy="14" r="3" fill="#e8c77a"/><circle cx="174" cy="14" r="3" fill="#e8c77a"/></symbol>
+</svg>
+
+<div class="layer" id="hook">
+  <h1>গুনাহ যদি<br><span class="g">সমুদ্রের ফেনার</span><br>মতোও হয়?</h1>
+  <svg class="ornament"><use href="#orn"/></svg>
+  <div class="sub pop" id="sub">প্রতি সালাতের পর এই আমল</div>
+</div>
+
+<!-- Hisnul Muslim 69 (book p.46): Arabic, pronunciation, meaning; the count = Sahih Muslim 597 -->
+<div class="layer" id="count">
+  <h2>প্রত্যেক সালাতের পর</h2>
+  <svg class="ornament"><use href="#orn"/></svg>
+  <div class="row" id="r1"><div class="l"><div class="ar">سُبْحَانَ اللَّهِ</div><div class="tr">সুবহা-নাল্লাহ</div><div class="mn">আল্লাহ কতই না পবিত্র-মহান।</div></div><div class="n"><span id="c1">০</span><small> বার</small></div></div>
+  <div class="row" id="r2"><div class="l"><div class="ar">الْحَمْدُ لِلَّهِ</div><div class="tr">আলহামদুলিল্লাহ</div><div class="mn">সকল প্রশংসা আল্লাহর জন্য।</div></div><div class="n"><span id="c2">০</span><small> বার</small></div></div>
+  <div class="row" id="r3"><div class="l"><div class="ar">اللَّهُ أَكْبَرُ</div><div class="tr">আল্লা-হু আকবার</div><div class="mn">আল্লাহ সবচেয়ে বড়।</div></div><div class="n"><span id="c3">০</span><small> বার</small></div></div>
+  <div id="sum"><span class="pop" id="s99">মোট <span class="g">৯৯</span></span><span class="pop" id="s100"> + ১ = <span class="g">১০০</span></span></div>
+</div>
+<div class="srcTag" id="src1">হিসনুল মুসলিম ৬৯ · সহীহ মুসলিম ৫৯৭</div>
+
+<div class="layer" id="card"></div>
+
+<!-- Hisnul Muslim footnote 93 (book p.46), verbatim -->
+<div class="layer" id="virtue">
+  <div class="who">সহীহ মুসলিমের হাদিসে এসেছে</div>
+  <svg class="ornament"><use href="#orn"/></svg>
+  <p>“যে ব্যক্তি প্রতি নামাযের পরে সেটা বলবে, তার <span class="g">পাপরাশি ক্ষমা করে দেওয়া হয়</span>,</p>
+  <p class="pop" id="v2">যদিও তা <span class="g">সমুদ্রের ফেনারাশির</span> মতো হয়।”</p>
+</div>
+<div class="srcTag" id="src2">সহীহ মুসলিম ৫৯৭</div>
+
+<div class="layer" id="outro">
+  <div class="share">আজকের সালাত থেকেই শুরু করুন<br><span class="g">প্রিয়জনদের সাথে শেয়ার করুন</span></div>
+  <svg class="ornament"><use href="#orn"/></svg>
+  <div class="src">সহীহ মুসলিম ৫৯৭ · হিসনুল মুসলিম ৬৯</div>
+  <div class="credit">উচ্চারণ ও অর্থ: হিসনুল মুসলিম (বাংলা)</div>
+</div>
+
+<script src="../shared/figure.js"></script>
+<script src="../shared/logo-outro.js"></script>
+<script>
+const W = 1080, H = 1920;
+const cv = document.getElementById("bg"), cx = cv.getContext("2d");
+const TL = window.TL || {duration: 44, segments: []};
+window.__DURATION = TL.duration;
+const S = Object.fromEntries(TL.segments.map(s => [s.key, s]));
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const vis = (t, a, b, f = .55) => smooth(a, a + f, t) * (1 - smooth(b - f, b, t));
+const lerp = (a, b, k) => a + (b - a) * k;
+function rand(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+const st = (k, f) => S[k] ? S[k].start : f;
+const en = (k, f) => S[k] ? S[k].end : f;
+const bwAt = (key, prefix, fallback, nth = 0) => { const s = S[key]; const ws = s && s.bw ? s.bw.filter(w => w.w.startsWith(prefix)) : [];
+  return ws[nth] ? ws[nth].start : fallback; };
+const BN = n => String(n).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
+
+// ---------- the tahlil that completes 100 (Hisnul Muslim 69 = Muslim 597) ----------
+const DUA = {
+  ar: ["لاَ", "إِلَهَ", "إِلاَّ", "اللَّهُ", "وَحْدَهُ", "لاَ", "شَرِيكَ", "لَهُ،", "لَهُ", "الْمُلْكُ", "وَلَهُ", "الْحَمْدُ", "وَهُوَ", "عَلَى", "كُلِّ", "شَيْءٍ", "قَدِيرٌ"],
+  br: [8, 12],
+  tr: ["লা", "ইলা-হা", "ইল্লাল্লাহু", "ওয়াহদাহু", "লা", "শারীকা", "লাহু,", "লাহুল", "মুলকু", "ওয়ালাহুল", "হামদু", "ওয়াহুয়া", "‘আলা", "কুল্লি", "শাই’ইন", "কাদীর"],
+  map: [0, 1, 2, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+  mn: "একমাত্র আল্লাহ ছাড়া কোনো হক্ক ইলাহ নেই, তাঁর কোনো শরীক নেই, রাজত্ব তাঁরই, সকল প্রশংসা তাঁরই এবং তিনি সবকিছুর ওপর ক্ষমতাবান।",
+};
+const card = document.getElementById("card");
+card.innerHTML = `<div class="lbl">আর ১০০ পূর্ণ করতে — ১ বার</div>
+  <div class="ar-line ar">${DUA.ar.map((w, i) => (DUA.br.includes(i) ? '<i style="flex-basis:100%;height:0"></i>' : "") + `<span>${w}</span>`).join("")}</div>
+  <div class="tr-label">উচ্চারণ</div><div class="tr-line">${DUA.tr.map(w => `<span>${w}</span>`).join("")}</div>
+  <div class="mn-label">অর্থ</div><div class="mn" id="mn">${DUA.mn}</div>`;
+const AW = [...card.querySelector(".ar-line").querySelectorAll("span")], TW = [...card.querySelector(".tr-line").querySelectorAll("span")];
+
+// ---------- THE SHORE AT NIGHT (episode 20) ----------
+// After 'Isha on a moonlit beach. The sand is strewn with foam from the surf — the hadith's own image. Waves roll in.
+// At "ক্ষমা" in the virtue line one long wave runs up the whole beach and draws back, leaving the sand smooth and clean,
+// shining under the moon. The faceless figure stands on the shore. Nothing unseen is drawn.
+const SEA = 1360, SAND = 1600;
+const stars = (() => { const r = rand(201); return Array.from({length: 140}, () => ({x: r() * W, y: r() * 1250, a: .3 + r() * .7, p: r() * 6.28})); })();
+const foam = (() => { const r = rand(203); return Array.from({length: 170}, () => { const band = Math.floor(r() * 12);
+  return {x: r() * 1120 - 20, y: SAND + 18 + band * 25 + (r() - .5) * 8, w: 24 + r() * 80, h: 3 + r() * 4, p: r() * 6.28}; }); })();
+const crests = (() => { const r = rand(205); return Array.from({length: 9}, (_, i) => ({y: SEA + 20 + i * 26, p: r() * 6.28, s: .6 + r() * .6})); })();
+
+function reset() {
+  cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.globalCompositeOperation = "source-over"; cx.filter = "none";
+  cx.shadowBlur = 0; cx.shadowColor = "transparent"; cx.lineCap = "butt"; cx.lineJoin = "miter";
+}
+function glowAt(x, y, r, col, a) {
+  if (a <= 0) return;
+  const g = cx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`);
+  cx.fillStyle = g; cx.fillRect(x - r, y - r, r * 2, r * 2);
+}
+const washAt = () => bwAt("virtue", "ক্ষমা", st("virtue", 26.9) + 4.6);
+// the big wave's front: runs up the beach in 1.3 s, draws back over 2 s
+function bigFront(t) { const a = washAt() - .4, up = smooth(a, a + 1.3, t), back = smooth(a + 1.5, a + 3.6, t);
+  return SAND - 20 + (H - SAND + 60) * up - (H - SAND + 60) * .85 * back; }
+const washed = t => t > washAt() - .4;
+function shoreLine(t) { return SAND - 6 + Math.sin(t * .9) * 18 + Math.sin(t * .37 + 1) * 10; }   // the everyday surf edge
+
+function scene(t) {
+  // sky
+  const sg = cx.createLinearGradient(0, 0, 0, SEA);
+  sg.addColorStop(0, "#070a18"); sg.addColorStop(.7, "#14203a"); sg.addColorStop(1, "#2a3654");
+  cx.fillStyle = sg; cx.fillRect(0, -400, W, SEA + 400);
+  for (const s of stars) { cx.fillStyle = `rgba(240,245,255,${s.a * (.6 + .4 * Math.sin(t * 1.7 + s.p))})`; cx.fillRect(s.x, s.y, 2.2, 2.2); }
+  const mx = 900, my = 1290;
+  cx.save(); cx.globalCompositeOperation = "lighter"; glowAt(mx, my, 260, "200,215,255", .2); cx.restore();
+  cx.fillStyle = "#f3f0e2"; cx.beginPath(); cx.arc(mx, my, 50, 0, 7); cx.fill();
+  // sea
+  const wg = cx.createLinearGradient(0, SEA, 0, SAND + 40);
+  wg.addColorStop(0, "#1c2a48"); wg.addColorStop(1, "#0d1526");
+  cx.fillStyle = wg; cx.fillRect(0, SEA, W, SAND - SEA + 60);
+  // moon path on the water
+  cx.save(); cx.globalCompositeOperation = "lighter";
+  for (let k = 0; k < 30; k++) { const y = SEA + 6 + k * 8.5, w = 30 + k * 6 + Math.sin(t * 2 + k) * 12;
+    cx.fillStyle = `rgba(220,230,255,${.16 * (1 - k / 32) * (.6 + .4 * Math.sin(t * 3 + k * 1.7))})`; cx.fillRect(mx - w / 2 + Math.sin(t + k) * 10, y, w, 2.5); }
+  cx.restore();
+  // rolling crests
+  for (const c of crests) { const y = c.y + Math.sin(t * .8 + c.p) * 4; cx.strokeStyle = `rgba(225,235,255,${.12 * c.s})`; cx.lineWidth = 2;
+    cx.beginPath(); for (let x = 0; x <= W; x += 30) { const yy = y + Math.sin(x * .012 + t * 1.1 + c.p) * 3; x ? cx.lineTo(x, yy) : cx.moveTo(x, yy); } cx.stroke(); }
+  // sand
+  const sY = shoreLine(t);
+  const sd = cx.createLinearGradient(0, SAND, 0, H);
+  sd.addColorStop(0, "#3a3644"); sd.addColorStop(1, "#1c1a22");
+  cx.fillStyle = sd; cx.beginPath(); cx.moveTo(0, sY); for (let x = 0; x <= W; x += 30) cx.lineTo(x, sY + Math.sin(x * .01 + t * .7) * 8); cx.lineTo(W, H); cx.lineTo(0, H); cx.fill();
+  // wet sheen after the wash
+  const clean = smooth(washAt() + 1.6, washAt() + 3.8, t);
+  if (clean > 0) { cx.save(); cx.globalCompositeOperation = "lighter";
+    const sh = cx.createLinearGradient(0, SAND, 0, H); sh.addColorStop(0, `rgba(170,190,240,${.16 * clean})`); sh.addColorStop(1, "rgba(170,190,240,0)");
+    cx.fillStyle = sh; cx.fillRect(0, SAND, W, H - SAND);
+    for (let k = 0; k < 14; k++) glowAt(mx - 140 + k * 22, SAND + 60 + k * 20, 70, "210,220,255", .06 * clean);
+    cx.restore(); }
+  // foam on the sand — the hadith's image; gone once the big wave has passed over it
+  const front = bigFront(t);
+  for (const f of foam) {
+    if (washed(t) && (front > f.y || t > washAt() + 1.0)) continue;
+    const a = .55 + .25 * Math.sin(t * 1.3 + f.p);
+    cx.fillStyle = `rgba(235,240,250,${a})`; cx.beginPath(); cx.ellipse(f.x, f.y, f.w / 2, f.h / 2, 0, 0, 7); cx.fill();
+  }
+  // everyday surf edge
+  cx.strokeStyle = "rgba(240,245,255,.55)"; cx.lineWidth = 4;
+  cx.beginPath(); for (let x = 0; x <= W; x += 20) { const y = sY + Math.sin(x * .02 + t * 1.6) * 5; x ? cx.lineTo(x, y) : cx.moveTo(x, y); } cx.stroke();
+  // the big wave sheet
+  if (t > washAt() - .4 && t < washAt() + 3.8) {
+    const a = 1 - smooth(washAt() + 2.4, washAt() + 3.8, t);
+    const sheet = cx.createLinearGradient(0, SAND - 40, 0, front);
+    sheet.addColorStop(0, `rgba(30,48,84,${.55 * a})`); sheet.addColorStop(1, `rgba(90,120,170,${.4 * a})`);
+    cx.fillStyle = sheet; cx.beginPath(); cx.moveTo(0, SAND - 40);
+    for (let x = 0; x <= W; x += 20) cx.lineTo(x, front + Math.sin(x * .015 + t * 2) * 14); cx.lineTo(W, SAND - 40); cx.closePath(); cx.fill();
+    cx.strokeStyle = `rgba(245,250,255,${.85 * a})`; cx.lineWidth = 7;
+    cx.beginPath(); for (let x = 0; x <= W; x += 20) { const y = front + Math.sin(x * .015 + t * 2) * 14; x ? cx.lineTo(x, y) : cx.moveTo(x, y); } cx.stroke();
+  }
+}
+
+function person(t) {
+  return {x: 270, y: 1830, scale: 1.0, phase: 0, walking: 0, bow: 0, rim: .9, alpha: smooth(0, .7, t), breathe: t};
+}
+
+function drawBg(t) {
+  reset(); cx.fillStyle = "#0a0810"; cx.fillRect(0, 0, W, H);
+  const zoom = 1 + .04 * smooth(0, TL.duration, t);
+  const T = () => cx.setTransform(zoom, 0, 0, zoom, 540 * (1 - zoom), 1600 * (1 - zoom));
+  T(); scene(t);
+  reset(); T(); drawFigure(cx, person(t));
+  reset();
+  const vg = cx.createRadialGradient(540, 1500, 320, 540, 1500, 1250);
+  vg.addColorStop(0, "rgba(6,4,10,0)"); vg.addColorStop(1, "rgba(6,4,10,.5)");
+  cx.fillStyle = vg; cx.fillRect(0, 0, W, H);
+  const sc = cx.createLinearGradient(0, 0, 0, 1300);
+  sc.addColorStop(0, "rgba(6,4,10,.62)"); sc.addColorStop(.8, "rgba(6,4,10,.42)"); sc.addColorStop(1, "rgba(6,4,10,0)");
+  cx.fillStyle = sc; cx.fillRect(0, 0, W, 1300);
+}
+
+const $ = id => document.getElementById(id);
+function rows(t) {
+  const mot = bwAt("n3", "মোট", st("n3", 13.4) + 1);
+  [1, 2, 3].forEach(i => {
+    const a = st("ar" + i, 7 + 2.5 * (i - 1)) - .1, b = i < 3 ? en("n" + i, a + 2) : mot - .1;   // n3 also carries "মোট…"
+    $("c" + i).textContent = BN(Math.round(33 * smooth(a, b, t)));
+    const act = t >= a - .1 && t < (i < 3 ? st("ar" + (i + 1), 99) - .15 : mot);
+    $("r" + i).style.borderColor = act ? "rgba(232,199,122,.85)" : "rgba(232,199,122,.18)";
+    $("r" + i).style.background = act ? "rgba(232,199,122,.10)" : "rgba(10,8,16,.35)";
+    $("r" + i).style.opacity = t < a - .1 ? ".45" : "1";
+  });
+}
+function highlight(t) {
+  const seg = S.ar4; if (!seg) return;
+  const on = t >= seg.start - .05 && t <= seg.end + .15;
+  let wi = -1;
+  if (on) seg.words.forEach((w, i) => { if (t >= w.start - .04) wi = i; });
+  AW.forEach((w, i) => { w.style.color = !on ? "var(--cream)" : (i === wi ? "var(--gold)" : "var(--dim)");
+    w.style.textShadow = i === wi ? "0 0 34px rgba(232,199,122,.75)" : "0 0 28px rgba(232,199,122,.18)"; });
+  TW.forEach((w, j) => { w.style.color = !on ? "var(--cream)" : (wi >= 0 && DUA.map[wi] === j ? "var(--gold)" : "var(--dim)"); });
+}
+function setLayer(el, o, lift = 0) { el.style.opacity = o.toFixed(3); el.style.transform = `translateY(${(1 - o) * lift}px)`; }
+function pop(id, at, t) { const o = smooth(at - .15, at + .35, t); $(id).style.opacity = o.toFixed(3); $(id).style.transform = `translateY(${(1 - o) * 16}px)`; }
+
+window.seek = function (t) {
+  drawBg(t);
+  const logoAt = S.logo ? S.logo.start : TL.duration + 1;
+  setLayer($("badge"), vis(t, .3, logoAt + .2, .8));
+  const hS = st("how", 5.6), aS = st("ar4", 18.7), vS = st("virtue", 26.9), oS = st("outro", 35.5);
+  setLayer($("hook"), vis(t, .3, hS - .25, .45), 30);
+  pop("sub", bwAt("hook", "প্রতি", 3) - .1, t);
+  setLayer($("count"), vis(t, hS - .25, aS - .3, .45), 14);
+  rows(t);
+  pop("s99", bwAt("n3", "মোট", st("n3", 13.4) + 1) - .1, t);
+  pop("s100", bwAt("n3", "একশো", st("n3", 13.4) + 2.6) - .1, t);
+  setLayer($("src1"), vis(t, hS - .25, vS - .25));
+  setLayer($("card"), vis(t, aS - .3, vS - .25, .45), 14);
+  highlight(t);
+  setLayer($("virtue"), vis(t, vS - .25, oS - .2, .45), 20);
+  pop("v2", bwAt("virtue", "যদিও", vS + 5.5) - .1, t);
+  setLayer($("src2"), vis(t, vS - .25, oS - .2));
+  setLayer($("outro"), vis(t, oS - .2, logoAt + .3), 30);
+  $("bg").style.filter = `brightness(${(1 - .35 * smooth(logoAt, logoAt + .6, t)).toFixed(3)})`;
+  if (window.logoOutro) logoOutro(t - logoAt);
+};
+</script>
+</body>
+</html>

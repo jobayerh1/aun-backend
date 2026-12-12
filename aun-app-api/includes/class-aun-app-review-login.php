@@ -35,6 +35,9 @@ class AUN_App_Review_Login {
 	/** Wrong codes before it locks. */
 	const MAX_FAILS = 10;
 
+	/** Tries of any kind per day (1.125.2): wrong ones are capped by MAX_FAILS too. */
+	const MAX_TRIES_PER_DAY = 40;
+
 	/** OTP purposes it may stand in for: the app's login, and its "confirm this number". */
 	const PURPOSES = array( '', 'purchase' );
 
@@ -107,6 +110,16 @@ class AUN_App_Review_Login {
 		}
 		$s   = self::settings();
 		$otp = preg_replace( '/\D+/', '', (string) $otp );
+		// ⚠️ 1.125.2 (audit): the wrong-try lock above is a read-then-write
+		// counter, so guesses fired at the same moment all passed it — and this
+		// code never expires. Every try (right or wrong) now claims one of a
+		// fixed number of race-proof slots per day; "Unlock" starts a new set.
+		$o0 = get_option( self::OPTION, array() );
+		$o0 = is_array( $o0 ) ? $o0 : array();
+		if ( class_exists( 'AUN_App_OTP' ) && method_exists( 'AUN_App_OTP', 'claim_slot' )
+			&& 0 === AUN_App_OTP::claim_slot( 'review|' . (string) ( $o0['unlocked_at'] ?? '' ) . '|' . $s['code_hash'] . '|' . current_time( 'Ymd' ), self::MAX_TRIES_PER_DAY ) ) {
+			return array( 'ok' => false, 'code' => 'locked', 'message' => 'Too many wrong tries. Please request a new code.' );
+		}
 		if ( '' !== $otp && hash_equals( $s['code_hash'], self::hash( $otp ) ) ) {
 			$o              = get_option( self::OPTION, array() );
 			$o              = is_array( $o ) ? $o : array();
@@ -150,6 +163,8 @@ class AUN_App_Review_Login {
 
 		if ( 'unlock' === $action ) {
 			delete_transient( self::FAILS );
+			$o['unlocked_at'] = (string) time(); // a fresh set of try slots
+			self::save( $o );
 			return array( 'notice' => 'Unlocked.', 'error' => false );
 		}
 

@@ -98,6 +98,8 @@ class AUN_App_Tickets {
 				'status'    => (string) ( $t['status'] ?? '' ),
 				'waiting'   => ! empty( $t['waiting'] ),
 				'updated'   => (string) ( $t['updated'] ?? '' ),
+				// The real moment (bridge 2026-12-11+); the admin bar ages from it.
+				'updated_ts' => (int) ( $t['updated_ts'] ?? 0 ),
 			);
 		}
 
@@ -564,6 +566,29 @@ class AUN_App_Tickets {
 	 * List / thread / reply
 	 * --------------------------------------------------------------------- */
 
+	/**
+	 * Bridge times → this site's time zone (Settings → General).
+	 *
+	 * ⚠️ The bridge's `created`/`updated` strings are in osTicket's DATABASE
+	 * clock (the host's MySQL zone, not Bangladesh), so on their own they are
+	 * hours off. A bridge from 2026-12-11 also sends `*_ts` (Unix seconds,
+	 * converted by MySQL itself); when present, the strings are rewritten from
+	 * them in the same "Y-m-d H:i:s" shape, so the app needs no update. An older
+	 * bridge sends no `*_ts`, and the strings pass through unchanged.
+	 */
+	public static function local_times( $row ) {
+		if ( ! is_array( $row ) ) {
+			return $row;
+		}
+		foreach ( array( 'created', 'updated' ) as $f ) {
+			$ts = (int) ( $row[ $f . '_ts' ] ?? 0 );
+			if ( $ts > 0 ) {
+				$row[ $f ] = wp_date( 'Y-m-d H:i:s', $ts );
+			}
+		}
+		return $row;
+	}
+
 	/** @return array[]|WP_Error */
 	public static function list_for( $me ) {
 		$emails = self::emails_for_user( $me['user_id'], $me['phone'] );
@@ -574,7 +599,7 @@ class AUN_App_Tickets {
 		if ( is_wp_error( $body ) ) {
 			return $body;
 		}
-		return is_array( $body['tickets'] ?? null ) ? $body['tickets'] : array();
+		return is_array( $body['tickets'] ?? null ) ? array_map( array( __CLASS__, 'local_times' ), $body['tickets'] ) : array();
 	}
 
 	/** @return array|WP_Error {ticket, entries[]} */
@@ -672,18 +697,19 @@ class AUN_App_Tickets {
 				);
 			}
 
-			$entries[] = array(
+			$entries[] = self::local_times( array(
 				'id'          => (int) ( $entry['id'] ?? 0 ),
 				'from'        => 'staff' === ( $entry['from'] ?? '' ) ? 'staff' : 'customer',
 				'poster'      => (string) ( $entry['poster'] ?? '' ),
 				'body'        => wp_kses_post( $html ),
 				'created'     => (string) ( $entry['created'] ?? '' ),
+				'created_ts'  => (int) ( $entry['created_ts'] ?? 0 ),
 				'attachments' => $attachments,
-			);
+			) );
 		}
 
 		$out = array(
-			'ticket'  => is_array( $body['ticket'] ?? null ) ? $body['ticket'] : null,
+			'ticket'  => is_array( $body['ticket'] ?? null ) ? self::local_times( $body['ticket'] ) : null,
 			'entries' => $entries,
 		);
 		// Cache the FINISHED shape, not the raw bridge body: the HTML cleaning

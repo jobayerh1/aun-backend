@@ -232,7 +232,8 @@ class AUN_Alpha_OTP_Login {
 			wp_send_json_error( array( 'message' => __( 'Please enter a valid Bangladeshi mobile number.', 'aun-alpha-otp-login' ) ), 400 );
 		}
 
-		if ( $this->session->is_rate_limited( $canonical, $this->opts['max_per_day'] ) ) {
+		if ( $this->session->is_rate_limited( $canonical, $this->opts['max_per_day'] )
+			|| ! $this->session->claim_request( $canonical, $this->opts['max_per_day'] ) ) {
 			wp_send_json_error( array( 'message' => __( 'Too many OTP requests. Please try again later.', 'aun-alpha-otp-login' ) ), 429 );
 		}
 
@@ -344,7 +345,8 @@ class AUN_Alpha_OTP_Login {
 		}
 
 		$canonical = $data['phone'];
-		if ( $this->session->is_rate_limited( $canonical, $this->opts['max_per_day'] ) ) {
+		if ( $this->session->is_rate_limited( $canonical, $this->opts['max_per_day'] )
+			|| ! $this->session->claim_request( $canonical, $this->opts['max_per_day'] ) ) {
 			wp_send_json_error( array( 'message' => __( 'Too many OTP requests. Please try again later.', 'aun-alpha-otp-login' ) ), 429 );
 		}
 

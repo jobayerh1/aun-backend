@@ -2,7 +2,7 @@
 /**
  * Plugin Name: AUN Warranty Registration
  * Description: Warranty registration for AUN projectors. Customers enter the serial number; the model and shop come from your dealer records (shortcode [aun_warranty_form]). Auto-approval, SMS and email; distributors, products and serials.
- * Version:     3.1.1
+ * Version:     3.1.2
  * Author:      Smart Living Bangladesh
  * License:     GPLv2 or later
  */
@@ -357,6 +357,12 @@ function slb_admin_settings(){
         echo '<div class="updated"><p>Settings saved.</p></div>';
     }
 
+    // ── 3.1.2: give old invoice files a name nobody can guess ──
+    $private_result = null;
+    if ( isset( $_POST['slb_private_invoices_nonce'] ) && wp_verify_nonce( $_POST['slb_private_invoices_nonce'], 'slb_private_invoices' ) ) {
+        $private_result = slb_privatize_invoices_batch( 40 );
+    }
+
     // ── Backlog tool: compress already-uploaded invoice files on demand ──
     $bulk_result = null;
     if ( isset($_POST['slb_bulk_compress_nonce']) && wp_verify_nonce($_POST['slb_bulk_compress_nonce'], 'slb_bulk_compress') ) {
@@ -458,6 +464,33 @@ function slb_admin_settings(){
       <?php endforeach; ?>
 
       <p><input type="submit" class="button-primary" value="Save Settings" /></p>
+    </form>
+
+    <hr style="margin:28px 0" />
+    <h2>🔒 Rename old invoice files</h2>
+    <p class="description" style="max-width:760px">
+        Invoices sent through the old form before version 3.1.2 kept the phone camera's file name
+        (for example <code>IMG_20261104_153012.jpg</code>), which is a date and time, so someone could guess
+        the address of a customer's invoice. This gives each of them a random name and updates the link on
+        its registration. Nothing is deleted. It works in batches; keep clicking until it says <em>finished</em>.
+    </p>
+    <?php
+    if ( $private_result ) {
+        echo '<div class="notice notice-success" style="max-width:760px"><p>';
+        echo 'Renamed <strong>' . (int) $private_result['renamed'] . '</strong> file(s) in this batch'
+           . ( $private_result['missing'] ? ', ' . (int) $private_result['missing'] . ' file(s) no longer on the server (left as they are)' : '' )
+           . ( $private_result['failed'] ? ', <strong>' . (int) $private_result['failed'] . ' could not be renamed</strong> (check folder permissions)' : '' ) . '. ';
+        echo $private_result['left'] ? 'About <strong>' . (int) $private_result['left'] . '</strong> left — click again.' : '✅ <strong>Finished.</strong> Every invoice on record has a private name.';
+        echo '</p></div>';
+    }
+    $private_left = slb_privatize_invoices_left();
+    ?>
+    <form method="post" style="margin-bottom:24px">
+        <?php wp_nonce_field( 'slb_private_invoices', 'slb_private_invoices_nonce' ); ?>
+        <p>
+            <button type="submit" class="button button-primary" <?php disabled( 0 === $private_left ); ?>>Rename the next 40</button>
+            <span style="margin-left:10px;color:#646970"><?php echo 0 === $private_left ? 'Nothing to do: every invoice file already has a private name.' : (int) $private_left . ' invoice file(s) still have a guessable name.'; ?></span>
+        </p>
     </form>
 
     <hr style="margin:28px 0" />
@@ -2435,6 +2468,87 @@ add_action( 'init', function () {
 /* -----------------------------------------------------------------------
    Move CF7 uploaded temp file to WP uploads and return URL
    ----------------------------------------------------------------------- */
+/** Whether an invoice link already ends in a random name (3.1.2). */
+function slb_invoice_name_is_private( $url ) {
+    return (bool) preg_match( '/^invoice-[A-Za-z0-9]{20}(-\d+)?\.[a-z0-9]{2,5}$/', basename( (string) wp_parse_url( (string) $url, PHP_URL_PATH ) ) );
+}
+
+/** The file on this server behind an invoice link in our uploads, or '' (3.1.2). */
+function slb_invoice_local_path( $url ) {
+    $up   = wp_upload_dir();
+    $base = (string) wp_parse_url( trailingslashit( $up['baseurl'] ), PHP_URL_PATH );
+    $path = (string) wp_parse_url( (string) $url, PHP_URL_PATH );
+    if ( '' === $base || 0 !== strpos( $path, $base ) ) {
+        return '';
+    }
+    $rel = rawurldecode( substr( $path, strlen( $base ) ) );
+    if ( '' === $rel || false !== strpos( $rel, '..' ) ) {
+        return '';
+    }
+    $file = trailingslashit( $up['basedir'] ) . ltrim( $rel, '/' );
+    return is_file( $file ) ? $file : '';
+}
+
+/**
+ * Registrations whose invoice file is on this server under a guessable name (3.1.2).
+ * A link whose file is gone is not counted: there is nothing left to hide.
+ *
+ * @param int $max 0 = all.
+ * @return array<int,array{url:string,path:string}>
+ */
+function slb_privatize_invoices_pending( $max = 0 ) {
+    global $wpdb;
+    $t    = $wpdb->prefix . 'slb_registrations';
+    $like = $wpdb->esc_like( trailingslashit( wp_upload_dir()['baseurl'] ) ) . '%';
+    $out  = [];
+    $seen = [];
+    foreach ( (array) $wpdb->get_col( $wpdb->prepare( "SELECT invoice_file FROM $t WHERE invoice_file LIKE %s ORDER BY id ASC", $like ) ) as $url ) {
+        $url = (string) $url;
+        if ( isset( $seen[ $url ] ) || slb_invoice_name_is_private( $url ) ) {
+            continue;
+        }
+        $seen[ $url ] = 1;
+        $path = slb_invoice_local_path( $url );
+        if ( '' !== $path ) {
+            $out[] = [ 'url' => $url, 'path' => $path ];
+            if ( $max && count( $out ) >= $max ) {
+                break;
+            }
+        }
+    }
+    return $out;
+}
+
+function slb_privatize_invoices_left() {
+    return count( slb_privatize_invoices_pending() );
+}
+
+/**
+ * Rename up to $limit old invoice files to a random name in the folder they are in, and
+ * point every registration that links the old address at the new one (3.1.2).
+ *
+ * @return array{renamed:int,failed:int,left:int}
+ */
+function slb_privatize_invoices_batch( $limit = 40 ) {
+    global $wpdb;
+    $t   = $wpdb->prefix . 'slb_registrations';
+    $out = [ 'renamed' => 0, 'missing' => 0, 'failed' => 0, 'left' => 0 ];
+    foreach ( slb_privatize_invoices_pending( $limit ) as $f ) {
+        $dir  = dirname( $f['path'] );
+        $ext  = strtolower( pathinfo( $f['path'], PATHINFO_EXTENSION ) );
+        $name = wp_unique_filename( $dir, 'invoice-' . wp_generate_password( 20, false, false ) . '.' . ( '' !== $ext ? $ext : 'jpg' ) );
+        if ( ! @rename( $f['path'], trailingslashit( $dir ) . $name ) ) {
+            $out['failed']++;
+            continue;
+        }
+        $new = substr( $f['url'], 0, strrpos( $f['url'], '/' ) + 1 ) . $name;
+        $wpdb->query( $wpdb->prepare( "UPDATE $t SET invoice_file = %s WHERE invoice_file = %s", $new, $f['url'] ) );
+        $out['renamed']++;
+    }
+    $out['left'] = max( 0, slb_privatize_invoices_left() - $out['failed'] );
+    return $out;
+}
+
 function slb_move_cf7_uploaded_file_to_uploads($tmp_path, $original_name = '') {
     if ( is_array($tmp_path) ) $tmp_path = $tmp_path[0] ?? '';
     if ( empty($tmp_path) || ! file_exists($tmp_path) ) return '';
@@ -2463,7 +2577,19 @@ function slb_move_cf7_uploaded_file_to_uploads($tmp_path, $original_name = '') {
         $dest_baseurl = $upload['baseurl'];
     }
 
-    $name = sanitize_file_name( $original_name ?: basename($tmp_path) );
+    // ⚠️ 3.1.2 (audit): the file's CONTENT must be what its name says (a page or
+    // script renamed .jpg was stored as it came), and the stored name is random.
+    // The old form kept the phone camera's name (IMG_20261104_153012.jpg) — a
+    // timestamp — in a public, dated folder, so an invoice with a customer's name,
+    // number and address could be found by guessing. The new form and the app
+    // already name theirs like this (slb_wr_store_invoice).
+    $mimes = [ 'jpg|jpeg' => 'image/jpeg', 'png' => 'image/png', 'gif' => 'image/gif', 'webp' => 'image/webp', 'pdf' => 'application/pdf' ];
+    $check = wp_check_filetype_and_ext( $tmp_path, $name_to_check, $mimes );
+    if ( empty( $check['ext'] ) || empty( $check['type'] ) ) {
+        error_log( 'SLB WARRANTY: Blocked upload whose content does not match its type (' . $name_to_check . ')' );
+        return '';
+    }
+    $name = 'invoice-' . wp_generate_password( 20, false, false ) . '.' . $check['ext'];
     $dest = wp_unique_filename( $dest_dir, $name );
     $dest_path = trailingslashit( $dest_dir ) . $dest;
     $dest_url  = trailingslashit( $dest_baseurl ) . $dest;

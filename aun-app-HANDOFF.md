@@ -29,6 +29,104 @@ Current versions: **app 2.6.0+142**, **plugin 1.116.1 (DB v24; 1.116.0 live)**, 
 📋 **Play Store: see `PLAY-STORE-READINESS.md`** — the full pre-flight list, with the Data safety
 answers already worked out and an ordered plan for what to do while D-U-N-S is pending.
 
+## 2026-12-12 — Spare-parts two-step photo guide in the app → app-api 1.125.4 + app source 2.8.1+155 (NOT built)
+- Brings spare parts 0.52.4's heat-glass box to the app. app-api `parts_catalog()` now sends `PART_GUIDE_FIELDS` (part_image, s1/warn/why/alt/alt_proof EN+BN; all '' for plain parts / older plugin); `/parts/request` takes `alt=key,key` → `photo_alt` event (website's exact words, by_user customer, private) only when that part offers the switch, was ordered AND its photo was stored.
+- App: `PartInfo` guide fields + `guided`/`hasAlt`/`listImage` (list thumbnail = the part itself, never the LCD example); `GuidedPartProof` widget in services_screens.dart (step 1 part you chose / step 2 photo we need + warning/why / "Can't find the number?" toggle); `createPartsRequest(altParts:)`. 4 new l10n keys spGuide*. Plain parts unchanged.
+- Tests: bench `test-sp-guide-1254` (21) + in run-app-suites; app `sp_guide_test` (16) + `sp_guide_render_test` (PNGs in `mockups/app-spare-parts-guide-2.8.1+155/`); flutter 665/665.
+
+## 2026-12-11 — Remote serial ending only for twins → app source 2.8.1+154 (NOT built)
+- `PhoneRemote.labelFor` (Flutter) returns "…last4" ONLY when the customer's last device list (`keepOnly`) has another remote-capable projector of the same model; otherwise '' → remote shows just "Tap here to pair your projector" / "Connected". Remote module unchanged. flutter test 648/648.
+
+## 2026-12-11 — Remote pairing page → app source 2.8.1+153 (NOT built) + remote 1.0.4 (master + copy)
+- `android/aun_remote` was exactly remote 1.0.0; now ported to 1.0.4. Only differences left vs master: ModelKeys A005S detection + its one call (AUN Care uses the server's keys, not ModelKeys).
+- Pairing page (A004 Pro / A005): a device paired while the page is open is the projector, whatever its name (broadcast + compare-on-return); the list never hides by name (projector/model-code names first, others behind "Show other paired devices (N)", or all shown with earbuds/car kits last). Untested on hardware.
+
+## 2026-12-11 — Remote title fix → app source 2.8.1+152 (NOT built) + remote master 1.0.3
+- Owner screenshot: hosted remote title "AUN A004 Pro · …9…" — the serial ending did not fit on the title line. Now the title is the model only, and "…last4 · status" goes on the small line (`statusLine()` in RemoteActivity.java, master + `android/aun_remote` copy, both compile).
+- ⚠️ `android/aun_remote` is still the 2026-12-06 port; the master's 2026-12-07 changes (pairing watcher, projector-only list, A005S map) are not in AUN Care yet.
+
+## 2026-12-10 — Complete audit → app-api 1.125.2 + warranty 3.1.2 + aun-alpha-otp-login 1.0.4 (BUILT, deploy pending)
+Live before: app-api 1.125.1 (owner deployed), warranty 3.1.1, slb-erp-sync 1.2.1, ERP AA+AB. Full log: `AUDIT-2026-12-10-FINDINGS.md`.
+- **1.125.2 OTP sends are race-proof**: resend wait (`claim_send_lock`, one row per code store) + per-number / per-connection daily caps (`AUN_App_OTP::claim_slot`, numbered rows in `aun_app_otp_tries`, 250 slots per row key, transient count = start hint). Used-up codes release the wait (old behaviour kept). No table → old transient rules.
+- **Review login**: 40 tries/day race-proof (`MAX_TRIES_PER_DAY`); Unlock stores `unlocked_at` = fresh slots; a new code = fresh slots.
+- **Care sync name**: app devices send `AUN_App_Profile::get_name()` (empty → ERP keeps its own), never `display_name` (= phone digits for app-made accounts). One-time resend of "set" events, harmless.
+- **Account deletion ≠ giving the projector up**: care sync sends "end" for an app projector only when `given_up()` (release marker or registration row); an app account deletion leaves the ERP owner from the sale, so SMS reminders continue.
+- **Warranty 3.1.2**: old CF7 path stores `invoice-<20 random>.<ext>` + `wp_check_filetype_and_ext` content check; SLB Warranty → Settings → **Rename old invoice files** (batches of 40; renames in place + updates `slb_registrations.invoice_file`; missing files / outside links untouched).
+- **aun-alpha-otp-login 1.0.4** (website phone login): code tries + daily caps borrow app-api's `claim_slot` (prefix `alpha|`); falls back to its own counters when app-api is off. ⚠️ Breo/Kohthai ports still have the old pattern (no app-api there).
+- Tests: `wp-local/tests/test-audit-1252.php` (proven to FAIL on the old code: 8 parallel requests = 8 SMS), added to `run-app-suites.sh`; new `run-extra-suites.sh` = the 27 suites outside the main runner.
+
+## 2026-12-10 — The cleaning cycle: app-api 1.125.1 (DB 30, BUILT, deploy pending) + app 2.8.1+151 source
+
+**1.125.1 — which projectors get a cycle = EXACTLY the care course's rule** (owner: "learn from the
+existing setup"): ERP product marker picks it (`MAINT_SMS` filter, `MAINT_VENT` vent, blank none);
+AUN App → Dust filters "No dust filter" only SILENCES the filter cycle (safety net for a mis-marked A32),
+never makes a model a vent model; a model not set on that page still gets its cycle (location only steers
+the animation). ERP not answering = no cycle for now. 1.125.0 had guessed (page 'none' → vent, anything
+else → filter); never shipped. Bench `test-care-cycle-1250.php` now 48 (incl. 9 course-agreement checks).
+
+
+Owner: the filter needs cleaning for ever, not just 3 reminders; the app should always show the
+next clean, restart it on "done", with an opt-out, plus the air-blower tip. Researched iRobot (Care
+reset), Dyson/Philips (filter life, reset after cleaning), Tody (interval from the last done,
+colour by need, notifications optional), Epson (clean regularly, more often when dusty).
+- **Server** `includes/class-aun-app-care-cycle.php` + table `aun_app_care_cycle` (user_id+serial;
+  last_done/prev_done/updated_at UTC; done_count; interval_days 0=default; remind; pushed_for).
+  next = last done (else purchase date) + interval. filter = 30 d (14/30/60 offered), vent = 180
+  (90/180); vent = the device's filter_location 'none' (filter `aun_app_care_programme`). Only
+  approved/direct devices. `care` added to every device in `AUN_App_Warranty::get_devices()`.
+  `POST /me/devices/care` serial + action done|undo|settings (interval_days, remind); MY
+  projectors only; double tap within 10 min = one clean; undo 15 min. "Done" completes that
+  projector's open course reminders; completing a course reminder counts as a clean (no loop).
+  ONE push on the due day (type maintenance, `care_serial` + `serial` for old apps) from the
+  daily maintenance run; never twice for a date, never when switched off, never while a course
+  reminder for it is < 14 days old. Bench `test-care-cycle-1250.php` 30/30.
+- **App** `care_sheet.dart`: ring countdown, last cleaned · N times, next date, "I cleaned it
+  today" (Undo snackbar), "Show me where it is", interval chips, notify switch, air-blower tip
+  (hand blower, unplugged, not a spray can, away from the lens), why-line. Card line priority:
+  course reminder > cycle due (Mark as done) > under review > cycle countdown (amber ≤ 7 d). Rows
+  show it from 7 days before. Home `HomeCareDue` when due and no course reminder open. Projector
+  page `CareTile`. Push routing opens the sheet. `test/care_cycle_test.dart`.
+
+## 2026-12-10 — App 2.8.1+151 (source, NOT built): "next step" device cards (design D)
+
+Owner picked design D (artifact "My Devices designs"). `lib/src/screens/devices_tab.dart`:
+- **`NextStepLine`** under the name: the open care reminder for THAT projector (maintenance notice
+  whose `data.serial` matches, `isActiveTask`) → amber line with the reminder title; tap = the dust
+  filter guide, **"Mark as done"** completes it (optimistic, same as Home's card, re-syncs on
+  failure). Else a registration under review → grey line with the existing review note (moved up
+  from the bottom of the card). Nothing due → no line (we never claim "all good" about a filter).
+- Remote is a **labelled pill** ("Remote"/"রিমোট") when the card is roomy
+  (`roomyForLabel`: card width ÷ text scale ≥ 250); the round icon on 320 dp at large fonts (the
+  pill overflowed `phone_remote_test` "320 dp at 2.0x").
+- **3+ projectors → `DeviceRow`** compact rows (model, serial, days left or status, remote icon,
+  due-reminder line). Remove stays on the card / detail page.
+- My Devices now also loads the notices feed (`_notices.ensure()`, not awaited with the devices).
+- No server change. New `test/next_step_card_render_test.dart` (PNGs in `build/next-step/`).
+  `pubspec` 2.8.0+150 → **2.8.1+151**.
+
+## 2026-12-10 — Bangla video titles → app-api 1.124.0 (BUILT, deploy pending; includes 1.123.1, 1.123.0, 1.122.2) + leftover check
+
+Owner: "check A8, fix bangla home screen, check A1 leftover and show My devices card design".
+- **Bangla titles (DB 29):** `aun_app_content.title_bn`; App Content form has "Title in Bangla"; the list
+  shows it under the title, or an amber "No Bangla title" on videos/tips without one.
+  `AUN_App_Content::title_for()` sends it as `title` ONLY when the request says `X-AUN-Lang: bn` (every
+  2.x app request does). An English phone, or no header, gets the English title. The new-content
+  notification's Bangla body uses it too. No app change: `displayTitle` already prefers `title`.
+  Bench `test-content-bangla-1240.php` 13/13. **Owner after upload:** type Bangla titles for
+  "Maintenance & Cleaning" and "How to Focus".
+- **A8 checked: already built.** The care-reminders work (ERP AA + `AUN_App_Care_Sync`, 1.121.1) is A8:
+  the ERP owner register, reliable reporting from WordPress (state compare every 10 min, same event id
+  on retry), and one ERP schedule for every owner, re-checked before each SMS. The app reads it. Marked ✅ in the map. Live once deployed.
+- **A1 leftover checked, left as is (on purpose).** Repair Tracker: `SLB_ERP_REPAIR_URL` constant, else the
+  hard-coded portal address; key `SLB_ERP_API_KEY`, else falls back to AUN App's repair key (already
+  shared). Spare Parts: `AUN_SP_ERP_URL` (hard-coded portal) + `AUN_SP_ERP_API_KEY` in wp-config (the
+  sales-lookup secret, a DIFFERENT key by design). Only the ADDRESS is duplicated, and it never
+  changes; following AUN App's setting would make a typo there break repairs + parts too. Revisit only
+  if the ERP moves.
+- **My devices designs** republished (same artifact as August): today + A compact row + B warranty ring
+  + C grouped + **D next step (recommended, new)**, EN/BN. Source `aun-app-design/my-devices-options.html`.
+  Awaiting the owner's choice. D needs no server change.
+
 ## 2026-12-10 — Payment placeholders listed as projectors → app-api 1.123.1 (BUILT, deploy pending; includes 1.123.0 + 1.122.2)
 
 Owner: "AUN repair payment" (Repair Tracker, option `slb_rt_pay_product`) and "AUN spare part" (Spare Parts, option `aun_sp_placeholder_product`) showed on Dust filters / Phone remote / Product mapping (as "No SKU" problems) / Help model list. Cause: both are private ৳0 products with no category, so WooCommerce files them under the DEFAULT category = "Projector Price in Bangladesh" (`projector-price`, the app's projector category). Fix: `AUN_App_Projectors::internal_ids()` / `is_internal()` = exactly the ids those two options hold (+ filter `aun_app_internal_product_ids`), skipped in all_models() and catalogue(); cache keys bumped (models_v2, catalogue_v3) so the live lists refresh at once. Test `test-internal-products-1231.php` 11/11 (mutation-checked).

@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>দুশ্চিন্তা ও দুঃখের দোয়া</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Sans+Bengali:wght@400;500;600&family=Noto+Serif+Bengali:wght@500;700&family=Galada&display=block" rel="stylesheet">
+<style>
+  :root { --gold: #e8c77a; --gold-soft: rgba(232,199,122,.55); --cream: #f7efd9; --dim: rgba(247,239,217,.5); --ink: #05070c; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ink); }
+  canvas { position: absolute; inset: 0; }
+  .layer { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+           padding: 0 60px; text-align: center; color: var(--cream); opacity: 0; text-shadow: 0 2px 22px rgba(3,4,8,.95), 0 0 4px rgba(3,4,8,.8); }
+  .ar { font-family: "Amiri", serif; direction: rtl; }
+  #badge { position: absolute; top: 170px; left: 0; right: 0; display: flex; justify-content: center; opacity: 0; }
+  #badge span { font: 500 34px "Noto Sans Bengali"; color: var(--gold); letter-spacing: .5px; padding: 12px 34px;
+                border: 1.5px solid var(--gold-soft); border-radius: 60px; background: rgba(5,7,12,.55); }
+  .ornament { width: 300px; height: 28px; margin: 12px auto; }
+  .pop { opacity: 0; transform: translateY(16px); }
+  .g { color: var(--gold); }
+
+  #hook { padding-top: 340px; }
+  #hook h1 { font: 700 84px/1.35 "Noto Serif Bengali"; }
+  #hook .sub { font: 600 54px/1.5 "Noto Serif Bengali"; color: var(--gold); margin-top: 6px; }
+
+  #context { padding-top: 340px; }
+  #context p { font: 600 54px/1.6 "Noto Serif Bengali"; }
+
+  #card { padding-top: 296px; }
+  .ar-line { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px; direction: rtl; font: 700 80px/1.6 "Amiri"; }
+  .lbl { font: 500 32px "Noto Sans Bengali"; color: var(--gold); margin-top: 6px; }
+  .tr-line { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 14px; font: 600 42px/1.45 "Noto Sans Bengali"; }
+  .mn { font: 600 42px/1.5 "Noto Serif Bengali"; margin-top: 2px; }
+
+  #when { padding-top: 340px; }
+  #when h2 { font: 700 84px/1.35 "Noto Serif Bengali"; color: var(--gold); }
+  #when p { font: 600 54px/1.6 "Noto Serif Bengali"; margin-top: 8px; }
+
+  #outro { padding-top: 320px; }
+  #outro .share { font: 600 56px/1.5 "Noto Serif Bengali"; }
+  #outro .src { font: 500 32px/1.6 "Noto Sans Bengali"; color: var(--gold); padding: 12px 30px; border: 1.5px solid var(--gold-soft);
+                border-radius: 14px; background: rgba(5,7,12,.6); text-shadow: none; }
+  #outro .credit { font: 400 28px/1.5 "Noto Sans Bengali"; color: var(--dim); margin-top: 16px; }
+
+  .srcTag { position: absolute; top: 250px; left: 0; right: 0; text-align: center; opacity: 0; font: 500 34px "Noto Sans Bengali"; color: var(--gold);
+            text-shadow: 0 2px 14px rgba(3,4,8,.95); }
+</style>
+</head>
+<body>
+<canvas id="bg" width="1080" height="1920"></canvas>
+<div id="badge"><span>সুন্নাহ প্রতিদিন · পর্ব ১৭</span></div>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="orn" viewBox="0 0 300 28">
+    <path d="M0 14 H118 M182 14 H300" stroke="#e8c77a" stroke-opacity=".6" stroke-width="2"/>
+    <path d="M150 2 L156 11 L167 14 L156 17 L150 26 L144 17 L133 14 L144 11 Z" fill="#e8c77a"/>
+    <circle cx="126" cy="14" r="3" fill="#e8c77a"/><circle cx="174" cy="14" r="3" fill="#e8c77a"/></symbol>
+</svg>
+
+<div class="layer" id="hook">
+  <h1>দুশ্চিন্তা আর<br>দুঃখের সময়</h1>
+  <svg class="ornament"><use href="#orn"/></svg>
+  <div class="sub pop" id="sub">নবীজি ﷺ প্রায়ই পড়তেন যে দোয়া</div>
+</div>
+
+<!-- Bukhari 2893 — Bangla: Tawheed Publications (ihadis.com) -->
+<div class="layer" id="context">
+  <p>আনাস (রাঃ) বলেন,<br>আমি <span class="g">প্রায়ই</span> রাসূলুল্লাহ ﷺ-কে<br>এই দোয়া পড়তে শুনতাম—</p>
+</div>
+<div class="srcTag" id="src1">সহীহ বুখারী ২৮৯৩, ৬৩৬৯ · হিসনুল মুসলিম ১২১</div>
+
+<!-- Hisnul Muslim 121 — Arabic = Bukhari 2893; pronunciation + meaning: the book, verbatim -->
+<div class="layer" id="card">
+  <div class="ar-line ar" id="ar"><span>اللَّهُمَّ</span><span>إِنِّي</span><span>أَعُوذُ</span><span>بِكَ</span><span>مِنَ</span><span>الْهَمِّ</span><span>وَالْحَزَنِ،</span><span>وَالْعَجْزِ</span><span>وَالْكَسَلِ،</span><span>وَالْبُخْلِ</span><span>وَالْجُبْنِ،</span><span>وَضَلَعِ</span><span>الدَّيْنِ</span><span>وَغَلَبَةِ</span><span>الرِّجَالِ</span></div>
+  <div class="lbl">উচ্চারণ</div>
+  <div class="tr-line" id="tr"><span>আল্লা-হুম্মা</span><span>ইন্নি</span><span>আ‘উযু</span><span>বিকা</span><span>মিনাল</span><span>হাম্মি</span><span>ওয়াল হাযানি,</span><span>ওয়াল ‘আজযি</span><span>ওয়াল কাসালি,</span><span>ওয়াল বুখলি</span><span>ওয়াল জুবনি,</span><span>ওয়া দালা‘ইদ</span><span>দ্বাইনে</span><span>ওয়া গালাবাতির</span><span>রিজা-লি</span></div>
+  <div class="lbl">অর্থ</div>
+  <div class="mn" id="mn">“হে আল্লাহ! নিশ্চয় আমি আপনার আশ্রয় নিচ্ছি <span class="g">দুশ্চিন্তা ও দুঃখ</span> থেকে, অপারগতা ও অলসতা থেকে, কৃপণতা ও ভীরুতা থেকে, ঋণের ভার ও মানুষদের দমন-পীড়ন থেকে।”</div>
+</div>
+
+<div class="layer" id="when">
+  <h2>কখন?</h2>
+  <svg class="ornament"><use href="#orn"/></svg>
+  <p><span class="g">দুঃখ ও দুশ্চিন্তার সময়</span></p>
+  <p class="pop" id="when2">আর নবী ﷺ এটি <span class="g">প্রায়ই</span> পড়তেন।</p>
+</div>
+
+<div class="layer" id="outro">
+  <div class="share">দোয়াটি মুখস্থ করে নিন<br><span class="g">প্রিয়জনদের সাথে শেয়ার করুন</span></div>
+  <svg class="ornament"><use href="#orn"/></svg>
+  <div class="src">সহীহ বুখারী ২৮৯৩, ৬৩৬৯<br>হিসনুল মুসলিম ১২১</div>
+  <div class="credit">উচ্চারণ ও অর্থ: হিসনুল মুসলিম (ড. আবু বকর মুহাম্মাদ যাকারিয়া)<br>আনাস (রাঃ)-এর কথা: বুখারী ২৮৯৩, তাওহীদ পাবলিকেশন্স</div>
+</div>
+
+<script src="../shared/figure.js"></script>
+<script src="../shared/logo-outro.js"></script>
+<script>
+const W = 1080, H = 1920;
+const cv = document.getElementById("bg"), cx = cv.getContext("2d");
+const TL = window.TL || {duration: 47, segments: []};
+window.__DURATION = TL.duration;
+const S = Object.fromEntries(TL.segments.map(s => [s.key, s]));
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const vis = (t, a, b, f = .55) => smooth(a, a + f, t) * (1 - smooth(b - f, b, t));
+const lerp = (a, b, k) => a + (b - a) * k;
+function rand(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+const st = (k, f) => S[k] ? S[k].start : f;
+const en = (k, f) => S[k] ? S[k].end : f;
+const bwAt = (key, prefix, fallback, nth = 0) => { const s = S[key]; const ws = s && s.bw ? s.bw.filter(w => w.w.startsWith(prefix)) : [];
+  return ws[nth] ? ws[nth].start : fallback; };
+
+// ---------- RAIN AND REFUGE (episode 17) ----------
+// A rainy night lane. The faceless figure walks in out of the rain and takes refuge under a lit stone porch, arriving as
+// «أَعُوذُ بِكَ» ("I seek refuge in You") is said; he lowers his head for the dua. The rain eases through the meaning
+// (the worry does not vanish by magic — he has a shelter in it). Nothing unseen is drawn. Everything is drawn fresh each frame.
+const PORCH = {l: 390, r: 690, top: 1290, base: 1735};
+const drops = (() => { const r = rand(71); return Array.from({length: 520}, () => ({x: r() * 1300 - 110, y: r() * 2100, v: 1500 + r() * 700, l: 26 + r() * 30, a: .1 + r() * .25, z: r()})); })();
+const splash = (() => { const r = rand(73); return Array.from({length: 70}, () => ({x: r() * 1080, y: 1740 + r() * 180, p: r(), sp: .35 + r() * .4})); })();
+const clouds = (() => { const r = rand(79); return Array.from({length: 9}, () => ({x: r() * 1300 - 100, y: 120 + r() * 650, w: 300 + r() * 400, v: 4 + r() * 8})); })();
+const stones = (() => { const r = rand(83); const out = []; for (let row = 0; row < 26; row++) for (let c = 0; c < 9; c++) out.push({row, c, j: r()}); return out; })();
+
+function reset() {
+  cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.globalCompositeOperation = "source-over"; cx.filter = "none";
+  cx.shadowBlur = 0; cx.shadowColor = "transparent"; cx.lineCap = "butt"; cx.lineJoin = "miter";
+}
+function glowAt(x, y, r, col, a) {
+  if (a <= 0) return;
+  const g = cx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`);
+  cx.fillStyle = g; cx.fillRect(x - r, y - r, r * 2, r * 2);
+}
+// rain strength: heavy, easing through the meaning to a light drizzle
+const rain = t => 1 - .7 * smooth(st("meaning", 21), en("when", 38.1), t);
+// porch lamp: lit from the start, brighter once he is under it
+const lampK = t => .55 + .45 * smooth(st("ar", 10.4) - 1.5, st("ar", 10.4) + .5, t);
+
+function scene(t) {
+  const R = rain(t), Lk = lampK(t);
+  // sky + drifting clouds
+  const sg = cx.createLinearGradient(0, 0, 0, 1400);
+  sg.addColorStop(0, "#04060b"); sg.addColorStop(1, `rgb(${Math.round(16 + 10 * (1 - R))},${Math.round(22 + 10 * (1 - R))},${Math.round(36 + 12 * (1 - R))})`);
+  cx.fillStyle = sg; cx.fillRect(0, -400, W, 1800);
+  for (const c of clouds) { const x = ((c.x + t * c.v) % 1500) - 200;
+    glowAt(x, c.y, c.w, "60,70,90", .22 * (.5 + .5 * R)); }
+  // the building the porch belongs to: a plain wall with two small lit windows
+  cx.fillStyle = "#11141b"; cx.fillRect(120, 1080, 840, 700);
+  cx.fillStyle = "#171b23"; cx.fillRect(100, 1060, 880, 26);
+  for (const wx of [210, 810]) { cx.fillStyle = `rgba(255,190,110,${.35 + .2 * Lk})`; cx.beginPath(); cx.roundRect(wx - 34, 1170, 68, 96, [34, 34, 4, 4]); cx.fill();
+    cx.save(); cx.globalCompositeOperation = "lighter"; glowAt(wx, 1220, 120, "255,180,100", .12 * Lk); cx.restore(); }
+  // side houses in perspective
+  cx.fillStyle = "#0b0d13";
+  cx.beginPath(); cx.moveTo(0, 820); cx.lineTo(120, 1040); cx.lineTo(120, 1780); cx.lineTo(0, 1920); cx.closePath(); cx.fill();
+  cx.beginPath(); cx.moveTo(1080, 820); cx.lineTo(960, 1040); cx.lineTo(960, 1780); cx.lineTo(1080, 1920); cx.closePath(); cx.fill();
+  // wet stone ground
+  const gg = cx.createLinearGradient(0, 1740, 0, H);
+  gg.addColorStop(0, "#1a1d24"); gg.addColorStop(1, "#0b0c10");
+  cx.fillStyle = gg; cx.beginPath(); cx.moveTo(120, 1740); cx.lineTo(960, 1740); cx.lineTo(1080, 1920); cx.lineTo(0, 1920); cx.closePath(); cx.fill();
+  cx.strokeStyle = "rgba(0,0,0,.35)"; cx.lineWidth = 2;
+  for (let k = 0; k < 7; k++) { const y = 1740 + Math.pow(k / 6, 1.6) * 180; cx.beginPath(); cx.moveTo(lerp(120, 0, (y - 1740) / 180), y); cx.lineTo(lerp(960, 1080, (y - 1740) / 180), y); cx.stroke(); }
+  // lamp reflection streak on the wet ground
+  cx.save(); cx.globalCompositeOperation = "lighter";
+  for (let k = 0; k < 10; k++) glowAt(PORCH.l + 70 + Math.sin(t * 3 + k) * 4, 1760 + k * 16, 40 - k * 2, "255,190,110", .1 * Lk * (1 - k / 11));
+  cx.restore();
+
+  // the porch: stone pillars, pointed arch, recessed dark doorway, lamp on a bracket
+  const P = PORCH, mid = (P.l + P.r) / 2;
+  cx.fillStyle = "#2a2722";
+  cx.fillRect(P.l - 46, P.top + 60, 50, P.base - P.top - 60); cx.fillRect(P.r - 4, P.top + 60, 50, P.base - P.top - 60);
+  cx.beginPath(); cx.moveTo(P.l - 46, P.top + 70); cx.quadraticCurveTo(P.l - 30, P.top - 120, mid, P.top - 150);
+  cx.quadraticCurveTo(P.r + 30, P.top - 120, P.r + 46, P.top + 70); cx.lineTo(P.r - 4, P.top + 70);
+  cx.quadraticCurveTo(P.r - 20, P.top - 70, mid, P.top - 96); cx.quadraticCurveTo(P.l + 20, P.top - 70, P.l + 4, P.top + 70); cx.closePath(); cx.fill();
+  // inside the porch: warm lit recess
+  const ig = cx.createLinearGradient(0, P.top - 90, 0, P.base);
+  ig.addColorStop(0, `rgb(${Math.round(40 + 50 * Lk)},${Math.round(28 + 34 * Lk)},${Math.round(18 + 16 * Lk)})`); ig.addColorStop(1, `rgb(${Math.round(26 + 30 * Lk)},${Math.round(20 + 18 * Lk)},14)`);
+  cx.fillStyle = ig; cx.beginPath(); cx.moveTo(P.l + 4, P.base); cx.lineTo(P.l + 4, P.top + 70);
+  cx.quadraticCurveTo(P.l + 20, P.top - 70, mid, P.top - 96); cx.quadraticCurveTo(P.r - 20, P.top - 70, P.r - 4, P.top + 70); cx.lineTo(P.r - 4, P.base); cx.closePath(); cx.fill();
+  cx.fillStyle = "#0e0b08"; cx.beginPath(); cx.roundRect(mid - 70, P.top + 90, 140, P.base - P.top - 90, [70, 70, 0, 0]); cx.fill();   // door
+  cx.fillStyle = "#3a352d"; cx.fillRect(P.l - 60, P.base - 6, P.r - P.l + 120, 16);                                                     // step
+  // lamp
+  const lx = P.l + 40, ly = P.top + 120, fl = 1 + .05 * Math.sin(t * 8.3) + .03 * Math.sin(t * 13.1);
+  cx.strokeStyle = "#5a4a30"; cx.lineWidth = 5; cx.beginPath(); cx.moveTo(P.l + 4, ly - 30); cx.lineTo(lx, ly - 30); cx.lineTo(lx, ly - 18); cx.stroke();
+  cx.save(); cx.globalCompositeOperation = "lighter";
+  glowAt(lx, ly + 10, 330 * fl, "255,180,100", .3 * Lk); glowAt(lx, ly + 10, 60 * fl, "255,235,190", .8 * Lk);
+  cx.restore();
+  cx.fillStyle = "#6b5226"; cx.beginPath(); cx.moveTo(lx - 20, ly - 18); cx.lineTo(lx + 20, ly - 18); cx.lineTo(lx + 14, ly + 34); cx.lineTo(lx - 14, ly + 34); cx.closePath(); cx.fill();
+  cx.fillStyle = `rgba(255,225,160,${.6 + .4 * Lk})`; cx.fillRect(lx - 11, ly - 10, 22, 38);
+  return {R, Lk};
+}
+
+// rain streaks: back layer (behind the figure, everywhere) and front layer (not under the porch roof)
+function drawRain(t, R, front) {
+  cx.save(); cx.lineCap = "round";
+  for (const d of drops) {
+    if (front ? d.z < .6 : d.z >= .6) continue;
+    if (d.z > R + .02) continue;                       // fewer drops as the rain eases
+    const y = (d.y + t * d.v) % 2100 - 100, x = d.x + (y + 100) * .12;
+    if (front && x > PORCH.l - 40 && x < PORCH.r + 40 && y > PORCH.top - 150 && y < PORCH.base) continue;
+    cx.strokeStyle = `rgba(190,205,225,${d.a * (front ? 1.2 : .8)})`; cx.lineWidth = front ? 2.2 : 1.4;
+    cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x + d.l * .12, y + d.l); cx.stroke();
+  }
+  if (front) for (const s of splash) { if (s.p > R + .05) continue;
+    const u = (t * 1.6 / s.sp + s.p * 7) % 1, x = s.x, y = s.y;
+    if (x > PORCH.l - 60 && x < PORCH.r + 60 && y < PORCH.base + 30) continue;
+    cx.strokeStyle = `rgba(200,215,235,${.35 * (1 - u)})`; cx.lineWidth = 1.5;
+    cx.beginPath(); cx.ellipse(x, y, 4 + 16 * u, 1.5 + 4 * u, 0, 0, 7); cx.stroke(); }
+  cx.restore();
+}
+
+function person(t, Lk) {
+  const a0 = st("ar", 10.4);
+  const u = smooth(.2, a0 - .8, t);                     // walk in from the lane to the porch
+  const x = lerp(170, 540, u), y = lerp(1825, 1735, u), scale = lerp(1.12, .92, u);
+  const walking = clamp(Math.min(t / .6, 1)) * (1 - smooth(a0 - 1.4, a0 - .7, t));
+  const bow = .85 * smooth(a0 - .6, a0 + .1, t) * (1 - smooth(en("meaning", 30.8) + .2, en("meaning", 30.8) + 1.2, t));
+  return {x, y, scale, phase: u * 26, walking, bow, rim: .5 + 1.1 * Lk * u, alpha: smooth(0, .7, t), breathe: t};
+}
+
+function drawBg(t) {
+  reset(); cx.fillStyle = "#05070c"; cx.fillRect(0, 0, W, H);
+  const zoom = 1 + .05 * smooth(0, TL.duration, t);
+  const T = () => cx.setTransform(zoom, 0, 0, zoom, 540 * (1 - zoom), 1500 * (1 - zoom) + 110 * zoom);   // scene 110 px lower: porch below the card
+  T(); const {R, Lk} = scene(t); drawRain(t, R, false);
+  reset(); T(); drawFigure(cx, person(t, Lk));
+  reset(); T(); drawRain(t, R, true);
+  reset();
+  const vg = cx.createRadialGradient(540, 1450, 320, 540, 1450, 1250);
+  vg.addColorStop(0, "rgba(3,4,8,0)"); vg.addColorStop(1, "rgba(3,4,8,.55)");
+  cx.fillStyle = vg; cx.fillRect(0, 0, W, H);
+  const sc = cx.createLinearGradient(0, 0, 0, 1250);
+  sc.addColorStop(0, "rgba(3,4,8,.62)"); sc.addColorStop(.8, "rgba(3,4,8,.44)"); sc.addColorStop(1, "rgba(3,4,8,0)");
+  cx.fillStyle = sc; cx.fillRect(0, 0, W, 1250);
+}
+
+const $ = id => document.getElementById(id);
+const AW = [...$("ar").querySelectorAll("span")], TW = [...$("tr").querySelectorAll("span")];
+const MAP = AW.map((_, i) => i);                        // one pronunciation word per Arabic word
+function highlight(t) {
+  const seg = S.ar; if (!seg) return;
+  const on = t >= seg.start - .05 && t <= seg.end + .15;
+  let wi = -1;
+  if (on) seg.words.forEach((w, i) => { if (t >= w.start - .04) wi = i; });
+  AW.forEach((w, i) => { w.style.color = !on ? "var(--cream)" : (i === wi ? "var(--gold)" : "var(--dim)");
+    w.style.textShadow = i === wi ? "0 0 34px rgba(232,199,122,.75)" : "0 0 28px rgba(232,199,122,.18)"; });
+  TW.forEach((w, j) => { w.style.color = !on ? "var(--cream)" : (wi >= 0 && MAP[wi] === j ? "var(--gold)" : "var(--dim)"); });
+  const m = smooth(st("meaning", 21) - .3, st("meaning", 21) + .2, t);
+  $("mn").style.opacity = (.55 + .45 * m).toFixed(3);
+}
+function setLayer(el, o, lift = 0) { el.style.opacity = o.toFixed(3); el.style.transform = `translateY(${(1 - o) * lift}px)`; }
+function pop(id, at, t) { const o = smooth(at - .15, at + .35, t); $(id).style.opacity = o.toFixed(3); $(id).style.transform = `translateY(${(1 - o) * 16}px)`; }
+
+window.seek = function (t) {
+  drawBg(t);
+  const logoAt = S.logo ? S.logo.start : TL.duration + 1;
+  setLayer($("badge"), vis(t, .3, logoAt + .2, .8));
+  const cS = st("context", 4), aS = st("ar", 10.4), wS = st("when", 31.5), oS = st("outro", 38.6);
+  setLayer($("hook"), vis(t, .3, cS - .25, .45), 30);
+  pop("sub", bwAt("hook", "নবী", 1.6) - .1, t);
+  setLayer($("context"), vis(t, cS - .25, aS - .3, .45), 22);
+  setLayer($("src1"), vis(t, cS - .25, oS - .2));
+  setLayer($("card"), vis(t, aS - .35, wS - .2, .4), 14);
+  highlight(t);
+  setLayer($("when"), vis(t, wS - .2, oS - .15), 20);
+  pop("when2", bwAt("when", "আর", wS + 3) - .1, t);
+  setLayer($("outro"), vis(t, oS - .2, logoAt + .3), 30);
+  $("bg").style.filter = `brightness(${(1 - .35 * smooth(logoAt, logoAt + .6, t)).toFixed(3)})`;
+  if (window.logoOutro) logoOutro(t - logoAt);
+};
+</script>
+</body>
+</html>

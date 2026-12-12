@@ -111,6 +111,20 @@ class AUN_App_Content {
 	 * @param string $model_name Resolved model name ('' when model_id = 0).
 	 * @return array
 	 */
+	/**
+	 * Is the app asking in Bangla? Only when it SAYS so (header X-AUN-Lang: bn, sent by every
+	 * request of app 2.x): an app too old to send it keeps the English title it always had.
+	 */
+	public static function wants_bangla() {
+		return 'bn' === strtolower( trim( (string) ( $_SERVER['HTTP_X_AUN_LANG'] ?? '' ) ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+	}
+
+	/** The title to show: the Bangla one for a Bangla phone when there is one. */
+	public static function title_for( $r ) {
+		$bn = trim( (string) ( $r->title_bn ?? '' ) );
+		return ( '' !== $bn && self::wants_bangla() ) ? $bn : (string) $r->title;
+	}
+
 	private static function payload( $r, $model_name = '' ) {
 		$is_video = 'video' === $r->type;
 		// The offline installer, when one is attached to this firmware release.
@@ -124,7 +138,7 @@ class AUN_App_Content {
 			'type'        => (string) $r->type,
 			'model_id'    => (int) $r->model_id,
 			'model'       => $model_name,
-			'title'       => (string) $r->title,
+			'title'       => self::title_for( $r ),
 			'description' => (string) $r->description,
 			// What changed in this release, and therefore why anyone should
 			// bother installing it. Kept apart from the steps: a customer
@@ -862,6 +876,8 @@ class AUN_App_Content {
 			'type'        => in_array( $data['type'], self::TYPES, true ) ? $data['type'] : 'tip',
 			'model_id'    => max( 0, (int) $data['model_id'] ),
 			'title'       => substr( sanitize_text_field( $data['title'] ), 0, 191 ),
+			// Bangla title (1.124.0): what a phone showing Bangla gets. Empty = the English one.
+			'title_bn'    => mb_substr( sanitize_text_field( (string) ( $data['title_bn'] ?? '' ) ), 0, 191 ),
 			'description' => wp_kses_post( $data['description'] ),
 			'changelog'   => wp_kses_post( $data['changelog'] ?? '' ),
 			'url'         => esc_url_raw( $data['url'] ),
@@ -902,7 +918,7 @@ class AUN_App_Content {
 					$wpdb->prepare( "SELECT name FROM $t_prods WHERE id = %d", $row['model_id'] )
 				);
 			}
-			AUN_App_Notices::content_published( $new_id, $row['type'], $row['model_id'], $row['title'], $model_name, $row['changelog'] );
+			AUN_App_Notices::content_published( $new_id, $row['type'], $row['model_id'], $row['title'], $model_name, $row['changelog'], $row['title_bn'] );
 		}
 
 		return $new_id;

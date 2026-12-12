@@ -180,8 +180,8 @@ final class Texts {
         T.put("Looks like a projector", "প্রজেক্টর মনে হচ্ছে");
         T.put("Come back here. AUN Remote finds the projector by itself.", "এখানে ফিরে আসুন। AUN Remote নিজেই প্রজেক্টরটি খুঁজে নেবে।");
         T.put("Paired before? Choose it", "আগে পেয়ার করা থাকলে বেছে নিন");
-        T.put("No projector paired yet. Do step 2 first.", "এখনও কোনো প্রজেক্টর পেয়ার করা হয়নি। আগে ধাপ ২ করুন।");
-        T.put("Show all paired devices", "পেয়ার করা সব ডিভাইস দেখুন");
+        T.put("Just paired", "এইমাত্র পেয়ার করা হয়েছে");
+        T.put("Show other paired devices (%d)", "পেয়ার করা অন্য ডিভাইস দেখুন (%d)");
         T.put("If your projector has another name", "আপনার প্রজেক্টরের নাম অন্য রকম হলে");
         T.put("Paired with %s. Connecting…", "%s-এর সাথে পেয়ার হয়েছে। সংযোগ করা হচ্ছে…");
         T.put("Copy", "কপি করুন");

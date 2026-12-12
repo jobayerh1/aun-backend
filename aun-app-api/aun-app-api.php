@@ -3,7 +3,7 @@
  * Plugin Name:       AUN App API
  * Plugin URI:        https://aun-projector.com.bd/
  * Description:       REST API backend for the AUN Care Bangladesh Android customer app: phone+OTP login, device registration & warranty (reads the SLB Warranty plugin tables), firmware/manual/video/tip content per model, and app configuration. Companion to AUN Warranty Registration and AUN Alpha SMS OTP Login.
- * Version:           1.123.1
+ * Version:           1.125.4
  * Author:            AUN / Smart Living Bangladesh
  * Author URI:        https://aun-projector.com.bd/
  * License:           GPL-2.0+
@@ -19,7 +19,7 @@ if ( ! defined( 'WPINC' ) ) {
 	die;
 }
 
-define( 'AUN_APP_API_VERSION', '1.123.1' );
+define( 'AUN_APP_API_VERSION', '1.125.4' );
 // v15 = referral programme tables (aun_app_referrals + _referral_claims).
 // v14 = adds aun_app_notice_state.completed_at/snoozed_until (actionable
 // maintenance reminders — mark done / remind me later).
@@ -55,7 +55,10 @@ define( 'AUN_APP_API_VERSION', '1.123.1' );
 // erp_invoice, redeemed_at). See AUN-REWARDS-PLAN.md.
 // v26 = aun_app_otp_tries (race-proof login-code tries) + every app user
 // stamped with the number they proved (user meta aun_app_phone), 1.120.0.
-define( 'AUN_APP_API_DB_VERSION', '28' );
+// v30 = aun_app_care_cycle: each projector's rolling dust-filter / vent clean (1.125.0).
+// v29 = aun_app_content.title_bn: the Bangla title of a video / tip / manual / firmware,
+// sent instead of the English one to a phone showing Bangla (1.124.0).
+define( 'AUN_APP_API_DB_VERSION', '30' );
 define( 'AUN_APP_API_FILE', __FILE__ );
 define( 'AUN_APP_API_PATH', plugin_dir_path( __FILE__ ) );
 define( 'AUN_APP_API_URL', plugin_dir_url( __FILE__ ) );
@@ -117,6 +120,7 @@ require_once AUN_APP_API_PATH . 'includes/class-aun-app-rewards-page.php';
 require_once AUN_APP_API_PATH . 'includes/class-aun-app-sslcommerz.php';
 require_once AUN_APP_API_PATH . 'includes/class-aun-app-transfers.php';
 require_once AUN_APP_API_PATH . 'includes/class-aun-app-care-sync.php';
+require_once AUN_APP_API_PATH . 'includes/class-aun-app-care-cycle.php';
 require_once AUN_APP_API_PATH . 'includes/class-aun-app-directory.php';
 require_once AUN_APP_API_PATH . 'includes/class-aun-app-rest.php';
 
@@ -409,6 +413,7 @@ function aun_app_api_activate() {
 		type varchar(20) NOT NULL,
 		model_id bigint(20) unsigned DEFAULT 0,
 		title varchar(191) NOT NULL,
+		title_bn varchar(191) NOT NULL DEFAULT '',
 		description text,
 		changelog text,
 		url varchar(500) DEFAULT '',
@@ -978,6 +983,29 @@ function aun_app_api_activate() {
 		PRIMARY KEY  (serial),
 		KEY status_idx (status)
 	) $charset;" );
+
+	// v30: the cleaning cycle, one row per user + projector (AUN_App_Care_Cycle).
+	// last_done / prev_done / updated_at are UTC. prev_set marks an undoable clean.
+	$care_cycle = $wpdb->prefix . 'aun_app_care_cycle';
+	dbDelta( "CREATE TABLE IF NOT EXISTS $care_cycle (
+		user_id bigint(20) unsigned NOT NULL,
+		serial varchar(64) NOT NULL,
+		last_done datetime DEFAULT NULL,
+		prev_done datetime DEFAULT NULL,
+		prev_set tinyint(1) NOT NULL DEFAULT 0,
+		done_count int unsigned NOT NULL DEFAULT 0,
+		interval_days smallint unsigned NOT NULL DEFAULT 0,
+		remind tinyint(1) NOT NULL DEFAULT 1,
+		pushed_for date DEFAULT NULL,
+		updated_at datetime DEFAULT NULL,
+		PRIMARY KEY  (user_id,serial)
+	) $charset;" );
+
+	// v29: Bangla title on app content. No AFTER (SQLite), membership in the full list.
+	$content_cols = (array) $wpdb->get_col( "SHOW COLUMNS FROM $content" );
+	if ( $content_cols && ! in_array( 'title_bn', $content_cols, true ) ) {
+		$wpdb->query( "ALTER TABLE $content ADD COLUMN title_bn varchar(191) NOT NULL DEFAULT ''" );
+	}
 
 	aun_app_api_adopt_erp_connection();
 
@@ -1589,12 +1617,15 @@ function aun_app_api_admin_bar_tickets( $bar ) {
 		if ( function_exists( 'mb_strimwidth' ) ) {
 			$subject = mb_strimwidth( $subject, 0, 46, '…', 'UTF-8' );
 		}
+		// ⚠️ Age from the real moment the bridge sends (`updated_ts`). The
+		// `updated` string is in osTicket's DATABASE clock (the host's MySQL
+		// zone), so reading it as UTC made every ticket look hours older
+		// (2026-12-11: a new ticket showed "5 hours ago"). An older bridge sends
+		// no `updated_ts`; then no age is shown rather than a wrong one.
 		$ago = '';
-		if ( ! empty( $t['updated'] ) ) {
-			$ts = strtotime( (string) $t['updated'] . ' UTC' );
-			if ( $ts ) {
-				$ago = ' · ' . human_time_diff( $ts ) . ' ago';
-			}
+		$ts  = (int) ( $t['updated_ts'] ?? 0 );
+		if ( $ts > 0 ) {
+			$ago = ' · ' . human_time_diff( min( $ts, time() ) ) . ' ago';
 		}
 		$bar->add_node( array(
 			'id'     => 'aun-app-ticket-' . (int) ( $t['ticket_id'] ?? $n ),

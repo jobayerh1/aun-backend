@@ -11,8 +11,8 @@ android {
         minSdk = 26
         targetSdk = 35
         // Bump on EVERY rebuild so there is never doubt which test build is on a phone.
-        versionCode = 26
-        versionName = "1.0.2"
+        versionCode = 28
+        versionName = "1.0.4"
     }
 
     compileOptions {

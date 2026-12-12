@@ -123,10 +123,13 @@ class AUN_App_Care_Sync {
 			if ( '' === $serial || '' === $phone ) {
 				continue;
 			}
-			$user           = get_userdata( (int) $d->user_id );
+			// ⚠️ 1.125.2 (audit): the name the customer typed in the app, never the
+			// account's display name: for an account the app made, that is the phone
+			// number, and it overwrote the real name the ERP had from the sale. Empty
+			// = the ERP keeps the name it has.
 			$out[ $serial ] = array(
 				'phone'         => $phone,
-				'name'          => $user ? (string) $user->display_name : '',
+				'name'          => class_exists( 'AUN_App_Profile' ) ? AUN_App_Profile::get_name( (int) $d->user_id ) : '',
 				'purchase_date' => self::date( $d->purchase_date ),
 				'source'        => 'app',
 				'wp_ref'        => 'dev:' . (int) $d->id,
@@ -139,6 +142,17 @@ class AUN_App_Care_Sync {
 	private static function date( $v ) {
 		$v = substr( (string) $v, 0, 10 );
 		return preg_match( '/^\d{4}-\d{2}-\d{2}$/', $v ) && '0000-00-00' !== $v ? $v : '';
+	}
+
+	/** Did someone give this projector up (1.125.2)? A release marker, or any registration row. */
+	private static function given_up( $serial ) {
+		global $wpdb;
+		if ( class_exists( 'AUN_App_Transfers' )
+			&& $wpdb->get_var( $wpdb->prepare( 'SELECT serial FROM ' . AUN_App_Transfers::releases_table() . ' WHERE serial = %s', $serial ) ) ) {
+			return true;
+		}
+		return class_exists( 'AUN_App_Warranty' ) && AUN_App_Warranty::available()
+			&& (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . AUN_App_Warranty::t_regs() . ' WHERE serial = %s', $serial ) );
 	}
 
 	/** Why a serial is no longer wanted (for the ERP's history). */
@@ -200,6 +214,16 @@ class AUN_App_Care_Sync {
 		}
 		foreach ( $told as $serial => $t ) {
 			if ( 'active' !== $t->status || isset( $wanted[ $serial ] ) ) {
+				continue;
+			}
+			// ⚠️ 1.125.2 (audit): a projector the APP reported that is simply gone —
+			// the customer deleted their app account (Play requires the option), so
+			// its rows went with it. That is not "no longer mine": the ERP keeps the
+			// owner it has (for a showroom sale, the buyer from the sale) and the SMS
+			// reminders carry on. Only a sign that they gave it up ends it: the
+			// release marker "Remove device" leaves, or a registration that ended.
+			// (A new owner is a "set" from the wanted list, never an "end".)
+			if ( 'app' === (string) $t->source && ! self::given_up( (string) $serial ) ) {
 				continue;
 			}
 			$hash = md5( 'end|' . $t->phone );

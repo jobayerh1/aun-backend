@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 class AUN_SP_Install {
 
-	const DB_VERSION = '15';
+	const DB_VERSION = '18';
 
 	/** Fully-qualified table name for a given short key. */
 	public static function table( $name ) {
@@ -159,6 +159,8 @@ class AUN_SP_Install {
 
 		if ( class_exists( 'AUN_SP_Parts' ) ) {
 			AUN_SP_Parts::seed();
+			// 0.52.4 (DB 18): the two-step guide for the heat insulation glass.
+			AUN_SP_Parts::add_guides();
 		}
 		if ( class_exists( 'AUN_SP_Messages' ) ) {
 			AUN_SP_Messages::seed();

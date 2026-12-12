@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>সকাল-বিকাল ৩ বার — বিসমিল্লাহিল্লাযী লা ইয়াদুররু</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Sans+Bengali:wght@400;500;600&family=Noto+Serif+Bengali:wght@500;700&family=Galada&display=block" rel="stylesheet">
+<style>
+  :root { --gold: #e8c77a; --gold-soft: rgba(232,199,122,.55); --cream: #f7efd9; --dim: rgba(247,239,217,.5); --ink: #0a0810; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ink); }
+  canvas { position: absolute; inset: 0; }
+  .layer { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+           padding: 0 62px; text-align: center; color: var(--cream); opacity: 0; text-shadow: 0 2px 22px rgba(6,4,10,.95), 0 0 4px rgba(6,4,10,.8); }
+  .ar { font-family: "Amiri", serif; direction: rtl; }
+  #badge { position: absolute; top: 170px; left: 0; right: 0; display: flex; justify-content: center; opacity: 0; }
+  #badge span { font: 500 34px "Noto Sans Bengali"; color: var(--gold); letter-spacing: .5px; padding: 12px 34px;
+                border: 1.5px solid var(--gold-soft); border-radius: 60px; background: rgba(10,8,16,.55); }
+  .ornament { width: 300px; height: 28px; margin: 12px auto; }
+  .pop { opacity: 0; transform: translateY(16px); }
+  .g { color: var(--gold); }
+
+  #hook { padding-top: 350px; }
+  #hook h1 { font: 700 86px/1.35 "Noto Serif Bengali"; }
+  #hook .sub { font: 600 54px/1.5 "Noto Serif Bengali"; color: var(--gold); margin-top: 6px; }
+
+  #virtue { padding-top: 330px; }
+  #virtue .who { font: 500 38px/1.4 "Noto Sans Bengali"; color: var(--dim); }
+  #virtue p { font: 600 54px/1.6 "Noto Serif Bengali"; margin-top: 8px; }
+
+  #card { padding-top: 318px; }
+  .count { font: 600 36px "Noto Sans Bengali"; color: var(--gold); padding: 6px 26px; border: 1.5px solid var(--gold-soft); border-radius: 40px;
+           background: rgba(10,8,16,.5); text-shadow: none; margin-bottom: 6px; }
+  .ar-line { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 18px; direction: rtl; font: 700 72px/1.6 "Amiri"; }
+  .tr-label, .mn-label { font: 500 32px "Noto Sans Bengali"; color: var(--gold); margin-top: 8px; }
+  .tr-line { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 14px; font: 600 42px/1.5 "Noto Sans Bengali"; margin-top: 2px; }
+  .mn { font: 600 44px/1.55 "Noto Serif Bengali"; margin-top: 2px; }
+
+  #when { padding-top: 340px; }
+  #when h2 { font: 700 84px/1.35 "Noto Serif Bengali"; color: var(--gold); }
+  #when p { font: 600 62px/1.6 "Noto Serif Bengali"; margin-top: 10px; }
+
+  #outro { padding-top: 320px; }
+  #outro .share { font: 600 56px/1.5 "Noto Serif Bengali"; }
+  #outro .src { font: 500 31px/1.6 "Noto Sans Bengali"; color: var(--gold); padding: 12px 30px; border: 1.5px solid var(--gold-soft);
+                border-radius: 14px; background: rgba(10,8,16,.6); text-shadow: none; }
+  #outro .credit { font: 400 28px/1.5 "Noto Sans Bengali"; color: var(--dim); margin-top: 16px; }
+
+  .srcTag { position: absolute; top: 250px; left: 0; right: 0; text-align: center; opacity: 0; font: 500 34px "Noto Sans Bengali"; color: var(--gold);
+            text-shadow: 0 2px 14px rgba(6,4,10,.95); }
+</style>
+</head>
+<body>
+<canvas id="bg" width="1080" height="1920"></canvas>
+<div id="badge"><span>সুন্নাহ প্রতিদিন · পর্ব ১৯</span></div>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="orn" viewBox="0 0 300 28">
+    <path d="M0 14 H118 M182 14 H300" stroke="#e8c77a" stroke-opacity=".6" stroke-width="2"/>
+    <path d="M150 2 L156 11 L167 14 L156 17 L150 26 L144 17 L133 14 L144 11 Z" fill="#e8c77a"/>
+    <circle cx="126" cy="14" r="3" fill="#e8c77a"/><circle cx="174" cy="14" r="3" fill="#e8c77a"/></symbol>
+</svg>
+
+<div class="layer" id="hook">
+  <h1>সকালে <span class="g">৩ বার</span>,<br>বিকালে <span class="g">৩ বার</span></h1>
+  <svg class="ornament"><use href="#orn"/></svg>
+  <div class="sub pop" id="sub">কোনো কিছু ক্ষতি করতে পারবে না</div>
+</div>
+
+<!-- Hisnul Muslim footnote 118 (book p.61), verbatim -->
+<div class="layer" id="virtue">
+  <div class="who">উসমান রাদিয়াল্লাহু আনহু বর্ণিত হাদিস</div>
+  <svg class="ornament"><use href="#orn"/></svg>
+  <p>“যে ব্যক্তি <span class="g">সকালে তিনবার</span> এবং <span class="g">বিকালে তিনবার</span> এটি বলবে,</p>
+  <p class="pop" id="v2">কোনো কিছু তার <span class="g">ক্ষতি করতে পারবে না</span>।”</p>
+</div>
+<div class="srcTag" id="src1">আবু দাউদ ৫০৮৮ · তিরমিযী ৩৩৮৮</div>
+
+<div class="layer" id="card"></div>
+<div class="srcTag" id="src2">হিসনুল মুসলিম ৮৬</div>
+
+<div class="layer" id="when">
+  <h2>কখন?</h2>
+  <svg class="ornament"><use href="#orn"/></svg>
+  <p class="pop" id="w1">সকালে — <span class="g">৩ বার</span></p>
+  <p class="pop" id="w2">বিকালে — <span class="g">৩ বার</span></p>
+</div>
+
+<div class="layer" id="outro">
+  <div class="share">আজ থেকেই শুরু করুন<br><span class="g">প্রিয়জনদের সাথে শেয়ার করুন</span></div>
+  <svg class="ornament"><use href="#orn"/></svg>
+  <div class="src">আবু দাউদ ৫০৮৮ (সহীহ) · তিরমিযী ৩৩৮৮ (হাসান) · হিসনুল মুসলিম ৮৬</div>
+  <div class="credit">উচ্চারণ ও অর্থ: হিসনুল মুসলিম (বাংলা)</div>
+</div>
+
+<script src="../shared/figure.js"></script>
+<script src="../shared/logo-outro.js"></script>
+<script>
+const W = 1080, H = 1920;
+const cv = document.getElementById("bg"), cx = cv.getContext("2d");
+const TL = window.TL || {duration: 55.7, segments: []};
+window.__DURATION = TL.duration;
+const S = Object.fromEntries(TL.segments.map(s => [s.key, s]));
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const vis = (t, a, b, f = .55) => smooth(a, a + f, t) * (1 - smooth(b - f, b, t));
+const lerp = (a, b, k) => a + (b - a) * k;
+const mixA = (c1, c2, k) => c1.map((v, i) => lerp(v, c2[i], k));
+const mix = (c1, c2, k) => `rgb(${mixA(c1, c2, k).map(Math.round).join(",")})`;
+function rand(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+const st = (k, f) => S[k] ? S[k].start : f;
+const en = (k, f) => S[k] ? S[k].end : f;
+const bwAt = (key, prefix, fallback, nth = 0) => { const s = S[key]; const ws = s && s.bw ? s.bw.filter(w => w.w.startsWith(prefix)) : [];
+  return ws[nth] ? ws[nth].start : fallback; };
+
+// ---------- the words (Hisnul Muslim 86, book p.61 = Abu Dawud 5088 = Tirmidhi 3388), recited 3x ----------
+const DUA = {
+  ar: ["بِسْمِ", "اللَّهِ", "الَّذِي", "لاَ", "يَضُرُّ", "مَعَ", "اسْمِهِ", "شَيْءٌ", "فِي", "الْأَرْضِ", "وَلاَ", "فِي", "السَّمَاءِ،", "وَهُوَ", "السَّمِيعُ", "الْعَلِيمُ"],
+  br: [8, 13],
+  tr: ["বিসমিল্লা-হিল্লাযী", "লা", "ইয়াদুররু", "মা‘আ", "ইসমিহী", "শাইউন", "ফিল্", "আরদ্বি", "ওয়ালা", "ফিস্", "সামা-ই,", "ওয়াহুয়াস্", "সামী‘উল", "‘আলীম"],
+  map: [0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
+  mn: "আল্লাহর নামে, যার নামের সাথে আসমান ও যমীনে <span class=g>কোনো কিছুই ক্ষতি করতে পারে না</span>। আর তিনি সর্বশ্রোতা, মহাজ্ঞানী।",
+};
+const card = document.getElementById("card");
+card.innerHTML = `<div class="count" id="count">১ / ৩</div>
+  <div class="ar-line ar">${DUA.ar.map((w, i) => (DUA.br.includes(i) ? '<i style="flex-basis:100%;height:0"></i>' : "") + `<span>${w}</span>`).join("")}</div>
+  <div class="tr-label">উচ্চারণ</div><div class="tr-line">${DUA.tr.map(w => `<span>${w}</span>`).join("")}</div>
+  <div class="mn-label">অর্থ</div><div class="mn" id="mn">${DUA.mn}</div>`;
+const AW = [...card.querySelector(".ar-line").querySelectorAll("span")], TW = [...card.querySelector(".tr-line").querySelectorAll("span")];
+
+// ---------- THE COURTYARD AT DAWN (episode 19) ----------
+// A Bangladeshi village home: tin-roofed house, swept mud courtyard (উঠান), banana plants and palms. Dawn breaks; with
+// each of the three recitations one lantern on the porch is lit (the count, made visible). At "বিকালে" in the "when"
+// line the sky turns to evening and the lanterns keep glowing. No faces, nothing unseen drawn.
+const HZ = 1540;
+const palms = (() => { const r = rand(191); return Array.from({length: 7}, (_, i) => ({x: 30 + i * 170 + (r() - .5) * 70, h: 170 + r() * 120, lean: (r() - .5) * .35, f: r() * 6})); })();
+const birds = (() => { const r = rand(193); return Array.from({length: 7}, () => ({y: 1200 + r() * 160, s: .6 + r() * .5, p: r() * 6.28, v: 26 + r() * 20, x0: r() * 300})); })();
+const stars = (() => { const r = rand(197); return Array.from({length: 90}, () => ({x: r() * W, y: 300 + r() * 1000, a: .3 + r() * .7, p: r() * 6.28})); })();
+const LAMPS = [{x: 600}, {x: 735}, {x: 870}];
+
+function reset() {
+  cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.globalCompositeOperation = "source-over"; cx.filter = "none";
+  cx.shadowBlur = 0; cx.shadowColor = "transparent"; cx.lineCap = "butt"; cx.lineJoin = "miter";
+}
+function glowAt(x, y, r, col, a) {
+  if (a <= 0) return;
+  const g = cx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`);
+  cx.fillStyle = g; cx.fillRect(x - r, y - r, r * 2, r * 2);
+}
+const lampOn = (i, t) => smooth(st("ar" + (i + 1), 13.6 + 7.4 * i) - .1, st("ar" + (i + 1), 13.6 + 7.4 * i) + .5, t);
+const evening = t => smooth(bwAt("when", "বিকালে", st("when", 44.1) + 1.6) - .3, bwAt("when", "বিকালে", st("when", 44.1) + 1.6) + 1.4, t);
+
+function scene(t) {
+  const E = evening(t), dawn = smooth(0, st("meaning", 36), t);           // dawn brightens until the meaning, then evening falls
+  // sky
+  const top = mix(mixA([34, 30, 70], [70, 120, 180], dawn), [16, 16, 40], E);
+  const mid = mix(mixA([150, 90, 110], [170, 190, 210], dawn), [120, 60, 80], E);
+  const low = mix(mixA([250, 160, 100], [250, 220, 170], dawn), [240, 120, 70], E);
+  const sg = cx.createLinearGradient(0, 0, 0, HZ);
+  sg.addColorStop(0, top); sg.addColorStop(.6, mid); sg.addColorStop(1, low);
+  cx.fillStyle = sg; cx.fillRect(0, -400, W, HZ + 400);
+  // stars at the very start (before dawn) and again in the evening
+  const starA = Math.max(1 - smooth(0, 8, t), E * .8);
+  for (const s of stars) { cx.fillStyle = `rgba(255,250,235,${starA * s.a * (.6 + .4 * Math.sin(t * 2 + s.p))})`; cx.fillRect(s.x, s.y, 2.2, 2.2); }
+  // morning sun rising on the left; evening sun sinking on the right
+  const sunM = {x: 250, y: lerp(1570, 1320, dawn)}, sunE = {x: 840, y: lerp(1400, 1550, smooth(0, 1, E))};
+  const sun = {x: lerp(sunM.x, sunE.x, E), y: lerp(sunM.y, sunE.y, E)};
+  cx.save(); cx.globalCompositeOperation = "lighter"; glowAt(sun.x, sun.y, 460, E > .5 ? "255,140,80" : "255,200,130", .42); cx.restore();
+  cx.fillStyle = E > .5 ? "rgba(255,170,110,.95)" : "rgba(255,236,190,.95)"; cx.beginPath(); cx.arc(sun.x, sun.y, 48, 0, 7); cx.fill();
+  // birds crossing at dawn
+  cx.strokeStyle = "rgba(30,24,30,.75)"; cx.lineWidth = 3; cx.lineCap = "round";
+  for (const b of birds) { const x = (b.x0 + t * b.v) % 1300 - 110, y = b.y + Math.sin(t * .7 + b.p) * 14, f = Math.sin(t * 7 + b.p) * 9 * b.s, w = 18 * b.s;
+    cx.globalAlpha = 1 - E; cx.beginPath(); cx.moveTo(x - w, y - f); cx.quadraticCurveTo(x - w * .4, y - 6, x, y); cx.quadraticCurveTo(x + w * .4, y - 6, x + w, y - f); cx.stroke(); }
+  cx.globalAlpha = 1;
+  // far tree line + palms
+  const ink = mix([30, 26, 24], [14, 12, 16], E);
+  cx.fillStyle = ink;
+  cx.beginPath(); cx.moveTo(0, HZ); for (let x = 0; x <= W; x += 30) cx.lineTo(x, HZ - 40 - 22 * Math.sin(x * .013) - 14 * Math.sin(x * .041)); cx.lineTo(W, HZ + 20); cx.lineTo(0, HZ + 20); cx.fill();
+  for (const p of palms) {
+    const bx = p.x, by = HZ + 6, tx = bx + p.lean * p.h, ty = by - p.h;
+    cx.strokeStyle = ink; cx.lineWidth = 8; cx.lineCap = "round"; cx.beginPath(); cx.moveTo(bx, by); cx.quadraticCurveTo(bx + p.lean * p.h * .3, by - p.h * .6, tx, ty); cx.stroke();
+    cx.fillStyle = ink;
+    for (let k = 0; k < 7; k++) { const a = -Math.PI / 2 + (k - 3) * .5 + Math.sin(t * .8 + p.f + k) * .05, L = 85;
+      cx.beginPath(); cx.moveTo(tx, ty); cx.quadraticCurveTo(tx + Math.cos(a) * L * .6, ty + Math.sin(a) * L * .6 - 18, tx + Math.cos(a) * L, ty + Math.sin(a) * L + 26);
+      cx.quadraticCurveTo(tx + Math.cos(a) * L * .5, ty + Math.sin(a) * L * .5 - 4, tx, ty); cx.fill(); }
+  }
+  // courtyard (swept mud)
+  const cg = cx.createLinearGradient(0, HZ, 0, H);
+  cg.addColorStop(0, mix(mixA([90, 64, 46], [150, 112, 78], dawn), [60, 40, 34], E)); cg.addColorStop(1, mix([40, 28, 20], [24, 16, 14], E));
+  cx.fillStyle = cg; cx.fillRect(0, HZ, W, H - HZ);
+  cx.strokeStyle = `rgba(255,230,190,${.05 * (1 - E)})`; cx.lineWidth = 2;                       // broom marks
+  for (let k = 0; k < 14; k++) { const y = HZ + 120 + k * 26; cx.beginPath(); cx.moveTo(60 + k * 9, y); cx.quadraticCurveTo(540, y + 10, 1020 - k * 9, y); cx.stroke(); }
+  // the house: mud wall, porch posts, corrugated tin roof
+  const hx0 = 520, hx1 = 960, base = HZ + 150, wallH = 170;
+  cx.fillStyle = mix(mixA([110, 78, 56], [170, 126, 88], dawn), [64, 44, 36], E); cx.fillRect(hx0, base - wallH, hx1 - hx0, wallH);
+  // door with warm light inside
+  cx.fillStyle = "#1a120c"; cx.fillRect(700, base - 130, 70, 130);
+  cx.fillStyle = `rgba(255,190,110,${.35 + .5 * E})`; cx.fillRect(706, base - 124, 58, 124);
+  // roof
+  const rg = cx.createLinearGradient(0, base - wallH - 110, 0, base - wallH + 20);
+  rg.addColorStop(0, mix([140, 140, 150], [70, 70, 84], E)); rg.addColorStop(1, mix([90, 90, 100], [40, 40, 52], E));
+  cx.fillStyle = rg; cx.beginPath(); cx.moveTo(hx0 - 50, base - wallH + 20); cx.lineTo(hx0 + 40, base - wallH - 110); cx.lineTo(hx1 - 40, base - wallH - 110);
+  cx.lineTo(hx1 + 50, base - wallH + 20); cx.closePath(); cx.fill();
+  cx.strokeStyle = "rgba(0,0,0,.18)"; cx.lineWidth = 2;
+  for (let x = hx0 - 30; x < hx1 + 40; x += 18) { const k = (x - (hx0 - 50)) / (hx1 - hx0 + 100); cx.beginPath();
+    cx.moveTo(x, base - wallH + 20); cx.lineTo(lerp(hx0 + 40, hx1 - 40, k), base - wallH - 110); cx.stroke(); }
+  // porch posts
+  cx.fillStyle = mix([70, 50, 36], [34, 24, 20], E);
+  for (const px of [hx0 - 30, hx1 + 30]) cx.fillRect(px - 6, base - wallH + 20, 12, wallH - 20);
+  // three lanterns, lit one per recitation
+  LAMPS.forEach((l, i) => { const o = lampOn(i, t), ly = base - wallH + 62;
+    cx.strokeStyle = "#2a2018"; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(l.x, base - wallH + 20); cx.lineTo(l.x, ly - 16); cx.stroke();
+    cx.fillStyle = "#2a2018"; cx.fillRect(l.x - 13, ly - 18, 26, 6); cx.fillRect(l.x - 13, ly + 16, 26, 6);
+    cx.fillStyle = o > 0 ? `rgba(255,${Math.round(lerp(120, 200, o))},90,${.25 + .75 * o})` : "rgba(60,50,40,.9)"; cx.fillRect(l.x - 10, ly - 12, 20, 28);
+    if (o > 0) { cx.save(); cx.globalCompositeOperation = "lighter";
+      glowAt(l.x, ly, 120 + 30 * Math.sin(t * 3 + i), "255,190,100", .45 * o * (.6 + .4 * E + .1 * Math.sin(t * 5 + i)));
+      glowAt(l.x, base + 40, 200, "255,180,100", .12 * o * (.4 + .6 * E)); cx.restore(); }
+  });
+  // banana plants at the left edge (foreground)
+  cx.fillStyle = mix([28, 40, 26], [12, 16, 14], E);
+  for (const [bx, s] of [[60, 1.2], [170, .9], [1010, 1.1]]) {
+    const by = HZ + 260; cx.fillRect(bx - 8 * s, by - 160 * s, 16 * s, 160 * s);
+    for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + (k - 2) * .55 + Math.sin(t * .9 + bx + k) * .05, L = 150 * s, x0 = bx, y0 = by - 160 * s;
+      cx.beginPath(); cx.moveTo(x0, y0); cx.quadraticCurveTo(x0 + Math.cos(a - .3) * L * .6, y0 + Math.sin(a - .3) * L * .6, x0 + Math.cos(a) * L, y0 + Math.sin(a) * L + 40 * s);
+      cx.quadraticCurveTo(x0 + Math.cos(a + .3) * L * .5, y0 + Math.sin(a + .3) * L * .5, x0, y0); cx.fill(); }
+  }
+}
+
+function person(t) {
+  return {x: 350, y: 1840, scale: 1.0, phase: 0, walking: 0, bow: 0, rim: .9, alpha: smooth(0, .7, t), breathe: t};
+}
+
+function drawBg(t) {
+  reset(); cx.fillStyle = "#0a0810"; cx.fillRect(0, 0, W, H);
+  const zoom = 1 + .04 * smooth(0, TL.duration, t);
+  const T = () => cx.setTransform(zoom, 0, 0, zoom, 540 * (1 - zoom), 1600 * (1 - zoom));
+  T(); scene(t);
+  reset(); T(); drawFigure(cx, person(t));
+  reset();
+  const vg = cx.createRadialGradient(540, 1500, 320, 540, 1500, 1250);
+  vg.addColorStop(0, "rgba(6,4,10,0)"); vg.addColorStop(1, "rgba(6,4,10,.5)");
+  cx.fillStyle = vg; cx.fillRect(0, 0, W, H);
+  const sc = cx.createLinearGradient(0, 0, 0, 1320);
+  sc.addColorStop(0, "rgba(6,4,10,.66)"); sc.addColorStop(.8, "rgba(6,4,10,.46)"); sc.addColorStop(1, "rgba(6,4,10,0)");
+  cx.fillStyle = sc; cx.fillRect(0, 0, W, 1320);
+}
+
+const $ = id => document.getElementById(id);
+const BN = ["১", "২", "৩"];
+function highlight(t) {
+  let seg = null, n = 0;
+  ["ar1", "ar2", "ar3"].forEach((k, i) => { if (S[k] && t >= S[k].start - .6) { seg = S[k]; n = i; } });
+  $("count").textContent = `${BN[n]} / ৩`;
+  const on = seg && t >= seg.start - .05 && t <= seg.end + .15;
+  let wi = -1;
+  if (on) seg.words.forEach((w, i) => { if (t >= w.start - .04) wi = i; });
+  AW.forEach((w, i) => { w.style.color = !on ? "var(--cream)" : (i === wi ? "var(--gold)" : "var(--dim)");
+    w.style.textShadow = i === wi ? "0 0 34px rgba(232,199,122,.75)" : "0 0 28px rgba(232,199,122,.18)"; });
+  TW.forEach((w, j) => { w.style.color = !on ? "var(--cream)" : (wi >= 0 && DUA.map[wi] === j ? "var(--gold)" : "var(--dim)"); });
+  const m = smooth(st("meaning", 36) - .3, st("meaning", 36) + .2, t);
+  $("mn").style.opacity = (.55 + .45 * m).toFixed(3);
+}
+function setLayer(el, o, lift = 0) { el.style.opacity = o.toFixed(3); el.style.transform = `translateY(${(1 - o) * lift}px)`; }
+function pop(id, at, t) { const o = smooth(at - .15, at + .35, t); $(id).style.opacity = o.toFixed(3); $(id).style.transform = `translateY(${(1 - o) * 16}px)`; }
+
+window.seek = function (t) {
+  drawBg(t);
+  const logoAt = S.logo ? S.logo.start : TL.duration + 1;
+  setLayer($("badge"), vis(t, .3, logoAt + .2, .8));
+  const vS = st("virtue", 5.4), aS = st("ar1", 13.6), wS = st("when", 44.1), oS = st("outro", 47.8);
+  setLayer($("hook"), vis(t, .3, vS - .25, .45), 30);
+  pop("sub", bwAt("hook", "আর", 2.7) - .1, t);
+  setLayer($("virtue"), vis(t, vS - .25, aS - .3, .45), 20);
+  pop("v2", bwAt("virtue", "কোনো", vS + 5.5) - .1, t);
+  setLayer($("src1"), vis(t, vS - .25, aS - .3));
+  setLayer($("card"), vis(t, aS - .3, wS - .25, .45), 14);
+  setLayer($("src2"), vis(t, aS - .3, wS - .25));
+  highlight(t);
+  setLayer($("when"), vis(t, wS - .25, oS - .2, .45), 20);
+  pop("w1", bwAt("when", "সকালে", wS + .6) - .1, t);
+  pop("w2", bwAt("when", "বিকালে", wS + 1.7) - .1, t);
+  setLayer($("outro"), vis(t, oS - .2, logoAt + .3), 30);
+  $("bg").style.filter = `brightness(${(1 - .35 * smooth(logoAt, logoAt + .6, t)).toFixed(3)})`;
+  if (window.logoOutro) logoOutro(t - logoAt);
+};
+</script>
+</body>
+</html>

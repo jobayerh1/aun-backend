@@ -258,6 +258,7 @@
 .aun-sp-part-row{display:flex;align-items:center;gap:10px;}
 .aun-sp-part-row .aun-sp-part{flex:1;min-width:0;}
 .aun-sp-qty{flex:none;display:inline-flex;align-items:center;gap:7px;padding:0 12px 0 0;cursor:pointer;}
+.aun-sp-qty[hidden]{display:none;} /* 0.52.1: inline-flex above beat the hidden attribute, so the picker showed on every unticked row */
 .aun-sp-qty-lbl{font-size:12px;color:var(--aun-muted);text-transform:uppercase;letter-spacing:.4px;}
 /* Native select, restyled: a real dropdown gives phones their wheel picker. */
 .aun-sp select.aun-sp-qty-in{
@@ -516,3 +517,30 @@
 .aun-sp-reupload.is-done{display:flex;align-items:center;gap:10px;border-style:solid;border-color:#16a34a;background:rgba(22,163,74,0.06);}
 .aun-sp-reupload-tick{flex:none;width:26px;height:26px;border-radius:50%;background:#16a34a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;}
 .aun-sp-reupload-okmsg{font-size:14px;color:#16a34a;font-weight:600;}
+
+/* ── Two-step box (0.52.4) — a part whose proof is a photo of ANOTHER part (heat glass → LCD ribbon serial) ── */
+.aun-sp-upload.is-guided{display:flex;flex-direction:column;gap:10px;padding:14px;}
+.aun-sp-upload.is-guided[hidden]{display:none;}
+.aun-sp-gs{background:#fff;border:1px solid var(--aun-border);border-radius:10px;padding:12px;}
+.aun-sp-gs-h{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;line-height:1.3;}
+.aun-sp-gs-h .aun-sp-req,.aun-sp-gs-h .aun-sp-opt{margin-left:4px;letter-spacing:.03em;}
+.aun-sp-gs-n{flex:none;width:20px;height:20px;border-radius:50%;color:#fff;text-align:center;font-size:11px;line-height:20px;letter-spacing:0;}
+.aun-sp-gs1{border-color:#bbf7d0;background:#f0fdf4;}
+.aun-sp-gs1 .aun-sp-gs-h{color:#15803d;}
+.aun-sp-gs1 .aun-sp-gs-n{background:#16a34a;}
+.aun-sp-gs2{border:2px solid var(--aun-blue);}
+.aun-sp-gs2 .aun-sp-gs-h{color:#0166c8;}
+.aun-sp-gs2 .aun-sp-gs-n{background:var(--aun-blue);}
+.aun-sp-gs .aun-sp-proof-row{margin-bottom:0;}
+.aun-sp-gs2 .aun-sp-proof-row{margin-bottom:10px;}
+.aun-sp-gs-txt{flex:1;min-width:0;}
+.aun-sp-gs-name{display:flex;align-items:center;gap:6px;font-size:14.5px;font-weight:700;color:var(--aun-ink);line-height:1.35;}
+.aun-sp-gs-name svg{flex:none;color:#16a34a;}
+.aun-sp-gs-title{font-size:14.5px;font-weight:700;color:var(--aun-ink);line-height:1.4;}
+.aun-sp-gs-warn{display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:2px 8px;border:1px solid #fde68a;border-radius:6px;background:#fffbeb;color:#b45309;font-size:12.5px;font-weight:700;line-height:1.5;}
+.aun-sp-gs-warn svg{flex:none;}
+.aun-sp-gs-p{margin:5px 0 0;font-size:13px;line-height:1.5;color:#475569;}
+.aun-sp-gs [hidden]{display:none !important;}
+.aun-sp-alt{margin:0 2px;font-size:13.5px;}
+.aun-sp .aun-sp-alt .aun-sp-alt-btn{appearance:none;background:none;border:0;box-shadow:none;padding:0;margin:0;min-height:0;font:inherit;font-size:13.5px;font-weight:600;line-height:1.5;letter-spacing:0;text-transform:none;text-align:left;color:var(--aun-blue);text-decoration:underline;text-underline-offset:2px;cursor:pointer;}
+

@@ -139,8 +139,9 @@ class AUN_App_Notices {
 	 * @param string $title      Content title.
 	 * @param string $model_name Resolved model name ('' when all models).
 	 * @param string $changelog  Firmware "what's new" HTML, for the body.
+	 * @param string $title_bn   Bangla title (1.124.0), '' = the English one for both.
 	 */
-	public static function content_published( $content_id, $type, $model_id, $title, $model_name, $changelog = '' ) {
+	public static function content_published( $content_id, $type, $model_id, $title, $model_name, $changelog = '', $title_bn = '' ) {
 		$labels = array(
 			'firmware' => array( 'New firmware update', 'নতুন ফার্মওয়্যার আপডেট' ),
 			'manual'   => array( 'New user manual', 'নতুন ইউজার ম্যানুয়াল' ),
@@ -157,9 +158,11 @@ class AUN_App_Notices {
 		// changed — "Fixes no sound over HDMI on some TVs" is what makes
 		// someone go and install it. First line only: a notification is a
 		// headline, and the full list is one tap away.
-		$body = self::first_line( $changelog );
+		$body    = self::first_line( $changelog );
+		$body_bn = $body;
 		if ( '' === $body ) {
-			$body = (string) $title;
+			$body    = (string) $title;
+			$body_bn = '' !== trim( (string) $title_bn ) ? (string) $title_bn : $body;
 		}
 
 		$id = self::create( array(
@@ -169,7 +172,7 @@ class AUN_App_Notices {
 			'title'     => $label[0] . $suffix,
 			'title_bn'  => $label[1] . $suffix_bn,
 			'body'      => $body,
-			'body_bn'   => $body,
+			'body_bn'   => $body_bn,
 			'data'      => array( 'content_id' => (int) $content_id, 'content_type' => $type, 'model_id' => (int) $model_id ),
 			'dedup_key' => 'content:' . (int) $content_id,
 		) );
@@ -1053,6 +1056,10 @@ class AUN_App_Notices {
 			// force=true: the cron must not be blocked by an app-open earlier
 			// today — dedup keys already prevent double reminders.
 			self::materialize_maintenance( (int) $uid, $canonical, true, true );
+			// 1.125.0: then the cleaning cycle's one push on the due day.
+			if ( class_exists( 'AUN_App_Care_Cycle' ) ) {
+				AUN_App_Care_Cycle::push_due( (int) $uid, $canonical );
+			}
 		}
 	}
 
@@ -1176,11 +1183,16 @@ class AUN_App_Notices {
 	 * @param int $user_id
 	 * @param int $notice_id
 	 */
-	public static function complete( $user_id, $notice_id ) {
+	public static function complete( $user_id, $notice_id, $count_clean = true ) {
 		self::upsert_state( $user_id, $notice_id, array(
 			'completed_at'  => current_time( 'mysql' ),
 			'snoozed_until' => null, // "done" beats any pending snooze
 		) );
+		// 1.125.0: "Mark as done" on a care reminder IS a clean — the projector's
+		// cleaning cycle restarts from today (one clean, never two prompts).
+		if ( $count_clean && class_exists( 'AUN_App_Care_Cycle' ) ) {
+			AUN_App_Care_Cycle::course_reminder_done( (int) $user_id, (int) $notice_id );
+		}
 	}
 
 	/**

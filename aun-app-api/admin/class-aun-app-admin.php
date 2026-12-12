@@ -970,6 +970,7 @@ class AUN_App_Admin {
 					'type'        => sanitize_key( $_POST['type'] ?? 'firmware' ),
 					'model_id'    => (int) ( $_POST['model_id'] ?? 0 ),
 					'title'       => (string) ( $_POST['title'] ?? '' ),
+					'title_bn'    => (string) wp_unslash( $_POST['title_bn'] ?? '' ),
 					'description' => (string) ( $_POST['description'] ?? '' ),
 					'changelog'   => (string) ( $_POST['changelog'] ?? '' ),
 					'url'         => (string) ( $_POST['url'] ?? '' ),
@@ -1170,6 +1171,8 @@ class AUN_App_Admin {
 						<p class="description">Model list comes from SLB Warranty → Products.<?php echo ( ! $editing && $f_model > 0 ) ? ' <strong>Pre-selected from your filter.</strong>' : ''; ?></p>
 					</td></tr>
 					<tr><th id="aun-title-label">Title</th><td><input name="title" id="aun-title" required style="width:100%" value="<?php echo $v( 'title' ); ?>" placeholder="e.g. Firmware v2.1 — fixes HDMI sound" /></td></tr>
+					<tr><th>Title in Bangla</th><td><input name="title_bn" id="aun-title-bn" style="width:100%" maxlength="191" lang="bn" value="<?php echo $v( 'title_bn' ); ?>" placeholder="যেমন: পরিষ্কার ও রক্ষণাবেক্ষণ" />
+						<p class="description">Shown instead of the title above to customers using the app in Bangla. Empty = they see the English title.</p></td></tr>
 					<tr class="aun-crow" data-types="firmware"><th>What&rsquo;s new</th><td>
 					<p class="description" style="margin-top:0;max-width:780px">
 						What changed in this release &mdash; the reason a customer should bother installing
@@ -1325,7 +1328,9 @@ class AUN_App_Admin {
 					?>
 						<tr>
 							<td><span class="aun-badge <?php echo esc_attr( $tm[1] ); ?>"><?php echo esc_html( $tm[0] ); ?></span></td>
-							<td><strong><?php echo esc_html( $r->title ); ?></strong></td>
+							<td><strong><?php echo esc_html( $r->title ); ?></strong>
+								<?php if ( '' !== trim( (string) ( $r->title_bn ?? '' ) ) ) : ?><br><span lang="bn" style="color:#50575e"><?php echo esc_html( $r->title_bn ); ?></span>
+								<?php elseif ( in_array( (string) $r->type, array( 'video', 'tip' ), true ) ) : ?><br><span class="aun-badge aun-badge-amber" style="font-size:11px">No Bangla title</span><?php endif; ?></td>
 							<td><?php echo esc_html( $r->version ); ?></td>
 							<td><?php echo (int) $r->sort; ?></td>
 							<td>

@@ -404,6 +404,12 @@ class AUN_App_REST {
 			'callback'            => array( $this, 'notifications_snooze' ),
 			'permission_callback' => $auth,
 		) );
+		// 1.125.0: the cleaning cycle — done / undo / settings for ONE of my projectors.
+		register_rest_route( $ns, '/me/devices/care', array(
+			'methods'             => 'POST',
+			'callback'            => array( $this, 'device_care' ),
+			'permission_callback' => $auth,
+		) );
 
 		// ── v1.9: bug reports ──
 		register_rest_route( $ns, '/feedback', array(
@@ -761,6 +767,65 @@ class AUN_App_REST {
 		return $this->ok( array( 'completed' => true, 'unread' => $feed['unread'] ) );
 	}
 
+	/**
+	 * The cleaning cycle of one of MY projectors (1.125.0).
+	 *   action=done      "I cleaned it today" (also closes its open care reminders)
+	 *   action=undo      take the last "done" back (15 minutes)
+	 *   action=settings  interval_days (one of the offered values) and/or remind (0/1)
+	 * Answers with the projector's cycle as it now stands.
+	 */
+	public function device_care( $request ) {
+		if ( ! class_exists( 'AUN_App_Care_Cycle' ) || ! AUN_App_Warranty::available() ) {
+			return $this->err( 'unavailable', 'Please try again in a moment.', 503 );
+		}
+		$me     = $this->identity();
+		$serial = strtoupper( trim( (string) $request->get_param( 'serial' ) ) );
+		$action = (string) $request->get_param( 'action' );
+		if ( '' === $serial || ! in_array( $action, array( 'done', 'undo', 'settings' ), true ) ) {
+			return $this->err( 'invalid', 'Invalid request.', 400 );
+		}
+
+		// Only a projector on THIS account, approved, with a cycle.
+		$device = null;
+		foreach ( (array) AUN_App_Warranty::get_devices( (string) $me['phone'], (int) $me['user_id'] ) as $d ) {
+			if ( strtoupper( (string) ( $d['serial'] ?? '' ) ) === $serial ) {
+				$device = $d;
+				break;
+			}
+		}
+		$programme = $device ? AUN_App_Care_Cycle::programme( $device ) : '';
+		if ( '' === $programme ) {
+			return $this->err( 'not_found', 'This projector is not on your account.', 404 );
+		}
+		$serial = (string) $device['serial']; // the stored spelling
+
+		if ( 'done' === $action ) {
+			AUN_App_Care_Cycle::mark_done( (int) $me['user_id'], $serial );
+		} elseif ( 'undo' === $action ) {
+			if ( ! AUN_App_Care_Cycle::undo( (int) $me['user_id'], $serial ) ) {
+				return $this->err( 'too_late', 'This can no longer be undone.', 409 );
+			}
+		} else {
+			$interval = $request->get_param( 'interval_days' );
+			$remind   = $request->get_param( 'remind' );
+			$ok       = AUN_App_Care_Cycle::settings(
+				(int) $me['user_id'],
+				$serial,
+				$programme,
+				null === $interval || '' === $interval ? null : (int) $interval,
+				// Absent = unchanged. JSON false, "0", "false" = off (a plain string cast
+				// would turn false into "" and lose the switch-off).
+				null === $remind ? null : (bool) filter_var( $remind, FILTER_VALIDATE_BOOLEAN )
+			);
+			if ( ! $ok ) {
+				return $this->err( 'invalid_interval', 'Please choose one of the offered intervals.', 400 );
+			}
+		}
+
+		$rows = AUN_App_Care_Cycle::rows_for_user( (int) $me['user_id'] );
+		return $this->ok( AUN_App_Care_Cycle::shape( $device, $rows[ $serial ] ?? null ) );
+	}
+
 	/** "Remind me later" on a maintenance reminder. */
 	public function notifications_snooze( $request ) {
 		$me   = $this->identity();
@@ -1096,6 +1161,9 @@ class AUN_App_REST {
 			'parts'         => array_filter( explode( ',', $parts_raw ) ),
 			'qty'           => $qty,
 			'photos'        => $photos,
+			// 1.125.4: parts whose photo is of the OLD part, not the number ("a,b").
+			// An older app sends nothing, which is "none".
+			'alt'           => array_filter( explode( ',', (string) $request->get_param( 'alt' ) ) ),
 			// Lets a customer who genuinely needs a second, different request
 			// through after the app has shown them the one they already have.
 			'confirm_duplicate' => (bool) $request->get_param( 'confirm' ),

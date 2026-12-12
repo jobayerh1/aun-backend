@@ -1261,6 +1261,11 @@ class AUN_App_Warranty {
 			}
 		}
 
+		// 1.125.0: each projector's cleaning cycle (null when it has none).
+		if ( class_exists( 'AUN_App_Care_Cycle' ) ) {
+			$out = AUN_App_Care_Cycle::attach( $out, (int) $user_id );
+		}
+
 		return $out;
 	}
 

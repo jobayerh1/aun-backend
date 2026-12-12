@@ -707,6 +707,27 @@
 			} );
 		} );
 
+		// "Can't find the number?" on a guided part (the heat glass): the customer sends a
+		// photo of the old part instead and STAYS on this row -- the reason they used to
+		// file glass under another part. The photo is still asked for; only what to
+		// photograph changes, and the request records which kind they sent.
+		foundForm.querySelectorAll( '.aun-sp-alt-btn' ).forEach( function ( btn ) {
+			var up  = btn.closest( '.aun-sp-upload' );
+			var inp = up && up.parentNode.querySelector( 'input[name="alt[' + up.getAttribute( 'data-part' ) + ']"]' );
+			btn.addEventListener( 'click', function ( e ) {
+				e.preventDefault();
+				e.stopPropagation();
+				var on = btn.getAttribute( 'aria-pressed' ) !== 'true';
+				btn.setAttribute( 'aria-pressed', on ? 'true' : 'false' );
+				btn.textContent = btn.getAttribute( on ? 'data-on' : 'data-off' );
+				up.classList.toggle( 'is-alt', on );
+				up.querySelectorAll( '.aun-sp-gstep-main' ).forEach( function ( el ) { el.hidden = on; } );
+				var alt = up.querySelector( '.aun-sp-gstep-alt' );
+				if ( alt ) { alt.hidden = ! on; }
+				if ( inp ) { inp.value = on ? '1' : '0'; }
+			}, { isRocket: true } );
+		} );
+
 		// A quantity above 1 is unusual, so make it visibly deliberate once chosen.
 		foundForm.querySelectorAll( '.aun-sp-qty-in' ).forEach( function ( sel ) {
 			sel.addEventListener( 'change', function () {

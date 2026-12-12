@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>একবার দুরূদ, দশবার</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Sans+Bengali:wght@400;500;600&family=Noto+Serif+Bengali:wght@500;700&family=Galada&display=block" rel="stylesheet">
+<style>
+  :root { --gold: #e8c77a; --gold-soft: rgba(232,199,122,.55); --cream: #f7efd9; --dim: rgba(247,239,217,.5); --ink: #050812; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ink); }
+  canvas { position: absolute; inset: 0; }
+  .layer { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+           padding: 0 60px; text-align: center; color: var(--cream); opacity: 0; text-shadow: 0 2px 22px rgba(3,5,12,.95), 0 0 4px rgba(3,5,12,.8); }
+  .ar { font-family: "Amiri", serif; direction: rtl; }
+  #badge { position: absolute; top: 170px; left: 0; right: 0; display: flex; justify-content: center; opacity: 0; }
+  #badge span { font: 500 34px "Noto Sans Bengali"; color: var(--gold); letter-spacing: .5px; padding: 12px 34px;
+                border: 1.5px solid var(--gold-soft); border-radius: 60px; background: rgba(5,8,18,.55); }
+  .ornament { width: 300px; height: 28px; margin: 12px auto; }
+  .pop { opacity: 0; transform: translateY(16px); }
+  .g { color: var(--gold); }
+
+  #hook { padding-top: 360px; }
+  #hook h1 { font: 700 96px/1.35 "Noto Serif Bengali"; }
+
+  #virtue { padding-top: 320px; }
+  #virtue p { font: 600 52px/1.6 "Noto Serif Bengali"; }
+  #nums { display: flex; align-items: center; justify-content: center; gap: 40px; margin-top: 26px; font: 700 150px/1 "Noto Serif Bengali"; color: var(--gold); }
+  #nums .arr { font-size: 90px; color: var(--dim); }
+
+  #how { padding-top: 330px; }
+  #how p { font: 600 50px/1.6 "Noto Serif Bengali"; margin-top: 8px; }
+  #how .who { font: 500 36px/1.5 "Noto Sans Bengali"; color: var(--dim); }
+
+  .card { padding-top: 300px; }
+  .ar-line { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 18px; direction: rtl; font: 700 70px/1.65 "Amiri"; }
+  .lbl { font: 500 30px "Noto Sans Bengali"; color: var(--gold); margin-top: 6px; }
+  .tr-line { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 12px; font: 600 40px/1.5 "Noto Sans Bengali"; }
+  .mn { font: 600 38px/1.5 "Noto Serif Bengali"; margin-top: 2px; }
+  .paren { color: var(--dim); }
+
+  #when { padding-top: 360px; }
+  #when h2 { font: 700 80px/1.35 "Noto Serif Bengali"; color: var(--gold); }
+  #when p { font: 600 54px/1.6 "Noto Serif Bengali"; margin-top: 8px; }
+
+  #outro { padding-top: 320px; }
+  #outro .share { font: 600 56px/1.5 "Noto Serif Bengali"; }
+  #outro .src { font: 500 31px/1.6 "Noto Sans Bengali"; color: var(--gold); padding: 12px 30px; border: 1.5px solid var(--gold-soft);
+                border-radius: 14px; background: rgba(5,8,18,.6); text-shadow: none; }
+  #outro .credit { font: 400 27px/1.5 "Noto Sans Bengali"; color: var(--dim); margin-top: 16px; }
+
+  .srcTag { position: absolute; top: 250px; left: 0; right: 0; text-align: center; opacity: 0; font: 500 33px "Noto Sans Bengali"; color: var(--gold);
+            text-shadow: 0 2px 14px rgba(3,5,12,.95); }
+</style>
+</head>
+<body>
+<canvas id="bg" width="1080" height="1920"></canvas>
+<div id="badge"><span>সুন্নাহ প্রতিদিন · পর্ব ১৬</span></div>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="orn" viewBox="0 0 300 28">
+    <path d="M0 14 H118 M182 14 H300" stroke="#e8c77a" stroke-opacity=".6" stroke-width="2"/>
+    <path d="M150 2 L156 11 L167 14 L156 17 L150 26 L144 17 L133 14 L144 11 Z" fill="#e8c77a"/>
+    <circle cx="126" cy="14" r="3" fill="#e8c77a"/><circle cx="174" cy="14" r="3" fill="#e8c77a"/></symbol>
+</svg>
+
+<div class="layer" id="hook">
+  <h1>আপনি <span class="g">একবার</span>,<br>আল্লাহ <span class="g">দশবার</span>।</h1>
+  <svg class="ornament"><use href="#orn"/></svg>
+</div>
+
+<!-- Hisnul Muslim 219 — Bangla: the book, verbatim -->
+<div class="layer" id="virtue">
+  <p>নবী ﷺ বলেন, “যে ব্যক্তি আমার ওপর <span class="g">একবার</span> দুরূদ পাঠ করবে, তার বিনিময়ে আল্লাহ তার ওপর <span class="g">দশবার</span> দুরূদ পাঠ করবেন।”</p>
+  <div id="nums"><span id="n1" class="pop">১</span><span class="arr pop" id="na">→</span><span id="n10" class="pop">১০</span></div>
+</div>
+<div class="srcTag" id="src1">সহীহ মুসলিম ৩৮৪, ৪০৮ · হিসনুল মুসলিম ২১৯</div>
+
+<!-- Bukhari 3370 — Bangla: Tawheed Publications (ihadis.com), trimmed to the question and the answer -->
+<div class="layer" id="how">
+  <div class="who">কা‘ব ইবনু উজরা (রাঃ) বলেন,</div>
+  <p>আমরা রাসূলুল্লাহ ﷺ-কে জিজ্ঞেস করলাম, … <span class="g">কিভাবে দুরূদ পাঠ করতে হবে?</span></p>
+  <p class="pop" id="how2">তিনি বললেন, “তোমরা এভাবে বল—</p>
+</div>
+
+<!-- Hisnul Muslim 53 — Arabic = Bukhari 3370; pronunciation + meaning: the book, verbatim -->
+<div class="layer card" id="card1">
+  <div class="ar-line ar" id="ar1"><span>اللَّهُمَّ</span><span>صَلِّ</span><span>عَلَى</span><span>مُحَمَّدٍ،</span><span>وَعَلَى</span><span>آلِ</span><span>مُحَمَّدٍ،</span><span>كَمَا</span><span>صَلَّيْتَ</span><span>عَلَى</span><span>إِبْرَاهِيمَ،</span><span>وَعَلَى</span><span>آلِ</span><span>إِبْرَاهِيمَ،</span><span>إِنَّكَ</span><span>حَمِيدٌ</span><span>مَجِيدٌ</span></div>
+  <div class="lbl">উচ্চারণ</div>
+  <div class="tr-line" id="tr1"><span>আল্লা-হুম্মা</span><span>সাল্লি</span><span>‘আলা</span><span>মুহাম্মাদিউওয়া</span><span>‘আলা</span><span>আ-লি</span><span>মুহাম্মাদিন</span><span>কামা</span><span>সাল্লাইতা</span><span>‘আলা</span><span>ইবরাহীমা</span><span>ওয়া</span><span>‘আলা</span><span>আ-লি</span><span>ইব্রাহীমা</span><span>ইন্নাকা</span><span>হামীদুম</span><span>মাজীদ।</span></div>
+  <div class="lbl">অর্থ</div>
+  <div class="mn" id="m1">“হে আল্লাহ! আপনি <span class="paren">(আপনার নিকটস্থ উচ্চসভায়)</span> মুহাম্মাদকে সম্মানের সাথে স্মরণ করুন এবং তাঁর পরিবার-পরিজনকে, যেমন আপনি সম্মানের সাথে স্মরণ করেছেন ইবরাহীমকে ও তাঁর পরিবার-পরিজনদেরকে। নিশ্চয় আপনি অত্যন্ত প্রশংসিত ও মহামহিমান্বিত।</div>
+</div>
+<div class="layer card" id="card2">
+  <div class="ar-line ar" id="ar2"><span>اللَّهُمَّ</span><span>بَارِكْ</span><span>عَلَى</span><span>مُحَمَّدٍ</span><span>وَعَلَى</span><span>آلِ</span><span>مُحَمَّدٍ،</span><span>كَمَا</span><span>بَارَكْتَ</span><span>عَلَى</span><span>إِبْرَاهِيمَ</span><span>وَعَلَى</span><span>آلِ</span><span>إِبْرَاهِيمَ،</span><span>إِنَّكَ</span><span>حَمِيدٌ</span><span>مَجِيدٌ</span></div>
+  <div class="lbl">উচ্চারণ</div>
+  <div class="tr-line" id="tr2"><span>আল্লা-হুম্মা</span><span>বারিক</span><span>‘আলা</span><span>মুহাম্মাদিউওয়া</span><span>‘আলা</span><span>আলি</span><span>মুহাম্মাদিন,</span><span>কামা</span><span>বা-রাকতা</span><span>‘আলা</span><span>ইব্রাহীমা</span><span>ওয়া</span><span>‘আলা</span><span>আ-লি</span><span>ইব্রাহীমা</span><span>ইন্নাকা</span><span>হামীদুম্</span><span>মাজীদ</span></div>
+  <div class="lbl">অর্থ</div>
+  <div class="mn" id="m2">হে আল্লাহ! আপনি মুহাম্মাদ ও তাঁর পরিবার পরিজনের ওপর বরকত নাযিল করুন যেমন আপনি বরকত নাযিল করেছিলেন ইবরাহীম ও তাঁর পরিবার-পরিজনের ওপর। নিশ্চয় আপনি অত্যন্ত প্রশংসিত ও মহামহিমান্বিত।”</div>
+</div>
+<div class="srcTag" id="src2">সহীহ বুখারী ৩৩৭০ · সহীহ মুসলিম ৪০৬ · হিসনুল মুসলিম ৫৩</div>
+
+<div class="layer" id="when">
+  <h2>কখন?</h2>
+  <svg class="ornament"><use href="#orn"/></svg>
+  <p>সালাতে <span class="g">তাশাহহুদের পর</span><br>এই দুরূদ পড়া হয়।</p>
+</div>
+
+<div class="layer" id="outro">
+  <div class="share">দুরূদ পড়ুন<br><span class="g">প্রিয়জনদের সাথে শেয়ার করুন</span></div>
+  <svg class="ornament"><use href="#orn"/></svg>
+  <div class="src">সহীহ মুসলিম ৩৮৪, ৪০৮, ৪০৬ · সহীহ বুখারী ৩৩৭০<br>হিসনুল মুসলিম ৫৩, ২১৯</div>
+  <div class="credit">অনুবাদ, উচ্চারণ ও অর্থ: হিসনুল মুসলিম (ড. আবু বকর মুহাম্মাদ যাকারিয়া)<br>প্রশ্নোত্তর অংশ: বুখারী ৩৩৭০, তাওহীদ পাবলিকেশন্স</div>
+</div>
+
+<script src="../shared/figure.js"></script>
+<script src="../shared/logo-outro.js"></script>
+<script>
+const W = 1080, H = 1920;
+const cv = document.getElementById("bg"), cx = cv.getContext("2d");
+const TL = window.TL || {duration: 55, segments: []};
+window.__DURATION = TL.duration;
+const S = Object.fromEntries(TL.segments.map(s => [s.key, s]));
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const vis = (t, a, b, f = .55) => smooth(a, a + f, t) * (1 - smooth(b - f, b, t));
+const lerp = (a, b, k) => a + (b - a) * k;
+function rand(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+const st = (k, f) => S[k] ? S[k].start : f;
+const en = (k, f) => S[k] ? S[k].end : f;
+const bwAt = (key, prefix, fallback, nth = 0) => { const s = S[key]; const ws = s && s.bw ? s.bw.filter(w => w.w.startsWith(prefix)) : [];
+  return ws[nth] ? ws[nth].start : fallback; };
+
+// ---------- ROOFTOP AT NIGHT (episode 16) ----------
+// The faceless figure stands at a rooftop parapet at night, looking over a sleeping city of domes and minarets under a
+// crescent moon. While the salawat is recited he lowers his head and, window by window, the city's lamps warm up.
+// Nothing unseen is drawn (no angels, no grave, no Madinah landmarks). Everything is drawn fresh each frame.
+const stars = (() => { const r = rand(61); return Array.from({length: 170}, () => ({x: r() * 1080, y: r() * 1150, s: .5 + r() * 1.6, p: r() * 6.28})); })();
+// skyline: [x, width, height, kind]  kind 0 = block, 1 = dome house, 2 = minaret
+const CITY = (() => { const r = rand(67), out = []; let x = -30;
+  while (x < 1110) { const k = r() < .18 ? 2 : (r() < .4 ? 1 : 0), w = k === 2 ? 34 + r() * 10 : 70 + r() * 110;
+    out.push({x, w, h: k === 2 ? 260 + r() * 140 : 70 + r() * 150, k, seed: Math.floor(r() * 1e6)}); x += w + 6 + r() * 20; }
+  return out; })();
+const BASE = 1440;                                    // street level of the skyline
+const WIN = (() => { const out = []; CITY.forEach((b, bi) => { if (b.k === 2) return; const r = rand(b.seed);
+  for (let yy = BASE - b.h + 22; yy < BASE - 18; yy += 30) for (let xx = b.x + 12; xx < b.x + b.w - 16; xx += 26)
+    if (r() < .42) out.push({x: xx, y: yy, on: r(), hue: r()}); }); return out; })();
+
+function reset() {
+  cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.globalCompositeOperation = "source-over"; cx.filter = "none";
+  cx.shadowBlur = 0; cx.shadowColor = "transparent"; cx.lineCap = "butt"; cx.lineJoin = "miter";
+}
+function glowAt(x, y, r, col, a) {
+  if (a <= 0) return;
+  const g = cx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`);
+  cx.fillStyle = g; cx.fillRect(x - r, y - r, r * 2, r * 2);
+}
+// lamps lit: a few at first, the rest come on through the two halves of the salawat
+function lit(t) { return .25 + .75 * smooth(st("ar1", 21.2), en("ar2", 43.4), t); }
+
+function scene(t) {
+  const Lt = lit(t);
+  const sg = cx.createLinearGradient(0, 0, 0, BASE);
+  sg.addColorStop(0, "#03050f"); sg.addColorStop(.6, "#0b1330"); sg.addColorStop(1, `rgb(${Math.round(30 + 26 * Lt)},${Math.round(34 + 14 * Lt)},${Math.round(62)})`);
+  cx.fillStyle = sg; cx.fillRect(0, -300, W, BASE + 300);
+  for (const s of stars) { cx.globalAlpha = .25 + .5 * (.5 + .5 * Math.sin(t * 1.2 + s.p)); cx.fillStyle = "#fff6e0";
+    cx.beginPath(); cx.arc(s.x, s.y, s.s, 0, 7); cx.fill(); }
+  cx.globalAlpha = 1;
+  // crescent moon, low on the right (below the text area)
+  const M = {x: 935, y: 1285};
+  cx.save(); cx.globalCompositeOperation = "lighter"; glowAt(M.x, M.y, 260, "220,225,255", .22); cx.restore();
+  cx.fillStyle = "#f4efdc"; cx.beginPath(); cx.arc(M.x, M.y, 46, 0, 7); cx.fill();
+  cx.fillStyle = "#0b1330"; cx.beginPath(); cx.arc(M.x + 20, M.y - 12, 42, 0, 7); cx.fill();
+  // city glow
+  cx.save(); cx.globalCompositeOperation = "lighter"; glowAt(540, BASE, 760, "255,170,90", .16 * Lt); cx.restore();
+  // skyline silhouettes
+  for (const b of CITY) {
+    cx.fillStyle = "#070a16";
+    if (b.k === 2) {                                   // minaret: shaft, balcony, cap, small lamp
+      const cxm = b.x + b.w / 2, top = BASE - b.h;
+      cx.fillRect(cxm - b.w / 2 + 6, top + 40, b.w - 12, b.h - 40);
+      cx.fillRect(cxm - b.w / 2, top + 70, b.w, 10);
+      cx.beginPath(); cx.moveTo(cxm - b.w / 2 + 6, top + 40); cx.lineTo(cxm, top - 10); cx.lineTo(cxm + b.w / 2 - 6, top + 40); cx.fill();
+      cx.save(); cx.globalCompositeOperation = "lighter"; glowAt(cxm, top + 60, 40, "255,200,120", .35 + .4 * Lt); cx.restore();
+    } else {
+      cx.fillRect(b.x, BASE - b.h, b.w, b.h + 400);
+      if (b.k === 1) { cx.beginPath(); cx.ellipse(b.x + b.w / 2, BASE - b.h, b.w * .36, b.w * .32, 0, Math.PI, 0); cx.fill();
+        cx.fillRect(b.x + b.w / 2 - 1.5, BASE - b.h - b.w * .32 - 16, 3, 16); }
+    }
+  }
+  for (const w of WIN) { const on = smooth(w.on - .08, w.on, Lt); if (on <= 0) continue;
+    cx.fillStyle = `rgba(255,${Math.round(180 + 40 * w.hue)},${Math.round(100 + 40 * w.hue)},${.75 * on})`; cx.fillRect(w.x, w.y, 9, 13);
+    cx.save(); cx.globalCompositeOperation = "lighter"; glowAt(w.x + 4, w.y + 6, 16, "255,190,110", .18 * on); cx.restore(); }
+  // the near rooftop: floor + parapet wall the figure stands behind
+  const rg = cx.createLinearGradient(0, 1560, 0, H);
+  rg.addColorStop(0, "#1a1712"); rg.addColorStop(1, "#0c0b09");
+  cx.fillStyle = rg; cx.fillRect(0, 1560, W, H - 1560);
+  cx.fillStyle = "#24201a"; cx.fillRect(0, 1520, W, 46);
+  cx.fillStyle = `rgba(255,190,120,${.12 + .2 * Lt})`; cx.fillRect(0, 1520, W, 3);
+}
+
+function person(t) {
+  const a1 = st("ar1", 21.2), e2 = en("ar2", 43.4);
+  const bow = .85 * smooth(a1 - .6, a1 + .1, t) * (1 - smooth(e2 + .3, e2 + 1.3, t));
+  return {x: 540, y: 1720, scale: 1.05, phase: 0, walking: 0, bow, rim: .7 + .8 * lit(t), alpha: smooth(0, .7, t), breathe: t};
+}
+
+function drawBg(t) {
+  reset(); cx.fillStyle = "#050812"; cx.fillRect(0, 0, W, H);
+  const zoom = 1 + .05 * smooth(0, TL.duration, t);
+  const T = () => cx.setTransform(zoom, 0, 0, zoom, 540 * (1 - zoom), 1500 * (1 - zoom));
+  T(); scene(t);
+  reset(); T(); drawFigure(cx, person(t));
+  reset();
+  const vg = cx.createRadialGradient(540, 1450, 320, 540, 1450, 1250);
+  vg.addColorStop(0, "rgba(3,4,10,0)"); vg.addColorStop(1, "rgba(3,4,10,.55)");
+  cx.fillStyle = vg; cx.fillRect(0, 0, W, H);
+  const sc = cx.createLinearGradient(0, 0, 0, 1250);
+  sc.addColorStop(0, "rgba(3,5,12,.6)"); sc.addColorStop(.8, "rgba(3,5,12,.42)"); sc.addColorStop(1, "rgba(3,5,12,0)");
+  cx.fillStyle = sc; cx.fillRect(0, 0, W, 1250);
+}
+
+const $ = id => document.getElementById(id);
+const words = id => [...$(id).querySelectorAll("span")];
+const AW1 = words("ar1"), TW1 = words("tr1"), AW2 = words("ar2"), TW2 = words("tr2");
+// Arabic word -> pronunciation word(s): the book joins "মুহাম্মাদিউওয়া" and splits "ওয়া ‘আলা"
+const MAP1 = [[0], [1], [2], [3], [4], [5], [6], [7], [8], [9], [10], [11, 12], [13], [14], [15], [16], [17]];
+const MAP2 = MAP1;
+function highlight(t, seg, ar, tr, map) {
+  if (!seg) return;
+  const on = t >= seg.start - .05 && t <= seg.end + .15;
+  let wi = -1;
+  if (on) seg.words.forEach((w, i) => { if (t >= w.start - .04) wi = i; });
+  ar.forEach((w, i) => { w.style.color = !on ? "var(--cream)" : (i === wi ? "var(--gold)" : "var(--dim)");
+    w.style.textShadow = i === wi ? "0 0 34px rgba(232,199,122,.75)" : "0 0 28px rgba(232,199,122,.18)"; });
+  tr.forEach((w, j) => { w.style.color = !on ? "var(--cream)" : (wi >= 0 && map[wi].includes(j) ? "var(--gold)" : "var(--dim)"); });
+}
+function setLayer(el, o, lift = 0) { el.style.opacity = o.toFixed(3); el.style.transform = `translateY(${(1 - o) * lift}px)`; }
+function pop(id, at, t) { const o = smooth(at - .15, at + .35, t); $(id).style.opacity = o.toFixed(3); $(id).style.transform = `translateY(${(1 - o) * 16}px)`; }
+
+window.seek = function (t) {
+  drawBg(t);
+  const logoAt = S.logo ? S.logo.start : TL.duration + 1;
+  setLayer($("badge"), vis(t, .3, logoAt + .2, .8));
+  const vS = st("virtue", 2.6), hS = st("how", 10.9), a1 = st("ar1", 21.2), a2 = st("ar2", 33.4), wS = st("when", 44.8), oS = st("outro", 47.6);
+  setLayer($("hook"), vis(t, .3, vS - .25, .45), 30);
+  setLayer($("virtue"), vis(t, vS - .25, hS - .25, .45), 22);
+  pop("n1", bwAt("virtue", "একবার", vS + 3), t); pop("na", bwAt("virtue", "দশবার", vS + 6) - .3, t); pop("n10", bwAt("virtue", "দশবার", vS + 6), t);
+  setLayer($("src1"), vis(t, vS - .25, hS - .25));
+  setLayer($("how"), vis(t, hS - .25, a1 - .3, .45), 22);
+  pop("how2", bwAt("how", "তিনি", hS + 7.5) - .1, t);
+  setLayer($("card1"), vis(t, a1 - .35, a2 - .3, .4), 14);
+  highlight(t, S.ar1, AW1, TW1, MAP1);
+  setLayer($("card2"), vis(t, a2 - .3, wS - .25, .4), 14);
+  highlight(t, S.ar2, AW2, TW2, MAP2);
+  setLayer($("src2"), vis(t, hS - .25, oS - .2));
+  setLayer($("when"), vis(t, wS - .25, oS - .15), 20);
+  setLayer($("outro"), vis(t, oS - .2, logoAt + .3), 30);
+  $("bg").style.filter = `brightness(${(1 - .35 * smooth(logoAt, logoAt + .6, t)).toFixed(3)})`;
+  if (window.logoOutro) logoOutro(t - logoAt);
+};
+</script>
+</body>
+</html>

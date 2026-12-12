@@ -232,7 +232,7 @@ class AUN_SP_Admin {
 		echo '</tbody></table>';
 		echo '<p><button class="button button-primary">Save catalogue</button></p>';
 		echo '</form>';
-		echo '<script data-no-optimize="1" data-no-minify="1">jQuery(function($){$(document).on("click",".aun-sp-pick-img",function(e){e.preventDefault();var c=$(this).closest("td"),u=c.find(".aun-sp-img-url"),th=c.find(".aun-sp-img-thumb");var f=wp.media({title:"Select reference image",button:{text:"Use this image"},multiple:false,library:{type:"image"}});f.on("select",function(){var a=f.state().get("selection").first().toJSON();u.val(a.url);th.html("<img src=\'"+a.url+"\' style=\'max-width:60px;max-height:46px;margin-top:4px;border-radius:4px;display:block;\'>");});f.open();});});</script>';
+		echo '<script data-no-optimize="1" data-no-minify="1">jQuery(function($){$(document).on("click",".aun-sp-pick-img",function(e){e.preventDefault();var c=$(this).closest(".aun-sp-img-cell, td"),u=c.find(".aun-sp-img-url"),th=c.find(".aun-sp-img-thumb");var f=wp.media({title:"Select reference image",button:{text:"Use this image"},multiple:false,library:{type:"image"}});f.on("select",function(){var a=f.state().get("selection").first().toJSON();u.val(a.url);th.html("<img src=\'"+a.url+"\' style=\'max-width:60px;max-height:46px;margin-top:4px;border-radius:4px;display:block;\'>");});f.open();});});</script>';
 		echo '</div>';
 	}
 
@@ -250,10 +250,54 @@ class AUN_SP_Admin {
 		}
 		echo '</select></td>';
 		$img = isset( $p['ref_image'] ) ? $p['ref_image'] : '';
-		echo '<td><input type="url" name="' . esc_attr( $pre ) . 'ref_image" value="' . esc_attr( $img ) . '" class="aun-sp-img-url" style="width:150px;" placeholder="image URL"> <button type="button" class="button aun-sp-pick-img">Choose</button><div class="aun-sp-img-thumb">' . ( $img ? '<img src="' . esc_url( $img ) . '" style="max-width:60px;max-height:46px;margin-top:4px;border-radius:4px;display:block;">' : '' ) . '</div></td>';
+		// A part using the two steps: number its Reference image like the fold does (2 = Step 2).
+		$steps = ! empty( $p['part_image'] ) || ! empty( $p['s1_en'] ) || ! empty( $p['warn_en'] ) || ! empty( $p['why_en'] ) || ! empty( $p['alt_en'] );
+		$tag   = $steps ? '<span style="display:inline-flex;align-items:center;gap:4px;margin-top:4px;font-size:11px;color:#646970;"><span style="display:inline-block;width:18px;height:18px;border-radius:50%;background:#e11d48;color:#fff;font-weight:700;font-size:10px;line-height:18px;text-align:center;">2</span>Step 2 "See example"</span>' : '';
+		echo '<td><input type="url" name="' . esc_attr( $pre ) . 'ref_image" value="' . esc_attr( $img ) . '" class="aun-sp-img-url" style="width:150px;" placeholder="image URL"> <button type="button" class="button aun-sp-pick-img">Choose</button><div class="aun-sp-img-thumb">' . ( $img ? '<img src="' . esc_url( $img ) . '" style="max-width:60px;max-height:46px;margin-top:4px;border-radius:4px;display:block;">' : '' ) . '</div>' . $tag . '</td>';
 		echo '<td style="text-align:center;"><input type="checkbox" name="' . esc_attr( $pre ) . 'active" value="1" ' . checked( ! empty( $p['active'] ), true, false ) . '></td>';
 		echo '<td style="text-align:center;">' . ( $is_new ? '' : '<input type="checkbox" name="' . esc_attr( $pre ) . 'delete" value="1">' ) . '</td>';
 		echo '</tr>';
+		$this->part_guide_row( $pre, $p );
+	}
+
+	/**
+	 * The optional photo guide of a part, folded under its row (0.52.1). Used when the
+	 * proof photo is of a DIFFERENT part than the one ordered (heat glass → LCD number):
+	 * the form then shows the part itself, how the two fit, and a close-up to copy.
+	 */
+	private function part_guide_row( $pre, $p ) {
+		$v   = function ( $f ) use ( $p ) {
+			return isset( $p[ $f ] ) ? (string) $p[ $f ] : '';
+		};
+		$set = false;
+		foreach ( AUN_SP_Parts::guide_fields() as $f ) {
+			if ( '' !== $v( $f ) ) {
+				$set = true;
+				break;
+			}
+		}
+		$pair = function ( $f, $label, $help ) use ( $pre, $v ) {
+			return '<p><strong>' . esc_html( $label ) . '</strong> <span class="description">' . esc_html( $help ) . '</span><br>'
+				. '<input type="text" name="' . esc_attr( $pre . $f . '_en' ) . '" value="' . esc_attr( $v( $f . '_en' ) ) . '" style="width:48%;" placeholder="English"> '
+				. '<input type="text" name="' . esc_attr( $pre . $f . '_bn' ) . '" value="' . esc_attr( $v( $f . '_bn' ) ) . '" style="width:48%;" placeholder="বাংলা"></p>';
+		};
+		echo '<tr class="aun-sp-guide-row"><td></td><td colspan="8" style="padding-top:0;">';
+		$badge = function ( $n, $c ) {
+			return '<span style="display:inline-block;width:20px;height:20px;border-radius:50%;background:' . $c . ';color:#fff;font-weight:700;font-size:11px;line-height:20px;text-align:center;margin-right:6px;">' . (int) $n . '</span>';
+		};
+		echo '<details' . ( $set ? ' open' : '' ) . '><summary style="cursor:pointer;color:#2271b1;">"Photo of another part" guide (optional)' . ( $set ? ' — on' : '' ) . '</summary>';
+		echo '<div style="padding:6px 0 4px;max-width:900px;">';
+		echo '<p class="description">For a part whose proof photo is of a <em>different</em> part (e.g. heat glass → the LCD\'s ribbon serial). When the customer ticks it, two steps open: '
+			. '<strong>Step 1 "The part you chose"</strong> shows ' . $badge( 1, '#16a34a' ) . 'Picture of this part, and '
+			. '<strong>Step 2 "The photo we need"</strong> shows ' . $badge( 2, '#e11d48' ) . 'the <strong>Reference image</strong> from the table above as "See example", with the <strong>Proof note</strong> as its title. '
+			. 'Nothing shows in the parts list. Leave everything empty and the part works like every other part.</p>';
+		echo '<p><strong>' . $badge( 1, '#16a34a' ) . 'Picture of this part</strong> <span class="description">Shown in Step 1, so the customer sees the tick is right.</span><br><span class="aun-sp-img-cell"><input type="url" name="' . esc_attr( $pre . 'part_image' ) . '" value="' . esc_attr( $v( 'part_image' ) ) . '" class="aun-sp-img-url" style="width:320px;" placeholder="image URL"> <button type="button" class="button aun-sp-pick-img">Choose</button><span class="aun-sp-img-thumb">' . ( $v( 'part_image' ) ? '<img src="' . esc_url( $v( 'part_image' ) ) . '" style="max-width:60px;max-height:46px;margin-top:4px;border-radius:4px;display:block;">' : '' ) . '</span></span></p>';
+		echo $pair( 's1', 'Step 1 line', 'Under the part name, e.g. "This is the part we will send you."' );
+		echo $pair( 'warn', 'Step 2 warning', 'Small orange note so they don\'t photograph the wrong thing, e.g. "Not the glass — the LCD".' );
+		echo $pair( 'why', 'Step 2 reason', 'One sentence: why we need this photo.' );
+		echo $pair( 'alt', '"Can\'t find it?" link', 'Lets the customer send another photo instead, without leaving this part. Empty = no link.' );
+		echo $pair( 'alt_proof', 'Step 2 title after that link', 'What to photograph instead.' );
+		echo '</div></details></td></tr>';
 	}
 
 	private function save_parts() {
@@ -262,7 +306,16 @@ class AUN_SP_Admin {
 		$out     = array();
 		$seen    = array();
 
-		$collect = function ( $i ) use ( $allowed, &$seen ) {
+		$guide = function ( $pre ) {
+			$out    = array();
+			$images = AUN_SP_Parts::guide_images();
+			foreach ( AUN_SP_Parts::guide_fields() as $f ) {
+				$raw       = wp_unslash( $_POST[ $pre . $f ] ?? '' );
+				$out[ $f ] = in_array( $f, $images, true ) ? esc_url_raw( $raw ) : sanitize_text_field( $raw );
+			}
+			return $out;
+		};
+		$collect = function ( $i ) use ( $allowed, &$seen, $guide ) {
 			$pre = 'p_' . $i . '_';
 			if ( ! empty( $_POST[ $pre . 'delete' ] ) ) {
 				return null;
@@ -300,7 +353,7 @@ class AUN_SP_Admin {
 				'photo'     => $photo,
 				'ref_image' => esc_url_raw( wp_unslash( $_POST[ $pre . 'ref_image' ] ?? '' ) ),
 				'active'    => ! empty( $_POST[ $pre . 'active' ] ) ? 1 : 0,
-			);
+			) + $guide( $pre );
 		};
 
 		for ( $i = 0; $i < $count; $i++ ) {

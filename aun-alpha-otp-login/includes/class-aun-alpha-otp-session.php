@@ -313,6 +313,20 @@ class AUN_Alpha_OTP_Session {
 			);
 		}
 
+		// ⚠️ 1.0.4 (audit 2026-12-10): the counter above is read here and written
+		// back below, so guesses sent at the same moment all read "0 tries" and
+		// were all compared — the 5-try limit did not hold against a script, which
+		// makes guessing someone's login code realistic. Every try now first CLAIMS
+		// a numbered slot that only one request can win.
+		$slot = self::claim_slot( 'try|' . $this->get_token() . '|' . (string) $data['otp_hash'] . '|' . (int) $data['expires'] . '|' . (int) ( $data['last_sent'] ?? 0 ), (int) $max_attempts ); // one set per code sent
+		if ( 0 === $slot ) {
+			$this->clear_data();
+			return array(
+				'ok'     => false,
+				'reason' => 'locked',
+			);
+		}
+
 		if ( hash_equals( (string) $data['otp_hash'], self::hash_otp( $otp ) ) ) {
 			$data['otp_verified'] = true;
 			$this->set_data( $data, max( 60, (int) $data['expires'] - time() ) );
@@ -323,7 +337,7 @@ class AUN_Alpha_OTP_Session {
 		}
 
 		// Wrong code: record the attempt.
-		$data['attempts'] = (int) $data['attempts'] + 1;
+		$data['attempts'] = max( (int) $data['attempts'] + 1, (int) $slot );
 		$this->set_data( $data, max( 60, (int) $data['expires'] - time() ) );
 
 		if ( (int) $data['attempts'] >= (int) $max_attempts ) {
@@ -452,6 +466,42 @@ class AUN_Alpha_OTP_Session {
 		$ip_count    = (int) get_transient( self::RL_IP . md5( self::client_ip() ) );
 
 		return ( $phone_count >= $max_per_day ) || ( $ip_count >= $max_per_ip );
+	}
+
+	/**
+	 * A race-proof numbered slot (1.0.4), from the AUN App API plugin on the same site
+	 * (AUN_App_OTP::claim_slot: a primary-key row only one request can insert).
+	 *
+	 * @return int 1..$max claimed, 0 = all taken, -1 = not available (old counters only).
+	 */
+	public static function claim_slot( $name, $max, $from = 1 ) {
+		if ( ! class_exists( 'AUN_App_OTP' ) || ! method_exists( 'AUN_App_OTP', 'claim_slot' ) ) {
+			return -1;
+		}
+		return (int) AUN_App_OTP::claim_slot( 'alpha|' . $name, (int) $max, (int) $from );
+	}
+
+	/**
+	 * Claim this send against the daily caps (1.0.4). is_rate_limited() reads the
+	 * counters; this is the step a burst of requests cannot all pass at once.
+	 *
+	 * @return bool False = over a cap: send nothing.
+	 */
+	public function claim_request( $canonical, $max_per_day, $max_per_ip = null ) {
+		$max_per_day = (int) $max_per_day;
+		if ( $max_per_day <= 0 ) {
+			return true;
+		}
+		if ( null === $max_per_ip ) {
+			$opts       = function_exists( 'aun_alpha_otp_get_options' ) ? aun_alpha_otp_get_options() : array();
+			$max_per_ip = isset( $opts['max_per_ip'] ) ? (int) $opts['max_per_ip'] : 50;
+		}
+		$max_per_ip = max( (int) $max_per_ip, $max_per_day );
+		$day        = current_time( 'Ymd' );
+		if ( 0 === self::claim_slot( 'rlp|' . $canonical . '|' . $day, $max_per_day, (int) get_transient( self::RL_PHONE . md5( $canonical ) ) + 1 ) ) {
+			return false;
+		}
+		return 0 !== self::claim_slot( 'rli|' . self::client_ip() . '|' . $day, $max_per_ip, (int) get_transient( self::RL_IP . md5( self::client_ip() ) ) + 1 );
 	}
 
 	/**

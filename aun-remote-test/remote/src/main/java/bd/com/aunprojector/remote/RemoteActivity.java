@@ -259,7 +259,7 @@ public class RemoteActivity extends Activity implements Remote.Ui {
 
     /** The layout's own words and spoken labels, in the app's language. */
     private void localize() {
-        ((TextView) findViewById(R.id.status)).setText(Texts.t("Not connected"));
+        ((TextView) findViewById(R.id.status)).setText(statusLine(Texts.t("Not connected")));
         ((TextView) findViewById(R.id.focusLabel)).setText(Texts.t("Focus"));
         ((TextView) findViewById(R.id.padHint)).setText(Texts.t(
                 "Slide to move · tap to click · two fingers to scroll\nDouble-tap and hold, then slide, to drag (seek bars)"));
@@ -446,13 +446,18 @@ public class RemoteActivity extends Activity implements Remote.Ui {
         });
     }
 
+    /** The small line under the title: "…3329 · Connected" when AUN Care named the unit. */
+    private String statusLine(String shown) {
+        return host != null && host.label != null && !host.label.isEmpty() ? host.label + " · " + shown : shown;
+    }
+
     // ------------------------------------------------------------------ Remote.Ui
 
     @Override
     public void onRemoteStatus(String s, boolean ready) {
         this.ready = ready;
         String shown = shownStatus(s);
-        status.setText(shown);
+        status.setText(statusLine(shown));
         int dot = ready ? R.color.remote_ok : remote.isRunning() ? R.color.remote_wait : R.color.remote_off;
         statusDot.setBackgroundTintList(ColorStateList.valueOf(getColor(dot)));
         if (liveStatus != null) liveStatus.setText(shown);
@@ -514,8 +519,10 @@ public class RemoteActivity extends Activity implements Remote.Ui {
 
     private void refreshDevice() {
         if (host != null) {
-            // Always the projector AUN Care opened it for, with the end of its serial when given.
-            deviceName.setText(host.label.isEmpty() ? host.title : host.title + " · " + host.label);
+            // Always the projector AUN Care opened it for. The end of its serial goes on the
+            // line below (statusLine): on one line with the model it did not fit next to the
+            // mouse + power buttons and showed as "AUN A004 Pro · …9…" (owner, 2026-12-11).
+            deviceName.setText(host.title);
             keys = host.keys;
             showExtras();
             return;
@@ -1262,32 +1269,70 @@ public class RemoteActivity extends Activity implements Remote.Ui {
             addButton(Texts.t("Allow Bluetooth"), true, () -> withBluetooth(this::renderSheet));
             return;
         }
-        // A pairing made while this page is open is the projector: picked without a list.
+        // 1) A device paired while this page is open IS the projector, whatever it is called.
+        //    Caught by the pairing broadcast, and again here on coming back from Bluetooth
+        //    settings (phones that hold broadcasts back): it is not in the list taken on opening.
         watchNewPairing();
-        // Paired before: choose it. Only projector-like names, unless the customer asks for all
-        // (the full list mixed earbuds, a car and a monitor in, owner's screenshot 2026-12-07).
         List<BluetoothDevice> all = new ArrayList<>(adapter.getBondedDevices());
-        List<BluetoothDevice> shown = new ArrayList<>();
-        for (BluetoothDevice d : all) if (showAllPaired || looksLikeProjector(d)) shown.add(d);
-        shown.sort((a, b) -> Boolean.compare(!looksLikeProjector(a), !looksLikeProjector(b)));
-        addLabel(Texts.t("Paired before? Choose it"));
-        if (shown.isEmpty()) addBody(Texts.t("No projector paired yet. Do step 2 first."));
-        for (BluetoothDevice d : shown) {
-            String n = d.getName() == null ? d.getAddress() : d.getName();
-            addRow(n, looksLikeProjector(d) ? Texts.t("Looks like a projector") : d.getAddress(), null, () -> pickClassic(d));
+        List<BluetoothDevice> fresh = new ArrayList<>();
+        for (BluetoothDevice d : all) if (!pairedAtOpen.contains(d.getAddress())) fresh.add(d);
+        if (fresh.size() == 1) {
+            BluetoothDevice d = fresh.get(0);
+            main.post(() -> { if (page == PAGE_CLASSIC && bondWatch != null) pairedNow(d); });
         }
-        if (!showAllPaired && all.size() > shown.size()) {
-            addRow(Texts.t("Show all paired devices"), Texts.t("If your projector has another name"), null, () -> {
-                showAllPaired = true;
-                renderSheet();
-            });
+        // 2) Paired before: never hidden only for its name (some projectors carry neither
+        //    "Projector" nor the model). Projector-like names first, the rest behind one row;
+        //    with none, everything, earbuds / car kits / watches last (owner, 2026-12-11).
+        List<BluetoothDevice> likely = new ArrayList<>(), rest = new ArrayList<>();
+        for (BluetoothDevice d : all) {
+            if (fresh.contains(d)) continue;
+            (looksLikeProjector(d) ? likely : rest).add(d);
+        }
+        rest.sort((a, b) -> Integer.compare(unlikelyRank(a), unlikelyRank(b)));
+        if (!fresh.isEmpty()) {
+            addLabel(Texts.t("Just paired"));
+            for (BluetoothDevice d : fresh) addDeviceRow(d, Texts.t("Looks like a projector"));
+        }
+        if (all.isEmpty()) {
+            addLabel(Texts.t("Paired with this phone"));
+            addBody(Texts.t("Nothing paired yet. Do step 2 first."));
+        } else if (!likely.isEmpty()) {
+            addLabel(Texts.t("Paired before? Choose it"));
+            for (BluetoothDevice d : likely) addDeviceRow(d, Texts.t("Looks like a projector"));
+            if (showAllPaired) for (BluetoothDevice d : rest) addDeviceRow(d, d.getAddress());
+            else if (!rest.isEmpty()) {
+                addRow(Texts.f("Show other paired devices (%d)", rest.size()),
+                        Texts.t("If your projector has another name"), null, () -> {
+                            showAllPaired = true;
+                            keepScroll();
+                        });
+            }
+        } else if (!rest.isEmpty()) {
+            addLabel(Texts.t("Paired with this phone"));
+            for (BluetoothDevice d : rest) addDeviceRow(d, d.getAddress());
         }
         addButton(Texts.t("Back"), false, () -> { if (host != null) closeSheet(); else showPage(PAGE_MODEL); });
     }
 
+    private static String nameOf(BluetoothDevice d) {
+        String n = null;
+        try { n = d.getName(); } catch (SecurityException ignored) {}
+        return n == null || n.trim().isEmpty() ? d.getAddress() : n;
+    }
+
+    private void addDeviceRow(BluetoothDevice d, String sub) {
+        addRow(nameOf(d), sub, null, () -> pickClassic(d));
+    }
+
+    /** Paired while the page was open: this is the projector. */
+    private void pairedNow(BluetoothDevice d) {
+        Toast.makeText(this, Texts.f("Paired with %s. Connecting…", nameOf(d)), Toast.LENGTH_LONG).show();
+        pickClassic(d);
+    }
+
     private void pickClassic(BluetoothDevice d) {
         stopWatchingPairing();
-        String n = d.getName() == null ? d.getAddress() : d.getName();
+        String n = nameOf(d);
         // Hosted: saved under this projector's serial, so its Remote button finds it.
         Projector p = new Projector(d.getAddress(), n, setupModel, Projector.CLASSIC, host == null ? "" : host.key);
         Projector.save(this, p);
@@ -1297,19 +1342,23 @@ public class RemoteActivity extends Activity implements Remote.Ui {
 
     private boolean showAllPaired;
     private android.content.BroadcastReceiver bondWatch;
+    /** Addresses already paired when the classic page opened: anything else is new. */
+    private final java.util.Set<String> pairedAtOpen = new java.util.HashSet<>();
 
     /** While the classic pairing page is open: a device that finishes pairing is the projector. */
     private void watchNewPairing() {
         if (bondWatch != null) return;
+        pairedAtOpen.clear();
+        try {
+            for (BluetoothDevice d : adapter.getBondedDevices()) pairedAtOpen.add(d.getAddress());
+        } catch (SecurityException ignored) {}
         bondWatch = new android.content.BroadcastReceiver() {
             @Override public void onReceive(Context c, Intent i) {
-                if (page != PAGE_CLASSIC) return;
+                if (page != PAGE_CLASSIC || bondWatch == null) return;
                 if (i.getIntExtra(BluetoothDevice.EXTRA_BOND_STATE, -1) != BluetoothDevice.BOND_BONDED) return;
                 BluetoothDevice d = i.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE);
-                if (d == null) return;
-                String n = d.getName() == null ? d.getAddress() : d.getName();
-                Toast.makeText(RemoteActivity.this, Texts.f("Paired with %s. Connecting…", n), Toast.LENGTH_LONG).show();
-                pickClassic(d);
+                if (d == null || pairedAtOpen.contains(d.getAddress())) return;
+                pairedNow(d);
             }
         };
         android.content.IntentFilter f = new android.content.IntentFilter(BluetoothDevice.ACTION_BOND_STATE_CHANGED);
@@ -1319,17 +1368,65 @@ public class RemoteActivity extends Activity implements Remote.Ui {
 
     private void stopWatchingPairing() {
         showAllPaired = false;
+        pairedAtOpen.clear();
         if (bondWatch == null) return;
         try { unregisterReceiver(bondWatch); } catch (IllegalArgumentException ignored) {}
         bondWatch = null;
     }
 
     private boolean looksLikeProjector(BluetoothDevice d) {
-        String n = d.getName();
+        String n = null;
+        try { n = d.getName(); } catch (SecurityException ignored) {}
         if (n == null) return false;
         n = n.toLowerCase(Locale.US);
-        return n.contains("projector")
-                || (setupModel != null && !"Other".equals(setupModel) && n.contains(setupModel.toLowerCase(Locale.US)));
+        String code = modelCode(setupModel);
+        return n.contains("projector") || (code != null && n.contains(code));
+    }
+
+    /**
+     * The part of a model name a projector's Bluetooth name may carry: "AUN A005" → "a005"
+     * (finds "A005S-1A2B"), "A004 Pro" → "a004", "Other" → null. AUN Care sends the model
+     * WITH "AUN " in front, so the whole name never matched.
+     */
+    static String modelCode(String model) {
+        if (model == null) return null;
+        for (String w : model.toLowerCase(Locale.US).split("[^a-z0-9]+")) {
+            if (w.length() < 3 || "aun".equals(w)) continue;
+            for (int i = 0; i < w.length(); i++) if (Character.isDigit(w.charAt(i))) return w;
+        }
+        return null;
+    }
+
+    /**
+     * Sorting only, never hiding: 0 = could be a projector (speakers, unknown), 1 = phones and
+     * computers (an Android projector may say it is one), 2 = earbuds, headsets, car kits,
+     * watches, keyboards — what Bluetooth itself says the device is.
+     */
+    private static int unlikelyRank(BluetoothDevice d) {
+        android.bluetooth.BluetoothClass c = null;
+        try { c = d.getBluetoothClass(); } catch (SecurityException ignored) {}
+        if (c == null) return 0;
+        switch (c.getDeviceClass()) {
+            case android.bluetooth.BluetoothClass.Device.AUDIO_VIDEO_WEARABLE_HEADSET:
+            case android.bluetooth.BluetoothClass.Device.AUDIO_VIDEO_HEADPHONES:
+            case android.bluetooth.BluetoothClass.Device.AUDIO_VIDEO_HANDSFREE:
+            case android.bluetooth.BluetoothClass.Device.AUDIO_VIDEO_CAR_AUDIO:
+                return 2;
+            default:
+                break;
+        }
+        switch (c.getMajorDeviceClass()) {
+            case android.bluetooth.BluetoothClass.Device.Major.WEARABLE:
+            case android.bluetooth.BluetoothClass.Device.Major.HEALTH:
+            case android.bluetooth.BluetoothClass.Device.Major.TOY:
+            case android.bluetooth.BluetoothClass.Device.Major.PERIPHERAL:
+                return 2;
+            case android.bluetooth.BluetoothClass.Device.Major.PHONE:
+            case android.bluetooth.BluetoothClass.Device.Major.COMPUTER:
+                return 1;
+            default:
+                return 0;
+        }
     }
 
     private void keepScroll() {

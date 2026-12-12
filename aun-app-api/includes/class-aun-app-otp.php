@@ -219,13 +219,38 @@ class AUN_App_OTP {
 		// number, so a site that had raised it (say to 100) must not see its
 		// connection cap DROP to the new default of 50 on upgrade.
 		$max_ip    = max( (int) ( $cfg['max_per_ip_day'] ?? 0 ), $max_phone );
+		$limited = array(
+			'ok'      => false,
+			'code'    => 'rate_limited',
+			'message' => 'Daily OTP limit reached. Please try again tomorrow.',
+		);
 		if ( ( $max_phone > 0 && (int) get_transient( $phone_key ) >= $max_phone )
 			|| ( $count_ip && $max_ip > 0 && (int) get_transient( $ip_key ) >= $max_ip ) ) {
+			return $limited;
+		}
+
+		// ⚠️ 1.125.2 (audit): the checks above READ a transient and the lines
+		// below WRITE it back, so a burst of requests sent at the same moment all
+		// read "nothing sent yet" and every one of them texted — the 30-second
+		// wait and both daily caps did not hold against a script (SMS cost, and
+		// a stranger's phone flooded). Each send now CLAIMS rows in the tries
+		// table first, which only one request can win.
+		$wait = max( 1, (int) $cfg['resend_wait'] );
+		$lock = self::claim_send_lock( $store, $wait );
+		if ( $lock > 0 ) {
 			return array(
-				'ok'      => false,
-				'code'    => 'rate_limited',
-				'message' => 'Daily OTP limit reached. Please try again tomorrow.',
+				'ok'          => false,
+				'code'        => 'resend_wait',
+				'message'     => 'Please wait before requesting another code.',
+				'resend_wait' => $lock,
 			);
+		}
+		$day = current_time( 'Ymd' );
+		if ( $max_phone > 0 && 0 === self::claim_slot( 'rlp|' . $canonical . '|' . $day, $max_phone, (int) get_transient( $phone_key ) + 1 ) ) {
+			return $limited;
+		}
+		if ( $count_ip && $max_ip > 0 && 0 === self::claim_slot( 'rli|' . self::client_ip() . '|' . $day, $max_ip, (int) get_transient( $ip_key ) + 1 ) ) {
+			return $limited;
 		}
 
 		$otp = self::generate( $cfg['otp_length'] );
@@ -284,6 +309,7 @@ class AUN_App_OTP {
 		$sent = AUN_App_SMS::send( $canonical, $body );
 		if ( ! $sent['success'] ) {
 			delete_transient( $store );
+			self::release_send_lock( $store );
 			return array(
 				'ok'      => false,
 				'code'    => 'sms_failed',
@@ -324,6 +350,7 @@ class AUN_App_OTP {
 
 		if ( time() > (int) $data['expires'] ) {
 			delete_transient( $key );
+			self::release_send_lock( $key ); // used up: a new code may be asked for at once, as before
 			return array(
 				'ok'      => false,
 				'code'    => 'expired',
@@ -355,6 +382,7 @@ class AUN_App_OTP {
 		$slot = self::claim_attempt( $key, $data, $max );
 		if ( 0 === $slot ) {
 			delete_transient( $key );
+			self::release_send_lock( $key ); // used up: a new code may be asked for at once, as before
 			return array(
 				'ok'      => false,
 				'code'    => 'locked',
@@ -364,6 +392,7 @@ class AUN_App_OTP {
 
 		if ( hash_equals( (string) $data['otp_hash'], self::hash_otp( $otp ) ) ) {
 			delete_transient( $key );
+			self::release_send_lock( $key ); // used up: a new code may be asked for at once, as before
 			return array(
 				'ok'      => true,
 				'code'    => 'verified',
@@ -377,6 +406,7 @@ class AUN_App_OTP {
 
 		if ( $slot >= $max ) {
 			delete_transient( $key );
+			self::release_send_lock( $key ); // used up: a new code may be asked for at once, as before
 			return array(
 				'ok'      => false,
 				'code'    => 'locked',
@@ -443,6 +473,80 @@ class AUN_App_OTP {
 			}
 		}
 		return 0;
+	}
+
+	/**
+	 * Claim the next free one of $max numbered slots named by $name (1.125.2).
+	 * Same race-proof rows as claim_attempt(): a slot is a primary key, so two
+	 * requests can never both take it. $from is where to start looking (the
+	 * old transient counter), so a normal request costs one query.
+	 *
+	 * @return int Slot claimed (1..$max), 0 = all taken, -1 = no table (the
+	 *             caller's transient check, already made, is all there is).
+	 */
+	public static function claim_slot( $name, $max, $from = 1 ) {
+		global $wpdb;
+		$table = self::tries_table();
+		$now   = time();
+		$max   = (int) $max;
+		for ( $n = max( 1, (int) $from ); $n <= $max; $n++ ) {
+			// The slot column is a tinyint: 250 slots per row key.
+			$code     = md5( 'slot|' . $name . '|' . intdiv( $n - 1, 250 ) );
+			$suppress = $wpdb->suppress_errors( true );
+			$wpdb->last_error = '';
+			$done     = $wpdb->query( $wpdb->prepare(
+				"INSERT IGNORE INTO $table (code_key, slot, created) VALUES (%s, %d, %d)",
+				$code,
+				( ( $n - 1 ) % 250 ) + 1,
+				$now
+			) );
+			$error    = (string) $wpdb->last_error;
+			$wpdb->suppress_errors( $suppress );
+			if ( '' !== $error || false === $done ) {
+				return -1;
+			}
+			if ( 1 === (int) $done ) {
+				return $n;
+			}
+		}
+		return 0;
+	}
+
+	/**
+	 * The "wait before asking again" lock for one code store (1.125.2).
+	 *
+	 * @return int 0 = this request may send; else seconds still to wait.
+	 */
+	private static function claim_send_lock( $store, $wait ) {
+		global $wpdb;
+		$table = self::tries_table();
+		$code  = md5( 'send|' . $store );
+		$now   = time();
+		$suppress = $wpdb->suppress_errors( true );
+		$wpdb->last_error = '';
+		// An old lock (its wait is over) is cleared first; a live one stays, so
+		// of several requests at once exactly one INSERT succeeds.
+		$wpdb->query( $wpdb->prepare( "DELETE FROM $table WHERE code_key = %s AND created <= %d", $code, $now - $wait ) );
+		$done  = $wpdb->query( $wpdb->prepare(
+			"INSERT IGNORE INTO $table (code_key, slot, created) VALUES (%s, 1, %d)",
+			$code,
+			$now
+		) );
+		$error = (string) $wpdb->last_error;
+		$wpdb->suppress_errors( $suppress );
+		if ( '' !== $error || false === $done || 1 === (int) $done ) {
+			return 0; // claimed (or no table: the transient check already ran)
+		}
+		$at = (int) $wpdb->get_var( $wpdb->prepare( "SELECT created FROM $table WHERE code_key = %s", $code ) );
+		return max( 1, $at + $wait - $now );
+	}
+
+	/** The SMS did not go: the customer may ask again straight away. */
+	private static function release_send_lock( $store ) {
+		global $wpdb;
+		$suppress = $wpdb->suppress_errors( true );
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM ' . self::tries_table() . ' WHERE code_key = %s', md5( 'send|' . $store ) ) );
+		$wpdb->suppress_errors( $suppress );
 	}
 
 	/** Drop try-slots of codes long expired (daily cron). */

@@ -24,6 +24,9 @@
  *   ?action=thread   &number=&emails=a,b             -> one ticket + its message thread
  *   ?action=reply    (POST: number, emails, message) -> customer reply into the thread
  *   ?action=updated  &since=YYYY-mm-dd HH:ii:ss      -> staff replies since a timestamp (for push)
+ *
+ * Times: `created`/`updated` are raw database-clock strings (see aun_ts());
+ * `created_ts`/`updated_ts` are the same moments as Unix seconds — use those.
  */
 
 // ---------------------------------------------------------------------------
@@ -250,6 +253,22 @@ function aun_owned_ticket( $number, $emails ) {
 	return $ticket;
 }
 
+/**
+ * A database time as a real moment (Unix seconds), or null.
+ *
+ * ⚠️ osTicket stores times in the DATABASE's clock (MySQL's own time zone —
+ * on shared hosting usually the host's US zone), and only converts them when it
+ * displays them (its `db_timezone` setting). Raw strings like "2026-12-11
+ * 09:25:00" therefore mean nothing outside this server. Every query below also
+ * selects UNIX_TIMESTAMP(col): MySQL converts with the same clock that wrote the
+ * value, so the result is exact — no offsets, and summer/winter time included.
+ * The raw strings are kept as they were for older callers and the push cursor.
+ */
+function aun_ts( $v ) {
+	$v = (int) $v;
+	return $v > 0 ? $v : null;
+}
+
 /** Ticket row -> summary array shared by tickets/thread. */
 function aun_ticket_summary( $row ) {
 	return array(
@@ -261,6 +280,8 @@ function aun_ticket_summary( $row ) {
 		'answered'   => ! empty( $row['isanswered'] ),
 		'created'    => (string) $row['created'],
 		'updated'    => (string) ( $row['lastupdate'] ?: $row['created'] ),
+		'created_ts' => aun_ts( $row['created_ts'] ?? null ),
+		'updated_ts' => aun_ts( $row['updated_ts'] ?? null ),
 	);
 }
 
@@ -426,6 +447,8 @@ switch ( $action ) {
 		}
 		$P   = TABLE_PREFIX;
 		$sql = "SELECT t.number, t.created, t.lastupdate, t.isanswered,
+		               UNIX_TIMESTAMP(t.created) AS created_ts,
+		               UNIX_TIMESTAMP(COALESCE(t.lastupdate, t.created)) AS updated_ts,
 		               ts.name AS status_name, ts.state, cd.subject
 		          FROM {$P}ticket t
 		          JOIN {$P}ticket_status ts ON ts.id = t.status_id
@@ -454,6 +477,8 @@ switch ( $action ) {
 	case 'queue':
 		$P   = TABLE_PREFIX;
 		$sql = "SELECT t.ticket_id, t.number, t.created, t.lastupdate, t.isanswered,
+		               UNIX_TIMESTAMP(t.created) AS created_ts,
+		               UNIX_TIMESTAMP(COALESCE(t.lastupdate, t.created)) AS updated_ts,
 		               ts.name AS status_name, ts.state, cd.subject
 		          FROM {$P}ticket t
 		          JOIN {$P}ticket_status ts ON ts.id = t.status_id
@@ -502,6 +527,8 @@ switch ( $action ) {
 		$tid = (int) $ticket->getId();
 
 		$head_sql = "SELECT t.number, t.created, t.lastupdate, t.isanswered,
+		                    UNIX_TIMESTAMP(t.created) AS created_ts,
+		                    UNIX_TIMESTAMP(COALESCE(t.lastupdate, t.created)) AS updated_ts,
 		                    ts.name AS status_name, ts.state, cd.subject
 		               FROM {$P}ticket t
 		               JOIN {$P}ticket_status ts ON ts.id = t.status_id
@@ -511,7 +538,8 @@ switch ( $action ) {
 
 		// M = customer message, R = staff response. Internal notes (N) are
 		// staff-only and never leave this server.
-		$sql = "SELECT te.id, te.type, te.poster, te.body, te.format, te.created
+		$sql = "SELECT te.id, te.type, te.poster, te.body, te.format, te.created,
+		               UNIX_TIMESTAMP(te.created) AS created_ts
 		          FROM {$P}thread th
 		          JOIN {$P}thread_entry te ON te.thread_id = th.id
 		         WHERE th.object_id = " . db_input( $tid ) . "
@@ -530,6 +558,7 @@ switch ( $action ) {
 				'body'        => (string) $row['body'],
 				'format'      => (string) $row['format'], // html | text
 				'created'     => (string) $row['created'],
+				'created_ts'  => aun_ts( $row['created_ts'] ?? null ),
 				'attachments' => array(),
 			);
 		}

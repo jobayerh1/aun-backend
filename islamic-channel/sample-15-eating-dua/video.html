@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>খাওয়ার আগে ও পরে</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Sans+Bengali:wght@400;500;600&family=Noto+Serif+Bengali:wght@500;700&family=Galada&display=block" rel="stylesheet">
+<style>
+  :root { --gold: #e8c77a; --gold-soft: rgba(232,199,122,.55); --cream: #f7efd9; --dim: rgba(247,239,217,.5); --ink: #0b0806; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ink); }
+  canvas { position: absolute; inset: 0; }
+  .layer { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+           padding: 0 64px; text-align: center; color: var(--cream); opacity: 0; text-shadow: 0 2px 22px rgba(8,5,3,.95), 0 0 4px rgba(8,5,3,.8); }
+  .ar { font-family: "Amiri", serif; direction: rtl; }
+  #badge { position: absolute; top: 170px; left: 0; right: 0; display: flex; justify-content: center; opacity: 0; }
+  #badge span { font: 500 34px "Noto Sans Bengali"; color: var(--gold); letter-spacing: .5px; padding: 12px 34px;
+                border: 1.5px solid var(--gold-soft); border-radius: 60px; background: rgba(11,8,6,.55); }
+  .ornament { width: 300px; height: 28px; margin: 12px auto; }
+  .pop { opacity: 0; transform: translateY(16px); }
+  .g { color: var(--gold); }
+
+  #hook { padding-top: 340px; }
+  #hook h1 { font: 700 88px/1.3 "Noto Serif Bengali"; }
+  #hook .sub { font: 600 60px/1.5 "Noto Serif Bengali"; color: var(--gold); margin-top: 6px; }
+
+  .step { padding-top: 320px; }
+  .step h2 { font: 700 64px/1.3 "Noto Serif Bengali"; color: var(--gold); }
+  .step p { font: 600 46px/1.55 "Noto Serif Bengali"; margin-top: 6px; }
+  .ar-line { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 22px; direction: rtl; font: 700 92px/1.6 "Amiri"; margin-top: 8px; }
+  .ar-line.sm { font-size: 76px; gap: 0 18px; }
+  .lbl { font: 500 32px "Noto Sans Bengali"; color: var(--gold); margin-top: 8px; }
+  .tr-line { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 14px; font: 600 46px/1.5 "Noto Sans Bengali"; }
+  .mn { font: 600 48px/1.55 "Noto Serif Bengali"; margin-top: 4px; }
+
+  #card3 { padding-top: 300px; }
+  #virtue { padding-top: 360px; }
+  #virtue .big { font: 700 76px/1.4 "Noto Serif Bengali"; }
+  #virtue .ref { font: 500 34px/1.5 "Noto Sans Bengali"; color: var(--dim); margin-top: 14px; }
+
+  #outro { padding-top: 320px; }
+  #outro .share { font: 600 56px/1.5 "Noto Serif Bengali"; }
+  #outro .src { font: 500 31px/1.6 "Noto Sans Bengali"; color: var(--gold); padding: 12px 30px; border: 1.5px solid var(--gold-soft);
+                border-radius: 14px; background: rgba(11,8,6,.6); text-shadow: none; }
+  #outro .credit { font: 400 27px/1.5 "Noto Sans Bengali"; color: var(--dim); margin-top: 16px; }
+
+  .srcTag { position: absolute; top: 250px; left: 0; right: 0; text-align: center; opacity: 0; font: 500 33px "Noto Sans Bengali"; color: var(--gold);
+            text-shadow: 0 2px 14px rgba(8,5,3,.95); }
+</style>
+</head>
+<body>
+<canvas id="bg" width="1080" height="1920"></canvas>
+<div id="badge"><span>সুন্নাহ প্রতিদিন · পর্ব ১৫</span></div>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="orn" viewBox="0 0 300 28">
+    <path d="M0 14 H118 M182 14 H300" stroke="#e8c77a" stroke-opacity=".6" stroke-width="2"/>
+    <path d="M150 2 L156 11 L167 14 L156 17 L150 26 L144 17 L133 14 L144 11 Z" fill="#e8c77a"/>
+    <circle cx="126" cy="14" r="3" fill="#e8c77a"/><circle cx="174" cy="14" r="3" fill="#e8c77a"/></symbol>
+</svg>
+
+<div class="layer" id="hook">
+  <h1>খাওয়ার পর<br>একটি দোয়া</h1>
+  <svg class="ornament"><use href="#orn"/></svg>
+  <div class="sub pop" id="sub">আর আগের গুনাহ ক্ষমা</div>
+</div>
+
+<!-- Hisnul Muslim 178 — Bangla, pronunciation, meaning: the book, verbatim -->
+<div class="layer step" id="before">
+  <h2>খাওয়ার শুরুতে</h2>
+  <p>“যখন তোমাদের কেউ আহার শুরু করে তখন সে যেন বলে,</p>
+  <div class="ar-line ar pop" id="ar1"><span>بِسْمِ</span><span>اللَّهِ</span></div>
+  <div class="tr-line pop" id="tr1"><span>(বিসমিল্লাহ)</span></div>
+  <div class="mn pop" id="m1">“আল্লাহর নামে।”</div>
+</div>
+<div class="layer step" id="forgot">
+  <h2>শুরুতে বলতে ভুলে গেলে</h2>
+  <p>যেন বলে,</p>
+  <div class="ar-line ar" id="ar2"><span>بِسْمِ</span><span>اللَّهِ</span><span>فِي</span><span>أَوَّلِهِ</span><span>وَآخِرِهِ</span></div>
+  <div class="lbl">উচ্চারণ</div>
+  <div class="tr-line" id="tr2"><span>বিস্‌মিল্লাহি</span><span>ফী</span><span>আওওয়ালিহী</span><span>ওয়া আখিরিহী</span></div>
+  <div class="lbl">অর্থ</div>
+  <div class="mn" id="m2">“এর শুরু ও শেষ আল্লাহর নামে।”</div>
+</div>
+<div class="srcTag" id="src1">জামে‘ তিরমিযী ১৮৫৮ (সহীহ) · আবূ দাউদ ৩৭৬৭ · হিসনুল মুসলিম ১৭৮</div>
+
+<!-- Tirmidhi 3458 — Bangla: Hussain al-Madani (ihadis.com) -->
+<div class="layer step" id="afterL">
+  <h2>খাওয়া শেষে</h2>
+  <svg class="ornament"><use href="#orn"/></svg>
+  <p>রাসূলুল্লাহ ﷺ বলেছেন,</p>
+  <p>“যে লোক আহার করার পর বলল…”</p>
+</div>
+
+<!-- Hisnul Muslim 180 — Arabic, pronunciation, meaning: the book -->
+<div class="layer" id="card3">
+  <div class="ar-line ar sm" id="ar3"><span>الْحَمْدُ</span><span>لِلَّهِ</span><span>الَّذِي</span><span>أَطْعَمَنِي</span><span>هَذَا،</span><span>وَرَزَقَنِيهِ،</span><span>مِنْ</span><span>غَيْرِ</span><span>حَوْلٍ</span><span>مِنِّي</span><span>وَلَا</span><span>قُوَّةٍ</span></div>
+  <div class="lbl">উচ্চারণ</div>
+  <div class="tr-line" id="tr3"><span>আলহামদু</span><span>লিল্লা-হিল্লাযী</span><span>আত‘আমানী</span><span>হা-যা</span><span>ওয়া রাযাকানীহি</span><span>মিন</span><span>গাইরি</span><span>হাউলিম</span><span>মিন্নী</span><span>ওয়ালা</span><span>কুওয়াতিন</span></div>
+  <div class="lbl">অর্থ</div>
+  <div class="mn" id="m3">“সকল প্রশংসা আল্লাহর জন্য, যিনি আমাকে এ আহার করালেন এবং এ রিযিক দিলেন যাতে ছিল না আমার পক্ষ থেকে কোনো উপায়, ছিল না কোনো শক্তি-সামর্থ্য।”</div>
+</div>
+<div class="srcTag" id="src3">জামে‘ তিরমিযী ৩৪৫৮ (হাসান) · ইবন মাজাহ ৩২৮৫ · হিসনুল মুসলিম ১৮০</div>
+
+<div class="layer" id="virtue">
+  <div class="big">তার আগের <span class="g">অপরাধ</span><br><span class="g">ক্ষমা</span> করা হয়।</div>
+  <svg class="ornament"><use href="#orn"/></svg>
+  <div class="ref">জামে‘ তিরমিযী ৩৪৫৮ · হাসান (আলবানী)</div>
+</div>
+
+<div class="layer" id="outro">
+  <div class="share">খাবারের আগে ও পরে পড়ুন<br><span class="g">প্রিয়জনদের সাথে শেয়ার করুন</span></div>
+  <svg class="ornament"><use href="#orn"/></svg>
+  <div class="src">জামে‘ তিরমিযী ১৮৫৮, ৩৪৫৮ · আবূ দাউদ ৩৭৬৭<br>ইবন মাজাহ ৩২৮৫ · হিসনুল মুসলিম ১৭৮, ১৮০</div>
+  <div class="credit">দোয়ার অনুবাদ, উচ্চারণ ও অর্থ: হিসনুল মুসলিম (ড. আবু বকর মুহাম্মাদ যাকারিয়া)<br>ফযীলতের অনুবাদ: তিরমিযী, হুসাইন আল-মাদানী প্রকাশনী</div>
+</div>
+
+<script src="../shared/logo-outro.js"></script>
+<script>
+const W = 1080, H = 1920;
+const cv = document.getElementById("bg"), cx = cv.getContext("2d");
+const TL = window.TL || {duration: 53, segments: []};
+window.__DURATION = TL.duration;
+const S = Object.fromEntries(TL.segments.map(s => [s.key, s]));
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const vis = (t, a, b, f = .55) => smooth(a, a + f, t) * (1 - smooth(b - f, b, t));
+const lerp = (a, b, k) => a + (b - a) * k;
+function rand(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+const st = (k, f) => S[k] ? S[k].start : f;
+const en = (k, f) => S[k] ? S[k].end : f;
+const bwAt = (key, prefix, fallback, nth = 0) => { const s = S[key]; const ws = s && s.bw ? s.bw.filter(w => w.w.startsWith(prefix)) : [];
+  return ws[nth] ? ws[nth].start : fallback; };
+
+// ---------- THE EVENING MEAL (episode 15) ----------
+// A dastarkhan (floor cloth) in a dim room at night, a brass lantern at its far edge. At «بِسْمِ اللَّهِ» the lantern
+// warms up; through the meal the rice on the plate goes down and the steam thins; at the hamd the lantern glows its
+// fullest and the room is lit warm — thanks after food. No people or hands are drawn. Everything is drawn fresh each frame.
+const grains = (() => { const r = rand(41); return Array.from({length: 260}, () => { const a = r() * 6.283, d = Math.sqrt(r());
+  return {a, d, l: 3 + r() * 4, rot: r() * 3.14, s: r()}; }); })();
+const motes = (() => { const r = rand(43); return Array.from({length: 46}, () => ({x: r() * 1080, y: 300 + r() * 1200, v: 4 + r() * 9, s: .7 + r() * 1.4, p: r() * 6.28})); })();
+const dates = (() => { const r = rand(47); return Array.from({length: 6}, (_, i) => ({x: (i % 3 - 1) * 34 + (r() - .5) * 8, y: Math.floor(i / 3) * 26 - 12 + (r() - .5) * 6, a: (r() - .5) * .9})); })();
+
+function reset() {
+  cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.globalCompositeOperation = "source-over"; cx.filter = "none";
+  cx.shadowBlur = 0; cx.shadowColor = "transparent"; cx.lineCap = "butt"; cx.lineJoin = "miter";
+}
+function glowAt(x, y, r, col, a) {
+  if (a <= 0) return;
+  const g = cx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`);
+  cx.fillStyle = g; cx.fillRect(x - r, y - r, r * 2, r * 2);
+}
+// light level of the lantern: low before Bismillah, warm through the meal, fullest at the hamd
+function lamp(t) {
+  return .35 + .3 * smooth(st("ar1", 9.4) - .2, en("ar1", 10.3) + .4, t) + .35 * smooth(st("ar3", 26.3), en("ar3", 33.5) + .5, t);
+}
+// how much of the food is left: full until Bismillah, eaten through the meal, nearly gone when the hamd is said
+function food(t) { return 1 - .85 * smooth(en("ar1", 10.3) + .3, st("after", 20.6) + 2, t); }
+
+const LAN = {x: 540, y: 1250};
+function scene(t) {
+  const L = lamp(t), F = food(t);
+  // the room: dark plaster wall, a low arched niche behind the lantern
+  const wg = cx.createLinearGradient(0, 0, 0, 1330);
+  wg.addColorStop(0, "#0a0705"); wg.addColorStop(1, `rgb(${Math.round(30 + 34 * L)},${Math.round(20 + 22 * L)},${Math.round(12 + 10 * L)})`);
+  cx.fillStyle = wg; cx.fillRect(0, -300, W, 1640);
+  cx.save(); cx.globalCompositeOperation = "lighter";
+  glowAt(LAN.x, LAN.y - 60, 900, "255,170,90", .28 * L);
+  cx.restore();
+  // floor
+  cx.fillStyle = "#120c08"; cx.fillRect(0, 1330, W, 700);
+  // the cloth, in perspective: far edge 1330, near edge off-frame
+  const far = 1330, nearY = 2060;
+  const quad = (inset) => { cx.beginPath(); cx.moveTo(170 + inset, far + inset * .5); cx.lineTo(910 - inset, far + inset * .5);
+    cx.lineTo(1230 - inset * 1.6, nearY); cx.lineTo(-150 + inset * 1.6, nearY); cx.closePath(); };
+  const cg = cx.createLinearGradient(0, far, 0, H);
+  cg.addColorStop(0, `rgb(${Math.round(90 + 60 * L)},${Math.round(30 + 22 * L)},${Math.round(24 + 14 * L)})`);
+  cg.addColorStop(1, `rgb(${Math.round(60 + 40 * L)},${Math.round(20 + 14 * L)},${Math.round(16 + 8 * L)})`);
+  cx.fillStyle = cg; quad(0); cx.fill();
+  const ig = cx.createLinearGradient(0, far, 0, H);
+  ig.addColorStop(0, `rgb(${Math.round(150 + 80 * L)},${Math.round(120 + 70 * L)},${Math.round(80 + 50 * L)})`);
+  ig.addColorStop(1, `rgb(${Math.round(110 + 60 * L)},${Math.round(86 + 50 * L)},${Math.round(56 + 34 * L)})`);
+  cx.fillStyle = ig; quad(34); cx.fill();
+  cx.strokeStyle = `rgba(120,40,30,${.6})`; cx.lineWidth = 3; quad(46); cx.stroke();
+  // lantern glow pool on the cloth
+  cx.save(); cx.globalCompositeOperation = "lighter";
+  glowAt(LAN.x, far + 120, 620, "255,180,100", .22 * L);
+  cx.restore();
+
+  // lantern (brass, domed, glass panes with a flame)
+  const fl = 1 + .06 * Math.sin(t * 9.1) + .04 * Math.sin(t * 13.7 + 1);
+  cx.save(); cx.translate(LAN.x, LAN.y);
+  cx.fillStyle = "#3a2a14"; cx.beginPath(); cx.ellipse(0, 70, 70, 14, 0, 0, 7); cx.fill();
+  cx.fillStyle = "#6b4c1e"; cx.fillRect(-46, -40, 92, 104);
+  cx.fillStyle = `rgba(255,${Math.round(200 + 30 * L)},140,${.35 + .45 * L})`; cx.fillRect(-36, -30, 72, 86);
+  cx.save(); cx.globalCompositeOperation = "lighter";
+  glowAt(0, 18, 120 * fl, "255,200,120", .55 * L); glowAt(0, 18, 34 * fl, "255,240,200", .9 * L);
+  cx.restore();
+  cx.fillStyle = "#fff2cc"; cx.beginPath(); cx.ellipse(0, 22, 7 * fl, 16 * fl, 0, 0, 7); cx.fill();
+  cx.strokeStyle = "#8a6428"; cx.lineWidth = 5; for (const x of [-36, 0, 36]) { cx.beginPath(); cx.moveTo(x, -32); cx.lineTo(x, 58); cx.stroke(); }
+  cx.fillStyle = "#7d5a22"; cx.beginPath(); cx.moveTo(-54, -40); cx.quadraticCurveTo(0, -110, 54, -40); cx.closePath(); cx.fill();
+  cx.strokeStyle = "#8a6428"; cx.lineWidth = 6; cx.beginPath(); cx.arc(0, -108, 16, Math.PI * .1, Math.PI * .9, true); cx.stroke();
+  cx.restore();
+
+  // shadows of the dishes
+  const shadow = (x, y, rx, ry) => { cx.fillStyle = "rgba(40,18,8,.35)"; cx.beginPath(); cx.ellipse(x + 10, y + 16, rx, ry, 0, 0, 7); cx.fill(); };
+
+  // curry bowl (left)
+  const B = {x: 280, y: 1520};
+  shadow(B.x, B.y, 120, 40);
+  cx.fillStyle = "#d9d2c4"; cx.beginPath(); cx.ellipse(B.x, B.y, 118, 42, 0, 0, Math.PI); cx.lineTo(B.x - 118, B.y); cx.fill();
+  cx.beginPath(); cx.moveTo(B.x - 118, B.y); cx.quadraticCurveTo(B.x - 100, B.y + 70, B.x, B.y + 74); cx.quadraticCurveTo(B.x + 100, B.y + 70, B.x + 118, B.y); cx.fill();
+  cx.fillStyle = "#efe9de"; cx.beginPath(); cx.ellipse(B.x, B.y, 118, 40, 0, 0, 7); cx.fill();
+  const cl = .35 + .65 * F;                      // curry level
+  cx.fillStyle = "#8a4a1c"; cx.beginPath(); cx.ellipse(B.x, B.y + 6 * (1 - cl), 100 * (.75 + .25 * cl), 32 * (.75 + .25 * cl), 0, 0, 7); cx.fill();
+  cx.fillStyle = "rgba(255,190,110,.35)"; cx.beginPath(); cx.ellipse(B.x - 30, B.y - 4, 30, 8, -.2, 0, 7); cx.fill();
+
+  // glass of water (right, behind)
+  const G = {x: 820, y: 1450};
+  shadow(G.x, G.y + 60, 50, 16);
+  cx.fillStyle = "rgba(200,225,240,.18)"; cx.beginPath(); cx.moveTo(G.x - 44, G.y - 70); cx.lineTo(G.x + 44, G.y - 70); cx.lineTo(G.x + 36, G.y + 62);
+  cx.lineTo(G.x - 36, G.y + 62); cx.closePath(); cx.fill();
+  cx.fillStyle = "rgba(170,205,225,.32)"; cx.beginPath(); cx.moveTo(G.x - 41, G.y - 20); cx.lineTo(G.x + 41, G.y - 20); cx.lineTo(G.x + 36, G.y + 62);
+  cx.lineTo(G.x - 36, G.y + 62); cx.closePath(); cx.fill();
+  cx.strokeStyle = "rgba(255,240,220,.55)"; cx.lineWidth = 2.5; cx.beginPath(); cx.ellipse(G.x, G.y - 70, 44, 10, 0, 0, 7); cx.stroke();
+  cx.fillStyle = `rgba(255,230,190,${.25 + .3 * L})`; cx.fillRect(G.x - 30, G.y - 60, 6, 110);
+
+  // dates on a small plate (right, front)
+  const D = {x: 830, y: 1700};
+  shadow(D.x, D.y, 100, 34);
+  cx.fillStyle = "#e9e2d4"; cx.beginPath(); cx.ellipse(D.x, D.y, 100, 34, 0, 0, 7); cx.fill();
+  cx.fillStyle = "#d8cfbd"; cx.beginPath(); cx.ellipse(D.x, D.y, 74, 24, 0, 0, 7); cx.fill();
+  dates.forEach((d, i) => { if (i >= Math.round(2 + 4 * F)) return;
+    cx.fillStyle = "#4a2010"; cx.beginPath(); cx.ellipse(D.x + d.x, D.y + d.y * .6, 22, 11, d.a, 0, 7); cx.fill();
+    cx.fillStyle = "rgba(200,120,70,.4)"; cx.beginPath(); cx.ellipse(D.x + d.x - 5, D.y + d.y * .6 - 3, 8, 3, d.a, 0, 7); cx.fill(); });
+
+  // the big plate of rice (centre)
+  const P = {x: 540, y: 1640};
+  shadow(P.x, P.y, 250, 82);
+  cx.fillStyle = "#e6dfd0"; cx.beginPath(); cx.ellipse(P.x, P.y, 250, 84, 0, 0, 7); cx.fill();
+  cx.strokeStyle = "rgba(90,110,140,.55)"; cx.lineWidth = 4; cx.beginPath(); cx.ellipse(P.x, P.y, 232, 76, 0, 0, 7); cx.stroke();
+  cx.fillStyle = "#d6cdbb"; cx.beginPath(); cx.ellipse(P.x, P.y + 4, 190, 60, 0, 0, 7); cx.fill();
+  const rx = 165 * (.25 + .75 * Math.sqrt(F)), ry = 52 * (.25 + .75 * Math.sqrt(F)), rh = 70 * F;
+  if (F > .02) {
+    const rg = cx.createRadialGradient(P.x - rx * .2, P.y - rh * .7, 4, P.x, P.y, rx * 1.1);
+    rg.addColorStop(0, "#fffdf6"); rg.addColorStop(1, "#d8cfbd");
+    cx.fillStyle = rg; cx.beginPath(); cx.moveTo(P.x - rx, P.y);
+    cx.bezierCurveTo(P.x - rx * .8, P.y - rh * 1.25, P.x + rx * .8, P.y - rh * 1.25, P.x + rx, P.y);
+    cx.ellipse(P.x, P.y, rx, ry, 0, 0, Math.PI); cx.fill();
+    for (const g of grains) { if (g.s > F + .15) continue;
+      const gx = P.x + Math.cos(g.a) * g.d * rx * .92, base = P.y + Math.sin(g.a) * g.d * ry * .9;
+      const top = 1 - g.d * g.d, gy = base - rh * top * .95;
+      cx.fillStyle = `rgba(255,255,250,${.55 + .4 * (1 - g.d)})`; cx.beginPath(); cx.ellipse(gx, gy, g.l, 1.7, g.rot, 0, 7); cx.fill(); }
+  }
+  // steam from rice + curry, thinning as the food is eaten
+  cx.save(); cx.globalCompositeOperation = "lighter";
+  for (const [sx, sy, n, amt] of [[P.x, P.y - rh - 10, 5, F], [B.x, B.y - 10, 3, cl * .8]]) {
+    for (let k = 0; k < n; k++) for (let j = 0; j < 14; j++) {
+      const u = ((t * .22 + k / n + j / 14) % 1), x = sx + (k - (n - 1) / 2) * 26 + Math.sin(u * 7 + k * 2 + t) * 18 * u, y = sy - u * 330;
+      glowAt(x, y, 16 + 30 * u, "255,236,210", .05 * amt * Math.sin(Math.PI * u));
+    }
+  }
+  for (const m of motes) { const y = m.y - (t * m.v) % 1200, yy = y < 300 ? y + 1200 : y;
+    glowAt(m.x + Math.sin(t * .5 + m.p) * 14, yy, m.s * 5, "255,200,140", (.06 + .16 * L) * (.5 + .5 * Math.sin(t + m.p))); }
+  cx.restore();
+}
+
+function drawBg(t) {
+  reset(); cx.fillStyle = "#0b0806"; cx.fillRect(0, 0, W, H);
+  const zoom = 1 + .05 * smooth(0, TL.duration, t);
+  cx.setTransform(zoom, 0, 0, zoom, 540 * (1 - zoom), 1600 * (1 - zoom));
+  scene(t);
+  reset();
+  const vg = cx.createRadialGradient(540, 1500, 300, 540, 1500, 1250);
+  vg.addColorStop(0, "rgba(6,4,2,0)"); vg.addColorStop(1, "rgba(6,4,2,.55)");
+  cx.fillStyle = vg; cx.fillRect(0, 0, W, H);
+  const sc = cx.createLinearGradient(0, 0, 0, 1300);
+  sc.addColorStop(0, "rgba(8,5,3,.6)"); sc.addColorStop(.8, "rgba(8,5,3,.4)"); sc.addColorStop(1, "rgba(8,5,3,0)");
+  cx.fillStyle = sc; cx.fillRect(0, 0, W, 1300);
+}
+
+const $ = id => document.getElementById(id);
+const words = id => [...$(id).querySelectorAll("span")];
+const AW2 = words("ar2"), TW2 = words("tr2"), AW3 = words("ar3"), TW3 = words("tr3"), AW1 = words("ar1");
+const MAP2 = [0, 0, 1, 2, 3], MAP3 = [0, 1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+function highlight(t, seg, ar, tr, map) {
+  if (!seg) return;
+  const on = t >= seg.start - .05 && t <= seg.end + .15;
+  let wi = -1;
+  if (on) seg.words.forEach((w, i) => { if (t >= w.start - .04) wi = i; });
+  ar.forEach((w, i) => { w.style.color = !on ? "var(--cream)" : (i === wi ? "var(--gold)" : "var(--dim)");
+    w.style.textShadow = i === wi ? "0 0 34px rgba(232,199,122,.75)" : "0 0 28px rgba(232,199,122,.18)"; });
+  if (tr) tr.forEach((w, j) => { w.style.color = !on ? "var(--cream)" : (wi >= 0 && map[wi] === j ? "var(--gold)" : "var(--dim)"); });
+}
+function setLayer(el, o, lift = 0) { el.style.opacity = o.toFixed(3); el.style.transform = `translateY(${(1 - o) * lift}px)`; }
+function pop(id, at, t) { const o = smooth(at - .15, at + .35, t); $(id).style.opacity = o.toFixed(3); $(id).style.transform = `translateY(${(1 - o) * 16}px)`; }
+
+window.seek = function (t) {
+  drawBg(t);
+  const logoAt = S.logo ? S.logo.start : TL.duration + 1;
+  setLayer($("badge"), vis(t, .3, logoAt + .2, .8));
+  const sS = st("start", 3.3), a1 = st("ar1", 9.4), fS = st("forgot", 10.8), a2 = st("ar2", 14.9), m2 = st("m2", 18.3),
+        aftS = st("after", 20.6), a3 = st("ar3", 26.3), m3 = st("m3", 34.1), vS = st("virtue", 42.5), oS = st("outro", 44.8);
+  const forgotLine = bwAt("forgot", "আর", fS + 1.3);
+  setLayer($("hook"), vis(t, .3, sS - .25, .45), 30);
+  pop("sub", st("hook", .4) + 1.0, t);
+  setLayer($("before"), vis(t, sS - .25, forgotLine - .2, .45), 22);
+  pop("ar1", a1 - .1, t); pop("tr1", a1 - .1, t); pop("m1", fS - .05, t);
+  highlight(t, S.ar1, AW1, null, null);
+  setLayer($("forgot"), vis(t, forgotLine - .2, aftS - .25, .45), 22);
+  highlight(t, S.ar2, AW2, TW2, MAP2);
+  $("m2").style.opacity = (.5 + .5 * smooth(m2 - .3, m2 + .2, t)).toFixed(3);
+  setLayer($("src1"), vis(t, sS - .25, aftS - .25));
+  setLayer($("afterL"), vis(t, aftS - .25, a3 - .3, .45), 22);
+  setLayer($("card3"), vis(t, a3 - .35, vS - .2, .4), 14);
+  highlight(t, S.ar3, AW3, TW3, MAP3);
+  $("m3").style.opacity = (.5 + .5 * smooth(m3 - .3, m3 + .2, t)).toFixed(3);
+  setLayer($("src3"), vis(t, aftS - .25, oS - .2));
+  setLayer($("virtue"), vis(t, vS - .2, oS - .15), 20);
+  setLayer($("outro"), vis(t, oS - .2, logoAt + .3), 30);
+  $("bg").style.filter = `brightness(${(1 - .35 * smooth(logoAt, logoAt + .6, t)).toFixed(3)})`;
+  if (window.logoOutro) logoOutro(t - logoAt);
+};
+</script>
+</body>
+</html>

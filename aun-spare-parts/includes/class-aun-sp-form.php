@@ -79,8 +79,104 @@ class AUN_SP_Form {
 				'photo'     => $p['photo'],
 				'ref_image' => isset( $p['ref_image'] ) ? $p['ref_image'] : '',
 			);
+			// The optional photo guide (0.52.1): a picture of the part itself, a line
+			// under its name, a "how they fit" strip, a close-up of what to photograph,
+			// and a way out when the number can't be found. All empty = the plain row.
+			foreach ( AUN_SP_Parts::guide_fields() as $f ) {
+				$out[ $p['key'] ][ $f ] = isset( $p[ $f ] ) ? (string) $p[ $f ] : '';
+			}
 		}
 		return $out;
+	}
+
+	/**
+	 * A part shows the two-step box (0.52.4) when its guide is filled in: a picture of
+	 * the part itself, or any of the step texts. Empty guide = the normal photo row.
+	 */
+	private static function is_guided( $p ) {
+		return '' !== $p['part_image'] || '' !== $p['s1_en'] || '' !== $p['warn_en'] || '' !== $p['why_en'] || '' !== $p['alt_en'];
+	}
+
+	/** One language of a guide field, falling back to English when Bangla is empty. */
+	private static function gt( $p, $f ) {
+		$en = (string) $p[ $f . '_en' ];
+		$bn = (string) $p[ $f . '_bn' ];
+		return self::t( $en, '' !== $bn ? $bn : $en );
+	}
+
+	/**
+	 * The two-step box (0.52.4), for a part whose proof is a photo of ANOTHER part: the
+	 * heat insulation glass is matched by the serial on the LCD's ribbon. Customers saw an
+	 * LCD under "glass", thought they had ticked the wrong part, and filed glass elsewhere.
+	 *   Step 1 "The part you chose"  -- Picture of this part (admin fold): the tick is right.
+	 *   Step 2 "The photo we need"   -- the part's normal Reference image as "See example",
+	 *                                   the proof note as title, a "not the glass" warning.
+	 * Nothing shows in the parts LIST: like every part, the box opens when ticked.
+	 */
+	private static function render_guided( $key, $p, $lbl_bn, $proof_bn ) {
+		$bn       = AUN_SP_I18N::current_lang() === 'bn';
+		$name     = $bn ? $lbl_bn : $p['label'];
+		$required = 'required' === $p['photo'];
+		$two      = '' !== $p['part_image'];
+		?>
+		<div class="aun-sp-upload is-guided" data-part="<?php echo esc_attr( $key ); ?>" data-required="<?php echo $required ? '1' : '0'; ?>" hidden>
+			<?php if ( $two ) : ?>
+				<div class="aun-sp-gs aun-sp-gs1">
+					<div class="aun-sp-gs-h"><span class="aun-sp-gs-n">1</span><?php echo self::t( 'The part you chose', 'আপনি যে পার্টটি বেছেছেন' ); ?></div>
+					<div class="aun-sp-proof-row">
+						<a class="aun-sp-refimg" href="<?php echo esc_url( $p['part_image'] ); ?>" data-full="<?php echo esc_url( $p['part_image'] ); ?>" data-caption="<?php echo esc_attr( $name ); ?>" title="<?php echo esc_attr( $name ); ?>">
+							<img src="<?php echo esc_url( $p['part_image'] ); ?>" alt="<?php echo esc_attr( $name ); ?>" loading="lazy">
+						</a>
+						<div class="aun-sp-gs-txt">
+							<div class="aun-sp-gs-name"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 4.5 4.5L19 7.5"/></svg><?php echo esc_html( $name ); ?></div>
+							<?php if ( '' !== $p['s1_en'] ) : ?>
+								<p class="aun-sp-gs-p"><?php echo self::gt( $p, 's1' ); ?></p>
+							<?php endif; ?>
+						</div>
+					</div>
+				</div>
+			<?php endif; ?>
+			<div class="aun-sp-gs aun-sp-gs2">
+				<div class="aun-sp-gs-h">
+					<?php if ( $two ) : ?><span class="aun-sp-gs-n">2</span><?php endif; ?>
+					<?php echo self::t( 'The photo we need', 'যে ছবিটি আমাদের দরকার' ); ?>
+					<?php echo $required
+						? '<em class="aun-sp-req">' . self::t( 'required', 'আবশ্যক' ) . '</em>'
+						: '<em class="aun-sp-opt">' . self::t( 'optional', 'ঐচ্ছিক' ) . '</em>'; ?>
+				</div>
+				<?php /* Same as every part: the Reference image FIRST, as "See example". */ ?>
+				<div class="aun-sp-proof-row">
+					<?php if ( '' !== $p['ref_image'] ) : ?>
+						<a class="aun-sp-refimg aun-sp-gstep-main" href="<?php echo esc_url( $p['ref_image'] ); ?>" data-full="<?php echo esc_url( $p['ref_image'] ); ?>" data-caption="<?php echo esc_attr( $name ); ?>" title="<?php echo esc_attr( $name ); ?>">
+							<img src="<?php echo esc_url( $p['ref_image'] ); ?>" alt="<?php echo esc_attr( $name ); ?>" loading="lazy">
+							<span><?php echo self::t( 'See example', 'উদাহরণ দেখুন' ); ?></span>
+						</a>
+					<?php endif; ?>
+					<div class="aun-sp-gs-txt">
+						<div class="aun-sp-gs-title">
+							<span class="aun-sp-gstep-main"><?php echo self::t( $p['proof'], $proof_bn ); ?></span>
+							<?php if ( '' !== $p['alt_en'] ) : ?>
+								<span class="aun-sp-gstep-alt" hidden><?php echo self::gt( $p, 'alt_proof' ); ?></span>
+							<?php endif; ?>
+						</div>
+						<?php if ( '' !== $p['warn_en'] ) : ?>
+							<span class="aun-sp-gs-warn aun-sp-gstep-main"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2 1 21h22L12 2zm1 15h-2v-2h2v2zm0-4h-2V9h2v4z"/></svg><?php echo self::gt( $p, 'warn' ); ?></span>
+						<?php endif; ?>
+						<?php if ( '' !== $p['why_en'] ) : ?>
+							<p class="aun-sp-gs-p aun-sp-gstep-main"><?php echo self::gt( $p, 'why' ); ?></p>
+						<?php endif; ?>
+					</div>
+				</div>
+				<input type="file" name="photo_<?php echo esc_attr( $key ); ?>" accept="image/*">
+			</div>
+			<?php if ( '' !== $p['alt_en'] ) : ?>
+				<p class="aun-sp-alt">
+					<button type="button" class="aun-sp-alt-btn" aria-pressed="false" data-on="<?php echo esc_attr( wp_specialchars_decode( self::t( 'Back to the number photo', 'নম্বরের ছবিতে ফিরে যান' ) ) ); ?>" data-off="<?php echo esc_attr( wp_specialchars_decode( self::gt( $p, 'alt' ) ) ); ?>"><?php echo self::gt( $p, 'alt' ); ?></button>
+				</p>
+				<input type="hidden" name="alt[<?php echo esc_attr( $key ); ?>]" value="0">
+			<?php endif; ?>
+		</div>
+		<?php
 	}
 
 	public function register_assets() {
@@ -425,7 +521,9 @@ class AUN_SP_Form {
 										</select>
 									</label>
 								</div>
-								<?php if ( 'none' !== $p['photo'] ) : ?>
+								<?php if ( 'none' !== $p['photo'] && self::is_guided( $p ) ) : ?>
+									<?php self::render_guided( $key, $p, $lbl_bn, $proof_bn ); ?>
+								<?php elseif ( 'none' !== $p['photo'] ) : ?>
 									<div class="aun-sp-upload" data-part="<?php echo esc_attr( $key ); ?>" data-required="<?php echo 'required' === $p['photo'] ? '1' : '0'; ?>" hidden>
 										<div class="aun-sp-proof-row">
 											<?php if ( ! empty( $p['ref_image'] ) ) : ?>
@@ -868,6 +966,16 @@ class AUN_SP_Form {
 				$refs[] = $d['ref'];
 			}
 			$this->log( $request_id, 'duplicate_confirmed', 'Customer was warned this overlaps ' . implode( ', ', $refs ) . ' and chose to submit anyway' );
+		}
+
+		// A guided part whose number the customer couldn't find: they sent a photo of
+		// the old part instead. Recorded in Activity so staff don't reject the photo as
+		// "wrong part" -- it is the fallback the form offered.
+		$alts = (array) ( $_POST['alt'] ?? array() );
+		foreach ( $selected as $p ) {
+			if ( ! empty( $alts[ $p ] ) && '1' === (string) $alts[ $p ] && '' !== $catalog[ $p ]['alt_en'] && ! empty( $_FILES[ 'photo_' . $p ]['name'] ) ) {
+				$this->log( $request_id, 'photo_alt', $catalog[ $p ]['label'] . ': the customer could not find the number, so the photo is of their OLD ' . strtolower( $catalog[ $p ]['label'] ) . ' (not the number)' );
+			}
 		}
 
 		$this->handle_uploads( $request_id, $selected );

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Devices designs</title>
+<meta name="claude:search" content="Side-by-side phone mock-ups of five card designs for the My Devices screen of a projector owner's care app: today's card, a compact row, a hero card with a warranty ring, cards grouped by state, and a next-step card. A switch shows every screen in English or Bangla, and a table below compares them with a recommendation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a product review sheet — calm, exact, the screens do the talking
+   IDEA: phones laid on a desk side by side, like a design crit
+   PICTURE: five real-size phone screens rendered with the app's own strings
+   COLOUR and TYPE: AUN blue #0188fe on white, deep navy at night; Hind Siliguri (the app's font)
+   LAYOUT: short title band, a snap row of phones, then the comparison and the call */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fb,#0b1220);--ink:light-dark(#0f1b2d,#e6edf7);--mute:light-dark(#5b6b80,#9aa9bd);--line:light-dark(#dbe3ee,#22314a);--card:light-dark(#fff,#111b2e);--blue:#0188fe;--blue2:#01bafe;--green:light-dark(#0a7d3b,#4bd28a);--amber:light-dark(#9a5b00,#ffc266);--amberbg:light-dark(#fff3dc,#3a2a0c);--greenbg:light-dark(#e3f6ea,#0f3320);--bluebg:light-dark(#e6f3ff,#0d2a4a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hind Siliguri",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.2vw,46px);line-height:1.05;margin:0 0 10px;text-wrap:balance}
+.lead{max-width:68ch;color:var(--mute);margin:0}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:3px}
+.seg button{font:inherit;font-size:15px;border:0;background:none;color:var(--ink);padding:8px 16px;border-radius:999px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.seg button:focus-visible,.nav button:focus-visible{outline:3px solid var(--blue2);outline-offset:2px}
+.note{font-size:13px;color:var(--mute)}
+.row{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px max(5vw,16px) 26px;scroll-padding:0 max(5vw,16px)}
+.col{flex:0 0 312px;scroll-snap-align:start}
+.col h2{font-size:18px;margin:0 0 2px;line-height:1.2}
+.col p{font-size:14px;color:var(--mute);margin:0 0 12px;min-height:44px}
+.rec h2::after{content:"Recommended";margin-left:8px;font-size:12px;background:var(--blue);color:#fff;padding:2px 9px;border-radius:999px;vertical-align:3px}
+.nav{display:flex;gap:8px;justify-content:flex-end;max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+.nav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+/* the phone */
+.ph{width:312px;height:640px;border-radius:38px;background:#0c1422;padding:10px;box-shadow:0 18px 40px -18px rgba(1,40,90,.45)}
+.sc{height:100%;border-radius:30px;background:#f6f8fb;color:#0f1b2d;overflow:hidden;display:flex;flex-direction:column;font-size:14px}
+.top{padding:14px 18px 6px;display:flex;justify-content:space-between;font-size:12px;color:#5b6b80}
+.ttl{padding:4px 18px 12px;font-size:22px;font-weight:700}
+.list{padding:0 12px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.tab{margin-top:auto;display:flex;justify-content:space-around;padding:10px 0 14px;background:#fff;border-top:1px solid #e3e9f1;font-size:11px;color:#7a889b}
+.tab b{color:var(--blue);font-weight:600}
+.c{background:#fff;border-radius:18px;padding:13px;box-shadow:0 1px 2px rgba(15,27,45,.06),0 4px 14px -8px rgba(15,27,45,.18)}
+.ic{width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;background:linear-gradient(135deg,var(--blue),var(--blue2));box-shadow:0 4px 10px -3px rgba(1,136,254,.5)}
+.ic svg{width:28px;height:28px}
+.sm .ic{width:38px;height:38px;border-radius:11px}.sm .ic svg{width:22px;height:22px}
+.h{display:flex;gap:11px;align-items:center}
+.nm{font-weight:700;font-size:16px;line-height:1.2}
+.sr{display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:.6px;color:#5b6b80;background:#eef2f7;border-radius:7px;padding:1px 7px;margin-top:3px;font-variant-numeric:tabular-nums}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.ok{background:#e3f6ea;color:#0a7d3b}.rv{background:#fff3dc;color:#9a5b00}.dr{background:#e6f3ff;color:#0167c4;font-size:10.5px;padding:1px 7px;border-radius:6px}
+.meta{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12px;color:#5b6b80;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:5px;border-radius:12px;padding:7px 11px;font-size:13px;font-weight:600;background:#e6f3ff;color:#0167c4;white-space:nowrap}
+.btn.pri{background:var(--blue);color:#fff}
+.acts{display:flex;gap:7px;margin-top:11px;flex-wrap:wrap}
+.add{border:1.5px dashed #b9c6d6;border-radius:18px;padding:13px;text-align:center;color:#0167c4;font-weight:600}
+.grp{font-size:12px;font-weight:600;color:#5b6b80;padding:4px 6px 0}
+.pb{height:6px;border-radius:9px;background:#e7edf4;overflow:hidden;margin-top:9px}.pb i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--blue2))}
+.nx{display:flex;gap:9px;align-items:flex-start;margin-top:11px;padding:9px 10px;border-radius:12px;font-size:13px;line-height:1.35}
+.nx.due{background:#fff3dc;color:#6b3f00}.nx.wait{background:#eef2f7;color:#3b4a5e}
+.nx svg{width:18px;height:18px;flex:none;margin-top:1px}
+.r{font-size:12px;color:#5b6b80;text-align:right;line-height:1.25}.r b{display:block;font-size:17px;color:#0f1b2d}
+/* compare */
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;font-size:15px}
+th,td{padding:11px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+thead th{font-size:14px;color:var(--mute);font-weight:600}
+tbody th{font-weight:600;width:22%}
+td.best{background:var(--bluebg)}
+h3{font-size:24px;line-height:1.15;margin:0 0 12px}
+.call{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:28px}
+.call div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.call ul{margin:6px 0 0;padding-left:20px}
+@media(max-width:760px){.call{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack th,.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8em;text-align:start}.stack tbody th{width:auto;padding-inline-start:10px;font-size:15px}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}}
+@media(prefers-reduced-motion:no-preference){.row{scroll-behavior:smooth}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <h1>My devices: five ways to show a projector</h1>
+  <p class="lead">Each phone shows the same two projectors: one bought direct with its warranty running and the dust filter due soon, one still under review. Today's card is first, for comparison. The words come from the app's own English and Bangla files.</p>
+  <div class="bar">
+    <div class="seg" role="group" aria-label="Language">
+      <button id="l-en" aria-pressed="true">English</button><button id="l-bn" aria-pressed="false">বাংলা</button>
+    </div>
+    <span class="note">Sample projectors and serials, not real customers.</span>
+  </div>
+</div></section>
+
+<div class="nav"><button id="prev" aria-label="Previous design">‹</button><button id="next" aria-label="Next design">›</button></div>
+<div class="row" id="row"></div>
+
+<section class="band"><div class="wrap">
+  <h3>How they compare</h3>
+  <table class="stack">
+    <thead><tr><th></th><th>Today</th><th>A · Compact row</th><th>B · Warranty ring</th><th>C · Grouped</th><th>D · Next step</th></tr></thead>
+    <tbody>
+      <tr><th>What the owner sees first</th><td>Model, serial</td><td>Model, days left</td><td>Warranty left</td><td>Which group</td><td class="best">What to do next</td></tr>
+      <tr><th>Taps to the remote</th><td>1</td><td>2 (open the device)</td><td>1</td><td>2</td><td class="best">1</td></tr>
+      <tr><th>Dust filter reminder on the card</th><td>No</td><td>No</td><td>No</td><td>No</td><td class="best">Yes</td></tr>
+      <tr><th>One projector (most owners)</th><td>Looks empty</td><td>Looks empty</td><td>Strong</td><td>Looks empty</td><td class="best">Strong</td></tr>
+      <tr><th>Five or more projectors</th><td>Long</td><td class="best">Best</td><td>Very long</td><td>Good</td><td>Fine (folds to rows, see below)</td></tr>
+      <tr><th>Work to build</th><td>None</td><td>Small</td><td>Medium</td><td>Small</td><td>Medium, no server change</td></tr>
+    </tbody>
+  </table>
+
+  <div class="call">
+    <div>
+      <h3>My pick: D, the next-step card</h3>
+      <p style="margin:0">Most owners have one projector, so the card has room to be useful. It answers "is anything needed from me?" in one line and puts the remote one tap away. The data is already in the app: warranty days, the reminders shown in Home, and the remote setting.</p>
+    </div>
+    <div>
+      <h3>How D behaves</h3>
+      <ul>
+        <li>The line under the name shows the most urgent thing: an overdue care reminder, then one due within 7 days, then "under review", then "warranty ends in under 30 days". With nothing due, it shows "All good".</li>
+        <li>The thin bar shows how much warranty is left. It is hidden while a registration is under review.</li>
+        <li>With 3 or more projectors, the list folds into A's compact rows, so a dealer or office with many units isn't scrolling cards.</li>
+        <li>Tapping a reminder's line opens that reminder, the same as tapping it on Home.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<script>
+{
+const P='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="19" height="10" rx="2.5"/><circle cx="15.5" cy="12" r="2.6"/><path d="M6 12h3M6 17v2M18 17v2"/></svg>';
+const RM='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="3"/><circle cx="12" cy="8" r="1.6"/><path d="M10 14h4M10 17h4"/></svg>';
+const WR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3"/></svg>';
+const CK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+const T={
+ en:{title:'My Devices',add:'+ Add device',ok:'Warranty active',rv:'Under review',dir:'Direct',days:'233 days left',d:'233',dl:'days left',bought:'31 Jul 2026',bought2:'28 Nov 2026',ends:'Warranty until 31 Jul 2027',remote:'Remote',service:'Service',guides:'Guides',due:'Clean the dust filter in 3 days',wait:'We are verifying your registration. You will get an SMS when it is confirmed.',g1:'Warranty active · 1',g2:'Under review · 1',home:'Home',dev:'Devices',help:'Help',me:'Me',of:'of 12 months'},
+ bn:{title:'আমার ডিভাইস',add:'+ ডিভাইস যোগ করুন',ok:'ওয়ারেন্টি চালু',rv:'যাচাই চলছে',dir:'সরাসরি কেনা',days:'২৩৩ দিন বাকি',d:'২৩৩',dl:'দিন বাকি',bought:'৩১ জুলাই ২০২৬',bought2:'২৮ নভেম্বর ২০২৬',ends:'ওয়ারেন্টি ৩১ জুলাই ২০২৭ পর্যন্ত',remote:'রিমোট',service:'সার্ভিস',guides:'গাইড',due:'৩ দিন পর ডাস্ট ফিল্টার পরিষ্কার করুন',wait:'আপনার রেজিস্ট্রেশন যাচাই করা হচ্ছে। নিশ্চিত হলে SMS পাবেন।',g1:'ওয়ারেন্টি চালু · ১',g2:'যাচাই চলছে · ১',home:'হোম',dev:'ডিভাইস',help:'সাহায্য',me:'আমি',of:'১২ মাসের মধ্যে'}
+};
+const D=[
+ {k:'Today',h:'Today’s card',p:'Icon, name, serial pill, status chip, date and a Remote button.',f:today},
+ {k:'A',h:'A · Compact row',p:'One line per projector, everything else one tap away. Built for many units.',f:compact},
+ {k:'B',h:'B · Warranty ring',p:'A big card with a ring for the warranty left and three action buttons.',f:ring},
+ {k:'C',h:'C · Grouped by state',p:'Projectors sorted under "Warranty active" and "Under review" headings.',f:grouped},
+ {k:'D',h:'D · Next step',p:'New: the card says what is needed from you next, with the remote one tap away.',f:next,rec:1}
+];
+let L='en';
+const head=(t,a,b,small)=>`<div class="h ${small?'sm':''}"><div class="ic">${P}</div><div style="flex:1"><div class="nm">${a}</div><span class="sr">${b}</span></div>${t||''}</div>`;
+function today(t){return `
+ <div class="c">${head('','A32 Pro <span class="chip dr">'+t.dir+'</span>','A32P24091187')}
+  <div class="meta"><span class="chip ok">● ${t.ok}</span><span>${t.bought}</span><span class="btn">${RM}${t.remote}</span></div></div>
+ <div class="c">${head('','U002 Pro','U2P24110453')}
+  <div class="meta"><span class="chip rv">● ${t.rv}</span><span>${t.bought2}</span><span class="btn">${RM}${t.remote}</span></div></div>`}
+function compact(t){return `
+ <div class="c" style="padding:10px 12px">${head(`<div class="r"><b>${t.d}</b>${t.dl}</div>`,'A32 Pro','A32P24091187',1)}</div>
+ <div class="c" style="padding:10px 12px">${head(`<span class="chip rv">${t.rv}</span>`,'U002 Pro','U2P24110453',1)}</div>`}
+function ring(t){const c=163.4,v=c*233/365;return `
+ <div class="c" style="padding:16px">${head(`<svg width="64" height="64" viewBox="0 0 64 64" aria-label="${t.days}"><circle cx="32" cy="32" r="26" fill="none" stroke="#e7edf4" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="#0188fe" stroke-width="7" stroke-linecap="round" stroke-dasharray="${v} ${c}" transform="rotate(-90 32 32)"/><text x="32" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="#0f1b2d">${t.d}</text></svg>`,'A32 Pro','A32P24091187')}
+  <div class="meta"><span>${t.ends}</span></div>
+  <div class="acts"><span class="btn pri">${RM}${t.remote}</span><span class="btn">${t.service}</span><span class="btn">${t.guides}</span></div></div>
+ <div class="c" style="padding:16px">${head(`<span class="chip rv">${t.rv}</span>`,'U002 Pro','U2P24110453')}
+  <div class="acts"><span class="btn pri">${RM}${t.remote}</span><span class="btn">${t.service}</span><span class="btn">${t.guides}</span></div></div>`}
+function grouped(t){return `
+ <div class="grp">${t.g1}</div>
+ <div class="c" style="padding:10px 12px">${head(`<div class="r"><b>${t.d}</b>${t.dl}</div>`,'A32 Pro','A32P24091187',1)}</div>
+ <div class="grp">${t.g2}</div>
+ <div class="c" style="padding:10px 12px">${head('','U002 Pro','U2P24110453',1)}</div>`}
+function next(t){return `
+ <div class="c">${head(`<span class="btn pri" style="padding:8px 10px">${RM}${t.remote}</span>`,'A32 Pro <span class="chip dr">'+t.dir+'</span>','A32P24091187')}
+  <div class="nx due">${WR}<span>${t.due}</span></div>
+  <div class="pb"><i style="width:${233/365*100}%"></i></div>
+  <div class="meta" style="margin-top:6px"><span class="chip ok">● ${t.ok}</span><span>${t.days}</span></div></div>
+ <div class="c">${head(`<span class="btn" style="padding:8px 10px">${RM}${t.remote}</span>`,'U002 Pro','U2P24110453')}
+  <div class="nx wait">${CK}<span>${t.wait}</span></div></div>`}
+function render(){
+ const t=T[L];
+ document.getElementById('row').innerHTML=D.map(d=>`<div class="col ${d.rec?'rec':''}" id="d-${d.k}"><h2>${d.h}</h2><p>${d.p}</p>
+  <div class="ph"><div class="sc" lang="${L}"><div class="top"><span>9:41</span><span>● ● ●</span></div><div class="ttl">${t.title}</div>
+  <div class="list">${d.f(t)}<div class="add">${t.add}</div></div>
+  <div class="tab"><span>${t.home}</span><b>${t.dev}</b><span>${t.help}</span><span>${t.me}</span></div></div></div></div>`).join('');
+ document.documentElement.lang=L;
+ for(const b of ['en','bn'])document.getElementById('l-'+b).setAttribute('aria-pressed',String(b===L));
+}
+for(const b of ['en','bn'])document.getElementById('l-'+b).addEventListener('click',()=>{L=b;try{localStorage.setItem('md-lang',b)}catch(e){}render()});
+try{const s=localStorage.getItem('md-lang');if(s==='bn'||s==='en')L=s}catch(e){}
+const row=document.getElementById('row');
+const step=dir=>row.scrollBy({left:dir*334});
+document.getElementById('prev').addEventListener('click',()=>step(-1));
+document.getElementById('next').addEventListener('click',()=>step(1));
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
+render();
+}
+</script>
+</body>
+</html>
