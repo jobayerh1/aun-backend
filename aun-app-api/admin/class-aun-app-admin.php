@@ -731,6 +731,17 @@ class AUN_App_Admin {
 		.aun-badge-grey{background:#f3f4f6;color:#6b7280}
 		.aun-endpoints code{display:block;padding:2px 0;color:#1d2327}
 
+		/* ── Dashboard (1.126.11) ── */
+		.aun-stat .sub{font-size:12px;color:#646970;margin-top:3px}
+		.aun-bar{display:inline-block;width:140px;height:8px;background:#eef0f2;border-radius:4px;vertical-align:middle;overflow:hidden;margin-right:6px}
+		.aun-bar i{display:block;height:8px;background:#0188fe;border-radius:4px}
+		.aun-chart{display:flex;align-items:flex-end;gap:3px;height:130px;border-bottom:1px solid #e2e4e7;padding-top:6px}
+		.aun-chart span{flex:1;background:#0188fe;border-radius:3px 3px 0 0;min-height:2px}
+		.aun-chart span.zero{background:#e2e4e7}
+		.aun-chart-axis{display:flex;justify-content:space-between;font-size:12px;color:#646970;margin-top:6px}
+		.aun-health>summary{cursor:pointer;font-size:15px;font-weight:600;color:#1d2327;padding:16px 20px;background:#fff;border:1px solid #e2e4e7;border-radius:10px;margin-bottom:20px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+		.aun-health>summary .dashicons{color:#0188fe}
+
 		/* ── Settings: a sidebar of sections instead of one endless column ──
 		   Seven groups of unrelated settings stacked vertically is why things
 		   ended up filed under whatever heading happened to be last. */
@@ -817,28 +828,157 @@ class AUN_App_Admin {
 		$app_regs = AUN_App_Warranty::app_registrations_count();
 		$slb_ok   = AUN_App_Warranty::available();
 
+		// 1.126.11: the dashboard shows what is HAPPENING (who uses the app, on
+		// which version, what is waiting on staff), not what exists. Where each
+		// number comes from: AUN_App_Insights.
+		$act_today = AUN_App_Insights::active_since( AUN_App_Insights::today_start() );
+		$act_7     = AUN_App_Insights::active_since( AUN_App_Insights::ago( 7 ) );
+		$act_30    = AUN_App_Insights::active_since( AUN_App_Insights::ago( 30 ) );
+		$accounts  = AUN_App_Insights::accounts_total();
+		$new_30    = AUN_App_Insights::new_accounts( 30 );
+		$push      = AUN_App_Insights::push_reachable();
+		$attention = AUN_App_Insights::attention();
+		$ev_on     = AUN_App_Events::enabled();
+		$versions  = $ev_on ? AUN_App_Insights::versions( 30 ) : null;
+		$daily     = $ev_on ? AUN_App_Insights::daily( 30 ) : array();
+		$features  = $ev_on ? AUN_App_Insights::top_features( 7 ) : array();
+
 		$last_sweep = get_option( 'aun_app_last_sweep', array() );
 		$next_sweep = wp_next_scheduled( 'aun_app_verify_devices' );
 		$t_dev      = aun_app_api_devices_table();
 		$striked    = (array) $wpdb->get_results( "SELECT serial, verify_misses, verified_at FROM $t_dev WHERE verify_misses > 0" );
 		$dev_total  = (int) $wpdb->get_var( "SELECT COUNT(*) FROM $t_dev" );
 
-		$this->header( 'AUN App — Dashboard', 'Backend for the AUN Projector Android app.' );
+		$this->header( 'AUN App — Dashboard', 'How the AUN Care app is being used, and what is waiting on you.' );
 		if ( '' !== $sweep_notice ) {
 			echo '<div class="notice notice-success"><p><strong>' . esc_html( $sweep_notice ) . '</strong></p></div>';
 		}
 		?>
 		<div class="aun-stats">
-			<div class="aun-stat"><span class="dashicons dashicons-groups"></span><div class="num"><?php echo number_format( $tokens['users'] ); ?></div><div class="lbl">App Users</div></div>
-			<div class="aun-stat"><span class="dashicons dashicons-smartphone"></span><div class="num"><?php echo number_format( $tokens['tokens'] ); ?></div><div class="lbl">Logged-in Devices</div></div>
-			<div class="aun-stat"><span class="dashicons dashicons-shield"></span><div class="num"><?php echo number_format( $app_regs ); ?></div><div class="lbl">App Registrations</div></div>
-			<div class="aun-stat"><span class="dashicons dashicons-download"></span><div class="num"><?php echo number_format( $contents['firmware'] + $contents['manual'] ); ?></div><div class="lbl">Files Published</div></div>
-			<div class="aun-stat"><span class="dashicons dashicons-video-alt3"></span><div class="num"><?php echo number_format( $contents['video'] ); ?></div><div class="lbl">Video Guides</div></div>
+			<div class="aun-stat"><span class="dashicons dashicons-clock"></span><div class="num"><?php echo number_format( $act_today ); ?></div><div class="lbl">Active today</div><div class="sub">accounts that used the app</div></div>
+			<div class="aun-stat"><span class="dashicons dashicons-calendar-alt"></span><div class="num"><?php echo number_format( $act_7 ); ?></div><div class="lbl">Active, 7 days</div><div class="sub">accounts</div></div>
+			<div class="aun-stat"><span class="dashicons dashicons-groups"></span><div class="num"><?php echo number_format( $act_30 ); ?></div><div class="lbl">Active, 30 days</div><div class="sub">of <?php echo number_format( $accounts ); ?> logged-in accounts</div></div>
+			<div class="aun-stat"><span class="dashicons dashicons-plus-alt"></span><div class="num"><?php echo number_format( $new_30 ); ?></div><div class="lbl">New, 30 days</div><div class="sub">first app login</div></div>
+			<div class="aun-stat"><span class="dashicons dashicons-bell"></span><div class="num"><?php echo number_format( $push ); ?></div><div class="lbl">Push reachable</div><div class="sub">phones with notifications on</div></div>
 		</div>
+
+		<div class="aun-card">
+			<h2><span class="dashicons dashicons-flag"></span> Needs attention</h2>
+			<table class="widefat aun-att"><tbody>
+				<?php foreach ( $attention as $a ) : ?>
+					<tr>
+						<td><span class="dashicons dashicons-<?php echo esc_attr( $a['icon'] ); ?>" style="color:#646970;margin-right:6px"></span><?php echo esc_html( $a['label'] ); ?></td>
+						<td style="width:150px;text-align:right">
+							<?php if ( $a['count'] > 0 ) : ?>
+								<span class="aun-badge aun-badge-amber"><?php echo number_format( $a['count'] ); ?> waiting</span>
+							<?php else : ?>
+								<span class="aun-badge aun-badge-grey">nothing waiting</span>
+							<?php endif; ?>
+						</td>
+						<td style="width:80px;text-align:right"><a href="<?php echo esc_url( $a['url'] ); ?>">Open &rarr;</a></td>
+					</tr>
+				<?php endforeach; ?>
+			</tbody></table>
+		</div>
+
+		<div class="aun-card">
+			<h2><span class="dashicons dashicons-smartphone"></span> App versions in use <span style="font-weight:400;color:#646970;font-size:13px">&middot; last 30 days</span></h2>
+			<?php if ( ! $ev_on ) : ?>
+				<p class="description">Usage analytics are switched off in Settings, so the app does not report its version. Switch them on to see this.</p>
+			<?php elseif ( empty( $versions['rows'] ) ) : ?>
+				<p class="description">No app opens recorded in the last 30 days yet.</p>
+			<?php else : ?>
+				<table class="widefat">
+					<thead><tr><th>Version</th><th style="text-align:right">People</th><th>Share</th><th>Installed from</th><th style="text-align:right">App opens</th></tr></thead>
+					<tbody>
+					<?php foreach ( $versions['rows'] as $i => $v ) : ?>
+						<?php
+						$known   = $v['play'] + $v['other'];
+						$unknown = max( 0, $v['people'] - $known );
+						?>
+						<tr>
+							<td>
+								<strong><?php echo esc_html( '?' === $v['version'] ? 'not reported' : $v['version'] ); ?></strong>
+								<?php if ( 0 === $i && '?' !== $v['version'] ) : ?>
+									<span class="aun-badge aun-badge-green">newest</span>
+								<?php elseif ( '?' !== $v['version'] && version_compare( $v['version'], AUN_App_Insights::FIRST_PLAY_VERSION, '<' ) ) : ?>
+									<span class="aun-badge aun-badge-amber" title="Older than the first Google Play release (<?php echo esc_attr( AUN_App_Insights::FIRST_PLAY_VERSION ); ?>), so it can only be a copy downloaded from the website">website copy (before Play)</span>
+								<?php endif; ?>
+							</td>
+							<td style="text-align:right"><?php echo number_format( $v['people'] ); ?></td>
+							<td><span class="aun-bar"><i style="width:<?php echo (int) $v['share']; ?>%"></i></span> <?php echo (int) $v['share']; ?>%</td>
+							<td>
+								<?php if ( $known > 0 ) : ?>
+									<?php echo 'Play ' . number_format( $v['play'] ) . ' &middot; other ' . number_format( $v['other'] ); ?>
+									<?php echo $unknown > 0 ? ' &middot; <span style="color:#646970">not reported ' . number_format( $unknown ) . '</span>' : ''; ?>
+								<?php else : ?>
+									<span style="color:#646970">&mdash;</span>
+								<?php endif; ?>
+							</td>
+							<td style="text-align:right"><?php echo number_format( $v['opens'] ); ?></td>
+						</tr>
+					<?php endforeach; ?>
+					</tbody>
+				</table>
+				<p class="description" style="margin-top:10px">
+					<?php echo number_format( $versions['people'] ); ?> logged-in people, each counted once under the version they used last.
+					<?php if ( $versions['anon_opens'] > 0 ) : ?>
+						Plus <?php echo number_format( $versions['anon_opens'] ); ?> opens by people not logged in &mdash; counted as opens only, because the app sends no device id.
+					<?php endif; ?>
+					&ldquo;Installed from&rdquo; is reported from app 2.8.4. Installs, uninstalls and Play-only figures:
+					Play Console &rarr; Statistics, breakdown by App version.
+				</p>
+			<?php endif; ?>
+		</div>
+
+		<?php if ( $ev_on && $daily ) : ?>
+			<?php
+			$peak = 1;
+			$sum  = 0;
+			foreach ( $daily as $d ) {
+				$peak = max( $peak, (int) $d['people'] );
+				$sum += (int) $d['opens'];
+			}
+			?>
+			<div class="aun-card">
+				<h2><span class="dashicons dashicons-chart-bar"></span> Daily active people <span style="font-weight:400;color:#646970;font-size:13px">&middot; last 30 days &middot; <?php echo number_format( $sum ); ?> app opens</span></h2>
+				<div class="aun-chart">
+					<?php foreach ( $daily as $d ) : ?>
+						<?php $h = (int) round( 100 * (int) $d['people'] / $peak ); ?>
+						<span class="<?php echo 0 === (int) $d['people'] ? 'zero' : ''; ?>" style="height:<?php echo max( 2, $h ); ?>%" title="<?php echo esc_attr( date_i18n( 'j M', strtotime( $d['date'] ) ) . ': ' . (int) $d['people'] . ' people, ' . (int) $d['opens'] . ' opens' ); ?>"></span>
+					<?php endforeach; ?>
+				</div>
+				<div class="aun-chart-axis">
+					<span><?php echo esc_html( date_i18n( 'j M', strtotime( $daily[0]['date'] ) ) ); ?></span>
+					<span>peak <?php echo number_format( $peak ); ?> people / day</span>
+					<span>today</span>
+				</div>
+
+				<?php if ( $features ) : ?>
+					<h3 style="margin:22px 0 8px;font-size:14px">Most used this week</h3>
+					<table class="widefat"><tbody>
+						<?php foreach ( $features as $f ) : ?>
+							<tr><td><?php echo esc_html( $f['label'] ); ?></td><td style="width:120px;text-align:right"><?php echo number_format( $f['hits'] ); ?> times</td><td style="width:120px;text-align:right;color:#646970"><?php echo number_format( $f['people'] ); ?> people</td></tr>
+						<?php endforeach; ?>
+					</tbody></table>
+					<p class="description" style="margin-top:8px"><a href="<?php echo esc_url( admin_url( 'admin.php?page=aun-app-usage' ) ); ?>">Full usage report &rarr;</a></p>
+				<?php endif; ?>
+			</div>
+		<?php endif; ?>
 
 		<?php if ( ! $slb_ok ) : ?>
 			<div class="notice notice-warning"><p><strong>SLB Warranty plugin tables not found.</strong> Device registration and warranty lookups will be unavailable until the AUN Warranty Registration plugin is active.</p></div>
 		<?php endif; ?>
+
+		<details class="aun-health"<?php echo '' !== $sweep_notice ? ' open' : ''; ?>>
+		<summary><span class="dashicons dashicons-admin-tools"></span> System health &amp; totals <span style="font-weight:400;color:#646970;font-size:13px">&middot; verification sweep, Projector Planner, API address, content</span></summary>
+
+		<div class="aun-stats">
+			<div class="aun-stat"><span class="dashicons dashicons-smartphone"></span><div class="num"><?php echo number_format( $tokens['tokens'] ); ?></div><div class="lbl">Login sessions</div><div class="sub">not expired (one per login, not per phone)</div></div>
+			<div class="aun-stat"><span class="dashicons dashicons-shield"></span><div class="num"><?php echo number_format( $app_regs ); ?></div><div class="lbl">App registrations</div><div class="sub">warranty registered in the app</div></div>
+			<div class="aun-stat"><span class="dashicons dashicons-download"></span><div class="num"><?php echo number_format( $contents['firmware'] + $contents['manual'] ); ?></div><div class="lbl">Files published</div></div>
+			<div class="aun-stat"><span class="dashicons dashicons-video-alt3"></span><div class="num"><?php echo number_format( $contents['video'] ); ?></div><div class="lbl">Video guides</div></div>
+		</div>
 
 		<div class="aun-card">
 			<h2><span class="dashicons dashicons-update"></span> Device Verification Sweep</h2>
@@ -919,6 +1059,7 @@ class AUN_App_Admin {
 				Public config: <a href="<?php echo esc_url( rest_url( AUN_APP_API_NS . '/config' ) ); ?>" target="_blank">/config</a>
 			</p>
 		</div>
+		</details>
 		</div>
 		<?php
 	}
@@ -2577,9 +2718,23 @@ class AUN_App_Admin {
 			$opts['repair_ship_area']    = sanitize_text_field( $_POST['repair_ship_area'] ?? '' );
 			$opts['facebook_url']        = esc_url_raw( $_POST['facebook_url'] ?? '' );
 			$opts['website_url']         = esc_url_raw( $_POST['website_url'] ?? '' );
-			$opts['announcement']        = sanitize_textarea_field( $_POST['announcement'] ?? '' );
-			$opts['banners']             = sanitize_textarea_field( $_POST['banners'] ?? '' );
-			$opts['discount_note']       = sanitize_text_field( $_POST['discount_note'] ?? '' );
+			// ⚠️ wp_unslash() on every text field: without it each save doubled
+			// the backslashes in front of quotes (see aun_app_api_unmangle()).
+			$opts['announcement']        = sanitize_textarea_field( aun_app_api_unmangle( wp_unslash( $_POST['announcement'] ?? '' ) ) );
+			$opts['ann_title']           = sanitize_text_field( aun_app_api_unmangle( wp_unslash( $_POST['ann_title'] ?? '' ) ) );
+			$opts['ann_button']          = sanitize_text_field( aun_app_api_unmangle( wp_unslash( $_POST['ann_button'] ?? '' ) ) );
+			$ann_link                    = trim( wp_unslash( $_POST['ann_link'] ?? '' ) );
+			$opts['ann_link']            = preg_match( '/^app:(repair|parts|finder|devices)$/', $ann_link ) ? $ann_link : esc_url_raw( $ann_link, array( 'https', 'http' ) );
+			$opts['ann_style']           = in_array( $_POST['ann_style'] ?? '', array( 'info', 'new', 'important' ), true ) ? $_POST['ann_style'] : 'info';
+			$opts['ann_below']           = max( 0, (int) ( $_POST['ann_below'] ?? 0 ) );
+			$opts['ann_start']           = preg_match( '/^\d{4}-\d{2}-\d{2}$/', $_POST['ann_start'] ?? '' ) ? $_POST['ann_start'] : '';
+			$opts['ann_end']             = preg_match( '/^\d{4}-\d{2}-\d{2}$/', $_POST['ann_end'] ?? '' ) ? $_POST['ann_end'] : '';
+			$opts['ann_popup']           = empty( $_POST['ann_popup'] ) ? 0 : 1;
+			$opts['ann_legacy']          = empty( $_POST['ann_legacy'] ) ? 0 : 1;
+			$opts['banners']             = sanitize_textarea_field( wp_unslash( $_POST['banners'] ?? '' ) );
+			// Discount note removed in 1.126.7 — the announcement card does the
+			// same job (title, colour, button, dates). Old value is cleared on save.
+			unset( $opts['discount_note'] );
 			$opts['latest_version_code'] = max( 1, (int) ( $_POST['latest_version_code'] ?? 1 ) );
 			$opts['latest_version_name'] = sanitize_text_field( $_POST['latest_version_name'] ?? '1.0.0' );
 			$opts['min_version_code']    = max( 1, (int) ( $_POST['min_version_code'] ?? 1 ) );
@@ -2831,9 +2986,191 @@ class AUN_App_Admin {
 
 				<h3>Home screen</h3>
 				<table class="form-table">
-					<tr><th>Announcement</th><td><textarea name="announcement" rows="2" style="width:100%" placeholder="Short notice shown at the top of the app home screen. Bangla is fine."><?php echo esc_textarea( $opts['announcement'] ); ?></textarea></td></tr>
+					<tr><th>Announcement</th><td><div class="aun-ann-grid"><div class="aun-ann-fields">
+						<p style="margin:0 0 6px"><input name="ann_title" style="width:100%" maxlength="80" value="<?php echo esc_attr( aun_app_api_unmangle( $opts['ann_title'] ?? '' ) ); ?>" placeholder="Title — e.g. Phone remote is here!" /></p>
+						<textarea name="announcement" rows="4" style="width:100%" placeholder="Message. Each line becomes a bullet. Keep it to 1–3 short lines. Bangla is fine."><?php echo esc_textarea( aun_app_api_unmangle( $opts['announcement'] ) ); ?></textarea>
+						<p style="margin:6px 0">
+							<input name="ann_button" style="width:32%" maxlength="30" value="<?php echo esc_attr( aun_app_api_unmangle( $opts['ann_button'] ?? '' ) ); ?>" placeholder="Button text (optional)" />
+							<input name="ann_link" style="width:66%" value="<?php echo esc_attr( $opts['ann_link'] ?? '' ); ?>" placeholder="https://… or app:repair / app:parts / app:finder / app:devices" />
+						</p>
+						<p style="margin:6px 0">
+							Style <select name="ann_style"><?php foreach ( array( 'info' => 'Info (blue)', 'new' => 'New (green)', 'important' => 'Important (amber)' ) as $k => $lbl ) : ?><option value="<?php echo esc_attr( $k ); ?>" <?php selected( $opts['ann_style'] ?? 'info', $k ); ?>><?php echo esc_html( $lbl ); ?></option><?php endforeach; ?></select>
+							&nbsp; From <input type="date" name="ann_start" value="<?php echo esc_attr( $opts['ann_start'] ?? '' ); ?>" />
+							until <input type="date" name="ann_end" value="<?php echo esc_attr( $opts['ann_end'] ?? '' ); ?>" />
+							&nbsp; Only app builds below <input type="number" name="ann_below" min="0" style="width:80px" value="<?php echo (int) ( $opts['ann_below'] ?? 0 ); ?>" /> <span class="description">(0 = everyone)</span>
+						</p>
+						<p style="margin:6px 0"><label><input type="checkbox" name="ann_popup" value="1" <?php checked( ! empty( $opts['ann_popup'] ) ); ?> /> Also open it once as a popup — only for something important</label></p>
+						<p style="margin:6px 0"><label><input type="checkbox" name="ann_legacy" value="1" <?php checked( ! empty( $opts['ann_legacy'] ) ); ?> /> Also show it (plain text) in app 2.8.3 and older</label></p>
+						<p class="description">Shown as a card on the app home screen (2.8.4+): title, bullets, button, and a ✕ the customer can close it with — closed stays closed until you change the text.
+						⚠️ "2.8.3 and older" includes customers on the Google Play version 2.8.1–2.8.3, and those apps cannot be told apart from old website copies — never put "uninstall this app" there.</p>
+						</div>
+						<?php /* Live preview — mirrors lib/src/ui/notice_card.dart (2.8.4+). */ ?>
+						<div class="aun-annp-wrap">
+							<div class="aun-annp-head">
+								<strong>Preview</strong> <span class="aun-annp-who" id="aun-annp-who"></span>
+								<span class="aun-annp-mode">
+									<label><input type="radio" name="aun_annp_theme" value="light" checked /> Light</label>
+									<label><input type="radio" name="aun_annp_theme" value="dark" /> Dark</label>
+								</span>
+							</div>
+							<div class="aun-annp-phone" id="aun-annp-phone">
+								<div class="aun-annp-empty" id="aun-annp-empty">Nothing is shown in the app — the title and message are empty.</div>
+								<div class="aun-annp-card" id="aun-annp-card">
+									<span class="aun-annp-ic"><span class="dashicons" id="aun-annp-icon"></span></span>
+									<div class="aun-annp-body">
+										<div class="aun-annp-title" id="aun-annp-title"></div>
+										<div id="aun-annp-lines"></div>
+										<span class="aun-annp-btn" id="aun-annp-btn"></span>
+									</div>
+									<span class="aun-annp-x">&#10005;</span>
+								</div>
+								<div class="aun-annp-sheet" id="aun-annp-sheet">
+									<div class="aun-annp-label">Popup (opens once)</div>
+									<div class="aun-annp-sheetin">
+										<span class="aun-annp-grab"></span>
+										<span class="aun-annp-ic aun-annp-ic-big"><span class="dashicons" id="aun-annp-icon2"></span></span>
+										<div class="aun-annp-title aun-annp-title-big" id="aun-annp-title2"></div>
+										<div id="aun-annp-lines2"></div>
+										<span class="aun-annp-btn aun-annp-btn-full" id="aun-annp-btn2"></span>
+										<span class="aun-annp-close">Close</span>
+									</div>
+								</div>
+								<div class="aun-annp-legacy" id="aun-annp-legacy">
+									<div class="aun-annp-label">In app 2.8.3 and older (plain text)</div>
+									<pre id="aun-annp-legacytext"></pre>
+								</div>
+							</div>
+						</div>
+						</div>
+						<style data-no-optimize="1" data-no-minify="1">
+							/* Side by side when the column has room for both, stacked when it does not. */
+							.aun-ann-grid{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:flex-start}
+							.aun-ann-fields{flex:1 1 400px;min-width:0}
+							.aun-ann-grid .aun-annp-wrap{flex:0 0 380px;position:sticky;top:46px}
+							.aun-annp-wrap{margin-top:14px;width:380px;max-width:100%}
+							.aun-annp-head{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:8px}
+							.aun-annp-who{color:#646970;font-size:12px}
+							.aun-annp-mode{margin-left:auto;font-size:12px}
+							.aun-annp-mode label{margin-left:8px}
+							.aun-annp-phone{--bg:#eef4fb;--ink:#1b1f24;--sub:#3c434a;--sheet:#f2f4f8;background:var(--bg);border-radius:22px;padding:16px;border:1px solid #dcdcde}
+							.aun-annp-phone.dark{--bg:#121417;--ink:#eef1f4;--sub:#c3c8cf;--sheet:#1d2025;border-color:#2c3036}
+							.aun-annp-empty{color:#787c82;font-style:italic;font-size:13px}
+							.aun-annp-card{display:flex;gap:12px;align-items:flex-start;border-radius:20px;padding:14px 8px 14px 16px;border:1px solid;font-family:-apple-system,"Segoe UI",Roboto,"Hind Siliguri",sans-serif}
+							.aun-annp-ic{flex:0 0 40px;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+							.aun-annp-ic .dashicons{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:22px;line-height:1;margin:0;padding:0;vertical-align:middle}
+							.aun-annp-ic .dashicons:before{line-height:1;width:auto;height:auto}
+							.aun-annp-ic-big{width:52px;height:52px;flex-basis:52px;margin-bottom:12px}
+							.aun-annp-ic-big .dashicons{font-size:28px}
+							.aun-annp-body{flex:1;min-width:0;padding-top:2px}
+							.aun-annp-title{font-weight:800;font-size:16px;line-height:1.25;color:var(--ink)}
+							.aun-annp-title-big{font-size:20px}
+							.aun-annp-line{display:flex;gap:8px;color:var(--sub);font-size:14px;line-height:1.4;margin-top:4px}
+							.aun-annp-line i{flex:0 0 6px;width:6px;height:6px;border-radius:50%;margin-top:8px}
+							.aun-annp-btn{display:inline-block;margin-top:12px;color:#fff;font-weight:700;border-radius:999px;padding:8px 18px;font-size:14px}
+							.aun-annp-btn-full{display:block;text-align:center;padding:12px;margin-top:18px}
+							.aun-annp-x{color:var(--sub);font-size:16px;padding:4px 8px;line-height:1}
+							.aun-annp-sheet,.aun-annp-legacy{margin-top:16px}
+							.aun-annp-label{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#787c82;margin-bottom:6px}
+							.aun-annp-sheetin{background:var(--sheet);border-radius:22px 22px 0 0;padding:10px 20px 16px;font-family:-apple-system,"Segoe UI",Roboto,"Hind Siliguri",sans-serif}
+							.aun-annp-grab{display:block;width:32px;height:4px;border-radius:2px;background:#8c8f94;margin:0 auto 14px}
+							.aun-annp-close{display:block;text-align:center;margin-top:10px;color:#3a5a9a;font-weight:600}
+							.aun-annp-legacy pre{white-space:pre-wrap;margin:0;background:#fff;border:1px solid #dcdcde;border-radius:12px;padding:10px;font-family:inherit;font-size:13px;color:#1d2327}
+						</style>
+						<script data-no-optimize="1" data-no-minify="1" data-no-defer="1" nowprocket>
+						(function () {
+							var f = function (n) { return document.querySelector('[name="' + n + '"]'); };
+							var looks = {
+								info:      { c: '#0188FE', ic: 'dashicons-megaphone' },
+								'new':     { c: '#16A34A', ic: 'dashicons-star-filled' },
+								important: { c: '#D97706', ic: 'dashicons-warning' }
+							};
+							function rgba(hex, a) {
+								var n = parseInt(hex.slice(1), 16);
+								return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+							}
+							// Same rule as the server: one line = one bullet, own "•"/"-" removed.
+							function lines() {
+								return (f('announcement').value || '').split(/\r?\n/).map(function (l) {
+									return l.replace(/^\s*[•\-\*·]\s*/, '').trim();
+								}).filter(Boolean);
+							}
+							function fill(box, ls, dot) {
+								box.textContent = '';
+								ls.forEach(function (l) {
+									var row = document.createElement('div');
+									row.className = 'aun-annp-line';
+									if (ls.length > 1) {
+										var i = document.createElement('i');
+										i.style.background = dot;
+										row.appendChild(i);
+									}
+									var t = document.createElement('span');
+									t.textContent = l;
+									row.appendChild(t);
+									box.appendChild(row);
+								});
+							}
+							function render() {
+								var phone = document.getElementById('aun-annp-phone');
+								if (!phone || !f('ann_title')) { return; }
+								var dark = (document.querySelector('[name="aun_annp_theme"]:checked') || {}).value === 'dark';
+								phone.classList.toggle('dark', dark);
+								var title = f('ann_title').value.trim(), ls = lines();
+								var btn = f('ann_button').value.trim(), link = f('ann_link').value.trim();
+								var lk = looks[f('ann_style').value] || looks.info;
+								var empty = !title && !ls.length;
+								document.getElementById('aun-annp-empty').style.display = empty ? '' : 'none';
+
+								var card = document.getElementById('aun-annp-card');
+								card.style.display = empty ? 'none' : 'flex';
+								card.style.background = rgba(lk.c, dark ? .14 : .08);
+								card.style.borderColor = rgba(lk.c, .28);
+								[['aun-annp-icon', ''], ['aun-annp-icon2', '']].forEach(function (p) {
+									var el = document.getElementById(p[0]);
+									el.className = 'dashicons ' + lk.ic;
+									el.style.color = lk.c;
+									el.parentNode.style.background = rgba(lk.c, .15);
+								});
+								['aun-annp-title', 'aun-annp-title2'].forEach(function (id) {
+									var el = document.getElementById(id);
+									el.textContent = title;
+									el.style.display = title ? '' : 'none';
+								});
+								fill(document.getElementById('aun-annp-lines'), ls, lk.c);
+								fill(document.getElementById('aun-annp-lines2'), ls, lk.c);
+								var hasBtn = btn && link;
+								['aun-annp-btn', 'aun-annp-btn2'].forEach(function (id) {
+									var el = document.getElementById(id);
+									el.textContent = btn;
+									el.style.background = lk.c;
+									el.style.display = hasBtn ? '' : 'none';
+								});
+								document.getElementById('aun-annp-sheet').style.display = (!empty && f('ann_popup').checked) ? '' : 'none';
+								var legacy = document.getElementById('aun-annp-legacy');
+								legacy.style.display = (!empty && f('ann_legacy').checked) ? '' : 'none';
+								document.getElementById('aun-annp-legacytext').textContent =
+									(title + (title && ls.length ? '\n\n' : '') + ls.map(function (l) { return '• ' + l; }).join('\n')).trim();
+
+								// Who sees it, in words.
+								var who = [], below = parseInt(f('ann_below').value, 10) || 0;
+								var s = f('ann_start').value, e = f('ann_end').value;
+								who.push(below > 0 ? 'app builds below ' + below : 'everyone on 2.8.4+');
+								if (f('ann_legacy').checked) { who.push('+ 2.8.3 and older'); }
+								if (s || e) { who.push((s ? 'from ' + s : 'now') + (e ? ' until ' + e : ' onward')); }
+								if (btn && !link) { who.push('⚠ button hidden: add a link'); }
+								document.getElementById('aun-annp-who').textContent = empty ? '' : '— ' + who.join(' · ');
+							}
+							['ann_title', 'announcement', 'ann_button', 'ann_link', 'ann_style', 'ann_below', 'ann_start', 'ann_end', 'ann_popup', 'ann_legacy', 'aun_annp_theme'].forEach(function (n) {
+								document.querySelectorAll('[name="' + n + '"]').forEach(function (el) {
+									el.addEventListener('input', render);
+									el.addEventListener('change', render);
+								});
+							});
+							if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', render); } else { render(); }
+						})();
+						</script>
+					</td></tr>
 					<tr><th>Banners</th><td><textarea name="banners" rows="3" style="width:100%" placeholder="https://site/banner1.jpg | https://site/offer-page&#10;https://site/banner2.jpg"><?php echo esc_textarea( $opts['banners'] ); ?></textarea><p class="description">One per line: <code>image_url | optional_link</code></p></td></tr>
-					<tr><th>Discount note</th><td><input name="discount_note" style="width:100%" value="<?php echo esc_attr( $opts['discount_note'] ); ?>" placeholder="e.g. অ্যাপ থেকে অর্ডারে বিশেষ ছাড়!" /></td></tr>
 				</table>
 
 				<h3>Login screen</h3>

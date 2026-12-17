@@ -2,16 +2,17 @@
 /**
  * Plugin Name: AUN Care App — Promo & Callouts
  * Description: Settings at Settings -> AUN Care App. Puts the AUN Care app on the website, in English and Bangla. [aun_care_promo] runs the promo as a live, responsive HTML animation (not a video). [aun_app_callout type="…" style="box|inline"] drops a page-appropriate app mention into any existing page. App page blocks ([aun_app_get], [aun_app_remote], [aun_app_faq] …), a one-tick Google Play launch switch, the app's structured data, /llms.txt, and a slim, dismissible Android-only install bar.
- * Version: 1.8.1
+ * Version: 1.8.2
  * Author: AUN Projector Bangladesh
  */
 
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-define( 'AUN_CARE_PROMO_VER', '1.8.1' );
+define( 'AUN_CARE_PROMO_VER', '1.8.2' );
 
 require_once plugin_dir_path( __FILE__ ) . 'settings.php';
 require_once plugin_dir_path( __FILE__ ) . 'core.php';
+require_once plugin_dir_path( __FILE__ ) . 'switch.php';
 require_once plugin_dir_path( __FILE__ ) . 'blocks.php';
 require_once plugin_dir_path( __FILE__ ) . 'callout.php';
 require_once plugin_dir_path( __FILE__ ) . 'banner.php';

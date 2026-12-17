@@ -465,6 +465,7 @@ class AUN_SP_Form {
 				<fieldset class="aun-sp-fieldset aun-sp-register" hidden>
 					<legend><?php echo self::t( 'Register your projector', 'আপনার প্রজেক্টর রেজিস্টার করুন' ); ?></legend>
 					<div class="aun-sp-reg-fields">
+						<p class="aun-sp-hint aun-sp-reg-shop" hidden><?php echo self::t( 'Supplied through', 'সরবরাহকারী ডিলার' ); ?>: <strong></strong></p>
 						<p class="aun-sp-hint"><?php echo self::t( 'Add the date and a photo of your shop memo, and we will register the warranty in your name. Next time, your phone number will find this projector.', 'তারিখ ও দোকানের মেমোর ছবি দিন, আমরা আপনার নামে ওয়ারেন্টি রেজিস্টার করে দেব। পরের বার আপনার ফোন নম্বর দিয়েই প্রজেক্টরটি খুঁজে পাবেন।' ); ?></p>
 						<label class="aun-sp-field">
 							<span class="aun-sp-lbl"><?php echo self::t( 'Purchase date (as on your memo)', 'ক্রয়ের তারিখ (মেমো অনুযায়ী)' ); ?></span>
@@ -676,6 +677,9 @@ class AUN_SP_Form {
 				// Whether the form can register it here. The shop it would use stays here.
 				'can_register'   => ! empty( $m['reg']['can'] ),
 				'need_model'     => ! empty( $m['reg']['can'] ) && '' === (string) $m['reg']['model'],
+				// 0.52.5: the dealer we supplied, as the warranty page and the app show it (named
+				// by the Dealers list only; '' = not known yet, then nothing is shown or asked).
+				'reg_shop'       => ! empty( $m['reg']['can'] ) && ! empty( $m['reg']['shop_id'] ) ? (string) $m['reg']['shop'] : '',
 				// The purchase date's range for registering: not before we supplied the
 				// dealer, not after today. From the server, never the (cached) page.
 				'reg_min'        => ! empty( $m['reg']['can'] ) ? self::reg_min_date( $m ) : '',

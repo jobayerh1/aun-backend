@@ -1947,7 +1947,53 @@ class AUN_App_REST {
 			}
 		}
 
+		// ⚠️ 1.126.4: DISCONTINUED MODELS LEAKED INTO "HELP ME CHOOSE".
+		//
+		// The wizard skips discontinued projectors with
+		// `taxonomy_exists( 'product_discontinued' ) && has_term( 'dp-discontinued', … )`.
+		// That needs the Discontinued Products plugin LOADED — and
+		// mu-aun-api-lean.php drops it on every /wp-json/aun-app/ request. So
+		// here taxonomy_exists() was false, the check switched itself off, and
+		// the app recommended models we no longer sell (AKEY8, X5, UBeamer 1 Pro,
+		// seen live 2026-12-16), while the website — which loads the plugin —
+		// was correct. The same bug the planner had (AUN_App_Projectors::
+		// discontinued_ids()); the finder hands its work to the wizard, so it was
+		// never covered.
+		//
+		// The term rows are in the database whether or not that plugin runs, so
+		// registering the taxonomy (private, this request only) is all the
+		// wizard's own check needs to work again — its scoring, and so its
+		// second-best pick, stay exactly the website's.
+		if ( ! taxonomy_exists( 'product_discontinued' ) ) {
+			register_taxonomy( 'product_discontinued', 'product', array(
+				'public'            => false,
+				'show_ui'           => false,
+				'show_in_rest'      => false,
+				'show_in_nav_menus' => false,
+				'query_var'         => false,
+				'rewrite'           => false,
+			) );
+		}
+
 		$res = AUN_Projector_Wizard::recommend( $clean );
+
+		// Belt and braces: whatever the wizard returns, never a model our own
+		// database marks discontinued (the same list the planner uses).
+		if ( ! empty( $res['matches'] ) && class_exists( 'AUN_App_Projectors' ) ) {
+			$gone = AUN_App_Projectors::discontinued_ids();
+			if ( $gone ) {
+				$res['matches'] = array_values( array_filter(
+					(array) $res['matches'],
+					function ( $m ) use ( $gone ) {
+						return ! in_array( (int) $m['product']->get_id(), $gone, true );
+					}
+				) );
+			}
+			if ( empty( $res['matches'] ) ) {
+				$res['ok'] = false;
+			}
+		}
+
 		if ( empty( $res['ok'] ) ) {
 			return $this->ok( array(
 				'matches'      => array(),
@@ -2237,7 +2283,7 @@ class AUN_App_REST {
 		if ( in_array( $typed, AUN_App_Phone::variants( $me['phone'] ), true ) ) {
 			return $this->ok( array( 'required' => false ) );
 		}
-		$r = AUN_App_OTP::request( $typed, (string) $request->get_param( 'app_hash' ), 'purchase' );
+		$r = AUN_App_OTP::request( $typed, AUN_App_OTP::app_hashes_from( $request ), 'purchase' );
 		if ( empty( $r['ok'] ) ) {
 			$extra = isset( $r['resend_wait'] ) ? array( 'resend_wait' => (int) $r['resend_wait'] ) : array();
 			return $this->err( $r['code'], $r['message'], in_array( $r['code'], array( 'rate_limited', 'resend_wait' ), true ) ? 429 : 400, $extra );
@@ -2440,8 +2486,25 @@ class AUN_App_REST {
 		) );
 	}
 
-	public function get_config() {
+	public function get_config( $request = null ) {
 		$opts = aun_app_api_get_options();
+
+		// 2.8.4+ sends its version code as ?v= so an announcement can be aimed
+		// at old builds only. Older apps send nothing (0). The query string is
+		// part of the Cloudflare cache key, so each build gets its own entry.
+		$build  = $request ? absint( $request->get_param( 'v' ) ) : 0;
+		$notice = aun_app_api_notice( $build );
+
+		// Apps 2.8.3 and older read ONE plain string and cannot say which
+		// version they are — that includes Play installs 2.8.1–2.8.3 — so they
+		// only get it when the admin ticks "also show in older versions".
+		$legacy = '';
+		if ( 0 === $build && ! empty( $opts['ann_legacy'] ) ) {
+			$legacy_n = aun_app_api_notice( 0 === (int) ( $opts['ann_below'] ?? 0 ) ? 0 : 1 );
+			if ( $legacy_n ) {
+				$legacy = trim( $legacy_n['title'] . "\n\n" . implode( "\n", array_map( function ( $l ) { return '• ' . $l; }, $legacy_n['lines'] ) ) );
+			}
+		}
 
 		$banners = array();
 		foreach ( preg_split( '/\r\n|\r|\n/', (string) $opts['banners'] ) as $line ) {
@@ -2484,8 +2547,12 @@ class AUN_App_REST {
 			),
 			// Server-side off switch for analytics + crash reporting.
 			'analytics_enabled' => ! isset( $opts['analytics_enabled'] ) || (int) $opts['analytics_enabled'] === 1,
-			'announcement'  => (string) $opts['announcement'],
-			'discount_note' => (string) $opts['discount_note'],
+			'announcement'  => $legacy,
+			// The 2.8.4+ announcement card (null = none for this build).
+			'notice'        => $notice,
+			// Removed (1.126.7). Kept as an empty key so apps 2.8.3 and older,
+			// which still read it, hide their old 🎁 card.
+			'discount_note' => '',
 			'banners'       => $banners,
 			'login_video'   => (string) $opts['login_video_url'],
 			// Weather / holiday / weekend context for the smart greeting.
@@ -2512,7 +2579,7 @@ class AUN_App_REST {
 			return $this->err( 'invalid_phone', 'Please enter a valid Bangladeshi mobile number.', 400 );
 		}
 
-		$result = AUN_App_OTP::request( $canonical, (string) $request->get_param( 'app_hash' ) );
+		$result = AUN_App_OTP::request( $canonical, AUN_App_OTP::app_hashes_from( $request ) );
 		if ( ! $result['ok'] ) {
 			$status = 'rate_limited' === $result['code'] || 'resend_wait' === $result['code'] ? 429 : 502;
 			$extra  = isset( $result['resend_wait'] ) ? array( 'resend_wait' => $result['resend_wait'] ) : array();

@@ -884,7 +884,7 @@ class AUN_App_Warranty {
 		// Registrations: serial → synced product id (authoritative), else the
 		// registered model name; then phone → app account(s).
 		$t_regs = self::t_regs();
-		foreach ( (array) $wpdb->get_results( "SELECT phone, serial, product_model FROM $t_regs WHERE status <> 'released'" ) as $row ) {
+		foreach ( (array) $wpdb->get_results( "SELECT phone, serial, product_model FROM $t_regs WHERE status <> 'released' AND NOT ( status = 'rejected' AND COALESCE(notes,'') LIKE '%[ERP DIRECT SALE]%' )" ) as $row ) {
 			$mid = self::wp_product_id_from_serial( (string) $row->serial )
 				?: self::resolve_model_id( (string) $row->product_model );
 			if ( $mid !== $model_id ) {
@@ -1249,6 +1249,7 @@ class AUN_App_Warranty {
 					 FROM $t_regs r
 					 LEFT JOIN $t_dist d ON r.distributor_id = d.id
 					 WHERE r.phone IN ($placeholders) AND r.status <> 'released'
+					   AND NOT ( r.status = 'rejected' AND COALESCE(r.notes,'') LIKE '%[ERP DIRECT SALE]%' )
 					 ORDER BY r.created_at DESC",
 					$variants
 				)
@@ -1326,6 +1327,15 @@ class AUN_App_Warranty {
 	 * @param string $canonical Requesting user's canonical phone.
 	 * @return array
 	 */
+	/**
+	 * 1.126.9: a website claim rejected AUTOMATICALLY because the ERP shows the unit was
+	 * sold directly by AUN to someone else (warranty plugin slb_settle_direct_sales()).
+	 * It owns nothing for anyone -- the ERP buyer does -- unlike a staff rejection.
+	 */
+	public static function is_direct_sale_claim( $reg ) {
+		return $reg && 'rejected' === (string) $reg->status && false !== strpos( (string) ( $reg->notes ?? '' ), '[ERP DIRECT SALE]' );
+	}
+
 	public static function check_serial( $serial, $canonical ) {
 		global $wpdb;
 
@@ -1359,7 +1369,12 @@ class AUN_App_Warranty {
 			);
 		}
 		if ( $reg && 'rejected' === $reg->status
-			&& ! in_array( (string) $reg->phone, AUN_App_Phone::variants( $canonical ), true ) ) {
+			&& ( ! in_array( (string) $reg->phone, AUN_App_Phone::variants( $canonical ), true )
+				|| self::is_direct_sale_claim( $reg ) ) ) {
+			// 1.126.9: ...and a claim rejected AUTOMATICALLY because the ERP shows a direct
+			// sale owns nothing, even for the person who made it: the ERP buyer owns the
+			// projector, so they are offered "ask the owner to transfer it" like anyone
+			// else (they were shown it as their own, "Rejected", with no way forward).
 			// Staff turned down SOMEONE ELSE's claim. That must not block the
 			// real owner for ever — they register, and it goes to review.
 			$reg = null;
@@ -1388,6 +1403,16 @@ class AUN_App_Warranty {
 				$serial
 			)
 		);
+
+		// 1.126.0: the dealer is shown, never asked -- a listed serial without one gets it
+		// from the ERP now (warranty plugin 3.2.0), so the app can show it.
+		if ( $row && empty( $row->distributor_id ) && function_exists( 'slb_fill_missing_dealer' ) ) {
+			$dist = (int) slb_fill_missing_dealer( $serial, (int) $row->id );
+			if ( $dist > 0 ) {
+				$row->distributor_id = $dist;
+				$row->dealer_name    = self::distributor_name( $dist );
+			}
+		}
 
 		if ( $row ) {
 			$supplied = ! empty( $row->shipped_date ) && '0000-00-00' !== $row->shipped_date
@@ -1552,7 +1577,27 @@ class AUN_App_Warranty {
 					'owned_by_you' => (int) $owner['user_id'] === (int) $args['user_id'],
 				);
 			}
-			if ( 'none' === $owner['kind'] ) {
+			// 1.126.9: a claim rejected because the ERP shows a direct sale -- even the
+			// claimant's own -- is decided by the ERP sale, never re-registered over.
+			if ( 'registration' === $owner['kind'] && $owner['row'] && self::is_direct_sale_claim( $owner['row'] ) ) {
+				$direct = AUN_App_Transfers::transferable_owner( $serial );
+				if ( is_wp_error( $direct ) || 'erp_direct' !== $direct['kind'] ) {
+					return array(
+						'ok'      => false,
+						'code'    => 'try_later',
+						'message' => 'We could not check this projector just now. Please try again in a few minutes.',
+					);
+				}
+				if ( ! in_array( AUN_App_Phone::normalize( (string) $direct['phone'] ), AUN_App_Phone::variants( (string) $acct ), true ) ) {
+					return array(
+						'ok'           => false,
+						'code'         => 'already_registered',
+						'message'      => 'This projector was bought directly from AUN by another customer. To take it over, add it from "Add device" with its serial number and ask them to transfer it to you.',
+						'owned_by_you' => false,
+					);
+				}
+			}
+			if ( 'none' === $owner['kind'] || ( 'registration' === $owner['kind'] && $owner['row'] && self::is_direct_sale_claim( $owner['row'] ) ) ) {
 				$direct = AUN_App_Transfers::transferable_owner( $serial );
 				if ( ! is_wp_error( $direct ) && 'erp_direct' === $direct['kind'] ) {
 					return array(
@@ -1661,26 +1706,19 @@ class AUN_App_Warranty {
 			);
 		}
 
-		// Dealer: a known distributor id, or free text for "somewhere else".
-		$distributor_id = isset( $args['distributor_id'] ) ? (int) $args['distributor_id'] : 0;
-		$dealer_name    = sanitize_text_field( isset( $args['dealer_name'] ) ? $args['dealer_name'] : '' );
-		if ( $distributor_id > 0 ) {
-			$dist = $wpdb->get_row( $wpdb->prepare( "SELECT id, name FROM $t_dist WHERE id = %d", $distributor_id ) );
-			if ( ! $dist ) {
-				return array(
-					'ok'      => false,
-					'code'    => 'invalid_dealer',
-					'message' => 'Please choose a valid dealer.',
-				);
-			}
-			$dealer_name = (string) $dist->name;
-		} elseif ( '' === $dealer_name ) {
-			return array(
-				'ok'      => false,
-				'code'    => 'invalid_dealer',
-				'message' => 'Please tell us where you bought the projector.',
-			);
+		// Dealer (1.126.0): never the customer's to choose -- it comes from the serial's
+		// own dealer record further down (warranty plugin 3.2.0 does the same). What an
+		// older app still sends (a list pick, or "somewhere else" text) is only noted for
+		// staff, and never refused: those apps must keep registering.
+		$claimed_shop = sanitize_text_field( isset( $args['dealer_name'] ) ? $args['dealer_name'] : '' );
+		$claimed_id   = isset( $args['distributor_id'] ) ? (int) $args['distributor_id'] : 0;
+		$picked_name  = $claimed_id > 0 ? (string) $wpdb->get_var( $wpdb->prepare( "SELECT name FROM $t_dist WHERE id = %d", $claimed_id ) ) : '';
+		if ( '' !== $picked_name ) {
+			$claimed_shop = $picked_name;
 		}
+		$claimed_shop   = trim( $claimed_shop );
+		$distributor_id = 0;
+		$dealer_name    = '';
 
 		// Proof is mandatory: invoice/order number + a photo of the invoice.
 		$invoice_no   = sanitize_text_field( isset( $args['invoice_no'] ) ? $args['invoice_no'] : '' );
@@ -1732,19 +1770,49 @@ class AUN_App_Warranty {
 		$slb  = self::slb_opts();
 		$rule = isset( $slb['auto_approve_rule'] ) ? $slb['auto_approve_rule'] : 'match_serial_and_distributor';
 
+		// The dealer the serial's own record names (none: staff read it from the invoice).
+		if ( $serial_row && ! empty( $serial_row->distributor_id ) ) {
+			$name_on_record = (string) $wpdb->get_var( $wpdb->prepare( "SELECT name FROM $t_dist WHERE id = %d", (int) $serial_row->distributor_id ) );
+			if ( '' !== $name_on_record ) {
+				$distributor_id = (int) $serial_row->distributor_id;
+				$dealer_name    = $name_on_record;
+			}
+		}
+		$hold_note = '';
+		$norm      = function ( $v ) { return strtolower( preg_replace( '/[^a-z0-9]+/i', '', (string) $v ) ); };
+		// PICKING a different dealer from the list than our records name (only an older app
+		// can) still warns of a mistyped serial -- someone else's unit: held for a person
+		// below, as before. Typed text is NOT: the shop a customer visited is often a small
+		// retailer the distributor supplied, and the spare-parts form sends the ERP's own
+		// spelling. That is only noted.
+		$shop_conflict = '' !== $picked_name && '' !== $dealer_name && $norm( $picked_name ) !== $norm( $dealer_name );
+		if ( '' !== $claimed_shop && $norm( $claimed_shop ) !== $norm( $dealer_name ) && ! $shop_conflict ) {
+			$hold_note .= ' | Customer named the shop "' . $claimed_shop . '"'
+				. ( '' !== $dealer_name ? '; our records say "' . $dealer_name . '" (records used).' : ' (not in our records — check the invoice).' );
+		}
+
 		if ( 'off' === $rule ) {
 			$status = 'pending';
 		} elseif ( ! $serial_row ) {
 			$status = 'not_found';
-		} elseif ( 'match_serial' === $rule ) {
+		} elseif ( $shop_conflict && 'match_serial' !== $rule ) {
+			$status     = 'mismatch';
+			$hold_note .= ' | SHOP MISMATCH: selected "' . $claimed_shop . '" but serial ' . $serial . ' was sold by "' . $dealer_name . '".';
+		} else {
+			// The serial is ours, and the dealer is the record's own: what is left to
+			// check is the model (below). Same as the website.
 			$status = 'approved';
-		} else { // match_serial_and_distributor
-			$status = ( $distributor_id > 0 && (int) $serial_row->distributor_id === $distributor_id )
-				? 'approved'
-				: 'mismatch';
 		}
 
-		$hold_note = '';
+		// Listed from the ERP with a dealer (or model) the lists do not have yet: there
+		// is nothing to compare with, so a person decides (same as the website, 3.1.1).
+		if ( 'approved' === $status && $serial_row && function_exists( 'slb_erp_live_unmapped' ) ) {
+			$unmapped = slb_erp_live_unmapped( $serial_row, $rule );
+			if ( '' !== $unmapped ) {
+				$status     = 'pending';
+				$hold_note .= ' | [HELD FOR REVIEW] ' . $unmapped;
+			}
+		}
 
 		// ⚠️ Same model/shop check as the website form. The app used to compare
 		// only the shop, so a registration with the WRONG model was
@@ -1759,8 +1827,8 @@ class AUN_App_Warranty {
 			if ( $srow ) {
 				$match = slb_registration_match_status( $model, $dealer_name, $srow, $rule );
 				if ( 'approved' !== $match['status'] ) {
-					$status    = $match['status'];
-					$hold_note = ' | ' . $match['note'];
+					$status     = $match['status'];
+					$hold_note .= ' | ' . $match['note'];
 				}
 			}
 		}
@@ -2106,6 +2174,12 @@ class AUN_App_Warranty {
 
 		// 2. Already registered on the website/app (dealer registration)?
 		$existing = self::check_serial( $clean, $user_args['phone'] );
+		// 1.126.2: someone else's UNDECIDED website claim, saved while the ERP was down,
+		// on what the ERP shows is a direct sale: settled now (warranty 3.2.2), so the
+		// buyer is not told "registered to someone else" until the next night.
+		if ( 'registered_other' === $existing['state'] && function_exists( 'slb_settle_direct_sales' ) && slb_settle_direct_sales( $clean ) ) {
+			$existing = self::check_serial( $clean, $user_args['phone'] );
+		}
 		if ( in_array( $existing['state'], array( 'registered_own', 'registered_other', 'released' ), true ) ) {
 			return $existing;
 		}

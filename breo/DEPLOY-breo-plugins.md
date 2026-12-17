@@ -44,6 +44,15 @@ Keep Inside Dhaka **above** Outside Dhaka in the list (WooCommerce uses the firs
 
 The tracking ID is read from the Pathao plugin's order field (also the common "tracking number" fields), so nothing extra is needed when you send an order to Pathao.
 
+### Updating Breo Live Tracking 1.0.0 → 2.0.0 (Dec 2026)
+2.0.0 brings in the AUN Live Tracking 3.0.0 engine with a new result design. The search box looks the same as before. The answer is now a dark status band with five icon steps, then any missed attempt or return with Pathao's reason, every update with its time, and the order cards.
+1. **Plugins → Add New → Upload Plugin** → `breo-live-tracking.zip` → **Replace current with uploaded**. Nothing else to set up: no settings, and the page stays as it is. Its new table is created on the first page load.
+2. **WP Rocket → Clear cache**, so `/track-order/` serves the new script and stylesheet.
+3. Check that Pathao sends its updates to the site. In the **Pathao Courier** plugin's settings, the webhook URL must be `https://breo.bd/wp-json/ptc/v1/webhook`: no `www`, and the same address and secret in the Pathao merchant panel. If Cloudflare has firewall rules, `/wp-json/ptc/v1/webhook` (and `/wp-json/slb-ste/v1/pathao`) must not be challenged.
+4. After the next parcel moves, search it. The band's top line says **"● Live from Pathao"** when the steps came from Pathao's messages, and "Pathao tracking" when they came from Pathao's API. The API is the fallback for parcels booked before the update.
+
+Step-by-step history starts from the day you install 2.0.0. Older parcels still show their current status, read from Pathao's API.
+
 ## 5. Breo Alpha OTP Login
 1. Upload and activate `breo-alpha-otp-login.zip`.
 2. **Settings → Alpha OTP Login** → **SMS gateway**: paste your sms.net.bd **API key** (and your approved **Sender ID**, if you have one) → Save. If the *Alpha SMS* plugin is installed and set up, its key is used automatically instead.

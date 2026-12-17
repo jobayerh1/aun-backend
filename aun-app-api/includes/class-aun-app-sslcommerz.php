@@ -190,6 +190,11 @@ class AUN_App_SSLCommerz {
 			'product_category' => '' !== $label ? 'Repair' : 'Spare parts',
 			'product_profile' => 'physical-goods',
 
+			// ⚠️ App payments (spare parts, repair fees) NEVER offer EMI. Do NOT
+			// add emi_option=0: live test 2026-12-14 showed SSLCommerz ("EMI with
+			// parameters" store) treats it as "use the panel's Global EMI" and
+			// shows 3/6 months at 0% on us. Sending no EMI field = no EMI.
+
 			// Our own breadcrumb, echoed back on every callback.
 			'value_a'     => (string) $order->get_id(),
 			'value_b'     => (string) $ref,

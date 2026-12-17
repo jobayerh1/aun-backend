@@ -133,8 +133,12 @@ class AUN_App_Transfers {
 				}
 				if ( 'rejected' === $st ) {
 					// Staff turned that claim down — it owns nothing. The new
-					// person registers instead (their submission goes to review).
-					return new WP_Error( 'not_registered', 'This projector is not registered to anyone yet. You can register it.' );
+					// person registers instead (their submission goes to review)
+					// -- unless the ERP shows a direct sale: then its buyer owns
+					// it, as if the claim had never been made (1.126.2; it used to
+					// end here, so the buyer of a unit someone had falsely claimed
+					// could not be asked for a transfer).
+					break;
 				}
 				return new WP_Error( 'being_verified', 'Someone has already submitted this projector and it is being verified. Please contact AUN support.' );
 
@@ -653,6 +657,15 @@ class AUN_App_Transfers {
 	 */
 	private static function registration_for( $to_phone, $row, $pdate, $invoice, $model, $note ) {
 		global $wpdb;
+		// 1.126.9: a turned-down claim on this serial (e.g. one rejected because the ERP
+		// shows this direct sale) still held its unique row, so the owner's "Accept"
+		// failed with "Could not record the new owner". It owns nothing: replaced, its
+		// history kept in the new owner's note.
+		$old = $wpdb->get_row( $wpdb->prepare( 'SELECT id, phone, notes FROM ' . AUN_App_Warranty::t_regs() . " WHERE serial = %s AND status = 'rejected'", (string) $row->serial ) );
+		if ( $old ) {
+			$note .= ' | Replaces a rejected claim by ' . $old->phone . ': ' . substr( (string) $old->notes, 0, 400 );
+			$wpdb->delete( AUN_App_Warranty::t_regs(), array( 'id' => (int) $old->id ) );
+		}
 		$ok = $wpdb->insert( AUN_App_Warranty::t_regs(), array(
 			'serial'        => (string) $row->serial,
 			'customer_name' => (string) $row->to_name,

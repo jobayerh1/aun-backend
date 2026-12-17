@@ -165,6 +165,12 @@
 			var on = !! ( m && m.kind === 'dealer' && m.can_register );
 			if ( regBox ) { regBox.hidden = ! on; }
 			if ( regModel ) { regModel.hidden = ! ( on && m.need_model ); }
+			// The dealer is shown, never asked (0.52.5).
+			var regShop = regBox ? regBox.querySelector( '.aun-sp-reg-shop' ) : null;
+			if ( regShop ) {
+				regShop.querySelector( 'strong' ).textContent = ( on && m.reg_shop ) ? m.reg_shop : '';
+				regShop.hidden = ! ( on && m.reg_shop );
+			}
 			// The date picker offers only possible days: from the day we supplied the
 			// dealer to today (both from the server: the page itself may be cached).
 			var rdate = regBox ? regBox.querySelector( '[name="reg_date"]' ) : null;

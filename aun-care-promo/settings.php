@@ -130,6 +130,17 @@ function aun_care_promo_settings_page() {
 				</tr>
 			</table>
 
+			<h2 class="title">Old website copies of the app</h2>
+			<?php $switch_url = home_url( '/get-aun-care-app/?from=app' ); ?>
+			<p class="description" style="max-width:760px;">Copies installed from the website cannot be updated by Google Play
+			   (different signing key &mdash; Play&rsquo;s Update button always fails). They have to uninstall and install from Play once.
+			   To walk them through it, set <strong>AUN App &rarr; Settings &rarr; APK download URL</strong> to:</p>
+			<p><code><?php echo esc_html( $switch_url ); ?></code>
+			   &nbsp;<a href="<?php echo esc_url( $switch_url ); ?>" target="_blank" rel="noopener">Preview the steps</a></p>
+			<p class="description" style="max-width:760px;">Their &ldquo;Update now&rdquo; then opens a short 3-step screen (uninstall &rarr; install from Play &rarr; sign in)
+			   instead of a Play page that cannot help them. Google Play copies never open this URL. Temporary: once the old versions are gone,
+			   put the plain <code>/get-aun-care-app/</code> back. Works only while the launch switch is on.</p>
+
 			<h2 class="title">For AI assistants</h2>
 			<table class="form-table" role="presentation">
 				<tr>

@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: AUN Warranty Registration
- * Description: Warranty registration for AUN projectors. Customers enter the serial number; the model and shop come from your dealer records (shortcode [aun_warranty_form]). Auto-approval, SMS and email; distributors, products and serials.
- * Version:     3.1.2
+ * Description: Warranty registration for AUN projectors. Customers enter the serial number; the model and dealer come from your records, and the dealer list fills itself from the ERP (shortcode [aun_warranty_form]). Auto-approval, SMS and email; dealers, products and serials.
+ * Version:     3.2.3
  * Author:      Smart Living Bangladesh
  * License:     GPLv2 or later
  */
@@ -127,7 +127,7 @@ add_action('admin_menu', function(){
     add_submenu_page('slb-warranty','Dashboard','Dashboard','manage_options','slb-warranty','slb_admin_dashboard');
     add_submenu_page('slb-warranty','Registrations','Registrations','manage_options','slb-warranty-registrations','slb_admin_registrations');
     add_submenu_page('slb-warranty','Products','Products','manage_options','slb-warranty-products','slb_admin_products');
-    add_submenu_page('slb-warranty','Distributors','Distributors','manage_options','slb-warranty-distributors','slb_admin_distributors');
+    add_submenu_page('slb-warranty','Dealers','Dealers','manage_options','slb-warranty-distributors','slb_admin_distributors');
     add_submenu_page('slb-warranty','Serials','Serials','manage_options','slb-warranty-serials','slb_admin_serials');
     add_submenu_page('slb-warranty','Settings','Settings','manage_options','slb-warranty-settings','slb_admin_settings');
 });
@@ -261,7 +261,7 @@ function slb_admin_dashboard(){
             <h2><span class="dashicons dashicons-admin-links"></span> Quick Actions</h2>
             <div class="slb-quick">
                 <a href="<?php echo esc_url($url('slb-warranty-registrations')); ?>"><span class="dashicons dashicons-list-view"></span> Review Registrations</a>
-                <a href="<?php echo esc_url($url('slb-warranty-distributors')); ?>"><span class="dashicons dashicons-businessperson"></span> Manage Distributors</a>
+                <a href="<?php echo esc_url($url('slb-warranty-distributors')); ?>"><span class="dashicons dashicons-businessperson"></span> Dealers (from ERP)</a>
                 <a href="<?php echo esc_url($url('slb-warranty-products')); ?>"><span class="dashicons dashicons-archive"></span> Manage Products</a>
                 <a href="<?php echo esc_url($url('slb-warranty-serials')); ?>"><span class="dashicons dashicons-tag"></span> Browse Serials</a>
                 <a href="<?php echo esc_url($url('slb-warranty-settings')); ?>"><span class="dashicons dashicons-admin-settings"></span> Settings</a>
@@ -433,7 +433,7 @@ function slb_admin_settings(){
             <select name="auto_approve_rule">
               <option value="off" <?php selected($opts['auto_approve_rule'] ?? '', 'off'); ?>>Off (always pending)</option>
               <option value="match_serial" <?php selected($opts['auto_approve_rule'] ?? '', 'match_serial'); ?>>Auto-approve when serial exists (ignore distributor)</option>
-              <option value="match_serial_and_distributor" <?php selected($opts['auto_approve_rule'] ?? '', 'match_serial_and_distributor'); ?>>Auto-approve when serial exists AND dealer matches distributor</option>
+              <option value="match_serial_and_distributor" <?php selected($opts['auto_approve_rule'] ?? '', 'match_serial_and_distributor'); ?>>Auto-approve when serial exists AND model matches (dealer from our records; an ERP dealer not in the Dealers list waits for staff)</option>
             </select>
           </td>
         </tr>
@@ -699,8 +699,9 @@ function slb_admin_products(){
 function slb_admin_distributors(){
     if(!current_user_can('manage_options')) wp_die('No permission');
     global $wpdb;
-    $t_dist = $wpdb->prefix.'slb_distributors';
+    $t_dist    = $wpdb->prefix.'slb_distributors';
     $t_serials = $wpdb->prefix.'slb_serials';
+    $t_regs    = $wpdb->prefix.'slb_registrations';
 
     // Auto-repair: add address column if missing — runs once per DB version, not on every load
     if ( get_option('slb_db_version', '0') < '1.4' ) {
@@ -711,8 +712,22 @@ function slb_admin_distributors(){
         update_option('slb_db_version', '1.4');
     }
 
-    $has_erp_col = !empty($wpdb->get_results("SHOW COLUMNS FROM $t_dist LIKE 'erp_customer_id'"));
+    $has_erp_col = in_array( 'erp_customer_id', (array) $wpdb->get_col( "SHOW COLUMNS FROM $t_dist" ), true );
     $base_url    = admin_url('admin.php?page=slb-warranty-distributors');
+
+    // 3.2.0: this list is FILLED FROM THE ERP (AUN App API, daily: the ERP customer group
+    // "Dealers"), and customers never choose from it -- the dealer comes from the serial.
+    // Typing here is only the fallback for when the ERP cannot fill it.
+    $erp_fill = class_exists( 'AUN_App_Directory' );
+    $last     = $erp_fill ? get_option( AUN_App_Directory::OPTION ) : null;
+    $fill_ok  = is_array( $last ) && ! empty( $last['ok'] );
+
+    // Rows something points at: serials, registrations. Deleting one of those would cut
+    // the link (old registrations would lose their dealer), so only an unused row goes.
+    $used = function ( $id ) use ( $wpdb, $t_serials, $t_regs ) {
+        return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $t_serials WHERE distributor_id=%d", $id ) )
+             + (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $t_regs WHERE distributor_id=%d", $id ) );
+    };
 
     if(isset($_POST['add_dist_nonce']) && wp_verify_nonce($_POST['add_dist_nonce'],'slb_add_dist')){
         $name    = sanitize_text_field($_POST['dist_name']    ?? '');
@@ -731,7 +746,9 @@ function slb_admin_distributors(){
 
     if(isset($_GET['action']) && $_GET['action']=='delete_dist' && isset($_GET['id']) && check_admin_referer('slb_delete_dist','slb_delete_nonce')){
         $id = intval($_GET['id']);
-        $wpdb->update($t_serials, ['distributor_id'=>null], ['distributor_id'=>$id]);
+        if ( $used( $id ) ) {
+            wp_safe_redirect(add_query_arg('slb_msg','in_use',$base_url)); exit;
+        }
         $wpdb->delete($t_dist, ['id'=>$id]);
         wp_safe_redirect(add_query_arg('slb_msg','deleted',$base_url)); exit;
     }
@@ -750,8 +767,12 @@ function slb_admin_distributors(){
 
     // Flash message
     $msg = sanitize_text_field($_GET['slb_msg'] ?? '');
-    $msg_map = ['added'=>'Distributor added.','updated'=>'Distributor updated.','deleted'=>'Distributor deleted (serials detached).'];
+    $msg_map = ['added'=>'Dealer added.','updated'=>'Dealer updated.','deleted'=>'Dealer deleted.'];
     if(isset($msg_map[$msg])) echo '<div class="notice notice-success is-dismissible"><p>'.esc_html($msg_map[$msg]).'</p></div>';
+    if('in_use' === $msg) echo '<div class="notice notice-error is-dismissible"><p>Not deleted: serials or registrations point at this dealer. It stays, so their records keep their dealer.</p></div>';
+    $dir_msg = sanitize_text_field($_GET['aun_dir'] ?? '');
+    if('ok' === $dir_msg) echo '<div class="notice notice-success is-dismissible"><p>Filled from the ERP.</p></div>';
+    if('err' === $dir_msg) echo '<div class="notice notice-error is-dismissible"><p>The ERP fill did not work — see the reason below.</p></div>';
 
     // Editing? load row
     $editing = null;
@@ -759,20 +780,110 @@ function slb_admin_distributors(){
         $editing = $wpdb->get_row($wpdb->prepare("SELECT * FROM $t_dist WHERE id=%d", intval($_GET['edit_id'])));
     }
 
-    $dists = $wpdb->get_results("SELECT * FROM $t_dist ORDER BY name ASC");
-    ?>
-    <div class="wrap slb-wrap"><h1 class="slb-title"><span class="dashicons dashicons-businessperson"></span> Distributors</h1><p class="slb-subtitle">Manage your authorized dealers. To add serials, use the Serials page.</p>
+    $dists     = $wpdb->get_results("SELECT * FROM $t_dist ORDER BY name ASC");
+    $n_serials = [];
+    foreach ( (array) $wpdb->get_results( "SELECT distributor_id d, COUNT(*) n FROM $t_serials WHERE distributor_id IS NOT NULL GROUP BY distributor_id" ) as $r ) { $n_serials[ (int) $r->d ] = (int) $r->n; }
+    $n_regs = [];
+    foreach ( (array) $wpdb->get_results( "SELECT distributor_id d, COUNT(*) n FROM $t_regs WHERE distributor_id IS NOT NULL GROUP BY distributor_id" ) as $r ) { $n_regs[ (int) $r->d ] = (int) $r->n; }
+    $linked = 0;
+    foreach ( (array) $dists as $d ) { if ( $has_erp_col && ! empty( $d->erp_customer_id ) ) { $linked++; } }
 
-    <?php if($editing): /* ── EDIT FORM AT TOP ── */
+    // The by-hand tools are folded away while the ERP fill works, open when it does not.
+    $manual_open = $editing || ! $erp_fill || ! $fill_ok;
+    ?>
+    <div class="wrap slb-wrap"><h1 class="slb-title"><span class="dashicons dashicons-businessperson"></span> Dealers</h1>
+    <p class="slb-subtitle">Filled automatically from the ERP (customer group <strong>Dealers</strong>) once a day. Customers never choose a dealer: when they enter the serial number, the dealer we supplied it to is shown to them and saved with the registration.</p>
+
+    <div class="slb-card" style="max-width:900px">
+        <h2 style="margin-top:0"><span class="dashicons dashicons-update"></span> From the ERP</h2>
+        <?php if ( ! $erp_fill ) : ?>
+            <p><span style="color:#b45309;font-weight:600">The AUN App API plugin is not active</span>, so this list cannot fill itself. Add dealers by hand below.</p>
+        <?php else : ?>
+            <p style="margin:0 0 8px">
+            <?php
+            if ( ! is_array( $last ) ) {
+                echo 'Not filled yet — the first daily fill runs soon, or fill it now.';
+            } elseif ( $fill_ok ) {
+                printf( 'Last fill <strong>%s</strong>: %d dealers added, %d linked, %d filled in.', esc_html( (string) $last['at'] ), (int) $last['dealers_added'], (int) $last['dealers_linked'], (int) $last['dealers_filled'] );
+                $dealer_skips = array_values( array_filter( (array) ( $last['skipped'] ?? [] ), function ( $x ) { return 0 === strpos( (string) $x, 'Shop ' ); } ) );
+                if ( $dealer_skips ) {
+                    echo '<br><span style="color:#b45309;font-weight:600">Not added:</span> ' . esc_html( implode( ' · ', array_slice( $dealer_skips, 0, 8 ) ) );
+                }
+            } else {
+                echo '<span style="color:#b91c1c;font-weight:600">Last fill ' . esc_html( (string) $last['at'] ) . ' failed:</span> ' . esc_html( (string) $last['error'] );
+            }
+            ?>
+            </p>
+            <p style="margin:0 0 8px"><?php echo (int) $linked; ?> of <?php echo count( (array) $dists ); ?> dealers are linked to an ERP contact. A dealer missing here is a contact that is not in the ERP's <strong>Dealers</strong> customer group, or is marked inactive there — fix it in the ERP, then fill again.</p>
+            <a class="button button-primary" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=aun_app_directory_fill' ), 'aun_app_directory_fill' ) ); ?>">Fill from the ERP now</a>
+        <?php endif; ?>
+    </div>
+
+    <h2 style="margin-top:24px">Dealers (<?php echo count( (array) $dists ); ?>)</h2>
+    <table class="widefat fixed striped">
+        <thead><tr>
+            <th style="width:50px">ID</th>
+            <th>Name</th>
+            <th>Address</th>
+            <?php if($has_erp_col): ?><th style="width:150px">ERP contact</th><?php endif; ?>
+            <th style="width:70px">Serials</th>
+            <th style="width:100px">Registrations</th>
+            <th style="width:200px">Actions</th>
+        </tr></thead>
+        <tbody>
+        <?php if(empty($dists)): ?>
+            <tr><td colspan="<?php echo $has_erp_col ? 7 : 6; ?>" style="text-align:center;color:#888;padding:20px">No dealers yet — fill from the ERP above.</td></tr>
+        <?php else: foreach($dists as $d):
+            $cs = $n_serials[ (int) $d->id ] ?? 0;
+            $cr = $n_regs[ (int) $d->id ] ?? 0;
+            $edit_link    = add_query_arg(['page'=>'slb-warranty-distributors','edit_id'=>$d->id], admin_url('admin.php'));
+            $delete_link  = wp_nonce_url(add_query_arg(['page'=>'slb-warranty-distributors','action'=>'delete_dist','id'=>$d->id], admin_url('admin.php')), 'slb_delete_dist', 'slb_delete_nonce');
+            $serials_link = add_query_arg(['page'=>'slb-warranty-serials','dist_filter'=>$d->id], admin_url('admin.php'));
+            $erp_cid = ($has_erp_col && !empty($d->erp_customer_id)) ? intval($d->erp_customer_id) : 0;
+            ?>
+            <tr>
+                <td><?php echo intval($d->id); ?></td>
+                <td><strong><?php echo esc_html($d->name); ?></strong></td>
+                <td><?php echo esc_html($d->address); ?></td>
+                <?php if($has_erp_col): ?>
+                <td>
+                    <?php if($erp_cid): ?>
+                        <span style="display:inline-block;background:#dcfce7;color:#166534;padding:2px 10px;border-radius:12px;font-weight:700;font-size:13px">#<?php echo $erp_cid; ?></span>
+                    <?php else: ?>
+                        <span title="Typed by hand, and no ERP dealer has this name. Kept because old records may point at it; new sales never use it." style="display:inline-block;background:#fef3c7;color:#92400e;padding:2px 10px;border-radius:12px;font-size:12px">Old entry · not in ERP</span>
+                    <?php endif; ?>
+                </td>
+                <?php endif; ?>
+                <td><?php echo intval($cs); ?></td>
+                <td><?php echo intval($cr); ?></td>
+                <td>
+                    <a class="button" href="<?php echo esc_url($serials_link); ?>">Serials</a>
+                    <?php if ( $manual_open ) : ?>
+                        <a class="button" href="<?php echo esc_url($edit_link); ?>">Edit</a>
+                        <?php if ( ! $cs && ! $cr ) : ?>
+                            <a class="button button-secondary" href="<?php echo esc_url($delete_link); ?>" onclick="return confirm('Delete this dealer? Nothing points at it.')">Delete</a>
+                        <?php endif; ?>
+                    <?php endif; ?>
+                </td>
+            </tr>
+        <?php endforeach; endif; ?>
+        </tbody>
+    </table>
+
+    <details style="margin-top:24px;max-width:900px" <?php echo $manual_open ? 'open' : ''; ?>>
+        <summary style="cursor:pointer;font-weight:600;font-size:14px">Add or edit a dealer by hand<?php echo $manual_open ? '' : ' (not needed while the ERP fill works)'; ?></summary>
+        <p class="description" style="margin:8px 0 12px">Only for when the ERP cannot fill this list. The daily fill links a hand-typed dealer to the ERP by its exact name, and never renames or deletes anything.</p>
+    <?php if($editing): /* ── EDIT FORM ── */
         $current_erp_cid = ($has_erp_col && isset($editing->erp_customer_id)) ? intval($editing->erp_customer_id) : 0;
         ?>
         <div class="card" style="max-width:600px;padding:16px 20px;margin-bottom:20px;border-left:4px solid #2271b1;">
-            <h2 style="margin-top:0">Edit Distributor: <?php echo esc_html($editing->name); ?></h2>
+            <h2 style="margin-top:0">Edit dealer: <?php echo esc_html($editing->name); ?></h2>
             <form method="post">
               <?php wp_nonce_field('slb_edit_dist','edit_dist_nonce'); ?>
               <input type="hidden" name="dist_edit_id" value="<?php echo intval($editing->id); ?>" />
               <table class="form-table">
-                <tr><th>Name</th><td><input name="dist_edit_name" required value="<?php echo esc_attr($editing->name); ?>" style="width:300px;" /></td></tr>
+                <tr><th>Name</th><td><input name="dist_edit_name" required value="<?php echo esc_attr($editing->name); ?>" style="width:300px;" />
+                    <p class="description">Shown to customers. Pending registrations compare the dealer by this name, so rename only when needed.</p></td></tr>
                 <tr><th>Address</th><td><input name="dist_edit_address" value="<?php echo esc_attr($editing->address); ?>" style="width:300px;" /></td></tr>
                 <?php if($has_erp_col): ?>
                 <tr><th>ERP Contact ID</th><td>
@@ -789,7 +900,7 @@ function slb_admin_distributors(){
         </div>
     <?php else: /* ── ADD FORM ── */ ?>
         <div class="slb-card slb-card-accent" style="max-width:600px">
-        <h2><span class="dashicons dashicons-plus-alt"></span> Add Distributor</h2>
+        <h2><span class="dashicons dashicons-plus-alt"></span> Add dealer</h2>
         <form method="post">
           <?php wp_nonce_field('slb_add_dist','add_dist_nonce'); ?>
           <table class="form-table">
@@ -799,58 +910,15 @@ function slb_admin_distributors(){
             <?php if($has_erp_col): ?>
             <tr><th>ERP Contact ID</th><td>
                 <input name="dist_erp_id" type="number" min="0" placeholder="e.g. 160" style="width:120px;" />
-                <p class="description">The number in the ERP URL when viewing this dealer (e.g. <code>/contacts/160</code>). Required for automatic serial import.</p>
+                <p class="description">The number in the ERP URL when viewing this dealer (e.g. <code>/contacts/160</code>). Without it, the dealer's ERP sales cannot be linked to it.</p>
             </td></tr>
             <?php endif; ?>
           </table>
-          <p><input type="submit" class="button button-primary" value="Add Distributor" /></p>
+          <p><input type="submit" class="button button-primary" value="Add dealer" /></p>
         </form>
         </div>
     <?php endif; ?>
-
-    <h2 style="margin-top:24px">Distributors List</h2>
-    <table class="widefat fixed striped">
-        <thead><tr>
-            <th style="width:50px">ID</th>
-            <th>Name</th>
-            <th>Address</th>
-            <?php if($has_erp_col): ?><th style="width:130px">ERP Contact ID</th><?php endif; ?>
-            <th style="width:70px">Serials</th>
-            <th style="width:220px">Actions</th>
-        </tr></thead>
-        <tbody>
-        <?php if(empty($dists)): ?>
-            <tr><td colspan="<?php echo $has_erp_col ? 6 : 5; ?>" style="text-align:center;color:#888;padding:20px">No distributors added yet.</td></tr>
-        <?php else: foreach($dists as $d):
-            $count = $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM $t_serials WHERE distributor_id=%d",$d->id));
-            $edit_link = add_query_arg(['page'=>'slb-warranty-distributors','edit_id'=>$d->id], admin_url('admin.php'));
-            $delete_link = wp_nonce_url(add_query_arg(['page'=>'slb-warranty-distributors','action'=>'delete_dist','id'=>$d->id], admin_url('admin.php')), 'slb_delete_dist', 'slb_delete_nonce');
-            $serials_link = add_query_arg(['page'=>'slb-warranty-serials','dist_filter'=>$d->id], admin_url('admin.php'));
-            $erp_cid = ($has_erp_col && !empty($d->erp_customer_id)) ? intval($d->erp_customer_id) : 0;
-            ?>
-            <tr>
-                <td><?php echo intval($d->id); ?></td>
-                <td><strong><?php echo esc_html($d->name); ?></strong></td>
-                <td><?php echo esc_html($d->address); ?></td>
-                <?php if($has_erp_col): ?>
-                <td>
-                    <?php if($erp_cid): ?>
-                        <span style="display:inline-block;background:#dcfce7;color:#166534;padding:2px 10px;border-radius:12px;font-weight:700;font-size:13px"><?php echo $erp_cid; ?></span>
-                    <?php else: ?>
-                        <span style="display:inline-block;background:#fef3c7;color:#92400e;padding:2px 10px;border-radius:12px;font-size:12px">Not set</span>
-                    <?php endif; ?>
-                </td>
-                <?php endif; ?>
-                <td><?php echo intval($count); ?></td>
-                <td>
-                    <a class="button" href="<?php echo esc_url($edit_link); ?>">Edit</a>
-                    <a class="button button-secondary" href="<?php echo esc_url($delete_link); ?>" onclick="return confirm('Delete this distributor? Serial links will be detached')">Delete</a>
-                    <a class="button" href="<?php echo esc_url($serials_link); ?>">Serials</a>
-                </td>
-            </tr>
-        <?php endforeach; endif; ?>
-        </tbody>
-    </table>
+    </details>
 
     </div>
     <?php
@@ -1861,6 +1929,13 @@ function slb_register( array $in ) {
     // as an update further down (the serial column is UNIQUE, so we update
     // the same row rather than creating a duplicate).
     $existing = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $t_regs WHERE serial=%s", $serial ) );
+    // 3.2.2: someone else's undecided claim on what the ERP now shows is a direct sale
+    // must not stand between the buyer and their projector (it was saved while the ERP
+    // could not be reached). Settled first, then read again.
+    if ( $existing && in_array( $existing->status, [ 'pending', 'not_found', 'mismatch' ], true ) && ! slb_same_phone( $phone, $existing->phone )
+        && slb_settle_direct_sales( $serial ) ) {
+        $existing = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $t_regs WHERE serial=%s", $serial ) );
+    }
 
     // ⚠️ OWNERSHIP RULES — the same ones the app follows (AUN_App_Transfers
     // in the AUN App API plugin): the warranty belongs to the projector and
@@ -1900,6 +1975,20 @@ function slb_register( array $in ) {
 
     // Staff rejected someone ELSE's claim: that must not lock the real owner
     // out for ever. Their submission replaces it and always goes to a person.
+    // 3.2.2: rejected because the ERP shows a direct sale to someone else -- kept as the
+    // record of the attempt; the direct-sale rules below decide (the buyer: "no
+    // registration needed"; anyone else: a transfer request to the buyer).
+    // 3.2.3: the person whose claim it was, too. They were told "already checked" with no
+    // way forward -- while any stranger could ask the buyer for a transfer -- and they are
+    // the one most likely to hold it (the buyer may have sold or given it to them). That
+    // rejection was automatic (the ERP buyer owns it), not a staff decision, so they get
+    // the same answer as anyone else: a transfer request the buyer must accept.
+    $direct_claim = false;
+    if ( $engine && $existing && 'rejected' === $existing->status
+        && false !== strpos( (string) $existing->notes, '[ERP DIRECT SALE]' ) ) {
+        $existing     = null;
+        $direct_claim = true;
+    }
     if ( $existing && 'rejected' === $existing->status && ! slb_same_phone( $phone, $existing->phone ) ) {
         $replaced_rejected = 'Replaces a registration by ' . $existing->phone . ' that staff had rejected.';
         $wpdb->delete( $t_regs, ['id' => $existing->id] );
@@ -1958,7 +2047,8 @@ function slb_register( array $in ) {
             }
             return slb_web_transfer_request( $serial, $name, $phone, $email );
         }
-        if ( 'none' === $owner['kind'] ) {
+        // ('registration' here = a claim rejected because the ERP shows a direct sale, 3.2.2)
+        if ( 'none' === $owner['kind'] || 'registration' === $owner['kind'] ) {
             $to = AUN_App_Transfers::transferable_owner( $serial );
             if ( ! is_wp_error( $to ) && 'erp_direct' === $to['kind'] ) {
                 if ( slb_same_phone( $phone, $to['phone'] ) ) {
@@ -1973,12 +2063,38 @@ function slb_register( array $in ) {
         }
     }
 
+    // 3.2.3: that claim's row still holds the serial. Only the ERP's answer decides it,
+    // so when the ERP could not be asked just now, never a second registration on top
+    // (it failed on the unique serial anyway): try again shortly.
+    if ( $direct_claim ) {
+        return $failed();
+    }
+
     slb_pull_serial_from_erp( $serial ); // step A4: not listed yet → ask the ERP now
     $row = $wpdb->get_row( $wpdb->prepare( "SELECT s.*, d.name as distributor_name, p.name as product_name FROM $t_serials s LEFT JOIN $t_dist d ON s.distributor_id=d.id LEFT JOIN $t_prods p ON s.product_id=p.id WHERE s.serial=%s", $serial ) );
 
     $status      = 'pending';
     $system_note = '';
     $auto_rule   = $opts['auto_approve_rule'] ?? 'match_serial_and_distributor';
+
+    // 3.2.0: the shop is OURS to know, never the customer's to choose (as Apple, Samsung
+    // and BenQ do it: the seller comes from the sales records, or from the invoice).
+    // The serial's own dealer record names it; with no record, no shop is saved and
+    // staff read it from the invoice photo. Whatever a form or an older app still sends
+    // is only noted for staff -- a pick from a list proved nothing, and a wrong serial
+    // used to be "corrected" by trying shops until one matched.
+    $claimed_shop = trim( $dealer_name );
+    $dealer_name  = ( $row && ! empty( $row->distributor_id ) ) ? (string) $row->distributor_name : '';
+    // A customer who NAMES a different shop than our records (an older app, the old CF7
+    // form) is still a warning sign of a mistyped serial -- someone else's unit: held
+    // for a person below, exactly as before. The new forms send no shop at all.
+    // Only a DIFFERENT entry of the Dealers list counts; typed text is only noted.
+    $shop_conflict = '' !== $claimed_shop && '' !== $dealer_name && slb_norm_match( $claimed_shop ) !== slb_norm_match( $dealer_name )
+        && slb_is_known_distributor( $claimed_shop );
+    if ( '' !== $claimed_shop && ! $shop_conflict && slb_norm_match( $claimed_shop ) !== slb_norm_match( $dealer_name ) ) {
+        $system_note = 'Customer named the shop "' . $claimed_shop . '"'
+            . ( '' !== $dealer_name ? '; our records say "' . $dealer_name . '" (records used).' : ' (not in our records — check the invoice).' );
+    }
 
     if ( $row ) {
         if ( $auto_rule === 'off' ) {
@@ -1992,7 +2108,11 @@ function slb_register( array $in ) {
             // matches; the check still guards the old form and the app.)
             $match       = slb_registration_match_status( $model, $dealer_name, $row, $auto_rule );
             $status      = $match['status'];
-            $system_note = $match['note'];
+            $system_note = trim( $system_note . ' ' . $match['note'] );
+            if ( $shop_conflict && 'approved' === $status ) {
+                $status      = 'mismatch';
+                $system_note = trim( $system_note . ' SHOP MISMATCH: selected "' . $claimed_shop . '" but serial ' . $row->serial . ' was sold by "' . $dealer_name . '".' );
+            }
         }
     } else {
         $status = 'not_found';
@@ -2028,9 +2148,9 @@ function slb_register( array $in ) {
     if ( '' !== $unmapped ) {
         $hold( $unmapped );
     }
-    // A shop the dropdown cannot send. Stale cached form, or an edited request.
-    if ( '' !== $dealer_name && ! slb_is_known_distributor( $dealer_name ) ) {
-        $hold( 'Shop "' . $dealer_name . '" is not in the shop list, so the form could not have offered it. Check the invoice.' );
+    // A shop no list could have offered (old CF7 form edited, or typed into an older app).
+    if ( '' !== $claimed_shop && ! slb_is_known_distributor( $claimed_shop ) ) {
+        $hold( 'Shop "' . $claimed_shop . '" is not in the shop list, so the form could not have offered it. Check the invoice.' );
     }
     // A check skipped because the customer left the field empty is not a pass.
     if ( 'approved' === $status && $row ) {
@@ -2263,7 +2383,11 @@ function slb_pull_serial_from_erp( $serial ) {
     if ( '' === $serial ) {
         return 'none';
     }
-    if ( $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $t WHERE serial=%s", $serial ) ) ) {
+    $listed = $wpdb->get_row( $wpdb->prepare( "SELECT id, distributor_id FROM $t WHERE serial=%s", $serial ) );
+    if ( $listed ) {
+        if ( empty( $listed->distributor_id ) ) {
+            slb_fill_missing_dealer( $serial, (int) $listed->id );
+        }
         return 'listed';
     }
     if ( ! class_exists( 'AUN_App_ERP' ) || ! AUN_App_ERP::configured() ) {
@@ -2311,6 +2435,177 @@ function slb_pull_serial_from_erp( $serial ) {
 }
 
 /**
+ * 3.2.0: a listed serial with NO dealer -- pasted by hand, or synced before its dealer was
+ * in the list (the hourly sync linked new serials only; it is being retired). Customers no
+ * longer name the shop, so the record has to: ask the ERP who we sold it to, and link it
+ * when the Dealers list has that ERP contact (filling the list from the ERP first, at most
+ * every 15 minutes, as a new serial does). Only ever fills an empty link; never changes one.
+ * Asked at most once a day per serial when the ERP has no answer.
+ *
+ * @return int the dealer id now linked, 0 when still unknown.
+ */
+function slb_fill_missing_dealer( $serial, $serial_id ) {
+    global $wpdb;
+    $key = 'slb_dealer_try_' . md5( (string) $serial );
+    if ( get_transient( $key ) || ! class_exists( 'AUN_App_ERP' ) || ! AUN_App_ERP::configured()
+        || ! method_exists( 'AUN_App_Warranty', 'distributor_for' ) ) {
+        return 0;
+    }
+    $sale = AUN_App_ERP::lookup_serial( $serial );
+    if ( is_wp_error( $sale ) ) {
+        set_transient( $key, 1, 15 * MINUTE_IN_SECONDS ); // ERP down: try again later
+        return 0;
+    }
+    if ( ! is_array( $sale ) || ! empty( $sale['returned'] ) || ! AUN_App_ERP::is_dealer_sale( $sale ) || empty( $sale['contact_id'] ) ) {
+        set_transient( $key, 1, DAY_IN_SECONDS );
+        return 0;
+    }
+    $dist = (int) AUN_App_Warranty::distributor_for( $serial, (int) $sale['contact_id'] );
+    if ( ! $dist && class_exists( 'AUN_App_Directory' ) && ! get_transient( 'slb_pull_dir_refresh' ) ) {
+        set_transient( 'slb_pull_dir_refresh', 1, 15 * MINUTE_IN_SECONDS );
+        AUN_App_Directory::run();
+        $dist = (int) AUN_App_Warranty::distributor_for( $serial, (int) $sale['contact_id'] );
+    }
+    if ( ! $dist ) {
+        set_transient( $key, 1, DAY_IN_SECONDS );
+        return 0;
+    }
+    $wpdb->query( $wpdb->prepare(
+        "UPDATE {$wpdb->prefix}slb_serials SET distributor_id = %d WHERE id = %d AND ( distributor_id IS NULL OR distributor_id = 0 )",
+        $dist, (int) $serial_id
+    ) );
+    return $dist;
+}
+
+/**
+ * 3.2.0 (audit): the "dealer / model not in our lists yet" hold used to wait for staff
+ * for ever -- even after the daily ERP fill added the dealer the next morning. A row held
+ * for THAT reason alone is re-checked: the serial's missing links are filled from the ERP,
+ * and when both exist the marker is lifted, so the reconciler's normal rules (model,
+ * late date, everything else) decide it in the same run. A row held for any other reason
+ * as well (two markers) stays with staff.
+ *
+ * @param string|null $serial One serial, or null for a batch.
+ */
+/**
+ * 3.2.2: a registration the ERP later shows to be an AUN DIRECT sale.
+ *
+ * Direct purchases need no registration: the ERP buyer's number owns them (app: linked
+ * at once; website: "no registration needed"; anyone else: a transfer request to the
+ * buyer). But when the ERP could not be reached, the website's "Register anyway" saved
+ * the serial as 'not_found' -- and that row then BLOCKED the real buyer everywhere
+ * ("registered to 018******77" in the app, "being verified" on the website), and the
+ * nightly check never asked the ERP again. Anyone holding the box could do it.
+ *
+ * Settled here, once the ERP answers, for rows not yet decided (pending / not_found /
+ * mismatch):
+ *   - from the buyer's own number -> approved, warranty from the ERP sale date;
+ *   - from another number         -> rejected with the reason, so the buyer is free
+ *     (the buyer can still transfer it to them in the app); no SMS to anyone;
+ *   - the sale has no number (a walk-in sale) -> left for staff, with the sale noted.
+ *
+ * Called by the nightly check, and by the website and the app the moment the buyer
+ * tries, so they are never blocked until the next night.
+ *
+ * @param string|null $serial One serial, or null for the nightly batch.
+ * @return int How many registrations changed.
+ */
+function slb_settle_direct_sales( $serial = null ) {
+    global $wpdb;
+    if ( ! class_exists( 'AUN_App_ERP' ) || ! AUN_App_ERP::configured() ) {
+        return 0;
+    }
+    $t_regs    = $wpdb->prefix . 'slb_registrations';
+    $t_serials = $wpdb->prefix . 'slb_serials';
+    $mark      = '[ERP DIRECT SALE]';
+    $open      = "r.status IN ('pending','not_found','mismatch') AND ( r.notes IS NULL OR r.notes NOT LIKE '%[ERP DIRECT SALE]%' )";
+    if ( null !== $serial ) {
+        $rows = $wpdb->get_results( $wpdb->prepare( "SELECT r.* FROM $t_regs r WHERE r.serial = %s AND $open", (string) $serial ) );
+    } else {
+        // Only serials missing from our dealer stock: a dealer's unit answers "dealer"
+        // anyway, and this keeps the nightly ERP questions few.
+        $rows = $wpdb->get_results( "SELECT r.* FROM $t_regs r LEFT JOIN $t_serials s ON s.serial = r.serial WHERE s.id IS NULL AND $open ORDER BY r.id DESC LIMIT 50" );
+    }
+    $changed = 0;
+    foreach ( (array) $rows as $reg ) {
+        $sale = AUN_App_ERP::lookup_serial( (string) $reg->serial );
+        if ( ! is_array( $sale ) || ! empty( $sale['returned'] ) || AUN_App_ERP::is_dealer_sale( $sale ) ) {
+            continue; // not asked, not a sale, a return, or a dealer's unit: the usual checks
+        }
+        $date  = substr( (string) ( $sale['sale_date'] ?? '' ), 0, 10 );
+        $inv   = (string) ( $sale['invoice_no'] ?? '' );
+        $buyer = (string) ( $sale['contact_mobile'] ?? '' );
+        $what  = $mark . ' Sold directly by AUN on ' . $date . ( '' !== $inv ? ' (invoice ' . $inv . ')' : '' );
+
+        if ( '' === trim( $buyer ) ) {
+            $wpdb->update( $t_regs, [ 'notes' => trim( (string) $reg->notes . ' | ' . $what . ' to a walk-in customer with no phone on the sale: check the invoice against it.', ' |' ) ], [ 'id' => (int) $reg->id ] );
+            $changed++;
+            continue;
+        }
+        if ( slb_same_phone( $reg->phone, $buyer ) ) {
+            $wpdb->update( $t_regs, [
+                'status'         => 'approved',
+                'purchase_date'  => '' !== $date ? $date : $reg->purchase_date,
+                'distributor_id' => 0,
+                'dealer_name'    => '',
+                'notes'          => trim( $what . ' to this number: approved from the sale record (warranty from the sale date). | ' . (string) $reg->notes, ' |' ),
+            ], [ 'id' => (int) $reg->id ] );
+            slb_flush_manual_counts();
+            $opts = get_option( 'slb_warranty_opts', [] );
+            $start = '' !== $date ? $date : (string) $reg->purchase_date;
+            $vars  = [ 'serial' => $reg->serial, 'start' => $start, 'end' => slb_warranty_end( $start, $reg->serial ), 'invoice' => $reg->invoice_no, 'name' => $reg->customer_name, 'phone' => $reg->phone ];
+            if ( ! empty( $opts['sms_templates']['approved'] ) )   slb_send_templated_sms( $reg->phone, $opts['sms_templates']['approved'], $vars );
+            if ( ! empty( $opts['email_templates']['approved'] ) ) slb_send_templated_email( $reg->email, $opts['email_templates']['approved'], $vars, 'approved' );
+            $changed++;
+            continue;
+        }
+        $masked = class_exists( 'AUN_App_Phone' ) && AUN_App_Phone::normalize( $buyer ) ? AUN_App_Phone::mask( AUN_App_Phone::normalize( $buyer ) ) : 'its buyer';
+        $wpdb->update( $t_regs, [
+            'status' => 'rejected',
+            'notes'  => trim( $what . ' to ' . $masked . '. This registration came from another number, so it was rejected automatically and does not block the buyer. If this person really owns it now, the buyer can transfer it in the AUN Care app. | ' . (string) $reg->notes, ' |' ),
+        ], [ 'id' => (int) $reg->id ] );
+        slb_flush_manual_counts();
+        $changed++;
+    }
+    return $changed;
+}
+
+function slb_release_unmapped_holds( $serial = null ) {
+    global $wpdb;
+    $t_regs = $wpdb->prefix . 'slb_registrations';
+    $t_ser  = $wpdb->prefix . 'slb_serials';
+    $mark   = '[HELD FOR REVIEW] The ERP sold this unit through a ';
+    $like   = '%' . $wpdb->esc_like( $mark ) . '%';
+    $regs   = null === $serial
+        ? $wpdb->get_results( $wpdb->prepare( "SELECT id, serial, notes FROM $t_regs WHERE status = 'pending' AND notes LIKE %s ORDER BY created_at ASC LIMIT 50", $like ) )
+        : $wpdb->get_results( $wpdb->prepare( "SELECT id, serial, notes FROM $t_regs WHERE status = 'pending' AND serial = %s AND notes LIKE %s", $serial, $like ) );
+    foreach ( (array) $regs as $reg ) {
+        if ( 1 !== substr_count( (string) $reg->notes, '[HELD FOR REVIEW]' ) ) {
+            continue;
+        }
+        $row = $wpdb->get_row( $wpdb->prepare(
+            "SELECT s.id, s.shipped_date, s.product_id, s.distributor_id, p.name AS model FROM $t_ser s LEFT JOIN {$wpdb->prefix}slb_products p ON s.product_id = p.id WHERE s.serial = %s",
+            $reg->serial
+        ) );
+        if ( ! $row ) {
+            continue;
+        }
+        if ( empty( $row->distributor_id ) ) {
+            $row->distributor_id = slb_fill_missing_dealer( $reg->serial, (int) $row->id );
+        }
+        if ( empty( $row->product_id ) ) {
+            slb_wr_fill_from_erp( $reg->serial, $row );
+        }
+        if ( empty( $row->distributor_id ) || empty( $row->product_id ) ) {
+            continue; // still unknown: stays with staff
+        }
+        $wpdb->update( $t_regs, [
+            'notes' => str_replace( $mark, '[re-checked ' . current_time( 'Y-m-d' ) . ': now in our lists] The ERP sold this unit through a ', (string) $reg->notes ),
+        ], [ 'id' => (int) $reg->id ] );
+    }
+}
+
+/**
  * 3.1.1 (audit): a serial listed from the ERP (step A4) whose dealer or model the lists do
  * not have. The shop / model check is then skipped (nothing to compare with), so it must
  * not count as a pass: the registration waits for a person. Only when the rule checks the
@@ -2348,6 +2643,12 @@ function slb_reconcile_pending_registrations( $serial = null, $limit = 100 ) {
     // If auto-approval is switched Off, the brain stays hands-off: everything
     // remains for manual review exactly as configured.
     if ( $auto_rule === 'off' ) return 0;
+
+    // 3.2.0: a registration held ONLY because the ERP's dealer / model was not in our
+    // lists yet goes back to the normal checks below once it is.
+    slb_release_unmapped_holds( $serial );
+    // 3.2.2: a registration the ERP now shows to be a direct sale (saved while it was down).
+    slb_settle_direct_sales( $serial );
 
     // Gather the waiting registrations to examine. 'mismatch' is intentionally
     // excluded here — those are held for manual review by design.
@@ -3401,6 +3702,17 @@ function slb_wr_record( $serial ) {
         if ( ! slb_wr_is_date( (string) $row->shipped_date ) || '' === (string) $row->model ) {
             slb_wr_fill_from_erp( $serial, $row );
         }
+        // 3.2.0: the dealer is shown, never asked -- a serial listed without one gets it now.
+        if ( '' === (string) $row->shop && slb_fill_missing_dealer( $serial, (int) $row->id ) ) {
+            $shop = $wpdb->get_row( $wpdb->prepare(
+                "SELECT d.name, d.address FROM {$p}slb_serials s JOIN {$p}slb_distributors d ON s.distributor_id = d.id WHERE s.id = %d",
+                (int) $row->id
+            ) );
+            if ( $shop ) {
+                $row->shop         = (string) $shop->name;
+                $row->shop_address = (string) $shop->address;
+            }
+        }
         return slb_wr_record_shape( 'stock', (string) $row->model, (string) $row->shop, (string) $row->shop_address, (string) $row->shipped_date );
     }
 
@@ -3531,7 +3843,16 @@ function slb_wr_lookup( $serial ) {
         return [ 'state' => 'invalid' ] + $none;
     }
     $engine = class_exists( 'AUN_App_Transfers' ) && class_exists( 'AUN_App_Phone' );
-    $reg    = $wpdb->get_row( $wpdb->prepare( "SELECT status FROM {$wpdb->prefix}slb_registrations WHERE serial = %s", $serial ) );
+    $reg    = $wpdb->get_row( $wpdb->prepare( "SELECT status, notes FROM {$wpdb->prefix}slb_registrations WHERE serial = %s", $serial ) );
+    // 3.2.2: an undecided claim on what the ERP shows is a direct sale (saved while the
+    // ERP was down) is settled before anything is shown -- and once rejected for that,
+    // the serial reads as the direct sale it is, for the buyer and for everyone else.
+    if ( $reg && in_array( $reg->status, [ 'pending', 'not_found', 'mismatch' ], true ) && slb_settle_direct_sales( $serial ) ) {
+        $reg = $wpdb->get_row( $wpdb->prepare( "SELECT status, notes FROM {$wpdb->prefix}slb_registrations WHERE serial = %s", $serial ) );
+    }
+    if ( $engine && $reg && 'rejected' === $reg->status && false !== strpos( (string) $reg->notes, '[ERP DIRECT SALE]' ) ) {
+        $reg = null;
+    }
 
     $review = false;
     if ( $reg ) {
@@ -3853,14 +4174,13 @@ function slb_wr_ajax_submit() {
     $model = $shop = $invoice = '';
     $pdate = null;
     if ( $full ) {
-        // From our records whenever they know; otherwise one of the lists' own entries.
+        // The model from our records whenever they know, otherwise one of the list's own
+        // entries. The shop (3.2.0) only ever from our records: never asked, and anything
+        // a stale cached page still posts is ignored -- staff read it from the invoice.
         $model = $rec && $rec['model_known'] ? $rec['model'] : sanitize_text_field( wp_unslash( $_POST['model'] ?? '' ) );
-        $shop  = $rec && $rec['shop_known'] ? $rec['shop'] : sanitize_text_field( wp_unslash( $_POST['shop'] ?? '' ) );
+        $shop  = $rec && $rec['shop_known'] ? $rec['shop'] : '';
         if ( ! slb_is_known_product( $model ) ) {
             $err['model'] = slb_wr_t( 'Please choose your projector model.', 'আপনার প্রজেক্টরের মডেল বেছে নিন।' );
-        }
-        if ( ! slb_is_known_distributor( $shop ) ) {
-            $err['shop'] = slb_wr_t( 'Please choose the shop.', 'দোকান বেছে নিন।' );
         }
         // Between the day we supplied the dealer and today -- both ends are facts,
         // so a date outside them is a mistake to fix here, not a case for staff.
@@ -3907,7 +4227,7 @@ function slb_wr_ajax_submit() {
         }
     }
 
-    $from_records = $rec && $rec['model_known'] && $rec['shop_known'];
+    $from_records = $rec && $rec['model_known'];
     $res = slb_register( [
         'serial'       => $serial,
         'name'         => $name,
@@ -3919,7 +4239,8 @@ function slb_wr_ajax_submit() {
         'pdate'        => $pdate,
         'invoice_file' => $url,
         'source_note'  => 'Website form' . ( $full
-            ? ( $from_records ? ' · model and shop from our records' : ' · ' . ( $rec ? 'records named only part of it' : 'serial not in our records' ) . ', customer chose the rest' )
+            ? ( $from_records ? ' · model from our records' : ' · ' . ( $rec ? 'model not in our records' : 'serial not in our records' ) . ', customer chose the model' )
+              . ( $rec && $rec['shop_known'] ? ' · shop from our records' : ' · shop not in our records (read it from the invoice)' )
             : '' ) . ( slb_phone_otp_available() ? ' · number confirmed by SMS code' : '' ),
     ] );
 
@@ -3956,7 +4277,6 @@ function slb_wr_render( $atts = [] ) {
     $GLOBALS['slb_wr_used'] = true;
     $p      = $wpdb->prefix;
     $models = (array) $wpdb->get_col( "SELECT name FROM {$p}slb_products ORDER BY name ASC" );
-    $shops  = (array) $wpdb->get_results( "SELECT name, address FROM {$p}slb_distributors ORDER BY name ASC" );
     $lang   = slb_wr_lang();
     $uid    = wp_unique_id( 'slb-wr-' );
     $t      = 'slb_wr_t';
@@ -3975,7 +4295,9 @@ function slb_wr_render( $atts = [] ) {
         'phone'      => $t( 'Please enter a valid mobile number, e.g. 01712345678.', 'সঠিক মোবাইল নম্বর লিখুন, যেমন 01712345678।' ),
         'email'      => $t( 'Please check the email address, or leave it empty.', 'ইমেইল ঠিকানাটি দেখুন, অথবা খালি রাখুন।' ),
         'model'      => $t( 'Please choose your projector model.', 'আপনার প্রজেক্টরের মডেল বেছে নিন।' ),
-        'shop'       => $t( 'Please choose the shop.', 'দোকান বেছে নিন।' ),
+        // 3.2.0: the shop is never asked. A dealer unit whose dealer our records do not
+        // name yet says so, instead of leaving the line out.
+        'shop_unknown' => $t( 'We’ll confirm it from your invoice', 'আপনার ইনভয়েস দেখে আমরা মিলিয়ে নেব' ),
         'pdate'      => $t( 'Please enter the purchase date on your invoice (not a future date).', 'ইনভয়েসে লেখা কেনার তারিখ দিন (ভবিষ্যতের তারিখ নয়)।' ),
         'invoice'    => $t( 'Please enter the invoice or memo number.', 'ইনভয়েস বা মেমো নম্বর লিখুন।' ),
         'file'       => $t( 'Please add a photo of the invoice.', 'ইনভয়েসের একটি ছবি দিন।' ),
@@ -4019,7 +4341,7 @@ function slb_wr_render( $atts = [] ) {
               <div class="slb-wr-kv-shop"><dt><?php echo $t( 'Supplied through', 'সরবরাহকারী ডিলার' ); ?></dt><dd data-f="shop"></dd></div>
             </dl>
             <div class="slb-wr-card-links">
-              <button type="button" class="slb-wr-link slb-wr-back"><?php echo $t( 'Not your model? Check the serial number', 'মডেল মিলছে না? সিরিয়াল নম্বরটি আবার দেখুন' ); ?></button>
+              <button type="button" class="slb-wr-link slb-wr-back"><?php echo $t( 'Not your model or shop? Check the serial number', 'মডেল বা দোকান মিলছে না? সিরিয়াল নম্বরটি আবার দেখুন' ); ?></button>
               <a class="slb-wr-link slb-wr-support" href="<?php echo esc_url( slb_wr_support_url() ); ?>"><?php echo $t( 'Something here isn’t right? Contact support', 'কিছু ভুল মনে হচ্ছে? সাপোর্টে যোগাযোগ করুন' ); ?></a>
             </div>
           </div>
@@ -4075,16 +4397,10 @@ function slb_wr_render( $atts = [] ) {
                   $model_sel .= '<option value="' . esc_attr( $m ) . '">' . esc_html( $m ) . '</option>';
               }
               $model_sel .= '</select>';
-              $shop_sel = '<select class="slb-wr-in" name="shop"><option value="">' . esc_html( $t( 'Choose the shop', 'দোকান বেছে নিন' ) ) . '</option>';
-              foreach ( $shops as $s ) {
-                  $shop_sel .= '<option value="' . esc_attr( $s->name ) . '">' . esc_html( $s->name . ( $s->address ? ' (' . $s->address . ')' : '' ) ) . '</option>';
-              }
-              $shop_sel .= '</select>';
               echo slb_wr_field( $uid, 'model', $t( 'Projector model', 'প্রজেক্টরের মডেল' ), $model_sel, '', 'slb-wr-pick-model' );
-              echo slb_wr_field( $uid, 'shop', $t( 'Shop or dealer you bought from', 'যে দোকান বা ডিলার থেকে কিনেছেন' ), $shop_sel, '', 'slb-wr-pick-shop' );
               echo slb_wr_field( $uid, 'pdate', $t( 'Purchase date', 'কেনার তারিখ' ), '<input class="slb-wr-in" type="date" name="pdate" min="2015-01-01" max="' . esc_attr( current_time( 'Y-m-d' ) ) . '">', $t( 'The date on your invoice.', 'ইনভয়েসে লেখা তারিখ।' ) );
               echo slb_wr_field( $uid, 'invoice', $t( 'Invoice or memo number', 'ইনভয়েস বা মেমো নম্বর' ), '<input class="slb-wr-in" type="text" name="invoice" autocomplete="off" maxlength="60">' );
-              echo slb_wr_field( $uid, 'invoice_file', $t( 'Photo of the invoice', 'ইনভয়েসের ছবি' ), '<div class="slb-wr-file"><input type="file" name="invoice_file" accept="image/*,application/pdf"><div class="slb-wr-preview" hidden></div></div>', $t( 'A clear photo of the invoice or memo, or a PDF.', 'ইনভয়েস বা মেমোর পরিষ্কার ছবি, অথবা PDF।' ) );
+              echo slb_wr_field( $uid, 'invoice_file', $t( 'Photo of the invoice', 'ইনভয়েসের ছবি' ), '<div class="slb-wr-file"><input type="file" name="invoice_file" accept="image/*,application/pdf"><div class="slb-wr-preview" hidden></div></div>', $t( 'A clear photo of the invoice or memo with the shop’s name on it, or a PDF.', 'দোকানের নামসহ ইনভয়েস বা মেমোর পরিষ্কার ছবি, অথবা PDF।' ) );
               ?>
             </div>
 
@@ -4235,6 +4551,7 @@ function slb_wr_css() {
 .slb-wr .slb-wr-kv>div:first-child{border-top:0}
 .slb-wr .slb-wr-kv dt{margin:0;color:var(--wr-muted);font-weight:500}
 .slb-wr .slb-wr-kv dd{margin:0;font-weight:700;text-align:right;word-break:break-word}
+.slb-wr .slb-wr-kv dd.is-unknown{font-weight:500;color:var(--wr-muted);font-style:italic}
 .slb-wr .slb-wr-kv dt,.slb-wr .slb-wr-kv dd{font-size:15px;text-transform:none;letter-spacing:normal}
 .slb-wr .slb-wr-card-links{display:flex;flex-direction:column;gap:6px;margin-top:10px}
 .slb-wr .slb-wr-card-links .slb-wr-link{font-size:13px;color:var(--wr-muted)}
@@ -4391,14 +4708,14 @@ add_action( 'wp_footer', function () {
       $(root, '[data-f="serial-top"]').textContent = d.serial;
       show($(root, '.slb-wr-s2-top'), summary.hidden);
       $(root, '[data-f="model"]').textContent = d.model || '';
-      $(root, '[data-f="shop"]').textContent = d.shop || '';
+      $(root, '[data-f="shop"]').textContent = d.shop || T.shop_unknown;
+      $(root, '[data-f="shop"]').classList.toggle('is-unknown', !d.shop);
       show($(root, '.slb-wr-kv-model'), !!d.model);
-      show($(root, '.slb-wr-kv-shop'), !!d.shop);
+      show($(root, '.slb-wr-kv-shop'), !!d.shop || st === 'dealer');
       if (st === 'not_found') { show($(root, d.erp_down ? '.slb-wr-note-erp_down' : '.slb-wr-note-not_found'), true); }
       else if (st !== 'dealer') { show($(root, '.slb-wr-note-' + st), true); }
       /* The lists only for what our records could not name. */
       show(field('model'), full && !d.model);
-      show(field('shop'), full && !d.shop);
       $$(root, '.slb-wr-full').forEach(function (el) { show(el, full); });
       submitBtn.textContent = submitBtn.getAttribute('data-' + mode) || submitBtn.textContent;
       /* The picker offers only possible dates: from the day we supplied the dealer to today. */
@@ -4456,7 +4773,6 @@ add_action( 'wp_footer', function () {
       if (v('email') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email'))) { bad('email', T.email); ok = false; }
       if (mode === 'full') {
         if (!field('model').hidden && !v('model')) { bad('model', T.model); ok = false; }
-        if (!field('shop').hidden && !v('shop')) { bad('shop', T.shop); ok = false; }
         var pdEl = $(root, '[name="pdate"]'), dmin = pdEl.getAttribute('min') || '', dmax = pdEl.getAttribute('max') || '';
         if (!/^\d{4}-\d{2}-\d{2}$/.test(v('pdate')) || (dmax && v('pdate') > dmax)) { bad('pdate', T.pdate); ok = false; }
         else if (dmin && v('pdate') < dmin) { bad('pdate', (look && look.min_message) || T.pdate); ok = false; }
@@ -4648,7 +4964,7 @@ add_action( 'wp_footer', function () {
       busy = true; submitBtn.disabled = true; msg(s2Msg, T.sending);
       var fd = new FormData();
       fd.append('serial', look.serial);
-      ['name', 'phone', 'email', 'model', 'shop', 'pdate', 'invoice'].forEach(function (n) { var el = $(root, '[name="' + n + '"]'); if (el) { fd.append(n, el.value.trim()); } });
+      ['name', 'phone', 'email', 'model', 'pdate', 'invoice'].forEach(function (n) { var el = $(root, '[name="' + n + '"]'); if (el) { fd.append(n, el.value.trim()); } });
       fd.append('vtoken', vtoken);
       if (mode === 'full' && file) {
         if (file.blob) { fd.append('invoice_file', file.blob, file.name); } else { fd.append('invoice_file', file, file.name); }

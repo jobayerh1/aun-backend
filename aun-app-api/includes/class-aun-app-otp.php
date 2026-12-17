@@ -137,11 +137,40 @@ class AUN_App_OTP {
 	 * @return string
 	 */
 	public static function append_app_hash( $body, $app_hash ) {
-		$app_hash = trim( (string) $app_hash );
-		if ( '' !== $app_hash && preg_match( '/^[A-Za-z0-9+\/=]{8,17}$/', $app_hash ) ) {
-			$body .= "\n" . $app_hash;
+		// 1.126.3: one hash or several, comma-separated, each on its own line.
+		// A Play copy whose signing key was UPGRADED (rotated) can be known by
+		// more than one hash, and the app cannot tell which one Google's SMS
+		// Retriever will match — so it sends all of them (app 2.8.3,
+		// SmsCodeReader.kt) and the Retriever needs only one to be right.
+		//
+		// 1.126.10: ONE line only — the first valid hash. Three lines looked
+		// odd to customers, and the first is the one that matches: the app
+		// lists the legacy (oldest-key) hash first, the value Google's own
+		// sample computes, and the new-key hash (what 2.8.2 sent) was proven
+		// NOT to match. A copy signed with one key (own build, website APK)
+		// has exactly one hash anyway. If the hash ever misses, the app's
+		// "Allow" consent sheet still reads the code — nothing breaks.
+		foreach ( preg_split( '/[\s,]+/', (string) $app_hash ) as $h ) {
+			$h = trim( $h );
+			if ( '' !== $h && preg_match( '/^[A-Za-z0-9+\/=]{8,17}$/', $h ) ) {
+				return $body . "\n" . $h;
+			}
 		}
 		return $body;
+	}
+
+	/**
+	 * Every SMS-Retriever hash a request carries: `app_hash` (all app
+	 * versions) plus `app_hashes` (2.8.3+, comma-separated), as one
+	 * comma-separated string for append_app_hash().
+	 *
+	 * @param WP_REST_Request $request
+	 * @return string
+	 */
+	public static function app_hashes_from( $request ) {
+		$one  = (string) $request->get_param( 'app_hash' );
+		$more = (string) $request->get_param( 'app_hashes' );
+		return substr( trim( $one . ',' . $more, ', ' ), 0, 80 );
 	}
 
 	/** Where a code is kept: login codes and "confirm this number" codes never share a slot. */

@@ -1,0 +1,221 @@
+		<div class="kt-trk" id="kohthai-tracking" data-lang="en">
+			<form class="kt-trk__form" novalidate>
+				<label class="kt-trk__label" for="kohthai-tracking-search">Order number or phone number</label>
+				<div class="kt-trk__row">
+					<span class="kt-trk__field">
+						<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>						<input id="kohthai-tracking-search" class="kt-trk__input" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. 1024 or 017XXXXXXXX">
+					</span>
+					<button id="kohthai-track-btn" class="kt-trk__btn" type="submit">Track order</button>
+				</div>
+				<p class="kt-trk__hint"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 017 0v3"/></svg><span>Use the phone number you ordered with. Personal details are partly hidden for your privacy.</span></p>
+			</form>
+			<div id="kohthai-tracking-result" class="kt-trk__result" aria-live="polite"></div>
+		</div>
+		<style id="kohthai-live-tracking-css" data-no-optimize="1" data-no-minify="1">
+.kt-trk{--kt-choc:#654321;--kt-choc2:#7a5634;--kt-deep:#2e1c0d;--kt-tan:#a08565;--kt-gold:#ffbc00;--kt-cream:#faf7f3;--kt-line:#ebe1d5;--kt-ink:#4a3b31;--kt-head:#13100f;--kt-mute:#75695c;--kt-bad:#9b3422;max-width:680px;margin:0 auto;color:var(--kt-ink);font-family:inherit;text-align:left;line-height:1.5}
+.kt-trk *,.kt-trk *::before,.kt-trk *::after{box-sizing:border-box}
+.kt-trk svg{display:block;flex:0 0 auto}
+.kt-trk-serif,.kt-trk .kt-trk-band__hero,.kt-trk .kt-trk-card__h,.kt-trk .kt-trk-box__h{font-family:"Playfair Display",Georgia,"Times New Roman",serif;font-weight:700;letter-spacing:0;text-transform:none;font-variant-numeric:lining-nums}
+.kt-trk__form{margin:0;padding:22px;background:#fff;border:1px solid var(--kt-line);border-radius:6px;box-shadow:0 14px 34px -22px rgba(58,36,18,.45)}
+.kt-trk .kt-trk__label{display:block;margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--kt-mute)}
+.kt-trk__row{display:flex;flex-wrap:wrap;gap:10px}
+.kt-trk__field{position:relative;display:flex;flex:1 1 240px}
+.kt-trk__field svg{position:absolute;left:14px;top:50%;width:19px;height:19px;margin-top:-9.5px;color:var(--kt-tan);pointer-events:none}
+.kt-trk .kt-trk__input{width:100%;height:50px;margin:0;padding:0 14px 0 43px;border:1px solid #d9cbbb;border-radius:4px;background:#fff;box-shadow:none;font-family:inherit;font-size:16px;color:var(--kt-head);transition:border-color .2s,box-shadow .2s}
+.kt-trk .kt-trk__input::placeholder{color:#9a8c7d;opacity:1}
+.kt-trk .kt-trk__input:focus{outline:0;border-color:var(--kt-choc);box-shadow:0 0 0 3px rgba(101,67,33,.14)}
+.kt-trk .kt-trk__btn{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:160px;height:50px;min-height:0;margin:0;padding:0 26px;border:0;border-radius:4px;background:var(--kt-choc);color:#fff;font-family:inherit;font-size:14px;font-weight:700;line-height:1;letter-spacing:.08em;text-transform:uppercase;text-shadow:none;box-shadow:none;cursor:pointer;transition:background .2s}
+.kt-trk .kt-trk__btn:hover,.kt-trk .kt-trk__btn:focus-visible{background:var(--kt-choc2);color:#fff}
+.kt-trk .kt-trk__btn:focus-visible{outline:2px solid var(--kt-gold);outline-offset:2px}
+.kt-trk .kt-trk__btn:disabled{opacity:.75;cursor:progress}
+.kt-trk .kt-trk__hint{display:flex;gap:7px;align-items:flex-start;margin:12px 0 0;font-size:13px;line-height:1.5;color:var(--kt-mute)}
+.kt-trk__hint svg{width:15px;height:15px;margin-top:2px;color:var(--kt-tan)}
+.kt-trk__result{margin-top:18px}
+.kt-trk__result:empty{display:none}
+.kt-trk-loading{display:flex;align-items:center;gap:12px;padding:16px 18px;background:var(--kt-cream);border:1px dashed #dccbb8;border-radius:6px;font-size:14px;color:var(--kt-mute)}
+.kt-trk-spin{flex:0 0 18px;width:18px;height:18px;border:2px solid #e3d5c4;border-top-color:var(--kt-choc);border-radius:50%;animation:kt-trk-spin .8s linear infinite}
+@keyframes kt-trk-spin{to{transform:rotate(360deg)}}
+.kt-trk-parcel+.kt-trk-parcel{margin-top:16px}
+.kt-trk-band{position:relative;overflow:hidden;padding:22px 22px 20px;border-radius:6px;color:#f3e9dc;background:radial-gradient(130% 150% at 100% 0%,#7a5634 0%,#4f3219 42%,#2e1c0d 100%)}
+.kt-trk-band::after{content:"";position:absolute;top:-80px;right:-70px;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,rgba(255,188,0,.24),rgba(255,188,0,0) 68%);pointer-events:none}
+.kt-trk-band.is-done::after{background:radial-gradient(circle,rgba(255,188,0,.38),rgba(255,188,0,0) 68%)}
+.kt-trk-band.is-bad{background:radial-gradient(130% 150% at 100% 0%,#7c3b2a 0%,#4e2217 45%,#2b120c 100%)}
+.kt-trk-band.is-bad::after{background:radial-gradient(circle,rgba(255,140,110,.18),rgba(255,140,110,0) 68%)}
+.kt-trk-band>*{position:relative;z-index:1}
+.kt-trk .kt-trk-band__eyebrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 6px;font-size:11.5px;font-weight:700;line-height:1.4;letter-spacing:.14em;text-transform:uppercase;color:var(--kt-gold)}
+.kt-trk-band__sep{opacity:.55}
+.kt-trk-live{width:8px;height:8px;border-radius:50%;background:#8fd8a0;box-shadow:0 0 0 0 rgba(143,216,160,.6);animation:kt-trk-pulse 2s infinite}
+@keyframes kt-trk-pulse{0%{box-shadow:0 0 0 0 rgba(143,216,160,.55)}70%{box-shadow:0 0 0 8px rgba(143,216,160,0)}100%{box-shadow:0 0 0 0 rgba(143,216,160,0)}}
+.kt-trk .kt-trk-band__hero{margin:0 0 8px;padding:0;font-size:30px;line-height:1.15;color:#fff}
+.kt-trk .kt-trk-band__sub{margin:0;font-size:14px;line-height:1.6;color:rgba(243,233,220,.82)}
+.kt-trk-band__sub b{font-weight:700;color:#fff}
+.kt-trk-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.95em;letter-spacing:.02em}
+.kt-trk-band__upd{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:13px;color:rgba(243,233,220,.7)}
+.kt-trk-band__upd svg{width:14px;height:14px}
+.kt-trk-band--plain{display:flex;gap:16px;align-items:flex-start}
+.kt-trk-band__ic{display:flex;align-items:center;justify-content:center;flex:0 0 52px;width:52px;height:52px;border-radius:50%;background:var(--kt-gold);color:var(--kt-deep)}
+.kt-trk-band.is-bad .kt-trk-band__ic{background:#e9b4a6;color:#4e2217}
+.kt-trk-band__ic svg{width:26px;height:26px}
+.kt-trk .kt-trk-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:22px 0 0;padding:0;list-style:none}
+.kt-trk .kt-trk-step{position:relative;margin:0;padding:0 2px;text-align:center;list-style:none}
+.kt-trk-step::before{content:"";position:absolute;top:19px;left:-50%;width:100%;height:2px;background:rgba(243,233,220,.18)}
+.kt-trk-step:first-child::before{display:none}
+.kt-trk-step.is-done::before,.kt-trk-step.is-now::before{background:var(--kt-gold)}
+.kt-trk-step.is-bad::before{background:#e08a74}
+.kt-trk-step__ic{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;width:40px;height:40px;margin:0 auto 8px;border:1.5px solid rgba(243,233,220,.28);border-radius:50%;background:#3a2412;color:rgba(243,233,220,.5)}
+.kt-trk-step__ic svg{width:20px;height:20px}
+.kt-trk-step.is-done .kt-trk-step__ic{background:var(--kt-gold);border-color:var(--kt-gold);color:var(--kt-deep)}
+.kt-trk-step.is-now .kt-trk-step__ic{background:#fff6dc;border-color:var(--kt-gold);color:var(--kt-choc);box-shadow:0 0 0 5px rgba(255,188,0,.22)}
+.kt-trk-step.is-bad .kt-trk-step__ic{background:#c0503a;border-color:#c0503a;color:#fff}
+.kt-trk-step__label{display:block;font-size:12px;font-weight:700;line-height:1.25;color:rgba(243,233,220,.6)}
+.kt-trk-step.is-done .kt-trk-step__label,.kt-trk-step.is-now .kt-trk-step__label,.kt-trk-step.is-bad .kt-trk-step__label{color:#fff}
+.kt-trk-step__date{display:block;margin-top:3px;font-size:11px;line-height:1.35;color:rgba(243,233,220,.62)}
+.kt-trk-alert{display:flex;gap:12px;align-items:flex-start;margin:12px 0 0;padding:14px 16px;border:1px solid;border-radius:6px;font-size:14px;line-height:1.55}
+.kt-trk-alert svg{width:20px;height:20px;margin-top:1px}
+.kt-trk-alert strong{display:block;margin:0 0 2px;font-weight:700;color:inherit}
+.kt-trk-alert.is-warn{background:#fdf6e7;border-color:#f1dfb2;color:#6b4c0c}
+.kt-trk-alert.is-bad{background:#fbefec;border-color:#efcfc7;color:var(--kt-bad)}
+.kt-trk-alert:only-child strong{margin:0}
+.kt-trk-card{margin:12px 0 0;padding:18px 18px 6px;background:var(--kt-cream);border:1px solid var(--kt-line);border-radius:6px}
+.kt-trk .kt-trk-card__h{margin:0 0 14px;padding:0;font-size:18px;line-height:1.3;color:var(--kt-head)}
+.kt-trk .kt-trk-hist{margin:0;padding:0;list-style:none}
+.kt-trk .kt-trk-hist li{position:relative;display:grid;grid-template-columns:122px minmax(0,1fr);gap:12px;margin:0;padding:0 0 14px 20px;font-size:14px;line-height:1.45;list-style:none}
+.kt-trk-hist li::before{content:"";position:absolute;left:0;top:6px;width:9px;height:9px;border-radius:50%;background:var(--kt-tan)}
+.kt-trk-hist li::after{content:"";position:absolute;left:4px;top:17px;bottom:1px;width:1px;background:#dccbb8}
+.kt-trk-hist li:last-child::after{display:none}
+.kt-trk-card>.kt-trk-hist>li:first-child::before{background:var(--kt-gold);box-shadow:0 0 0 3px rgba(255,188,0,.28)}
+.kt-trk-card .kt-trk-hist li.is-problem::before{background:#c0503a;box-shadow:none}
+.kt-trk-card>.kt-trk-hist>li.is-problem:first-child::before{box-shadow:0 0 0 3px rgba(192,80,58,.22)}
+.kt-trk-hist__when{font-size:13px;color:var(--kt-mute)}
+.kt-trk-hist__what{font-weight:700;color:var(--kt-head)}
+.kt-trk-hist__why{display:block;font-size:13px;font-weight:400;color:var(--kt-bad)}
+.kt-trk-more{margin:0 0 10px}
+.kt-trk-more summary{display:inline-block;padding:2px 0 12px;font-size:13px;font-weight:700;color:var(--kt-choc);cursor:pointer;list-style:none}
+.kt-trk-more summary::-webkit-details-marker{display:none}
+.kt-trk-more summary::after{content:" \2193"}
+.kt-trk-more[open] summary::after{content:" \2191"}
+.kt-trk-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:12px 0 0}
+.kt-trk-box{padding:18px;background:#fff;border:1px solid var(--kt-line);border-radius:6px;font-size:14px}
+.kt-trk .kt-trk-box__h{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:0 0 10px;border-bottom:1px solid var(--kt-line);font-size:16px;line-height:1.3;color:var(--kt-head)}
+.kt-trk-box__h svg{width:18px;height:18px;color:var(--kt-tan)}
+.kt-trk .kt-trk-dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 14px;margin:0;padding:0}
+.kt-trk .kt-trk-dl dt,.kt-trk .kt-trk-dl dd{margin:0;padding:0;font-size:14px;line-height:1.45;letter-spacing:0;text-transform:none}
+.kt-trk .kt-trk-dl dt{font-weight:400;color:var(--kt-mute)}
+.kt-trk .kt-trk-dl dd{font-weight:700;text-align:right;color:var(--kt-head);overflow-wrap:anywhere}
+.kt-trk .kt-trk-items{margin:12px 0 0;padding:10px 0 0;border-top:1px dashed #dccbb8;list-style:none}
+.kt-trk .kt-trk-items li{display:flex;gap:8px;align-items:flex-start;margin:0;padding:5px 0;list-style:none;line-height:1.4}
+.kt-trk-items__q{flex:0 0 auto;min-width:24px;font-weight:700;color:var(--kt-choc)}
+.kt-trk-items a{color:var(--kt-ink);text-decoration:none;border-bottom:1px dotted #c9b8a5}
+.kt-trk-items a:hover{color:var(--kt-choc);border-bottom-color:var(--kt-choc)}
+.kt-trk-foot{margin:18px 0 0;text-align:center}
+.kt-trk .kt-trk-ext{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border:1px solid var(--kt-choc);border-radius:4px;background:#fff;color:var(--kt-choc);font-size:13px;font-weight:700;line-height:1.2;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;transition:background .2s,color .2s}
+.kt-trk .kt-trk-ext:hover{background:var(--kt-choc);color:#fff}
+.kt-trk-ext svg{width:15px;height:15px}
+.kt-trk-others{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:16px 0 0;font-size:13px;color:var(--kt-mute)}
+.kt-trk .kt-trk-chip{display:inline-block;width:auto;height:auto;min-height:0;margin:0;padding:6px 14px;border:1px solid #d9cbbb;border-radius:999px;background:#fff;color:var(--kt-choc);font-family:inherit;font-size:13px;font-weight:700;line-height:1.2;letter-spacing:0;text-transform:none;box-shadow:none;cursor:pointer}
+.kt-trk .kt-trk-chip:hover{border-color:var(--kt-choc);background:var(--kt-cream)}
+@media (min-width:560px){.kt-trk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){
+.kt-trk__form{padding:18px}
+.kt-trk .kt-trk__btn{flex:1 1 100%}
+.kt-trk-band{padding:20px 16px 18px}
+.kt-trk .kt-trk-band__hero{font-size:25px}
+.kt-trk-step::before{top:16px}
+.kt-trk-step__ic{width:34px;height:34px;margin-bottom:6px}
+.kt-trk-step__ic svg{width:17px;height:17px}
+.kt-trk-step__label{font-size:10.5px}
+.kt-trk-step__date{font-size:10px}
+.kt-trk .kt-trk-hist li{grid-template-columns:minmax(0,1fr);gap:1px}
+.kt-trk-card,.kt-trk-box{padding-left:16px;padding-right:16px}
+}
+@media (prefers-reduced-motion:reduce){.kt-trk-live,.kt-trk-spin{animation:none}}
+</style>		<script id="kohthai-live-tracking-js" data-no-optimize="1" data-no-minify="1" data-cfasync="false">
+		/* kohthai-live-tracking 3.0.0: listeners carry {isRocket:true} and stop their own clicks, so WP Rocket's Delay JS neither parks nor replays them. */
+		(function () {
+			'use strict';
+			var cfg = {"ajax":"http:\/\/127.0.0.1:8080\/wp-admin\/admin-ajax.php","nonce":"cfb904c63b","lang":"en","i18n":{"empty":"Please enter your order number or phone number.","track":"Track order","tracking":"Tracking\u2026","fetching":"Fetching your delivery updates\u2026","conn":"Connection error. Please try again.","generic":"Something went wrong. Please try again.","reload":"Please reload the page and try again."}};
+			var root = document.getElementById('kohthai-tracking');
+			if (!root || root.getAttribute('data-ready')) return;
+			root.setAttribute('data-ready', '1');
+			var form = root.querySelector('form');
+			var input = root.querySelector('#kohthai-tracking-search');
+			var btn = root.querySelector('#kohthai-track-btn');
+			var out = root.querySelector('#kohthai-tracking-result');
+			var t = cfg.i18n || {};
+			var busy = false;
+
+			function on(el, type, fn) { el.addEventListener(type, fn, { isRocket: true }); }
+			function esc(s) { var d = document.createElement('div'); d.textContent = String(s); return d.innerHTML; }
+			function note(msg) { out.innerHTML = '<div class="kt-trk-alert is-bad" role="alert"><div><strong>' + esc(msg) + '</strong></div></div>'; }
+			function post(data) {
+				var fd = new FormData();
+				Object.keys(data).forEach(function (k) { fd.append(k, data[k]); });
+				return fetch(cfg.ajax, { method: 'POST', body: fd, credentials: 'same-origin' })
+					.then(function (r) { return r.json(); })
+					.catch(function () { return { success: false, data: t.conn }; });
+			}
+			function reveal() {
+				var top = out.getBoundingClientRect().top;
+				if (top > window.innerHeight * 0.6 || top < 0) {
+					try { out.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { out.scrollIntoView(); }
+				}
+			}
+			// A page WP Rocket cached longer than a nonce lives arrives with a dead nonce:
+			// a 'bad_nonce' refusal mints a fresh one and replays the search exactly once.
+			function lookup(q, retried) {
+				return post({ action: 'kohthai_track_order', search: q, nonce: cfg.nonce, lang: cfg.lang }).then(function (res) {
+					if (res && res.success && res.data && res.data.html) {
+						out.innerHTML = res.data.html;
+						reveal();
+						return;
+					}
+					var d = res ? res.data : null;
+					if (d && d.code === 'bad_nonce' && !retried) {
+						return post({ action: 'kohthai_track_nonce' }).then(function (n) {
+							if (n && n.success && n.data && n.data.nonce) {
+								cfg.nonce = n.data.nonce;
+								return lookup(q, true);
+							}
+							note(t.reload);
+						});
+					}
+					note(typeof d === 'string' && d ? d : (d && d.message) || t.generic);
+				});
+			}
+			function run() {
+				if (busy) return;
+				var q = input.value.trim();
+				if (!q) { note(t.empty); input.focus(); return; }
+				busy = true;
+				btn.disabled = true;
+				btn.textContent = t.tracking;
+				out.innerHTML = '<div class="kt-trk-loading"><span class="kt-trk-spin" aria-hidden="true"></span>' + esc(t.fetching) + '</div>';
+				lookup(q, false).then(function () {
+					busy = false;
+					btn.disabled = false;
+					btn.textContent = t.track;
+				});
+			}
+
+			// The button's own click (Enter in the box clicks it too): stopPropagation keeps WP Rocket's
+			// window listener from swallowing the first tap and replaying it later.
+			on(btn, 'click', function (e) { e.preventDefault(); e.stopPropagation(); run(); });
+			on(form, 'submit', function (e) { e.preventDefault(); run(); });
+			// "Your other orders": search that order.
+			on(out, 'click', function (e) {
+				var b = e.target && e.target.closest ? e.target.closest('[data-kt-trk-search]') : null;
+				if (!b) return;
+				e.preventDefault();
+				e.stopPropagation();
+				input.value = b.getAttribute('data-kt-trk-search');
+				run();
+			});
+			// Deep link: /track-order/?order=1024 runs the search straight away.
+			var m = /[?&]order=([^&#]+)/.exec(window.location.search);
+			if (m) {
+				try { input.value = decodeURIComponent(m[1].replace(/\+/g, ' ')).slice(0, 40); } catch (e) { input.value = ''; }
+				if (input.value.trim()) run();
+			}
+		})();
+		</script>
+		

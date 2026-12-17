@@ -44,6 +44,11 @@ class AUN_App_Tokens {
 			array( '%d', '%s', '%s', '%s', '%s', '%s' )
 		);
 
+		// 1.126.11: when this account FIRST used the app (dashboard "new accounts").
+		if ( class_exists( 'AUN_App_Insights' ) ) {
+			AUN_App_Insights::stamp_first_login( $user_id );
+		}
+
 		return $raw;
 	}
 
@@ -76,7 +81,10 @@ class AUN_App_Tokens {
 			return false;
 		}
 
-		if ( strtotime( $row->last_used ) < time() - HOUR_IN_SECONDS ) {
+		// 1.126.11: compare like with like. last_used is SITE-LOCAL (Dhaka, +6 h)
+		// and time() is UTC, so the old check only refreshed it every ~7 hours —
+		// and the dashboard's "active today" reads this column.
+		if ( strtotime( $row->last_used ) < strtotime( current_time( 'mysql' ) ) - HOUR_IN_SECONDS ) {
 			$wpdb->update(
 				$table,
 				array( 'last_used' => current_time( 'mysql' ) ),

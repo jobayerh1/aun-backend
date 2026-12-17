@@ -3,7 +3,7 @@
  * Plugin Name:       AUN App API
  * Plugin URI:        https://aun-projector.com.bd/
  * Description:       REST API backend for the AUN Care Bangladesh Android customer app: phone+OTP login, device registration & warranty (reads the SLB Warranty plugin tables), firmware/manual/video/tip content per model, and app configuration. Companion to AUN Warranty Registration and AUN Alpha SMS OTP Login.
- * Version:           1.125.4
+ * Version:           1.126.11
  * Author:            AUN / Smart Living Bangladesh
  * Author URI:        https://aun-projector.com.bd/
  * License:           GPL-2.0+
@@ -19,7 +19,7 @@ if ( ! defined( 'WPINC' ) ) {
 	die;
 }
 
-define( 'AUN_APP_API_VERSION', '1.125.4' );
+define( 'AUN_APP_API_VERSION', '1.126.11' );
 // v15 = referral programme tables (aun_app_referrals + _referral_claims).
 // v14 = adds aun_app_notice_state.completed_at/snoozed_until (actionable
 // maintenance reminders — mark done / remind me later).
@@ -94,6 +94,7 @@ require_once AUN_APP_API_PATH . 'includes/class-aun-app-profile.php';
 require_once AUN_APP_API_PATH . 'includes/class-aun-app-warranty.php';
 require_once AUN_APP_API_PATH . 'includes/class-aun-app-content.php';
 require_once AUN_APP_API_PATH . 'includes/class-aun-app-events.php';
+require_once AUN_APP_API_PATH . 'includes/class-aun-app-insights.php';
 require_once AUN_APP_API_PATH . 'includes/class-aun-app-services.php';
 require_once AUN_APP_API_PATH . 'includes/class-aun-app-repair-quotes.php';
 require_once AUN_APP_API_PATH . 'includes/class-aun-app-notices.php';
@@ -202,14 +203,22 @@ function aun_app_api_default_options() {
 		'support_hours'       => 'Sat–Thu, 10am–8pm',
 		'facebook_url'        => '',
 		'website_url'         => '',          // Blank = home_url().
-		'announcement'        => '',          // Short notice shown on the app home screen.
+		'announcement'        => '',          // Home-screen announcement: the MESSAGE (one line = one bullet).
+		'ann_title'           => '',          // Announcement title (bold first line).
+		'ann_button'          => '',          // Optional button text.
+		'ann_link'            => '',          // Button target: https://… or app:repair / app:parts / app:finder / app:devices.
+		'ann_style'           => 'info',      // info | new | important.
+		'ann_below'           => 0,           // Show only to app builds BELOW this version code (0 = everyone).
+		'ann_start'           => '',          // Y-m-d, blank = now.
+		'ann_end'             => '',          // Y-m-d (last day shown), blank = until removed.
+		'ann_popup'           => 0,           // 1 = also open once as a popup (bottom sheet).
+		'ann_legacy'          => 0,           // 1 = also show (as plain text) in app 2.8.3 and older.
 		'banners'             => '',          // One per line: image_url | optional_link_url
 		'latest_version_code' => 1,           // Newest APK build number.
 		'latest_version_name' => '1.0.0',
 		'apk_url'             => '',          // Direct APK download (pre-Play-Store distribution).
 		'release_notes'       => '',          // "What's new" shown in the app's update sheet.
 		'min_version_code'    => 1,           // Builds older than this are forced to update.
-		'discount_note'       => '',          // e.g. "App-only discount: use code APP5"
 		'token_days'          => 180,         // Login token lifetime in days.
 		'login_video_url'     => '',          // Background video on the app login screen (MP4, ~720p, a few MB).
 		'repair_api_key'      => '',          // ERP repair-status API key. Blank = the SLB_ERP_API_KEY constant (same key the website repair tracker uses).
@@ -296,6 +305,71 @@ function aun_app_api_default_options() {
  *
  * @return array
  */
+/**
+ * Undo WordPress's "magic quotes" damage on a saved text option.
+ *
+ * ⚠️ Until 1.126.5 the announcement, banners and discount note were saved
+ * without wp_unslash(), so every save turned " into \" and then \\\" … — a
+ * short message with two quotes in it reached the app as hundreds of
+ * backslashes (seen live 2026-12-16). Runs of backslashes in front of a quote
+ * are never something an admin typed; collapse them. Saving now unslashes, so
+ * this only repairs values stored before the fix.
+ */
+function aun_app_api_unmangle( $s ) {
+	return (string) preg_replace( '/\\\\+(["\'])/', '$1', (string) $s );
+}
+
+/**
+ * The home-screen announcement for one app build, or null when nothing should
+ * show to it (empty, outside its dates, or not for this version).
+ *
+ * @param int $build The app's version code (0 = an app too old to say).
+ * @return array|null
+ */
+function aun_app_api_notice( $build ) {
+	$o     = aun_app_api_get_options();
+	$title = trim( aun_app_api_unmangle( $o['ann_title'] ?? '' ) );
+	$body  = trim( aun_app_api_unmangle( $o['announcement'] ?? '' ) );
+	if ( '' === $title && '' === $body ) {
+		return null;
+	}
+	$today = current_time( 'Y-m-d' );
+	if ( ! empty( $o['ann_start'] ) && $today < $o['ann_start'] ) {
+		return null;
+	}
+	if ( ! empty( $o['ann_end'] ) && $today > $o['ann_end'] ) {
+		return null;
+	}
+	$below = (int) ( $o['ann_below'] ?? 0 );
+	if ( $below > 0 && ( $build <= 0 || $build >= $below ) ) {
+		return null;
+	}
+
+	// One line = one bullet; the admin may type their own "•" or "-".
+	$lines = array();
+	foreach ( preg_split( '/\R/u', $body ) as $line ) {
+		$line = trim( preg_replace( '/^\s*(?:[•\-\*·]\s*)/u', '', $line ) );
+		if ( '' !== $line ) {
+			$lines[] = $line;
+		}
+	}
+	$style  = in_array( $o['ann_style'] ?? '', array( 'info', 'new', 'important' ), true ) ? $o['ann_style'] : 'info';
+	$button = trim( aun_app_api_unmangle( $o['ann_button'] ?? '' ) );
+	$link   = trim( (string) ( $o['ann_link'] ?? '' ) );
+
+	return array(
+		// Changes whenever the content does, so a customer who closed the
+		// old one sees the new one.
+		'id'     => substr( md5( $title . '|' . $body . '|' . $button . '|' . $link . '|' . $style ), 0, 12 ),
+		'title'  => $title,
+		'lines'  => $lines,
+		'button' => ( '' !== $button && '' !== $link ) ? $button : '',
+		'link'   => ( '' !== $button ) ? $link : '',
+		'style'  => $style,
+		'popup'  => ! empty( $o['ann_popup'] ),
+	);
+}
+
 function aun_app_api_get_options() {
 	$stored = get_option( AUN_APP_API_OPTION, array() );
 	if ( ! is_array( $stored ) ) {

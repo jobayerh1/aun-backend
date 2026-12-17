@@ -29,6 +29,23 @@ Current versions: **app 2.6.0+142**, **plugin 1.116.1 (DB v24; 1.116.0 live)**, 
 📋 **Play Store: see `PLAY-STORE-READINESS.md`** — the full pre-flight list, with the Data safety
 answers already worked out and an ordered plan for what to do while D-U-N-S is pending.
 
+## 2026-12-17 — Dashboard redesign → app-api 1.126.11 + app source 2.8.4+162 (NOT built)
+- **wp-admin → AUN App → Dashboard** now shows use, not totals (`includes/class-aun-app-insights.php`):
+  active today / 7 / 30 days (from `aun_app_tokens.last_used`), new accounts (first app login —
+  user meta `_aun_app_first_login`, stamped in `AUN_App_Tokens::issue()`, older accounts fall back to
+  their oldest live token), push-reachable phones (distinct `fcm_token`), **Needs attention**
+  (repairs `submitted`, bug reports `new`, `AUN_SP_Requests::nav_counts()['action']`), **App versions
+  in use** (last `app_open` per person, 30 days; < 2.8.1 flagged "website copy (before Play)"),
+  daily active people chart + top features (7 days). Sweep / Planner / API URL / content counts
+  folded into "System health & totals".
+- Bug fixed: `AUN_App_Tokens::validate()` compared site-local `last_used` with UTC `time()`, so
+  last_used refreshed only every ~7 h (Dhaka +6). Now compares local with local.
+- App 2.8.4+162: `app_open` carries `store` = `play` | `other` (MainActivity `aun/openwith` →
+  `installSource`, getInstallSourceInfo / getInstallerPackageName, only those two words leave the
+  phone). Test `test/analytics_install_source_test.dart`. 680 tests pass.
+- OTP SMS now ONE hash line (app-api 1.126.10) — owner confirmed Play 2.8.3 auto-fills.
+- Play Console has per-version numbers too: Statistics → metric → Breakdown "App version" (Play copies only).
+
 ## 2026-12-12 — Spare-parts two-step photo guide in the app → app-api 1.125.4 + app source 2.8.1+155 (NOT built)
 - Brings spare parts 0.52.4's heat-glass box to the app. app-api `parts_catalog()` now sends `PART_GUIDE_FIELDS` (part_image, s1/warn/why/alt/alt_proof EN+BN; all '' for plain parts / older plugin); `/parts/request` takes `alt=key,key` → `photo_alt` event (website's exact words, by_user customer, private) only when that part offers the switch, was ordered AND its photo was stored.
 - App: `PartInfo` guide fields + `guided`/`hasAlt`/`listImage` (list thumbnail = the part itself, never the LCD example); `GuidedPartProof` widget in services_screens.dart (step 1 part you chose / step 2 photo we need + warning/why / "Can't find the number?" toggle); `createPartsRequest(altParts:)`. 4 new l10n keys spGuide*. Plain parts unchanged.

@@ -40,6 +40,9 @@ $opts['sms_templates']     = [
 $opts['email_templates'] = [ 'approved' => 'Hello {name}, approved {serial}', 'received' => 'Hello {name}, received {serial}', 'shop_mismatch' => 'x', 'shop_mismatch_subject' => 'y' ];
 update_option( 'slb_warranty_opts', $opts );
 update_option( 'slb_sync_settings', array_merge( (array) $old_sync, [ 'erp_base_url' => 'https://erp.test', 'erp_secret' => 'x', 'dealer_group_id' => 5 ] ) );
+// 1.122.0 (step A1): AUN App's own ERP connection comes first; set it there too.
+$old_app_erp = get_option( AUN_APP_API_OPTION );
+update_option( AUN_APP_API_OPTION, array_merge( (array) $old_app_erp, [ 'erp_base_url' => 'https://erp.test', 'erp_secret' => 'x', 'erp_dealer_group_id' => 5 ] ) );
 
 // The ERP and the SMS gateway, scripted.
 $GLOBALS['erp'] = []; $GLOBALS['erp_down'] = false; $GLOBALS['sms'] = []; $GLOBALS['mail'] = [];
@@ -188,7 +191,7 @@ ok( ! empty( $j['success'] ) && 'saved' === $j['data']['code'] && 'approved' ===
 ok( $r && $model === $r->product_model && $dealer === $r->dealer_name, 'with the model and shop from our RECORDS — what the browser sent is ignored' );
 ok( $r && '01911000001' === $r->phone && 'Karim Mia' === $r->customer_name && $bought === $r->purchase_date && 'MEMO-55' === $r->invoice_no, 'their own name, number (stored as 01…), date and memo number' );
 ok( $r && false !== strpos( (string) $r->invoice_file, '/warranty-invoices/' ) && is_file( file_of( $r->invoice_file ) ), 'invoice stored where the app and the old form keep them' );
-ok( $r && 0 === strpos( (string) $r->notes, 'Website form · model and shop from our records' ), 'staff can see where it came from' );
+ok( $r && 0 === strpos( (string) $r->notes, 'Website form · model from our records · shop from our records' ) && false === strpos( (string) $r->notes, 'Customer named' ), 'staff can see where it came from (the shop a stale page posted is not even noted)' );
 ok( 1 === (int) $wpdb->get_var( $wpdb->prepare( "SELECT registered FROM {$p}slb_serials WHERE serial = %s", $s_ok ) ), 'the stock row is marked registered' );
 $m = sms_to( '01911000001' );
 ok( 1 === count( $GLOBALS['sms'] ) && $m && false !== strpos( $m[0][1], 'approved' ), 'ONE SMS: approved, with the dates' );
@@ -270,12 +273,13 @@ ok( 'transfer_requested' === ( $j['data']['code'] ?? '' ) && sms_to( '0192200000
 
 section( '10. Not in our records' );
 $j = send( $s_nf, [ 'phone' => '01911000010' ] );
-ok( isset( $j['data']['fields']['model'], $j['data']['fields']['shop'] ), 'model and shop must be chosen from the lists' );
+ok( isset( $j['data']['fields']['model'] ) && ! isset( $j['data']['fields']['shop'] ), '3.2.0: the model is chosen from the list, the shop is NEVER asked' );
 $j = send( $s_nf, [ 'phone' => '01911000010', 'model' => 'Made Up Model', 'shop' => $dealer ] );
 ok( isset( $j['data']['fields']['model'] ), 'a model that is not on the list is refused' );
 $j = send( $s_nf, [ 'phone' => '01911000010', 'model' => 'AUN WR Other ' . $tag, 'shop' => 'WR Other ' . $tag ] );
 $r = reg_row( $s_nf );
 ok( 'saved' === $j['data']['code'] && 'not_found' === $r->status && false !== strpos( $r->notes, 'serial not in our records' ), 'saved, waiting for a person' );
+ok( '' === (string) $r->dealer_name && empty( $r->distributor_id ) && false !== strpos( $r->notes, 'shop not in our records (read it from the invoice)' ), '3.2.0: no shop saved (a stale page posted one: ignored); staff told to read it from the invoice' );
 ok( 1 === count( $GLOBALS['sms'] ) && false !== strpos( $GLOBALS['sms'][0][1], 'received' ), 'one SMS: "received" (not the retired "not found" text)' );
 // The serial syncs later -- for a DIFFERENT shop and model than they chose
 stock( $s_nf, $shipped, $prod, $dist );
@@ -295,16 +299,18 @@ section( '11. Not synced yet, but the ERP knows it' );
 $j = send( $s_erp, [ 'phone' => '01911000012' ] );
 $r = reg_row( $s_erp );
 ok( 'saved' === $j['data']['code'] && $model === $r->product_model && $dealer === $r->dealer_name, 'model and shop from the ERP' );
-ok( 'not_found' === $r->status, 'waits for the hourly sync (approval needs the stock row)' );
-stock( $s_erp, $shipped, $prod, $dist );
-slb_reconcile_pending_registrations( $s_erp );
-ok( 'approved' === reg_row( $s_erp )->status, 'the sync arrives: approved' );
+// Warranty 3.1.0 (step A4): no waiting for the sync any more. The ERP's dealer sale is listed
+// at once (source erp_live) and the normal rules approve it (before 3.1.0: not_found until the sync).
+ok( 'approved' === $r->status, 'approved at once, from the ERP (no waiting for the sync)', $r->status );
+$srow = $wpdb->get_row( $wpdb->prepare( "SELECT source, distributor_id, product_id FROM {$wpdb->prefix}slb_serials WHERE serial = %s", $s_erp ) );
+ok( $srow && 'erp_live' === $srow->source && (int) $srow->distributor_id === (int) $dist && (int) $srow->product_id === (int) $prod, 'listed like the sync would (shop + model mapped, source erp_live)', $srow );
 
 section( '12. Part of it in our records' );
 $j = send( $s_part, [ 'phone' => '01911000013' ] );
-ok( isset( $j['data']['fields']['model'], $j['data']['fields']['shop'] ), 'unmapped model and shop: asked for' );
+ok( isset( $j['data']['fields']['model'] ) && ! isset( $j['data']['fields']['shop'] ), 'unmapped model: asked for; unmapped shop: NOT asked (3.2.0)' );
 $j = send( $s_part, [ 'phone' => '01911000013', 'model' => $model, 'shop' => $dealer ] );
-ok( 'saved' === $j['data']['code'] && false !== strpos( reg_row( $s_part )->notes, 'records named only part of it' ), 'saved, and staff can see the customer chose them' );
+ok( 'saved' === $j['data']['code'] && false !== strpos( reg_row( $s_part )->notes, 'model not in our records, customer chose the model' ) && false !== strpos( reg_row( $s_part )->notes, 'shop not in our records' ), 'saved, and staff can see the customer chose the model and no shop is known' );
+ok( '' === (string) reg_row( $s_part )->dealer_name, 'the shop the page posted is not saved' );
 
 section( '13. The page' );
 $html = do_shortcode( '[aun_warranty_form]' );
@@ -312,6 +318,8 @@ ok( false !== strpos( $html, 'name="serial"' ) && false !== strpos( $html, 'clas
 ok( false !== strpos( $html, 'data-no-translation' ) && false !== strpos( $html, 'data-i18n=' ), 'its own language, its own messages' );
 ok( false === strpos( $html, 'name="nonce"' ) && false === strpos( $html, wp_create_nonce( 'slb_wr' ) ), 'no nonce printed into the cached page' );
 ok( false !== strpos( $html, 'Where do I find the serial number?' ), 'the serial-location help is there' );
+ok( false === strpos( $html, 'name="shop"' ) && false === strpos( $html, 'Choose the shop' ), '3.2.0: no shop list on the page' );
+ok( false !== strpos( $html, 'with the shop’s name on it' ), 'the invoice hint asks for the shop name to be visible' );
 add_filter( 'slb_wr_language', function () { return 'bn'; } );
 $bn = do_shortcode( '[aun_warranty_form]' );
 ok( false !== strpos( $bn, 'সিরিয়াল নম্বর' ) && false !== strpos( $bn, 'ওয়ারেন্টি রেজিস্টার করুন' ), 'Bangla page: Bangla form' );
@@ -348,6 +356,26 @@ ok( '১ মে ২০২৬' === slb_wr_date_label( '2026-05-01' ), 'Bangla pag
 remove_all_filters( 'slb_wr_language' );
 ok( '1 May 2026' === slb_wr_date_label( '2026-05-01' ), 'English page: "1 May 2026"' );
 
+section( '16. (3.2.0) A listed serial without a dealer gets it from the ERP' );
+$s_fill = sn( 14 ); stock( $s_fill, $shipped, $prod, null );
+$GLOBALS['erp'][ $s_fill ] = [ 'serial' => $s_fill, 'sale_date' => $shipped . ' 10:00:00', 'invoice_no' => 'SLA-F1', 'contact_id' => 9000 + $tag, 'contact_name' => 'ERP spelling of the dealer', 'contact_mobile' => '01700000077', 'customer_group_id' => 5, 'product_id' => 8000 + $tag, 'product_name' => 'ERP name' ];
+$j = look( $s_fill );
+ok( 'dealer' === $j['data']['state'] && $dealer . ' (Mirpur)' === $j['data']['shop'], 'the lookup SHOWS the dealer, named by the Dealers list (not the ERP spelling)', $j['data'] );
+ok( (int) $dist === (int) $wpdb->get_var( $wpdb->prepare( "SELECT distributor_id FROM {$p}slb_serials WHERE serial = %s", $s_fill ) ), 'and links it on the serial, for the app and staff' );
+$j = send( $s_fill, [ 'phone' => '01911000030' ] );
+$r = reg_row( $s_fill );
+ok( 'saved' === $j['data']['code'] && 'approved' === $r->status && $dealer === $r->dealer_name && (int) $dist === (int) $r->distributor_id, 'registered and approved with that dealer', $r );
+// An ERP dealer that is not in the Dealers list: nothing invented, nothing linked.
+$s_unk = sn( 15 ); stock( $s_unk, $shipped, $prod, null );
+$GLOBALS['erp'][ $s_unk ] = [ 'serial' => $s_unk, 'sale_date' => $shipped . ' 10:00:00', 'invoice_no' => 'SLA-F2', 'contact_id' => 777777, 'contact_name' => 'Brand New Shop', 'contact_mobile' => '01700000078', 'customer_group_id' => 5, 'product_id' => 8000 + $tag, 'product_name' => 'ERP name' ];
+$j = look( $s_unk );
+ok( 'dealer' === $j['data']['state'] && '' === $j['data']['shop'] && $model === $j['data']['model'], 'an ERP dealer not in the list: the model is shown, no dealer (the page says "we\'ll confirm it from your invoice")' );
+ok( empty( $wpdb->get_var( $wpdb->prepare( "SELECT distributor_id FROM {$p}slb_serials WHERE serial = %s", $s_unk ) ) ), 'nothing linked' );
+$GLOBALS['erp'][ $s_unk ]['contact_id'] = 9000 + $tag; // fixed in the ERP later...
+ok( '' === look( $s_unk )['data']['shop'], '...not asked again within the day (one ERP question per serial per day)' );
+delete_transient( 'slb_dealer_try_' . md5( $s_unk ) ); delete_transient( 'aun_app_erp_s_' . md5( strtoupper( $s_unk ) ) ); // the ERP answer cache expires too
+ok( 0 === strpos( look( $s_unk )['data']['shop'], $dealer ), 'the next day: linked and shown' );
+
 // --------------------------------------------------------------------------- cleanup
 foreach ( $GLOBALS['serials'] as $s ) {
 	$r = reg_row( $s );
@@ -356,12 +384,13 @@ foreach ( $GLOBALS['serials'] as $s ) {
 	$wpdb->delete( "{$p}slb_serials", [ 'serial' => $s ] );
 	$wpdb->delete( AUN_App_Transfers::table(), [ 'serial' => $s ] );
 	delete_transient( 'aun_app_erp_s_' . md5( strtoupper( $s ) ) );
+	delete_transient( 'slb_dealer_try_' . md5( $s ) );
 }
 foreach ( [ $dist, $dist2 ] as $id ) { $wpdb->delete( "{$p}slb_distributors", [ 'id' => $id ] ); }
 foreach ( [ $prod, $prod2 ] as $id ) { $wpdb->delete( "{$p}slb_products", [ 'id' => $id ] ); }
 $wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '%slb_wr_%'" );
 update_option( 'slb_warranty_opts', $old_opts );
-update_option( 'slb_sync_settings', $old_sync );
+update_option( 'slb_sync_settings', $old_sync ); update_option( AUN_APP_API_OPTION, $old_app_erp );
 false === $old_ver ? delete_option( 'slb_warranty_version' ) : update_option( 'slb_warranty_version', $old_ver );
 false === $old_ret ? delete_option( 'slb_warranty_retired_templates' ) : update_option( 'slb_warranty_retired_templates', $old_ret );
 
