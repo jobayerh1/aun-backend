@@ -109,7 +109,8 @@ chk( '…the ERP confirmed: the queue is empty, "Passed to the ERP" time shown',
 $n = count( get_option( 'test_erp_calls', array() ) );
 $r = $send( '/slb-ste/v1/pathao', array( 'event' => 'order.in-transit', 'consignment_id' => 'DA151226AAAAA1', 'merchant_order_id' => (string) $oid ), $own );
 $noLate();
-chk( 'other events (in transit…): accepted, nothing for the ERP; the official plugin still updates the status', 202 === $r->get_status() && ! $queue() && 'In_Transit' === get_post_meta( $oid, 'ptc_status', true ), get_post_meta( $oid, 'ptc_status', true ) );
+chk( 'in transit (1.4.0): accepted, goes to the ERP as a status message (no amount); the official plugin still updates the status', 202 === $r->get_status() && array_keys( $queue() ) === array( 'DA151226AAAAA1_orderintransit' ) && 'In_Transit' === get_post_meta( $oid, 'ptc_status', true ), array_keys( $queue() ) );
+slb_ste_pathao_flush();
 
 echo "\nBeside the official Pathao plugin's own address (AUN: nothing to change in Pathao)\n";
 $r = $send( '/ptc/v1/webhook', array( 'event' => 'order.delivered', 'consignment_id' => 'DA151226BBBBB2', 'merchant_order_id' => (string) $oid, 'collected_amount' => 0, 'updated_at' => '2026-12-15 15:10:00' ), 'OFFICIAL-SECRET-123' );
@@ -127,7 +128,7 @@ $st = slb_ste_pathao_status();
 chk( 'ERP not answering: the message stays in the queue, the error is shown', isset( $queue()['DA151226BBBBB2'] ) && false !== strpos( $st['error'], 'did not answer in time' ), $st );
 $send( '/slb-ste/v1/pathao', array( 'event' => 'order.delivered', 'consignment_id' => 'DA151226BBBBB2', 'merchant_order_id' => (string) $oid, 'collected_amount' => 5, 'updated_at' => '2026-12-15 15:20:00' ), $own );
 $noLate();
-chk( 'a newer message for the same parcel replaces the waiting one (one per parcel)', 5.0 === $queue()['DA151226BBBBB2']['collected_amount'] && 1 === count( $queue() ) );
+chk( 'a newer message for the same parcel replaces the waiting one (one Delivered per parcel)', 5.0 === $queue()['DA151226BBBBB2']['collected_amount'] && 1 === count( array_filter( array_keys( $queue() ), function ( $k ) { return 0 === strpos( $k, 'DA151226BBBBB2' ) && false === strpos( $k, '_' ); } ) ), array_keys( $queue() ) );
 delete_option( 'test_erp_down' );
 chk( 'the hourly retry is scheduled', (bool) wp_next_scheduled( 'slb_ste_pathao_retry' ) );
 do_action( 'slb_ste_pathao_retry' );

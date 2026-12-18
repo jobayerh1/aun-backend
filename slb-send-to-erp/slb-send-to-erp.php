@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       SLB Send to ERP
  * Description:       A "Send to ERP" button on WooCommerce orders: the order becomes a sale in the Smart Living ERP (customer, products, serials, coupon, delivery charge, payment). WooCommerce → Send to ERP.
- * Version:           1.3.3
+ * Version:           1.4.0
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * WC requires at least: 6.0
@@ -40,7 +40,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SLB_STE_VERSION', '1.3.3' );
+define( 'SLB_STE_VERSION', '1.4.0' );
 define( 'SLB_STE_FILE', __FILE__ );
 
 add_action(
@@ -369,7 +369,7 @@ function slb_ste_payload( WC_Order $order, array $edit = array() ) {
 		'expected_total'   => round( (float) $order->get_total(), 2 ),
 		'payments'         => $payments,
 		'shipping_details' => $consignment ? 'Pathao ' . $consignment : '',
-		'shipping_status'  => $consignment ? 'shipped' : '',
+		'shipping_status'  => $consignment ? slb_ste_ship_status( $order ) : '',
 	);
 
 	// the pop-up's changes
@@ -701,7 +701,7 @@ function slb_ste_push_consignment( WC_Order $order, $consignment ) {
 			'source'           => (string) $s['source'],
 			'order_number'     => (string) $order->get_order_number(),
 			'shipping_details' => $details,
-			'shipping_status'  => 'shipped',
+			'shipping_status'  => slb_ste_ship_status( $order ),
 		),
 		10
 	);
@@ -709,7 +709,7 @@ function slb_ste_push_consignment( WC_Order $order, $consignment ) {
 		$order->update_meta_data( '_slb_ste_shipping_sent', $details );
 		$order->delete_meta_data( '_slb_ste_ship_tries' );
 		$order->save();
-		$order->add_order_note( 'ERP invoice ' . $order->get_meta( '_slb_ste_invoice' ) . ': ' . $details . ', Shipped.', false, true );
+		$order->add_order_note( 'ERP invoice ' . $order->get_meta( '_slb_ste_invoice' ) . ': ' . $details . ', ' . ucfirst( slb_ste_ship_status( $order ) ) . '.', false, true );
 		return;
 	}
 	$why = $r['error'] ? $r['error'] : (string) ( $r['json']['msg'] ?? '' );
@@ -927,6 +927,20 @@ function slb_ste_uninstall() {
 
 const SLB_STE_PATHAO_EVENTS = array( 'order.delivered', 'order.partial-delivery' );
 
+/** 1.4.0: status messages the ERP also gets (Packed -> Shipped at pick-up; returns etc. -> the ERP bell). */
+const SLB_STE_PATHAO_STATUS_EVENTS = array( 'order.picked', 'order.in-transit', 'order.at-the-sorting-hub', 'order.received-at-last-mile-hub', 'order.assigned-for-delivery',
+	'order.returned', 'order.paid-return', 'order.delivery-failed', 'order.exchanged' );
+
+/** 1.4.0: the ERP sale is Packed when booked, Shipped only once Pathao has the parcel (the official plugin's last status). */
+function slb_ste_ship_status( WC_Order $order ) {
+	$st = strtolower( preg_replace( '/[^a-z]/i', '', (string) get_post_meta( $order->get_id(), 'ptc_status', true ) ) );
+	if ( '' === $st ) {
+		$st = strtolower( preg_replace( '/[^a-z]/i', '', (string) $order->get_meta( 'ptc_status' ) ) );
+	}
+
+	return in_array( $st, array( 'picked', 'intransit', 'atthesortinghub', 'receivedatlastmilehub', 'assignedfordelivery', 'delivered', 'paymentinvoice', 'partialdelivery' ), true ) ? 'shipped' : 'packed';
+}
+
 /** This site's own webhook secret (made once, shown on the settings page). */
 function slb_ste_pathao_secret() {
 	$s = slb_ste_settings();
@@ -970,6 +984,17 @@ function slb_ste_pathao_capture( $data ) {
 		$st['last'] = current_time( 'mysql' ) . ' — ' . sanitize_text_field( $event ) . ' ' . $cid;   // any message: proof the line works
 		update_option( 'slb_ste_pathao_status', $st, false );
 		slb_ste_pathao_order_status( $event, $cid, $data );   // 1.3.0: never allowed to stop the ERP part
+	}
+	if ( preg_match( '/^[A-Z0-9]{8,30}$/', $cid ) && in_array( $event, SLB_STE_PATHAO_STATUS_EVENTS, true ) ) {
+		// 1.4.0: the ERP's shipping status / bell; its own row per parcel AND event (never overwrites the Delivered one)
+		update_option(
+			SLB_STE_PQ . $cid . '_' . preg_replace( '/[^a-z]/', '', $event ),
+			array( 'consignment_id' => $cid, 'event' => $event, 'updated_at' => sanitize_text_field( (string) ( $data['updated_at'] ?? '' ) ) ),
+			false
+		);
+		add_action( 'shutdown', 'slb_ste_pathao_flush_late', 1 );
+
+		return true;
 	}
 	if ( ! in_array( $event, SLB_STE_PATHAO_EVENTS, true ) || ! preg_match( '/^[A-Z0-9]{8,30}$/', $cid ) || ! isset( $data['collected_amount'] ) || ! is_numeric( $data['collected_amount'] ) ) {
 		return false;   // other events: only the order status above, nothing for the ERP

@@ -98,6 +98,22 @@ hook( '/ptc/v1/webhook', array( 'event' => 'order.delivered', 'consignment_id' =
 ok( 0 === count( evs( 'DT161226AAAA04' ) ), 'an EMPTY secret never matches an empty signature' );
 update_option( 'pt_hms_settings', array( 'webhook_secret' => 'OFFICIAL-SECRET-123', 'environment' => 'live', 'client_id' => 'x', 'client_secret' => 'y' ) );
 
+section( '2b. The webhook debug log (WooCommerce > Status > Logs)' );
+$GLOBALS['wclog'] = array();
+add_filter( 'woocommerce_logger_log_message', function ( $m, $level, $ctx ) { if ( 'aun-pathao-webhook' === ( $ctx['source'] ?? '' ) ) { $GLOBALS['wclog'][] = $level . ' ' . $m; } return $m; }, 10, 3 );
+hook( '/ptc/v1/webhook', array( 'event' => 'order.in-transit', 'consignment_id' => 'DT161226LOG001', 'updated_at' => utc( '-1 hour' ) ), 'OFFICIAL-SECRET-123' );
+hook( '/ptc/v1/webhook', array( 'event' => 'order.in-transit', 'consignment_id' => 'DT161226LOG001', 'updated_at' => utc( '-1 hour' ) ), 'OFFICIAL-SECRET-123' );
+hook( '/ptc/v1/webhook', array( 'event' => 'order.delivered', 'consignment_id' => 'DT161226LOG002' ), null );
+hook( '/slb-ste/v1/pathao', array( 'event' => 'order.delivered', 'consignment_id' => 'DT161226LOG003' ), 'WRONG-SECRET-xyz' );
+hook( '/ptc/v1/webhook', array( 'event' => 'webhook_integration' ), 'OFFICIAL-SECRET-123' );
+$GLOBALS["wclog"] = array_values( array_unique( $GLOBALS["wclog"] ) );
+$L = implode( "\n", $GLOBALS['wclog'] );
+ok( 5 === count( $GLOBALS['wclog'] ), 'every message to the two addresses is logged, signed or not', $GLOBALS['wclog'] );
+ok( false !== strpos( $L, 'consignment=DT161226LOG001' ) && false !== strpos( $L, '| saved' ) && false !== strpos( $L, 'already had this step' ), 'saved / repeat' );
+ok( false !== strpos( $L, 'warning /ptc/v1/webhook | event=order.delivered | consignment=DT161226LOG002' ) && false !== strpos( $L, 'REJECTED: no signature sent' ), 'no signature: a WARNING line saying so' );
+ok( false !== strpos( $L, 'REJECTED: the signature does not match' ) && false === strpos( $L, 'WRONG-SECRET' ) && false === strpos( $L, 'OFFICIAL-SECRET' ), 'wrong secret: said plainly, and no secret or signature is ever written to the log' );
+ok( false !== strpos( $L, 'Pathao connection test: OK' ), 'Pathao\'s "test the webhook" message shows as a connection test' );
+
 section( '3. Webhook: bad, repeated and flooding messages' );
 $sig = 'OFFICIAL-SECRET-123';
 foreach ( array( array( 'event' => 'order.delivered', 'consignment_id' => "DT1'; DROP--" ), array( 'event' => 'order.delivered', 'consignment_id' => 'SHORT' ),
@@ -205,7 +221,7 @@ ok( false === strpos( $sh, 'At local hub' ) && 2 === substr_count( $sh, 'Out for
 $cid = 'DT161226PAID01';
 $GLOBALS['api'][ $cid ] = array( 'order_status' => 'Payment_Invoice', 'order_status_updated_at' => utc( '-1 hour' ) );
 ok( 'delivered' === $C::parcel_view( $cid, $now )['state'], '"Payment_Invoice" (Pathao paid us) = delivered (2.x: matched "payment" by luck)' );
-foreach ( array( 'Pickup_Failed' => 'order.pickup-failed', 'Pickup_Cancelled' => 'order.pickup-cancelled', 'Return' => 'order.returned', 'On_Hold' => 'order.on-hold', 'Received_at_Last_Mile_HUB' => 'order.received-at-last-mile-hub', 'Assigned_for_Delivery' => 'order.assigned-for-delivery', 'At_the_Sorting_HUB' => 'order.at-the-sorting-hub', 'Pending' => 'order.created', 'Some New Delivery Failure' => 'order.delivery-failed' ) as $s => $e ) {
+foreach ( array( 'Received_at_Pickup_Hub' => 'order.picked', 'At the pickup hub' => 'order.picked', 'Sorting Hub Received' => 'order.at-the-sorting-hub', 'Pickup_Failed' => 'order.pickup-failed', 'Pickup_Cancelled' => 'order.pickup-cancelled', 'Return' => 'order.returned', 'On_Hold' => 'order.on-hold', 'Received_at_Last_Mile_HUB' => 'order.received-at-last-mile-hub', 'Assigned_for_Delivery' => 'order.assigned-for-delivery', 'At_the_Sorting_HUB' => 'order.at-the-sorting-hub', 'Pending' => 'order.created', 'Some New Delivery Failure' => 'order.delivery-failed' ) as $s => $e ) {
 	ok( $e === $C::event_from_status( $s ), "API status \"$s\" → $e" );
 }
 $cid = 'DT161226DOWN01';

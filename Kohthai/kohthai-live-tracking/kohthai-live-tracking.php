@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Kohthai Live Tracking (Pathao)
  * Description: Order tracking for Kohthai customers at /track-order/. Every step Pathao reports (by webhook) is saved with its time, so the page shows a dated timeline, failed attempts with Pathao's reason and the full history, instantly. Pathao's API is the fallback for parcels booked before the webhook. Shortcode [kohthai_live_tracking].
- * Version: 3.0.1
+ * Version: 3.0.2
  * Author: Smart Living Bangladesh
  * Requires Plugins: woocommerce
  * Requires PHP: 7.4
@@ -11,6 +11,8 @@
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 /*
+ * 3.0.2 (Dec 2026): from AUN 3.0.2 -- webhook debug log (WooCommerce > Status > Logs, "kohthai-pathao-webhook");
+ *   "Received at pickup hub" is the pick-up, not the customer's local hub.
  * 3.0.1 (Dec 2026): from AUN 3.0.1 -- a delivered parcel known only from Pathao's API showed its 4th step as
  *   "At local hub"; now only while it is at the hub.
  * 3.0.0 (Dec 2026): the AUN Live Tracking 3.0.0 engine, in Kohthai's design.
@@ -44,7 +46,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 
 class Kohthai_Pathao_Live_Tracking {
 
-	const VERSION = '3.0.1';
+	const VERSION = '3.0.2';
 	const NONCE   = 'kohthai_tracking_nonce';
 	const DB_VER  = '1';
 	const ID_RE   = '/^[A-Z0-9]{8,30}$/';
@@ -189,14 +191,47 @@ class Kohthai_Pathao_Live_Tracking {
 					$ok = true;
 				}
 			}
+			$data = $request->get_json_params();
+			$data = is_array( $data ) ? $data : array();
 			if ( $ok ) {
-				$data = $request->get_json_params();
-				self::record( is_array( $data ) ? $data : array() );
+				$event = strtolower( trim( (string) ( $data['event'] ?? '' ) ) );
+				$cid   = strtoupper( trim( (string) ( $data['consignment_id'] ?? '' ) ) );
+				$step  = isset( self::catalog()[ $event ] ) && preg_match( self::ID_RE, $cid );
+				$saved = self::record( $data );
+				self::log_hook( $route, $data, $saved ? 'saved' : ( $step ? 'already had this step' : ( 'webhook_integration' === $event ? 'Pathao connection test: OK' : 'signed, but not a parcel step (nothing to save)' ) ) );
+			} else {
+				self::log_hook( $route, $data, '' === $sig ? 'REJECTED: no signature sent' : 'REJECTED: the signature does not match the webhook secret saved on this site' );
 			}
 		} catch ( \Throwable $e ) {
 			error_log( 'kohthai-live-tracking: webhook: ' . $e->getMessage() );
 		}
 		return $result; // never changes what the official plugin / slb-send-to-erp answer
+	}
+
+	/**
+	 * Debug log of EVERY message that reaches Pathao's webhook addresses, signed or not:
+	 * WooCommerce > Status > Logs, source "kohthai-pathao-webhook" (WooCommerce keeps 30 days).
+	 * Answers "is Pathao reaching us, and is the secret right?" without a settings page.
+	 * The signature itself is never written down.
+	 */
+	private static function log_hook( $route, array $data, $outcome ) {
+		if ( ! function_exists( 'wc_get_logger' ) ) {
+			return;
+		}
+		$secrets = self::secrets();
+		$line    = sprintf(
+			'%s | event=%s | consignment=%s | order=%s | from %s | %s',
+			$route,
+			substr( sanitize_text_field( (string) ( $data['event'] ?? '-' ) ), 0, 60 ),
+			substr( sanitize_text_field( (string) ( $data['consignment_id'] ?? '-' ) ), 0, 40 ),
+			substr( sanitize_text_field( (string) ( $data['merchant_order_id'] ?? '-' ) ), 0, 20 ),
+			self::client_ip(),
+			$outcome
+		);
+		if ( 0 === strpos( $outcome, 'REJECTED' ) ) {
+			$line .= ' (webhook secrets saved here: ' . count( $secrets ) . ')';
+		}
+		wc_get_logger()->log( 0 === strpos( $outcome, 'REJECTED' ) ? 'warning' : 'info', $line, array( 'source' => 'kohthai-pathao-webhook' ) );
 	}
 
 	/**
@@ -864,6 +899,10 @@ class Kohthai_Pathao_Live_Tracking {
 		if ( false !== strpos( $s, 'partial' ) ) return 'order.partial-delivery';
 		if ( false !== strpos( $s, 'deliver' ) && false === strpos( $s, 'assign' ) && false === strpos( $s, 'ready' ) ) return 'order.delivered';
 		if ( false !== strpos( $s, 'assigned' ) && false !== strpos( $s, 'deliver' ) ) return 'order.assigned-for-delivery';
+		// "Received at pickup hub" is the PICK-UP (Pathao's own page files it under Picked), not the hub near
+		// the customer: it used to read "At your local Pathao hub" while the parcel was still in Dhaka.
+		if ( false !== strpos( $s, 'pick' ) && false !== strpos( $s, 'hub' ) ) return 'order.picked';
+		if ( false !== strpos( $s, 'sort' ) ) return 'order.at-the-sorting-hub';
 		if ( false !== strpos( $s, 'hub' ) || false !== strpos( $s, 'ready' ) ) return 'order.received-at-last-mile-hub';
 		if ( false !== strpos( $s, 'transit' ) ) return 'order.in-transit';
 		if ( false !== strpos( $s, 'pick' ) ) return 'order.picked';
